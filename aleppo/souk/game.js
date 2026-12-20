@@ -141,11 +141,20 @@ const done = () => shops.length ? shops.every(s => me.some(p => p[0] === s[0] &&
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 function cellAt(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ndc, cam); const p = new THREE.Vector3(); if (!ray.ray.intersectPlane(plane, p)) return null; const x = Math.round(p.x + (W - 1) / 2), y = Math.round(p.z + (H - 1) / 2); return x >= 0 && y >= 0 && x < W && y < H ? [x, y] : null; }
 let drawing = false;
-canvas.addEventListener('pointerdown', e => { audio(); if (phase !== 'draw' || !$('#cover').hidden) return; const c = cellAt(e); if (!c) return;
+const ptrs = new Map(); let orbit = null;
+function orbitStart(e) { orbit = { x: e.clientX, y: e.clientY, yaw: ORB.yaw, pitch: ORB.pitch, id: e.pointerId }; try { canvas.setPointerCapture(e.pointerId); } catch (_) { } }
+canvas.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, e); if (ptrs.size >= 2) { drawing = false; const a = [...ptrs.values()]; orbit = { x: (a[0].clientX + a[1].clientX) / 2, y: (a[0].clientY + a[1].clientY) / 2, yaw: ORB.yaw, pitch: ORB.pitch, two: true }; } }, true);
+canvas.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, e); if (!orbit) return;
+  let x = e.clientX, y = e.clientY; if (orbit.two) { const a = [...ptrs.values()]; if (a.length < 2) return; x = (a[0].clientX + a[1].clientX) / 2; y = (a[0].clientY + a[1].clientY) / 2; } else if (e.pointerId !== orbit.id) return;
+  ORB.yaw = orbit.yaw - (x - orbit.x) / innerWidth * Math.PI * 1.6; ORB.pitch = Math.max(.55, Math.min(1.45, orbit.pitch + (y - orbit.y) / innerHeight * 2.2)); fitCamera(); });
+const endP = e => { ptrs.delete(e.pointerId); if (orbit && (orbit.two ? ptrs.size < 2 : e.pointerId === orbit.id)) orbit = null; };
+canvas.addEventListener('pointerup', endP); canvas.addEventListener('pointercancel', endP);
+$('#view').onclick = () => { SFX.click(); ORB.yaw = 0; ORB.pitch = 1.45; fitCamera(); };
+canvas.addEventListener('pointerdown', e => { audio(); if (ptrs.size >= 2) return; if (phase !== 'draw' || !$('#cover').hidden) return orbitStart(e); const c = cellAt(e); if (!c) return orbitStart(e);
   const idx = me.findIndex(p => p[0] === c[0] && p[1] === c[1]);
   if (idx >= 0) { me = me.slice(0, idx + 1); drawing = true; canvas.setPointerCapture(e.pointerId); drawMe(); return; }
-  const l = me[me.length - 1]; if (Math.abs(l[0] - c[0]) + Math.abs(l[1] - c[1]) <= 3) { drawing = true; canvas.setPointerCapture(e.pointerId); extend(c); } });
-canvas.addEventListener('pointermove', e => { if (!drawing) return; const c = cellAt(e); if (c) extend(c); });
+  const l = me[me.length - 1]; if (Math.abs(l[0] - c[0]) + Math.abs(l[1] - c[1]) <= 3) { drawing = true; canvas.setPointerCapture(e.pointerId); extend(c); } else orbitStart(e); });
+canvas.addEventListener('pointermove', e => { if (!drawing || orbit) return; const c = cellAt(e); if (c) extend(c); });
 const stop = () => { const was = drawing; drawing = false; if (was && phase === 'draw' && done()) { clearTimeout(window.__ar); window.__ar = setTimeout(() => { if (phase === 'draw' && done() && !drawing) race(); }, 450); } }; canvas.addEventListener('pointerup', stop); canvas.addEventListener('pointercancel', stop);
 function extend(c) {
   let guard = 0, changed = false;
@@ -195,10 +204,12 @@ function finish() {
 
 // ================= الكاميرا والواجهة =================
 let camGoal = { pos: new THREE.Vector3(0, 16, 8), look: new THREE.Vector3() }; const camLook = new THREE.Vector3();
+// الكاميرا: من فوق افتراضياً، واسحب بإصبع على أي مكان فاضي (أو بإصبعين) لتدوّر اللوحة 3D
+const ORB = { yaw: 0, pitch: 1.45 };
 function fitCamera() {
   const w = innerWidth, h = innerHeight; cam.aspect = w / h; cam.fov = PORTRAIT ? 46 : 36; cam.updateProjectionMatrix();
   const pts = [[-W / 2, -H / 2], [W / 2, -H / 2], [-W / 2, H / 2], [W / 2, H / 2]].map(([x, z]) => new THREE.Vector3(x, 0, z)).concat([new THREE.Vector3(0, 1.6, -H / 2)]);
-  const top = 66, bot = 76, yTop = 1 - 2 * top / h, yBot = -1 + 2 * bot / h, xm = 1 - 2 * 8 / w, dir = new THREE.Vector3(0, 1.7, 1).normalize(), look = new THREE.Vector3(), c = cam.clone();
+  const top = 66, bot = 76, yTop = 1 - 2 * top / h, yBot = -1 + 2 * bot / h, xm = 1 - 2 * 8 / w, dir = new THREE.Vector3(Math.sin(ORB.yaw) * Math.cos(ORB.pitch), Math.sin(ORB.pitch), Math.cos(ORB.yaw) * Math.cos(ORB.pitch)), look = new THREE.Vector3(), c = cam.clone();
   for (let d = 8; d < 90; d += .25) { c.position.copy(look).addScaledVector(dir, d); c.lookAt(look); c.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
     pts.forEach(p => { const q = p.clone().project(c); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
     if (x1 - x0 <= 2 * xm && y1 - y0 <= yTop - yBot) { const halfH = Math.tan(c.fov * Math.PI / 360) * d, dy = (y0 + y1) / 2 - (yTop + yBot) / 2, upv = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1).multiplyScalar(dy * halfH); camGoal = { pos: c.position.clone().add(upv), look: look.clone().add(upv) }; return; } }
@@ -251,7 +262,7 @@ function frame(now) {
   shopsG.forEach(g => { const d = g.userData.disc; d.scale.lerp(new THREE.Vector3(1, 1, 1), dt * 2); d.material.emissiveIntensity = 1 + Math.sin(T * 4) * .4; });
   if (flood && phase === 'race') flood.material.opacity = Math.max(.18, flood.material.opacity - dt * .3); else if (flood) flood.material.opacity = .55;
   lamps.forEach((l, i) => l.material.emissiveIntensity = 2.6 + Math.sin(T * 7 + i) * .4);
-  cam.position.lerp(camGoal.pos, 1 - Math.pow(.02, dt)); camLook.lerp(camGoal.look, 1 - Math.pow(.02, dt)); cam.lookAt(camLook);
+  { const kk = 1 - Math.pow(orbit ? 1e-6 : .02, dt); cam.position.lerp(camGoal.pos, kk); camLook.lerp(camGoal.look, kk); } cam.lookAt(camLook);
   composer.render(); requestAnimationFrame(frame);
 }
 addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(layout, 150); });
