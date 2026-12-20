@@ -95,7 +95,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cta:active{transform:translateY(3px);box-shadow:0 1px 0 #6d4a14}
 .hidden{display:none!important}
 @media (orientation:landscape) and (max-height:560px){.topbar{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:8px}.brand b{font-size:20px}.story-card{padding:10px 16px}.story-title{font-size:30px}.story-card p{font-size:15px;margin:4px 0 8px;line-height:1.5}.pin-dot{width:36px;height:36px;font-size:18px}.pin-lbl{font-size:13px}.hub-card{width:min(420px,60vw);padding:8px 12px}}
-@media (orientation:landscape) and (max-height:560px){.ov{padding:10px}.ov h1{font-size:30px;margin:2px 0}.ov p{font-size:14px;margin:4px auto}.rw{grid-template-columns:repeat(3,1fr);gap:8px;max-width:760px;margin-top:8px}.rw div{padding:8px}.rw b{font-size:15px}.rw p{font-size:12.5px}.ov .go{min-height:44px;margin-top:10px}}
+@media (orientation:landscape) and (max-height:560px){.ov{padding:10px}.ov h1{font-size:30px;margin:2px 0}.ov p{font-size:14px;margin:4px auto}.rw{grid-template-columns:repeat(2,1fr);gap:8px;max-width:620px;margin-top:8px}.rw div{padding:8px}.rw b{font-size:15px}.rw p{font-size:12.5px}.ov .go{min-height:44px;margin-top:10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -115,7 +115,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <div class="ov" id="win"><div>
   <h1 style="background:linear-gradient(180deg,#fff,#d8f5a6 40%,#9bc53d 75%,#4e7a12);-webkit-background-clip:text;background-clip:text">عاد النور إلى إدلب</h1>
-  <p>حقيبتك فيها ثلاث مكافآت. أوصافها غامضة عن قصد: عليك أن تقرر أين تفيدك كل واحدة.</p>
+  <p>حقيبتك فيها أداتان. أوصافهما غامضة عن قصد: عليك أن تقرر أين تفيدك كل واحدة.</p>
   <div class="rw" id="rw"></div>
   <button class="go" id="winGo">تابع</button>
 </div></div>
@@ -130,16 +130,17 @@ const $ = s => document.querySelector(s);
 const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const EMBED = window.parent !== window;
 const post = m => { if (EMBED) try { parent.postMessage(Object.assign({ governorate: 'idlib' }, m), '*'); } catch (e) {} };
+try { sessionStorage.removeItem('idlib.fromWorld'); } catch (e) {} /* set again by enter(): a game opened straight from the map must not think it came from here */
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
 /* ---------- missions (order = mission index used by the Syria map) ---------- */
 const M = [
   { id: 'press', name: 'معصرة الزيتون', sub: 'تروس ونسب سرعة', n: 3, key: 'idlib.press.prog', f: p => { const d = p.done || {}, o = {}; [1, 2, 3].forEach(i => { if (d[i]) o[i] = d[i]; }); return o; },
-    story: 'النظام صفر أطفأ المعصرة القديمة. عشّق التروس لتعود العجّانة للدوران ويدور المولّد.', pos: [-6, 0, 4] },
+    story: 'زيرو أطفأ المعصرة القديمة. عشّق التروس لتعود العجّانة للدوران وتدور بكرة كابل سيلك لينك.', pos: [-6, 0, 4] },
   { id: 'bits', name: 'عقل إيبلا', sub: 'بوابات منطقية', n: 3, key: 'idlib.bits.save', f: p => { const d = p.done || {}, o = {}; ['night', 'door', 'fire'].forEach(k => { if (d[k]) o[k] = d[k]; }); return o; }, /* only the 3 stages the game still has */
     story: 'المولّد يدور، لكن عقل أرشيف إيبلا صامت. ابنه من البوابات المنطقية لتضيء سراقب وأريحا.', pos: [6, 0, -3] }
 ];
-const REW = [['ترس إيبلا النحاسي', 'قديم جداً… لكنه يعرف كيف يعيد الوقت إلى مكانه.'], ['خلية الزيتون الشمسية', 'تشرب الضوء نهاراً، وتنتظر قلباً يحتاجها.'], ['شريحة الملاحة', 'تحفظ طريقاً ما. لا أحد يذكر إلى أين.']]; // same text as the Syria map (map-web/src/data.js)
+const REW = [['ترس الزيتون', 'صغير يدير كبيراً… فيُبطئ ما يركض.'], ['لوح إيبلا المنطقي', 'يعرف متى تكون الجملة صادقة.']]; // same tools the Syria map gives (games.json tools: olive_gear, ebla_tablet)
 // the Syria map's save (same origin) is the source of truth when present: S.prov['SYR-ID'].m = stars of missions done in order
 function mapDone() { try { const v = JSON.parse(localStorage.getItem('radaa.map.v1')); const pv = v && v.prov && v.prov['SYR-ID']; return pv && Array.isArray(pv.m) ? pv.m : null; } catch (e) { return null; } }
 const state = () => { const md = mapDone(); return M.map((m, i) => { const st = state1(m); if (md && i < md.length) { const sv = Math.max(1, Math.min(3, +md[i] || 3)); return { done: m.n, full: true, stars: Math.max(st.stars, sv * m.n), avg: Math.max(st.avg, sv) }; } return st; }); };
@@ -309,7 +310,7 @@ function hubAim() { // fit every pin (and the places under them) in the free par
 function nextIdx() { return S.findIndex(x => !x.full); }
 const STORY = [
   ['٢٠٣٤', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.', () => { camT.pos.set(14, 9, -2); camT.look.set(CLOCK[0], 5, CLOCK[1]); }],
-  ['النظام صفر', 'ذكاء اصطناعي خارق أطلق فيروساً أطفأ الأجهزة وعطّل تفكير البشر. عقلك هو آخر عقل بشري ما زال يعمل.', () => { const [x, , z] = M[0].pos; camT.pos.set(x + 7, 6, z + 9); camT.look.set(x, 1.5, z); }],
+  ['زيرو', 'فيروس صنعه ذكاء اصطناعي خارق: أطفأ سيلك لينك وكل الأجهزة وعطّل تفكير البشر. عقلك هو آخر عقل بشري ما زال يعمل.', () => { const [x, , z] = M[0].pos; camT.pos.set(x + 7, 6, z + 9); camT.look.set(x, 1.5, z); }],
   ['إدلب', 'أرض الزيتون والمدن المنسية. أول طريق النور: المعصرة، ثم عقل إيبلا.', () => { camT.pos.set(-8, 16, 30); camT.look.set(-2, 1, -6); }]
 ];
 let si = 0;
@@ -324,18 +325,18 @@ $('#labels').innerHTML = M.map((m, i) => `<button class="pin" data-i="${i}"><spa
 const pins = [...document.querySelectorAll('.pin')];
 pins.forEach(l => l.onclick = () => { const i = +l.dataset.i; if (locked(i)) { l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); tone(200, .12); return; } enter(i); });
 function locked(i) { return i > 0 && !S[i - 1].full; }
-function enter(i) { sel = i; tone(780, .12); try { localStorage.setItem('idlib.sel', sel); } catch (e) {} location.href = M[i].id + '/index.html'; }
+function enter(i) { sel = i; tone(780, .12); try { localStorage.setItem('idlib.sel', sel); sessionStorage.setItem('idlib.fromWorld', '1'); } catch (e) {} location.href = M[i].id + '/index.html'; }
 function ui() {
   S = state(); const all = S.every(x => x.full), nd = S.filter(x => x.full).length;
   $('#gCnt').textContent = nd + '/' + M.length; $('#gDot').classList.toggle('g', all);
   const nx = nextIdx(); pins.forEach((l, i) => { l.classList.toggle('next', i === nx);
     l.classList.toggle('done', S[i].full); l.classList.toggle('locked', locked(i)); l.querySelector('.pin-dot').textContent = S[i].full ? '✓' : locked(i) ? '🔒' : (i + 1); });
   const h = $('#hub'); h.classList.toggle('good', all);
-  h.onclick = all ? null : () => enter(nx); h.style.cursor = all ? '' : 'pointer';
-  h.innerHTML = all ? '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة على خريطة سوريا</p>' : `<p>التالي: <b style="color:#ffcf4a">${M[nx].name}</b>، المس العلامة اللامعة</p>`;
+  h.onclick = all ? (EMBED ? toMap : null) : () => enter(nx); h.style.cursor = all && !EMBED ? '' : 'pointer';
+  h.innerHTML = all ? (EMBED ? '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة. <b style="color:#ffcf4a">إلى حلب ←</b></p>' : '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة على خريطة سوريا</p>') : `<p>التالي: <b style="color:#ffcf4a">${M[nx].name}</b>، المس العلامة اللامعة</p>`;
 }
 $('#sndBtn').onclick = () => { mute = !mute; $('#sndBtn').textContent = mute ? '🔇' : '🔊'; if (!mute) tone(660, .1); };
-$('#bagBtn').onclick = () => { const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>أنهِ مهام إدلب لتحصل على مكافآتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
+$('#bagBtn').onclick = () => { winLeave = false; $('#winGo').textContent = 'تابع'; const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>أنهِ مهام إدلب لتحصل على مكافآتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
 if (EMBED) { $('#syriaBtn').classList.remove('hidden'); $('#syriaBtn').onclick = () => post({ type: 'radaa:back' }); }
 
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
@@ -371,8 +372,10 @@ function report() {
   if (S.every(x => x.full) && !rep.all) { rep.all = 1; changed = true; showWin(); }
   if (changed) LS.set('idlib.reported', rep);
 }
-function showWin() { $('#win h1').classList.remove('hidden'); $('#win > div > p').classList.remove('hidden'); $('#rw').innerHTML = REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join(''); $('#win').classList.add('on'); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
-$('#winGo').onclick = () => $('#win').classList.remove('on');
+function showWin() { winLeave = EMBED; $('#winGo').textContent = EMBED ? 'إلى حلب ←' : 'تابع'; $('#win h1').classList.remove('hidden'); $('#win > div > p').classList.remove('hidden'); $('#rw').innerHTML = REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join(''); $('#win').classList.add('on'); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
+let winLeave = false; /* the win overlay after the last mission leaves the world: the map then shows the discovery cards and opens Aleppo */
+function toMap() { tone(660, .1); post({ type: 'radaa:back' }); }
+$('#winGo').onclick = () => { $('#win').classList.remove('on'); if (winLeave) toMap(); };
 
 let AC; function tone(f, t) { if (mute) return; try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.08, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + t); } catch (e) {} }
 
