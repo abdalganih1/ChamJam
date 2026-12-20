@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>السكة المجنونة — إدلب</title>
+<meta name="theme-color" content="#1a1020">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>
+:root{--gold:#f2b544;--gold2:#ffd98a;--ink:#f4ead2;--mute:#b4bfd2;--line:rgba(255,255,255,.16);--ok:#9bdc4d;--bad:#ff5a4d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1020;color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:8px;z-index:3;pointer-events:none}
+.top>*{pointer-events:auto}
+.sp{flex:1}
+.ib{height:42px;min-width:42px;padding:0 12px;border-radius:14px;background:rgba(14,10,24,.66);border:1px solid var(--line);color:var(--ink);font:700 14px 'IBM Plex Sans Arabic';display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;backdrop-filter:blur(6px);cursor:pointer}
+.pill{font:800 16px Changa;gap:6px}
+.hud{position:fixed;top:calc(60px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3;pointer-events:none}
+.stock{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:rgba(14,10,24,.66);border:1px solid var(--line)}
+.stock .bar{width:110px;height:10px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.stock .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c9853a,#ffd98a);transition:width .1s}
+.stock.low .bar i{background:#ff5a4d}
+.speed{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(14,10,24,.66);border:1px solid var(--line);font:800 15px Changa;min-width:84px;justify-content:center}
+.brake{position:fixed;left:calc(16px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;width:84px;height:84px;border-radius:50%;border:3px solid rgba(255,90,77,.65);background:radial-gradient(circle at 40% 35%,#ff8a7a,#b3261e);color:#fff;font:800 15px Changa;box-shadow:0 10px 30px rgba(179,38,30,.45);touch-action:none;cursor:pointer;display:grid;place-items:center}
+.brake.down{transform:scale(.92);filter:brightness(1.25)}
+.brake svg{width:34px;height:34px}
+.toast{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:5;font:800 26px Changa;color:var(--gold2);text-shadow:0 4px 24px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:all .25s;text-align:center;width:90%}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.sheet{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,6,16,.7);backdrop-filter:blur(6px);z-index:6;padding:22px}
+.sheet.on{display:grid}
+.card{width:min(360px,100%);text-align:center;background:linear-gradient(180deg,#2a1d38,#140d1e);border:1px solid var(--line);border-radius:26px;padding:22px 18px}
+.card h2{font-family:Changa;font-size:28px;margin:2px 0 4px}
+.card .em{font-size:54px;line-height:1.1}
+.stars{font-size:40px;letter-spacing:6px;color:#4a3d5a;margin:4px 0}.stars .on{color:var(--gold);text-shadow:0 0 14px rgba(242,181,68,.6)}
+.card p{color:var(--mute);margin:4px 0 12px;font-size:16px}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:18px;background:linear-gradient(180deg,#ffd98a,#f2b544);color:#2a1a02;font:800 18px 'IBM Plex Sans Arabic';cursor:pointer;margin-top:8px}
+.btn.g{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line)}
+.lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.lvls button{min-height:58px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:800 20px Changa;cursor:pointer}
+.lvls button small{display:block;font-size:11px;color:var(--gold)}
+.hand{position:fixed;z-index:4;width:56px;height:56px;pointer-events:none;display:none;filter:drop-shadow(0 4px 8px #000)}
+.hand.on{display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top">
+  <a class="ib" href="../index.html">‹ إدلب</a>
+  <span class="sp"></span>
+  <button class="ib pill" id="lvBtn">١</button>
+  <span class="ib pill" id="stn">🏁 ٠/٣</span>
+  <button class="ib" id="snd" aria-label="الصوت">🔊</button>
+</div>
+<div class="hud">
+  <div class="stock" id="stockBox"><span>🛤️</span><div class="bar"><i id="stock"></i></div></div>
+  <div class="speed" id="spd">٠</div>
+</div>
+<button class="brake" id="brake" aria-label="فرامل"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+<svg class="hand" id="hand" viewBox="0 0 64 64"><circle cx="20" cy="18" r="12" fill="rgba(255,217,138,.35)"/><path d="M20 18 v24 M20 30 c0-4 8-4 8 0 v4 c0-4 8-4 8 0 v4 c0-4 7-3 7 1 v8 c0 8-6 14-14 14 h-4 c-6 0-9-4-12-9 l-5-9 c-2-3 2-6 5-3 l3 3 z" fill="#fff4dc" stroke="#2a1a02" stroke-width="2.4" stroke-linejoin="round"/></svg>
+<div class="toast" id="toast"></div>
+<div class="sheet" id="end"><div class="card">
+  <div class="em" id="eEm">🎉</div>
+  <h2 id="eT"></h2>
+  <div class="stars" id="eS"><span>★</span><span>★</span><span>★</span></div>
+  <p id="eM"></p>
+  <button class="btn" id="eGo">المرحلة التالية</button>
+  <button class="btn g" id="eAgain">مرة كمان</button>
+</div></div>
+<div class="sheet" id="lvS"><div class="card">
+  <h2>المراحل</h2>
+  <div class="lvls" id="lvls"></div>
+  <button class="btn g" id="lvClose">رجوع</button>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+const $ = s => document.querySelector(s);
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const store = { get(k, d) { try { const v = localStorage.getItem('idlib.rail.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('idlib.rail.' + k, JSON.stringify(v)); } catch (e) {} } };
+const rnd = (a => () => (a = (a * 16807) % 2147483647) / 2147483647);
+
+/* =================== levels ===================
+   v: cruise speed (m/s in world units), stock: metres of rail, lead: how far ahead of the train you may draw,
+   stations: [x,z] along the trip, rocks/cols: obstacles, river: {z, w, bridge:[x0,x1]}, hills: terrain amplitude */
+const LV = [
+  { v: 5, stock: 190, lead: 16, hills: .6, stations: [[4, 34], [-6, 70], [2, 108]], rocks: 6, cols: 0 },
+  { v: 5.5, stock: 200, lead: 15, hills: 1.6, stations: [[-8, 30], [8, 62], [-4, 100]], rocks: 12, cols: 6 },
+  { v: 6.5, stock: 230, lead: 15, hills: 1.2, stations: [[10, 26], [-10, 50], [8, 78], [0, 112]], rocks: 16, cols: 8, tight: true },
+  { v: 6, stock: 220, lead: 15, hills: 1, stations: [[-6, 32], [6, 74], [-2, 110]], rocks: 10, cols: 4, river: { z: 52, w: 3.2, bridge: [4, 9] } },
+  { v: 7.5, stock: 270, lead: 14, hills: 2, stations: [[8, 28], [-9, 56], [9, 86], [-5, 118], [3, 150]], rocks: 18, cols: 10, river: { z: 100, w: 3, bridge: [-12, -7] } }
+];
+const STEP = .5, ALAT = 7.5;   // track spacing, max lateral acceleration before the train tips over (v² / r)
+const JOKES_TIP = ['المنعطف أحدّ من لسان ستّي!', 'القطار عمل «دبكة» وانقلب 😅', 'قانون نيوتن ما بيرحم: v² ÷ r كبير كتير!', 'الزيت انكبّ… صار في سلطة عالأرض 🫒'];
+const JOKES_END = ['خلصت السكة… والقطار كمّل مشي عالتراب!', 'القطار: «وين السكة يا معلّم؟!»'];
+const JOKES_HIT = ['خبطنا بصخرة! الصخرة كانت هون من أيام إيبلا 🗿', 'العمود الروماني ربح… ٢٠٠٠ سنة واقف وما تحرّك!'];
+const JOKES_WATER = ['القطار صار غوّاصة 🌊', 'نسيت الجسر! السمك عم يركب القطار هلّق'];
+
+/* =================== sound =================== */
+let AC, muted = store.get('mute', false), chug = null;
+function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} return AC; }
+function tone(f, d = .12, type = 'triangle', v = .08, slide = 0) { if (muted || !ac()) return; const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f, n); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f * slide), n + d); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0008, n + d); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + d + .02); }
+function noise(d = .3, v = .12, f = 800) { if (muted || !ac()) return; const b = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length); const s = AC.createBufferSource(), g = AC.createGain(), fl = AC.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = f; s.buffer = b; g.gain.value = v; s.connect(fl).connect(g).connect(AC.destination); s.start(); }
+const whistle = () => { tone(740, .35, 'sine', .07); tone(932, .35, 'sine', .05); };
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+/* =================== renderer =================== */
+const cv = $('#c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+R.setPixelRatio(Math.min(2, devicePixelRatio)); R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#e8a679', 45, 120);
+const cam = new THREE.PerspectiveCamera(50, 1, .1, 500);
+const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=p.y;vec3 c=mix(vec3(1.,.66,.45),vec3(.28,.36,.66),smoothstep(-.02,.5,h));c=mix(c,vec3(1.,.85,.6),pow(max(0.,1.-abs(h-.05)*6.),3.)*.5);gl_FragColor=vec4(c,1.);}' }));
+scene.add(sky);
+const sun = new THREE.DirectionalLight('#ffd2a0', 2.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 }); scene.add(sun, sun.target);
+scene.add(new THREE.HemisphereLight('#ffd9b8', '#5a4030', .9));
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .85 }, o));
+function resize() { if (!innerWidth || !innerHeight) return; R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 60 : 46; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(document.documentElement); resize();
+
+/* =================== world (rebuilt per level) =================== */
+let W = null, lv, Lidx = 0, amp = 1;
+const H = (x, z) => amp * (1.6 * Math.sin(x * .07 + z * .02) * Math.cos(z * .045) + .9 * Math.sin(z * .11 + 1.3) + .5 * Math.sin(x * .19 - z * .07)) * Math.min(1, Math.max(0, (z - 4) / 14));
+const inRiver = (x, z) => lv.river && Math.abs(z - lv.river.z) < lv.river.w;
+const onBridge = (x, z) => lv.river && x > lv.river.bridge[0] && x < lv.river.bridge[1];
+function buildWorld() {
+  if (W) { scene.remove(W); W.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  W = new THREE.Group(); scene.add(W);
+  const r = rnd(1234 + Lidx * 77), len = lv.stations[lv.stations.length - 1][1] + 40;
+  // terrain
+  const g = new THREE.PlaneGeometry(120, len + 60, 90, Math.round((len + 60) / 1.5)); g.rotateX(-Math.PI / 2); g.translate(0, 0, (len + 60) / 2 - 20);
+  const p = g.attributes.position, col = []; const cA = new THREE.Color('#8a9a4a'), cB = new THREE.Color('#c99a5a'), cR = new THREE.Color('#3a8ab0'), cS = new THREE.Color('#d8c08a');
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let y = H(x, z); let c = cA.clone().lerp(cB, Math.min(1, Math.max(0, (y + 1.5) / 4))); if (lv.river && Math.abs(z - lv.river.z) < lv.river.w + 1.2) { const d = Math.abs(z - lv.river.z); if (d < lv.river.w) { y = Math.min(y, -1.2); c = cR.clone(); } else c = cS.clone(); } p.setY(i, y); col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); ground.receiveShadow = true; W.add(ground); W.ground = ground;
+  if (lv.river) { const wg = new THREE.PlaneGeometry(120, lv.river.w * 2); wg.rotateX(-Math.PI / 2); const wm = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: '#4fb6e0', roughness: .2, metalness: .1, transparent: true, opacity: .85 })); wm.position.set(0, -.35, lv.river.z); W.add(wm); W.water = wm;
+    // stone bridge piers + deck (Roman style)
+    const [b0, b1] = lv.river.bridge, bx = (b0 + b1) / 2; const deck = new THREE.Mesh(new THREE.BoxGeometry(b1 - b0, .35, lv.river.w * 2 + 2), mat('#cdb48a')); deck.position.set(bx, .05, lv.river.z); deck.castShadow = deck.receiveShadow = true; W.add(deck);
+    for (const s of [-1, 1]) { const pier = new THREE.Mesh(new THREE.CylinderGeometry(.5, .6, 2, 10), mat('#b39a70')); pier.position.set(bx + s * (b1 - b0) * .3, -.9, lv.river.z); W.add(pier); }
+    for (const s of [-1, 1]) for (const zz of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(.25, .8, .25), mat('#b39a70')); post.position.set(bx + s * (b1 - b0) / 2, .55, lv.river.z + zz * (lv.river.w + 1)); W.add(post); } }
+  // olive trees (instanced)
+  const tg = new THREE.IcosahedronGeometry(.7, 0), trk = new THREE.CylinderGeometry(.09, .15, .9, 5);
+  const N = Math.round(len * 2.2), crowns = new THREE.InstancedMesh(tg, mat('#5d7a3a'), N), trunks = new THREE.InstancedMesh(trk, mat('#5a4028'), N); crowns.castShadow = trunks.castShadow = true;
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  for (let i = 0; i < N; i++) { let x = (r() - .5) * 110, z = r() * (len + 40) - 10; if (Math.abs(x) < 14 && r() < .85) x += Math.sign(x || 1) * 14; if (lv.river && Math.abs(z - lv.river.z) < lv.river.w + 1.5) z += 6; if (lv.stations.some(([sx, sz]) => Math.hypot(sx - x, sz - z) < 7)) x += 16; const s = .7 + r() * .6, y = H(x, z); e.set(0, r() * 6, 0); q.setFromEuler(e); m4.compose(new THREE.Vector3(x, y + .45 * s, z), q, new THREE.Vector3(s, s, s)); trunks.setMatrixAt(i, m4); m4.compose(new THREE.Vector3(x, y + 1.1 * s, z), q, new THREE.Vector3(s * 1.1, s * .8, s * 1.1)); crowns.setMatrixAt(i, m4); }
+  W.add(crowns, trunks);
+  // obstacles
+  W.obs = [];
+  const nearStation = (x, z) => lv.stations.some(([sx, sz]) => Math.hypot(sx - x, sz - z) < 6) || Math.hypot(x, z) < 8;
+  const rockG = new THREE.DodecahedronGeometry(1, 0);
+  for (let i = 0; i < lv.rocks; i++) { let x, z, k = 0; do { x = (r() - .5) * 26; z = 14 + r() * (len - 30); } while ((nearStation(x, z) || inRiver(x, z)) && k++ < 20); const s = .9 + r() * .9; const m = new THREE.Mesh(rockG, mat('#8a7a68', { flatShading: true })); m.position.set(x, H(x, z) + s * .5, z); m.scale.set(s, s * .8, s); m.rotation.set(r() * 3, r() * 3, 0); m.castShadow = true; W.add(m); W.obs.push({ x, z, r: s * .95 }); }
+  const colG = new THREE.CylinderGeometry(.42, .5, 4, 12), capG = new THREE.BoxGeometry(1.2, .35, 1.2);
+  for (let i = 0; i < lv.cols; i++) { let x, z, k = 0; do { x = (r() - .5) * 24; z = 14 + r() * (len - 30); } while ((nearStation(x, z) || inRiver(x, z)) && k++ < 20); const y = H(x, z); const c = new THREE.Mesh(colG, mat('#d9c49a')); c.position.set(x, y + 2, z); c.castShadow = true; W.add(c); const cap = new THREE.Mesh(capG, mat('#cdb48a')); cap.position.set(x, y + 4.15, z); cap.castShadow = true; W.add(cap); W.obs.push({ x, z, r: .75 }); }
+  // stations: platform + small Idlib houses + glowing ring
+  W.st = lv.stations.map(([x, z], i) => {
+    const grp = new THREE.Group(); grp.position.set(x, H(x, z), z); W.add(grp);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, .14, 8, 48), new THREE.MeshBasicMaterial({ color: '#ffd24a' })); ring.rotation.x = Math.PI / 2; ring.position.y = .15; grp.add(ring);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(.6, 1.6, 14, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#ffd24a', transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false })); beam.position.y = 7; grp.add(beam);
+    for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + .4, d = 4.6 + (k % 2); const h = 1.2 + (k % 3) * .4; const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, h, 1.4), mat('#e3d2ae')); b.position.set(Math.cos(a) * d, h / 2, Math.sin(a) * d); b.rotation.y = -a; b.castShadow = b.receiveShadow = true; grp.add(b); const roof = new THREE.Mesh(new THREE.BoxGeometry(1.7, .12, 1.5), mat('#b8a07a')); roof.position.set(b.position.x, h + .06, b.position.z); roof.rotation.y = -a; grp.add(roof); }
+    const barrels = new THREE.Group(); for (let k = 0; k < 3; k++) { const br = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .7, 12), mat('#7a8a2a')); br.position.set(-1 + k * .7, .35, 3.3); br.castShadow = true; barrels.add(br); } grp.add(barrels);
+    return { x, z, grp, ring, beam, done: false };
+  });
+  // rail crates (refill stock)
+  W.crates = [];
+  for (let i = 0; i < Math.round(len / 28); i++) { let x, z, k = 0; do { x = (r() - .5) * 20; z = 20 + r() * (len - 34); } while ((nearStation(x, z) || inRiver(x, z) || W.obs.some(o => Math.hypot(o.x - x, o.z - z) < 3)) && k++ < 20); const c = new THREE.Mesh(new THREE.BoxGeometry(1, .8, 1), mat('#a8743a', { emissive: '#ffb347', emissiveIntensity: .35 })); c.position.set(x, H(x, z) + .4, z); c.castShadow = true; W.add(c); W.crates.push({ x, z, m: c, got: false }); }
+  // start platform
+  // track instancing
+  const MAXS = 1400;
+  W.ballast = new THREE.InstancedMesh(new THREE.BoxGeometry(2.1, .1, STEP * 1.05), mat('#a39c90'), MAXS); W.ballast.count = 0; W.ballast.receiveShadow = true; W.add(W.ballast);
+  W.sleepers = new THREE.InstancedMesh(new THREE.BoxGeometry(1.6, .14, .3), new THREE.MeshStandardMaterial({ roughness: .9 }), MAXS); W.sleepers.count = 0; W.sleepers.receiveShadow = true; W.add(W.sleepers);
+  W.rails = new THREE.InstancedMesh(new THREE.BoxGeometry(.12, .16, STEP * 1.02), mat('#eef2f6', { metalness: .6, roughness: .3, emissive: '#556070', emissiveIntensity: .4 }), MAXS * 2); W.rails.count = 0; W.rails.castShadow = true; W.add(W.rails);
+  W.ballast.frustumCulled = W.sleepers.frustumCulled = W.rails.frustumCulled = false;
+  W.len = len;
+}
+
+/* =================== train =================== */
+function makeTrain() {
+  const T = new THREE.Group(); scene.add(T);
+  const green = mat('#1f5d3a', { metalness: .3, roughness: .5 }), brass = mat('#d9a441', { metalness: .8, roughness: .3 }), black = mat('#1a1a1a'), red = mat('#b3261e');
+  const loco = new THREE.Group();
+  const boiler = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 2.4, 20), green); boiler.rotation.x = Math.PI / 2; boiler.position.set(0, 1.05, .35); loco.add(boiler);
+  for (const zz of [-.3, .5, 1.2]) { const band = new THREE.Mesh(new THREE.TorusGeometry(.56, .04, 6, 20), brass); band.position.set(0, 1.05, zz); loco.add(band); }
+  const front = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .1, 20), black); front.rotation.x = Math.PI / 2; front.position.set(0, 1.05, 1.58); loco.add(front);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.15, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff2b0' })); lamp.position.set(0, 1.35, 1.62); loco.add(lamp);
+  const chim = new THREE.Mesh(new THREE.CylinderGeometry(.18, .13, .7, 12), black); chim.position.set(0, 1.85, 1.05); loco.add(chim);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(.22, 12, 8), brass); dome.position.set(0, 1.62, .35); loco.add(dome);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.2, 1), green); cab.position.set(0, 1.25, -1.1); loco.add(cab);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.4, .12, 1.2), red); roof.position.set(0, 1.92, -1.1); loco.add(roof);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.15, .25, 3.4), black); base.position.set(0, .48, 0); loco.add(base);
+  const cow = new THREE.Mesh(new THREE.ConeGeometry(.6, .6, 4), red); cow.rotation.set(Math.PI / 2, Math.PI / 4, 0); cow.position.set(0, .45, 1.85); cow.scale.set(1, .5, 1); loco.add(cow);
+  const wheels = []; for (const zz of [-1.1, -.1, .9]) for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .14, 16), red); w.rotation.z = Math.PI / 2; w.position.set(s * .62, .36, zz); loco.add(w); wheels.push(w); }
+  loco.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  T.add(loco);
+  const cars = [];
+  for (let k = 0; k < 2; k++) { const c = new THREE.Group(); const bed = new THREE.Mesh(new THREE.BoxGeometry(1.15, .3, 2.4), mat('#6b4a2a')); bed.position.y = .55; c.add(bed); for (let b = 0; b < 3; b++) { const br = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .8, 12), mat(k ? '#8a9a2a' : '#c9a23a', { metalness: .2 })); br.position.set(0, 1.05, -.75 + b * .75); c.add(br); } for (const zz of [-.8, .8]) for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.28, .28, .12, 12), black); w.rotation.z = Math.PI / 2; w.position.set(s * .6, .3, zz); c.add(w); wheels.push(w); } c.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(c); cars.push(c); }
+  return { loco: T, cars, wheels };
+}
+const TR = makeTrain();
+const smoke = []; { const g = new THREE.SphereGeometry(.3, 8, 6); for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#f3ede4', transparent: true, opacity: 0, depthWrite: false })); scene.add(m); smoke.push({ m, l: 0, v: new THREE.Vector3() }); } }
+const debris = []; { const g = new THREE.BoxGeometry(.25, .25, .25); for (let i = 0; i < 50; i++) { const m = new THREE.Mesh(g, mat(['#c9a23a', '#7a8a2a', '#6b4a2a', '#ffd24a'][i % 4])); m.visible = false; scene.add(m); debris.push({ m, l: 0, v: new THREE.Vector3(), w: new THREE.Vector3() }); } }
+
+/* =================== track =================== */
+let track = [], stock, state, s, v, braking = false, tipT = 0, tipDir = 1, delivered, crashCar = null, lastPuff = 0;
+const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(), tmpV = new THREE.Vector3(), tmpS = new THREE.Vector3(1, 1, 1), tmpC = new THREE.Color();
+function radiusAt(i) { // circumradius over a 2 m chord
+  const k = 2; if (i - k < 0 || i + k >= track.length) return 1e9;
+  const a = track[i - k], b = track[i], c = track[i + k];
+  const ab = Math.hypot(b.x - a.x, b.z - a.z), bc = Math.hypot(c.x - b.x, c.z - b.z), ca = Math.hypot(a.x - c.x, a.z - c.z);
+  const cross = Math.abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x));
+  return cross < 1e-6 ? 1e9 : ab * bc * ca / (2 * cross);
+}
+function addPoint(x, z) {
+  const y = H(x, z), lastP = track[track.length - 1];
+  const water = inRiver(x, z) && !onBridge(x, z), bridge = inRiver(x, z) && onBridge(x, z);
+  const hit = W.obs.some(o => Math.hypot(o.x - x, o.z - z) < o.r + .55);
+  const pt = { x, z, y: bridge ? .25 : water ? -.5 : y, ang: lastP ? Math.atan2(x - lastP.x, z - lastP.z) : 0, water, hit };
+  track.push(pt);
+  const i = track.length - 1;
+  if (i >= 4) colorize(i - 2);
+  drawSegment(i);
+  // crates picked when the track passes through them
+  for (const c of W.crates) if (!c.got && Math.hypot(c.x - x, c.z - z) < 1.1) { c.got = true; c.m.visible = false; stock = Math.min(lv.stock, stock + 30); popAt(c.x, c.z, '+🛤️'); tone(880, .12, 'square', .05); tone(1175, .12, 'square', .04); }
+}
+function safety(i) { // ratio of the lateral acceleration at current speed to the limit
+  const r = radiusAt(i), vv = Math.max(v, lv.v * .8); return vv * vv / r / ALAT;
+}
+function colorize(i) {
+  const p = track[i]; if (!p) return; p.r = radiusAt(i);
+  const k = safety(i); p.risk = k;
+  const c = p.hit || p.water ? '#ff2a2a' : k > 1 ? '#ff4d3d' : k > .7 ? '#ffb000' : '#7a5232';
+  tmpC.set(c); W.sleepers.setColorAt(i, tmpC); if (W.sleepers.instanceColor) W.sleepers.instanceColor.needsUpdate = true;
+}
+function drawSegment(i) {
+  const p = track[i], q = track[i - 1] || p; const ang = i ? Math.atan2(p.x - q.x, p.z - q.z) : 0;
+  tmpE.set(0, ang, 0); tmpQ.setFromEuler(tmpE);
+  tmpM.compose(tmpV.set(p.x, p.y + .02, p.z), tmpQ, tmpS); W.ballast.setMatrixAt(i, tmpM); W.ballast.count = i + 1; W.ballast.instanceMatrix.needsUpdate = true;
+  tmpM.compose(tmpV.set(p.x, p.y + .1, p.z), tmpQ, tmpS); W.sleepers.setMatrixAt(i, tmpM); W.sleepers.count = i + 1; W.sleepers.instanceMatrix.needsUpdate = true;
+  tmpC.set(p.hit || p.water ? '#ff2a2a' : '#7a5232'); W.sleepers.setColorAt(i, tmpC); W.sleepers.instanceColor.needsUpdate = true;
+  if (i) { const mx = (p.x + q.x) / 2, mz = (p.z + q.z) / 2, my = (p.y + q.y) / 2 + .24, pitch = Math.atan2(p.y - q.y, STEP); tmpE.set(-pitch, ang, 0, 'YXZ'); tmpQ.setFromEuler(tmpE);
+    for (const sd of [-1, 1]) { tmpM.compose(tmpV.set(mx + Math.cos(ang) * .5 * sd, my, mz - Math.sin(ang) * .5 * sd), tmpQ, tmpS); W.rails.setMatrixAt((i - 1) * 2 + (sd > 0 ? 1 : 0), tmpM); }
+    W.rails.count = i * 2; W.rails.instanceMatrix.needsUpdate = true; }
+}
+function posAt(dist) { const f = Math.max(0, dist / STEP), i = Math.min(track.length - 2, Math.floor(f)), t = Math.min(1, f - i), a = track[i], b = track[i + 1] || a; return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, y: a.y + (b.y - a.y) * t, ang: Math.atan2(b.x - a.x, b.z - a.z), i: Math.round(f) }; }
+function trackLen() { return (track.length - 1) * STEP; }
+
+/* =================== level flow =================== */
+let best = store.get('stars', {});
+function setLevel(i) {
+  Lidx = i; lv = LV[i]; amp = lv.hills; buildWorld();
+  track = []; stock = lv.stock; s = 0; v = 0; state = 'ready'; tipT = 0; delivered = 0; braking = false; crashCar = null;
+  for (let k = 0; k <= 12; k++) addPoint(0, k * STEP);   // starting rail stub
+  $('#lvBtn').textContent = AR(i + 1); upd();
+  debris.forEach(d => { d.l = 0; d.m.visible = false; });
+  TR.loco.visible = true; TR.loco.rotation.set(0, 0, 0); TR.cars.forEach(c => { c.visible = true; c.rotation.set(0, 0, 0); });
+  placeTrain(); camSnap = true; showHand(true); $('#end').classList.remove('on');
+}
+function upd() { $('#stn').textContent = '🏁 ' + AR(delivered) + '/' + AR(lv.stations.length); $('#stock').style.width = Math.max(0, stock / lv.stock * 100) + '%'; $('#stockBox').classList.toggle('low', stock < lv.stock * .2); }
+function go() { if (state !== 'ready') return; state = 'run'; whistle(); showHand(false); }
+function crash(kind) {
+  if (state !== 'run') return; state = 'crash';
+  const J = kind === 'tip' ? JOKES_TIP : kind === 'end' ? JOKES_END : kind === 'water' ? JOKES_WATER : JOKES_HIT;
+  toast(J[Math.random() * J.length | 0]); noise(.6, .2, 600); tone(120, .5, 'sawtooth', .06, .4); buzz([40, 60, 80]);
+  const p = posAt(s);
+  debris.forEach((d, k) => { d.l = 1.6 + Math.random(); d.m.visible = true; d.m.position.set(p.x, p.y + 1, p.z); d.v.set((Math.random() - .5) * 8, 4 + Math.random() * 6, (Math.random() - .5) * 8); d.w.set(Math.random() * 8, Math.random() * 8, 0); });
+  tipDir = kind === 'tip' ? (track[p.i] && track[p.i + 2] && ((track[p.i + 2].ang - track[p.i].ang) > 0 ? -1 : 1)) || 1 : 1; tipT = 0.001; crashKind = kind;
+  setTimeout(() => endSheet(false, kind), 1700);
+}
+let crashKind = '';
+function win() {
+  state = 'win'; whistle(); setTimeout(whistle, 400);
+  const left = stock / lv.stock, st = left > .35 ? 3 : left > .15 ? 2 : 1;
+  if (st > (best[Lidx] || 0)) { best[Lidx] = st; store.set('stars', best); }
+  const pr = store.get('prog', { s: {} }); if (st > (pr.s[Lidx] || 0)) { pr.s[Lidx] = st; store.set('prog', pr); }
+  [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => tone(f, .25, 'triangle', .08), k * 110)); buzz([20, 40, 20, 40, 60]);
+  setTimeout(() => endSheet(true, st), 900);
+}
+function endSheet(ok, x) {
+  $('#eEm').textContent = ok ? '🚂🎉' : x === 'water' ? '🌊' : x === 'tip' ? '🙃' : x === 'end' ? '🏜️' : '💥';
+  $('#eT').textContent = ok ? 'وصل الزيت لكل القرى!' : 'انقلب القطار!';
+  $('#eS').style.display = ok ? '' : 'none'; if (ok) [...$('#eS').children].forEach((c, i) => c.className = i < x ? 'on' : '');
+  $('#eM').textContent = ok ? '' : x === 'tip' ? 'المنعطف الحاد بالسرعة العالية بيقلب القطار. وسّع اللفة أو دوس فرامل.' : x === 'water' ? 'مرّق السكة من فوق الجسر.' : x === 'end' ? 'ضل ارسم قدّام القطار.' : 'لفّ حول الصخور والأعمدة.';
+  $('#eGo').style.display = ok && Lidx < LV.length - 1 ? '' : 'none';
+  $('#end').classList.add('on');
+}
+let toastT; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1800); }
+const pops = []; function popAt(x, z, t) { toast(t); }
+
+/* =================== input: draw with the finger =================== */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let drawing = false;
+function groundPoint(e) { const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); const hit = ray.intersectObject(W.ground, false)[0]; return hit ? hit.point : null; }
+function extendTo(P) {
+  if (!P || state === 'crash' || state === 'win') return;
+  const maxEnd = s + lv.lead;
+  let guard = 0;
+  while (guard++ < 60) {
+    const e = track[track.length - 1], dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz);
+    if (d < STEP || stock < STEP || trackLen() >= maxEnd) break;
+    // rails cannot bend more than ~35° per metre (real track can't kink): limit heading change per step
+    const prev = track[track.length - 2]; let ang = Math.atan2(dx, dz);
+    if (prev) { const a0 = Math.atan2(e.x - prev.x, e.z - prev.z); let da = ang - a0; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2; const lim = .3; if (Math.abs(da) > lim) ang = a0 + Math.sign(da) * lim; }
+    addPoint(e.x + Math.sin(ang) * STEP, e.z + Math.cos(ang) * STEP); stock -= STEP;
+    if (guard % 3 === 0) tone(1400 + Math.random() * 200, .025, 'square', .015);
+  }
+  upd();
+}
+cv.addEventListener('pointerdown', e => { ac(); drawing = true; cv.setPointerCapture(e.pointerId); go(); extendTo(groundPoint(e)); });
+cv.addEventListener('pointermove', e => { if (drawing) extendTo(groundPoint(e)); });
+cv.addEventListener('pointerup', () => drawing = false); cv.addEventListener('pointercancel', () => drawing = false);
+const bk = $('#brake'); bk.addEventListener('pointerdown', e => { e.preventDefault(); ac(); braking = true; bk.classList.add('down'); tone(300, .2, 'sawtooth', .03, .6); });
+addEventListener('pointerup', () => { braking = false; bk.classList.remove('down'); });
+$('#eGo').onclick = () => setLevel(Math.min(LV.length - 1, Lidx + 1));
+$('#eAgain').onclick = () => setLevel(Lidx);
+$('#lvBtn').onclick = () => { $('#lvls').innerHTML = LV.map((_, i) => `<button data-i="${i}">${AR(i + 1)}<small>${'★'.repeat(best[i] || 0) || '·'}</small></button>`).join(''); [...document.querySelectorAll('#lvls button')].forEach(b => b.onclick = () => { $('#lvS').classList.remove('on'); setLevel(+b.dataset.i); }); $('#lvS').classList.add('on'); };
+$('#lvClose').onclick = () => $('#lvS').classList.remove('on');
+$('#snd').onclick = () => { muted = !muted; store.set('mute', muted); $('#snd').textContent = muted ? '🔇' : '🔊'; };
+$('#snd').textContent = muted ? '🔇' : '🔊';
+function showHand(on) { $('#hand').classList.toggle('on', on); }
+
+/* =================== loop =================== */
+let camSnap = true; const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+function placeTrain() {
+  const p = posAt(s + 1.6); TR.loco.position.set(p.x, p.y, p.z); TR.loco.rotation.y = p.ang;
+  TR.cars.forEach((c, k) => { const q = posAt(Math.max(0, s - 1.6 - k * 2.7)); c.position.set(q.x, q.y, q.z); c.rotation.y = q.ang; });
+}
+let last = performance.now(), tAll = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt;
+  if (state === 'run') {
+    const p = posAt(s + 1.6), a = track[p.i], b = track[Math.min(track.length - 1, p.i + 2)] || a;
+    const grade = b && a ? (b.y - a.y) / (STEP * 2) : 0;
+    const target = braking ? lv.v * .35 : lv.v;
+    v += (target - v) * dt * (braking ? 2.2 : .8);
+    v -= 9.8 * grade * .45 * dt;                 // gravity along the slope
+    v = Math.max(.6, v);
+    s += v * dt;
+    // checks at the locomotive
+    const here = track[p.i];
+    if (here) {
+      if (here.water) return crash('water'), loopEnd(dt);
+      if (here.hit) return crash('hit'), loopEnd(dt);
+      const r = radiusAt(p.i); if (v * v / r > ALAT) return crash('tip'), loopEnd(dt);
+    }
+    if (s + 1.6 >= trackLen() - .05) return crash('end'), loopEnd(dt);
+    for (const st of W.st) if (!st.done && Math.hypot(st.x - p.x, st.z - p.z) < 2.8) { st.done = true; delivered++; upd(); st.ring.material.color.set('#9bdc4d'); st.beam.material.color.set('#9bdc4d'); toast('🫒 +١'); tone(784, .15); tone(1047, .2, 'triangle', .06); buzz(20); if (delivered >= W.st.length) win(); }
+    // recolor upcoming track with the current speed (shows danger live)
+    for (let k = p.i; k < Math.min(track.length - 2, p.i + 30); k++) colorize(k);
+    placeTrain();
+    TR.wheels.forEach(w => w.rotation.x += v * dt * 3);
+    if (tAll - lastPuff > Math.max(.08, .5 - v * .05)) { lastPuff = tAll; const sm = smoke.find(q => q.l <= 0); if (sm) { const c = TR.loco.localToWorld(new THREE.Vector3(0, 2.2, 1.05)); sm.l = 1.4; sm.m.position.copy(c); sm.m.scale.setScalar(.6); sm.v.set((Math.random() - .5) * .6, 1.4, (Math.random() - .5) * .6); } if (Math.random() < .5) tone(70 + v * 6, .06, 'triangle', .03); }
+    $('#spd').textContent = AR(Math.round(v * 10)) + ' كم';
+    const risk = here ? v * v / radiusAt(p.i) / ALAT : 0; $('#spd').style.color = risk > .75 ? '#ff7a6a' : risk > .5 ? '#ffd98a' : '';
+  }
+  loopEnd(dt);
+}
+function loopEnd(dt) {
+  if (state === 'crash' && tipT > 0) { tipT += dt; TR.loco.rotation.z = Math.min(Math.PI / 2, tipT * 3) * tipDir; TR.loco.position.y -= dt * .3; TR.cars.forEach((c, k) => c.rotation.z = Math.min(Math.PI / 2, Math.max(0, tipT - .15 * (k + 1)) * 3) * -tipDir); if (crashKind === 'water') { TR.loco.position.y -= dt * 1.2; } }
+  smoke.forEach(q => { if (q.l > 0) { q.l -= dt; q.m.position.addScaledVector(q.v, dt); q.m.scale.addScalar(dt * .9); q.m.material.opacity = Math.max(0, q.l / 1.4) * .7; } else q.m.material.opacity = 0; });
+  debris.forEach(d => { if (d.l > 0) { d.l -= dt; d.v.y -= 14 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.m.position.y < -2) d.l = 0; if (d.l <= 0) d.m.visible = false; } });
+  if (W.st) W.st.forEach(st => { st.ring.rotation.z += dt * .8; st.ring.position.y = .15 + Math.sin(tAll * 3) * .05; });
+  if (W.crates) W.crates.forEach(c => { if (!c.got) c.m.rotation.y += dt * 1.5; });
+  if (W.water) W.water.position.y = -.35 + Math.sin(tAll * 1.5) * .04;
+  // camera: behind & above, looking ahead along the track
+  const p = posAt(s + 1.6), portrait = cam.aspect < .8;
+  const ahead = posAt(Math.min(trackLen(), s + 14));
+  const back = portrait ? 15 : 13, up = portrait ? 22 : 15;
+  const tp = new THREE.Vector3(p.x - Math.sin(p.ang) * back * .55, p.y + up, p.z - Math.cos(p.ang) * back);
+  const tl = new THREE.Vector3((p.x + ahead.x) / 2, p.y, (p.z + ahead.z) / 2 + (portrait ? 6 : 4));
+  if (camSnap) { camPos.copy(tp); camLook.copy(tl); camSnap = false; }
+  camPos.lerp(tp, Math.min(1, dt * 2)); camLook.lerp(tl, Math.min(1, dt * 3));
+  cam.position.copy(camPos); cam.lookAt(camLook);
+  sun.position.set(camLook.x - 20, 30, camLook.z - 10); sun.target.position.copy(camLook);
+  // hand hint at the end of the track (before start)
+  if (state === 'ready') { const e = track[track.length - 1]; const v3 = new THREE.Vector3(e.x, e.y, e.z + 3 + Math.sin(tAll * 3) * 1.5).project(cam); const h = $('#hand'); h.style.left = ((v3.x + 1) / 2 * innerWidth - 20) + 'px'; h.style.top = ((1 - v3.y) / 2 * innerHeight - 14) + 'px'; }
+  R.render(scene, cam); requestAnimationFrame(frame);
+}
+setLevel(Math.min(LV.length - 1, Object.keys(best).length));
+requestAnimationFrame(frame);
+window.__dbg = { setLevel, extendTo: (x, z) => extendTo({ x, z }), go, get st() { return { state, kind: crashKind, s: +s.toFixed(1), v: +v.toFixed(2), len: trackLen(), stock, delivered, n: track.length }; }, get lv() { return lv; }, W: () => W, set brake(b) { braking = b; } };
+</script>
+<script src="../radaa.js" data-mission="2" data-key="idlib.rail.prog" data-field="s" data-n="5"></script>
+</body>
+</html>

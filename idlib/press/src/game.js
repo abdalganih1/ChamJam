@@ -520,9 +520,20 @@ var BG = {
   var Drag = { on: false, src: null, it: null, k: null, sx: 0, sy: 0, justDropped: false, lift: 0 };
   window.Drag = Drag;
   function dragShow(it, x, y) { var g = $('#dragG'); Game.trayIcon($('canvas', g), it); g.classList.add('on'); dragMove(x, y); }
-  function dragMove(x, y) { var g = $('#dragG'); g.style.transform = 'translate(' + x + 'px,' + (y - Drag.lift) + 'px) scale(1.1)'; }
+  /* magnet: the nearest valid axle to the finger (or to the lifted ghost) within a generous radius */
+  function nearPeg(x, y) {
+    var r = cv.getBoundingClientRect(), L = Game.L, unit = Math.abs(Draw.X(1) - Draw.X(0)) || 20, lim = Math.max(56, unit * 2.8), best = null, bd = 1e9;
+    if (!L || !Game.valid) return null;
+    L.pegs.forEach(function (p) { if (!Game.valid[p.i]) return; var px = r.left + Draw.X(p.x), py = r.top + Draw.Y(p.y);
+      var d = Math.min(Math.hypot(px - x, py - y), Math.hypot(px - x, py - (y - Drag.lift))); if (d < lim && d < bd) { bd = d; best = { p: p, x: px, y: py }; } });
+    return best;
+  }
+  function dragMove(x, y) { var g = $('#dragG'), n = nearPeg(x, y); Drag.near = n;
+    if (n) { g.style.transform = 'translate(' + n.x + 'px,' + n.y + 'px) scale(1.18)'; g.classList.add('snap'); if (Drag.lastNear !== n.p.i) { Drag.lastNear = n.p.i; Sound.tap && Sound.tap(); try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} } }
+    else { g.style.transform = 'translate(' + x + 'px,' + (y - Drag.lift) + 'px) scale(1.1)'; g.classList.remove('snap'); Drag.lastNear = null; } }
   function dragEnd(x, y) {
-    y -= Drag.lift;
+    var n = nearPeg(x, y); if (n) { x = n.x; y = n.y; } else y -= Drag.lift;
+    $('#dragG').classList.remove('snap'); Drag.lastNear = null;
     var g = $('#dragG'); g.classList.remove('on'); var r = cv.getBoundingClientRect(), inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
     var S = Game.S, it = Drag.it, prevSel = Game.sel;
     if (Drag.src === 'board') {
@@ -536,11 +547,12 @@ var BG = {
     var b = e.target.closest('.tb[data-g]'); if (!b || Game.run) return; var it = { t: 'g', T: +b.dataset.g };
     if (GE.invLeft(Game.L, Game.S, it) <= 0) return;
     Drag.src = 'tray'; Drag.it = it; Drag.sx = e.clientX; Drag.sy = e.clientY; Drag.on = false;
+    e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (er) {}
   });
   addEventListener('pointermove', function (e) {
     if (!Drag.src) return;
-    if (!Drag.on && Math.hypot(e.clientX - Drag.sx, e.clientY - Drag.sy) > 10) {
-      Drag.on = true; Drag.lift = e.pointerType === 'touch' ? 36 : 0; Sound.init(); Sound.tap();
+    if (!Drag.on && Math.hypot(e.clientX - Drag.sx, e.clientY - Drag.sy) > 6) {
+      Drag.on = true; Drag.lift = e.pointerType === 'touch' ? 28 : 0; Sound.init(); Sound.tap();
       if (Drag.src === 'board') { Game.snap(); delete Game.S.items[Drag.k]; Game.pick = null; Game.updInfo(); }
       Game.sel = Drag.it; Game.updValid(); dragShow(Drag.it, e.clientX, e.clientY);
     }

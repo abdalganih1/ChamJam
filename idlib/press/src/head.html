@@ -159,12 +159,13 @@ canvas,svg{direction:ltr}
 .mot.stall b{color:#ff9d9d}
 @keyframes shake{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
 .trayw{grid-area:tray;min-width:0}
-.tray{display:flex;gap:8px;padding:8px 10px calc(10px + var(--safe-b));overflow-x:auto;overflow-y:hidden;scrollbar-width:none;position:relative;z-index:4}
+.tray{display:flex;gap:8px;padding:8px 10px calc(10px + var(--safe-b));overflow:hidden;touch-action:none;justify-content:center;scrollbar-width:none;position:relative;z-index:4}
 .tray::-webkit-scrollbar{display:none}
 .tb{flex:none;width:66px;height:74px;border-radius:16px;background:var(--glass);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;transition:transform .12s,border-color .2s,background .2s}
 .tb:active{transform:scale(.93)}
 .tb canvas{width:44px;height:44px}
 .tb[data-g]{touch-action:none}
+#dragG.snap{transition:transform .08s ease-out;filter:drop-shadow(0 0 14px rgba(242,181,68,.9))}
 #dragG{position:fixed;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;pointer-events:none;z-index:50;display:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(242,181,68,.45));transform:scale(1.1)}
 #dragG.on{display:block}
 #dragG canvas{width:96px;height:96px}
