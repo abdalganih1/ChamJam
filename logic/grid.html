@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>الشبكة الهشة</title>
+<link rel="stylesheet" href="common.css">
+<style>
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.foot{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;align-items:center;gap:10px;pointer-events:none}
+.foot>*{pointer-events:auto}
+.meter{display:flex;align-items:center;gap:6px}
+.meter .bar{width:90px;height:12px;border-radius:9px;background:#ffffff18;overflow:hidden;position:relative}
+.meter .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ff4d4d,#ffd77a,#5ef0a0);transition:width .3s}
+.nights{display:flex;gap:4px;direction:ltr}
+.nights b{width:14px;height:14px;border-radius:50%;background:#ffffff1a;border:1px solid #ffffff30;transition:background .2s}
+.nights b.ok{background:#5ef0a0;box-shadow:0 0 8px #5ef0a0}
+.nights b.no{background:#ff4d4d}
+.nights b.need{border-color:#ffd77a}
+.need-l{font-size:13px;opacity:.8}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="top">
+  <button class="btn ghost icon" id="back">↩</button>
+  <span class="pill" id="lvl">1</span>
+  <span class="pill" id="coins">🪙 0</span>
+  <span class="grow"></span>
+  <span class="pill meter">⚡<span class="bar"><i id="mbar"></i></span><span id="mtxt">0%</span></span>
+</div>
+<div class="stage" id="stage">
+  <canvas id="cv"></canvas>
+  <div class="foot">
+    <div class="pill" style="display:flex;gap:8px;align-items:center"><span class="need-l" id="needl"></span><div class="nights" id="nights"></div></div>
+    <button class="btn red" id="storm">⛈ العاصفة</button>
+    <button class="btn ghost icon" id="fast" style="display:none">⏩</button>
+  </div>
+</div>
+<script src="common.js"></script>
+<script>
+const KEY = 'logic.grid';
+const NIGHTS = 10;
+// nodes: [id, x, y, type]  type S=station H=house J=junction ; edges: [a,b,p,cost]
+const LEVELS = [
+  { budget: 3, need: 8, nodes: [['S', .12, .5, 'S'], ['H', .88, .5, 'H']],
+    edges: [['S', 'H', .6, 1], ['S', 'H', .6, 1], ['S', 'H', .6, 1]] },
+  { budget: 4, need: 9, nodes: [['S', .1, .5, 'S'], ['A', .5, .18, 'J'], ['B', .5, .82, 'J'], ['H', .9, .5, 'H']],
+    edges: [['S', 'A', .9, 1], ['A', 'H', .9, 1], ['S', 'B', .9, 1], ['B', 'H', .9, 1], ['S', 'H', .5, 1]] },
+  { budget: 4, need: 7, nodes: [['S', .1, .5, 'S'], ['A', .5, .5, 'J'], ['H', .9, .5, 'H']],
+    edges: [['S', 'A', .95, 3], ['S', 'A', .7, 1], ['S', 'A', .7, 1], ['A', 'H', .95, 3], ['A', 'H', .7, 1], ['A', 'H', .7, 1]] },
+  { budget: 5, need: 8, nodes: [['S', .1, .5, 'S'], ['A', .5, .15, 'J'], ['B', .5, .85, 'J'], ['H', .9, .5, 'H']],
+    edges: [['S', 'A', .8, 1], ['S', 'B', .8, 1], ['A', 'H', .8, 1], ['B', 'H', .8, 1], ['A', 'B', .8, 1], ['S', 'H', .6, 2]] },
+  { budget: 5, need: 8, nodes: [['S', .1, .5, 'S'], ['J', .45, .5, 'J'], ['H1', .88, .18, 'H'], ['H2', .88, .82, 'H']],
+    edges: [['S', 'J', .9, 2], ['S', 'J', .9, 2], ['J', 'H1', .9, 1], ['J', 'H2', .9, 1], ['S', 'H1', .7, 1], ['S', 'H2', .7, 1], ['H1', 'H2', .8, 1]] },
+  { budget: 7, need: 7, nodes: [['S', .08, .5, 'S'], ['A', .38, .2, 'J'], ['B', .38, .8, 'J'], ['H1', .9, .12, 'H'], ['H2', .7, .5, 'H'], ['H3', .9, .88, 'H']],
+    edges: [['S', 'A', .9, 1], ['S', 'B', .9, 1], ['A', 'B', .7, 1], ['A', 'H1', .85, 1], ['A', 'H2', .8, 1], ['B', 'H2', .8, 1], ['B', 'H3', .85, 1], ['H1', 'H2', .7, 1], ['H2', 'H3', .7, 1], ['H1', 'H3', .6, 2], ['S', 'H2', .6, 2]] },
+];
+let L, lv, bought, nodeMap, running = false, fast = false, results = [], nightState = null, t0 = performance.now();
+const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+let W, H, portrait;
+
+function resize() {
+  const r = document.getElementById('stage').getBoundingClientRect(), d = devicePixelRatio || 1;
+  W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+  portrait = H > W * 1.1;
+}
+function pos(n) {
+  const pad = 44, bottom = 70;
+  let x = n[1], y = n[2];
+  if (portrait) [x, y] = [1 - y, x];
+  return [pad + x * (W - 2 * pad), pad + y * (H - pad - bottom)];
+}
+function edgeGeom(i) {
+  const e = L.edges[i], a = pos(nodeMap[e[0]]), b = pos(nodeMap[e[1]]);
+  const twins = L.edges.map((f, k) => [f, k]).filter(([f]) => (f[0] === e[0] && f[1] === e[1]) || (f[0] === e[1] && f[1] === e[0]));
+  const idx = twins.findIndex(([, k]) => k === i), cnt = twins.length;
+  const off = (idx - (cnt - 1) / 2) * Math.min(70, Math.hypot(b[0] - a[0], b[1] - a[1]) * .3);
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len;
+  return { a, b, c: [mx + nx * off * 2, my + ny * off * 2], mid: [mx + nx * off, my + ny * off] };
+}
+function qpt(g, t) { const u = 1 - t; return [u * u * g.a[0] + 2 * u * t * g.c[0] + t * t * g.b[0], u * u * g.a[1] + 2 * u * t * g.c[1] + t * t * g.b[1]]; }
+
+// ---- reliability ----
+function connectedAll(alive) {
+  const adj = {}; L.nodes.forEach(n => adj[n[0]] = []);
+  alive.forEach(i => { const e = L.edges[i]; adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); });
+  const seen = new Set(['S']), st = ['S'];
+  while (st.length) { const v = st.pop(); for (const w of adj[v]) if (!seen.has(w)) { seen.add(w); st.push(w); } }
+  return { all: L.nodes.every(n => n[3] !== 'H' || seen.has(n[0])), seen };
+}
+function reliability(set) {
+  const ids = [...set]; let P = 0;
+  for (let mask = 0; mask < 1 << ids.length; mask++) {
+    let p = 1; const alive = [];
+    ids.forEach((id, k) => { const on = mask >> k & 1; p *= on ? L.edges[id][2] : 1 - L.edges[id][2]; if (on) alive.push(id); });
+    if (p && connectedAll(alive).all) P += p;
+  }
+  return P;
+}
+const spent = () => [...bought].reduce((s, i) => s + L.edges[i][3], 0);
+
+function hud() {
+  const r = reliability(bought);
+  document.getElementById('coins').textContent = '🪙 ' + (L.budget - spent());
+  document.getElementById('mbar').style.width = (r * 100) + '%';
+  document.getElementById('mtxt').textContent = Math.round(r * 100) + '%';
+  document.getElementById('needl').textContent = '🎯' + L.need;
+  const nd = document.getElementById('nights'); nd.innerHTML = '';
+  for (let i = 0; i < NIGHTS; i++) { const b = document.createElement('b'); if (results[i] === true) b.className = 'ok'; if (results[i] === false) b.className = 'no'; if (i === L.need - 1) b.classList.add('need'); nd.appendChild(b); }
+  document.getElementById('storm').disabled = running || bought.size === 0;
+}
+
+// ---- draw ----
+function draw(now) {
+  const t = (now - t0) / 1000;
+  cx.clearRect(0, 0, W, H);
+  const live = nightState ? connectedAll(nightState.alive) : connectedAll([...bought]);
+  // edges
+  L.edges.forEach((e, i) => {
+    const g = edgeGeom(i), own = bought.has(i);
+    const dead = nightState && own && !nightState.alive.includes(i);
+    cx.lineCap = 'round';
+    cx.beginPath(); cx.moveTo(...g.a); cx.quadraticCurveTo(...g.c, ...g.b);
+    if (!own) { cx.setLineDash([6, 8]); cx.strokeStyle = '#ffffff30'; cx.lineWidth = 3; cx.stroke(); cx.setLineDash([]); }
+    else if (dead) { cx.strokeStyle = '#ff4d4d'; cx.lineWidth = 4; cx.setLineDash([10, 10]); cx.stroke(); cx.setLineDash([]); }
+    else {
+      cx.strokeStyle = '#123a2a'; cx.lineWidth = 10; cx.stroke();
+      cx.strokeStyle = '#5ef0a0'; cx.lineWidth = 3 + e[2] * 4; cx.shadowColor = '#5ef0a0'; cx.shadowBlur = 12; cx.stroke(); cx.shadowBlur = 0;
+      if (live.seen.has(e[0]) || live.seen.has(e[1])) for (let k = 0; k < 3; k++) { const p = qpt(g, (t * .6 + k / 3) % 1); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p[0], p[1], 3, 0, 7); cx.fill(); }
+    }
+    if (dead && nightState.flash > 0) { // lightning
+      const m = g.mid; cx.strokeStyle = `rgba(255,240,150,${nightState.flash})`; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(m[0] + 10, 0);
+      let y = 0, x = m[0] + 10; while (y < m[1]) { y += 25; x += (Math.random() - .5) * 30; cx.lineTo(x, Math.min(y, m[1])); } cx.stroke();
+    }
+    // label
+    const m = g.mid, pct = Math.round(e[2] * 100);
+    cx.fillStyle = own ? (dead ? '#5a1a1a' : '#0e2a1e') : '#121a2c'; cx.strokeStyle = own ? (dead ? '#ff4d4d' : '#5ef0a0') : '#ffffff40'; cx.lineWidth = 2;
+    rr(m[0] - 26, m[1] - 15, 52, 30, 10); cx.fill(); cx.stroke();
+    cx.fillStyle = '#fff'; cx.font = 'bold 14px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText(pct + '%', m[0], m[1] - 1);
+    cx.fillStyle = '#ffd77a'; cx.font = 'bold 11px sans-serif'; cx.fillText('🪙'.repeat(e[3]), m[0], m[1] + 21);
+  });
+  // nodes
+  L.nodes.forEach(n => {
+    const [x, y] = pos(n), on = live.seen.has(n[0]);
+    if (n[3] === 'S') { glow(x, y, '#ffd77a', 34); cx.fillStyle = '#2b3a57'; rr(x - 24, y - 24, 48, 48, 10); cx.fill(); cx.font = '28px sans-serif'; cx.fillText('⚡', x, y + 2); }
+    else if (n[3] === 'J') { cx.fillStyle = on ? '#5ef0a0' : '#3a4660'; cx.beginPath(); cx.arc(x, y, 10, 0, 7); cx.fill(); cx.strokeStyle = '#0008'; cx.lineWidth = 3; cx.stroke(); }
+    else house(x, y, nightState ? live.all && on || on : on);
+  });
+  requestAnimationFrame(draw);
+  if (nightState && nightState.flash > 0) nightState.flash -= .04;
+}
+function glow(x, y, c, r) { const g = cx.createRadialGradient(x, y, 0, x, y, r * 1.6); g.addColorStop(0, c + '88'); g.addColorStop(1, c + '00'); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * 1.6, 0, 7); cx.fill(); }
+function house(x, y, on) {
+  if (on) glow(x, y, '#ffd77a', 30);
+  cx.fillStyle = on ? '#3b4f6e' : '#1a2132'; cx.beginPath(); cx.moveTo(x - 24, y - 4); cx.lineTo(x, y - 26); cx.lineTo(x + 24, y - 4); cx.closePath(); cx.fill();
+  cx.fillRect(x - 19, y - 5, 38, 28);
+  cx.fillStyle = on ? '#ffd77a' : '#0b0f18'; cx.fillRect(x - 13, y + 1, 10, 9); cx.fillRect(x + 3, y + 1, 10, 9); cx.fillRect(x - 4, y + 12, 8, 11);
+}
+function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); }
+
+// ---- input ----
+cv.addEventListener('pointerdown', ev => {
+  if (running) return;
+  const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  let best = -1, bd = 34;
+  L.edges.forEach((e, i) => {
+    const g = edgeGeom(i);
+    for (let k = 0; k <= 20; k++) { const p = qpt(g, k / 20), d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = i; } }
+  });
+  if (best < 0) return;
+  results = [];
+  if (bought.has(best)) { bought.delete(best); R.sfx.tap(); }
+  else if (spent() + L.edges[best][3] <= L.budget) { bought.add(best); R.sfx.good(); }
+  else { R.sfx.bad(); R.toast('ما في مصاري كفاية 🪙'); R.shake(document.getElementById('coins')); }
+  hud();
+});
+
+async function storm() {
+  running = true; results = []; hud();
+  document.getElementById('fast').style.display = '';
+  for (let n = 0; n < NIGHTS; n++) {
+    const alive = [...bought].filter(i => Math.random() < L.edges[i][2]);
+    nightState = { alive, flash: alive.length < bought.size ? 1 : 0 };
+    if (nightState.flash) R.sfx.zap();
+    const ok = connectedAll(alive).all;
+    await R.wait(fast ? 160 : 500);
+    results[n] = ok; ok ? R.sfx.good() : R.sfx.bad(); hud();
+    await R.wait(fast ? 160 : 700);
+  }
+  nightState = null; running = false; fast = false; document.getElementById('fast').style.display = 'none';
+  const lit = results.filter(Boolean).length, win = lit >= L.need;
+  hud();
+  if (win) {
+    const r = reliability(bought), left = L.budget - spent();
+    const stars = lit === NIGHTS ? 3 : lit >= L.need + 1 ? 2 : 1;
+    R.save(KEY, lv, stars); R.done('grid', stars); R.sfx.win();
+    const last = lv === LEVELS.length - 1;
+    R.overlay('ov', `<h2>الحي صمد ${lit} من ${NIGHTS} ليالي 💡</h2><div class="stars">${R.starsHTML(stars)}</div><p>قوة شبكتك ${Math.round(r * 100)}%</p>
+      <div class="row"><button class="btn ghost" onclick="start(${lv})">↻</button><button class="btn ghost" onclick="menu()">☰</button>
+      ${last ? `<button class="btn gold" onclick="R.back()">↩ الخريطة</button>` : `<button class="btn" onclick="start(${lv + 1})">التالي ←</button>`}</div>`);
+  } else {
+    R.overlay('ov', `<h2>انطفى الحي 😈</h2><p>صمد ${lit} ليالي بس، بدنا ${L.need}</p>
+      <div class="row"><button class="btn" onclick="R.close('ov');results=[];hud()">عدّل الشبكة</button><button class="btn ghost" onclick="menu()">☰</button></div>`);
+  }
+}
+
+function start(i) {
+  lv = i; L = LEVELS[i]; bought = new Set(); results = []; nightState = null; running = false;
+  nodeMap = Object.fromEntries(L.nodes.map(n => [n[0], n]));
+  document.getElementById('lvl').textContent = (i + 1) + ' / ' + LEVELS.length;
+  R.close('ov'); hud();
+  if (i === 0) R.overlay('ov', `<h2>وصّل الكهربا للبيت 🏠</h2><p>اكبس على الأسلاك لتشتريها.<br>كل سلك عليه نسبة صموده بالعاصفة.</p>
+    <p>لازم البيت يضل منوّر <b>${L.need}</b> من ${NIGHTS} ليالي ⛈</p><button class="btn" onclick="R.close('ov')">يلا!</button>`);
+}
+function menu() {
+  const d = R.load(KEY);
+  R.overlay('ov', `<h2>⚡ الشبكة الهشة</h2><div class="levels">${LEVELS.map((_, i) =>
+    `<button class="lv ${d[i] ? 'done' : ''}" onclick="start(${i})">${i + 1}<small>${'★'.repeat(d[i] || 0)}</small></button>`).join('')}</div>
+    <button class="btn ghost" onclick="R.back()">↩ رجوع</button>`);
+}
+document.getElementById('storm').onclick = storm;
+document.getElementById('fast').onclick = () => fast = true;
+document.getElementById('back').onclick = () => { if (!running) menu(); };
+addEventListener('resize', resize);
+resize();
+const mh = location.hash.match(/#m(\d+)/);
+start(mh ? Math.min(LEVELS.length, +mh[1]) - 1 : 0);
+if (!mh) menu();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
