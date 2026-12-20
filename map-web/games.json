@@ -199,6 +199,19 @@
    "reports": true
   },
   {
+   "gov": "SYR-HL",
+   "title": "سباق السوق",
+   "skill": "منطق",
+   "path": "aleppo/souk/index.html",
+   "at": [
+    37.3,
+    36.05
+   ],
+   "mission": 3,
+   "mid": 8,
+   "reports": true
+  },
+  {
    "gov": "SYR-ID",
    "title": "عقل إيبلا",
    "skill": "منطق",
