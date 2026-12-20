@@ -54,3 +54,8 @@ The code-drawn versions of these parts were removed from press/src/room3d.js, bi
 
 ## أول كيلومتر (cable/index.html)
 كل شيء في هذه اللعبة مبني بالكود داخل الملف (three.js): الجرّار، بكرة الكبل، الأوتوستراد، أشجار الزيتون، الجدران الحجرية، الدرونات، لافتة الطريق، السماء والقمر، والأصوات (WebAudio). لا صور ولا نماذج خارجية. الخطوط: Cairo وLalezar (OFL) من ../world/fonts.
+
+## أثبت إنك إنسان (human/index.html)
+- Every picture (Zero's eye, gears, gates, robots, olives, lever, wires, warped word) is inline SVG written in code. No images, no AI-generated assets.
+- Sounds are Web Audio oscillators generated in code.
+- Fonts: Cairo and Lalezar (SIL OFL), the same local copies used across idlib/.

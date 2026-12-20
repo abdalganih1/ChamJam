@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>أثبت إنك إنسان — ردع الظلام</title>
+<style>
+@font-face{font-family:CairoLocal;src:url('../world/fonts/Cairo-Variable.ttf');font-weight:200 1000;font-display:swap}
+@font-face{font-family:LalezarLocal;src:url('../world/fonts/Lalezar-Regular.ttf');font-display:swap}
+:root{--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--gold:#ffcf6a;--red:#ff3b30;--ink:#f4ead2;--ok:#3be27d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#04060b;color:var(--ink);font-family:CairoLocal,system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(ellipse at 50% 0%,#2a0608 0%,#0a0c14 45%,#04060b 100%)}
+#scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);z-index:1}
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(8px + var(--safe-t)) 12px 0;display:flex;align-items:center;gap:8px;z-index:6;pointer-events:none}
+html.rd-embed .hud{padding-left:62px}
+.ibtn{pointer-events:auto;width:40px;height:40px;border-radius:13px;border:1px solid rgba(255,207,106,.3);background:rgba(8,12,22,.75);color:var(--ink);font-size:18px;display:grid;place-items:center;text-decoration:none}
+.chip{background:rgba(8,12,22,.75);border:1px solid rgba(255,207,106,.25);border-radius:14px;padding:5px 12px;font-size:14px;white-space:nowrap}
+.chip b{color:var(--gold)}.sp{flex:1}
+#hearts{font-size:18px;letter-spacing:3px}#hearts .off{filter:grayscale(1) brightness(.4)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(54px + var(--safe-t)) 12px calc(10px + var(--safe-b));z-index:2}
+html.rd-embed #app{padding-left:62px}
+#eyeBox{flex:0 0 auto;height:min(19vh,120px);width:100%;display:flex;align-items:center;justify-content:center;gap:14px}
+#eye{height:100%;max-width:46vw;overflow:visible;transition:transform .15s}
+#say{font-family:LalezarLocal,serif;font-size:clamp(16px,3.2vh,24px);color:#ff9b8e;text-shadow:0 0 12px rgba(255,59,48,.6);min-width:7em;max-width:42vw;text-align:center;line-height:1.3}
+#q{flex:0 0 auto;font-family:LalezarLocal,serif;font-size:clamp(22px,5vh,38px);color:var(--gold);margin:2px 0 4px;text-shadow:0 0 16px rgba(255,207,106,.45);transition:transform .25s}
+#q.pop{transform:scale(1.25)}
+#tm{flex:0 0 auto;width:min(80vw,520px);height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:6px}#tm i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff3b30,#ffcf6a);transform-origin:right}
+#stage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+#stage svg.mg{width:100%;height:100%;max-width:820px;overflow:visible}
+.opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .25s}
+.flash.ok{background:radial-gradient(circle,rgba(59,226,125,.25),transparent 70%)}.flash.bad{background:radial-gradient(circle,rgba(255,59,48,.35),transparent 70%)}
+.flash.on{opacity:1}
+.tap{cursor:pointer}
+.card{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:calc(10px + var(--safe-t)) 14px calc(10px + var(--safe-b));background:radial-gradient(circle at 50% 40%,rgba(30,6,8,.6),rgba(3,4,8,.92))}
+.card.on{display:flex}
+.card .in{width:min(94vw,470px);border-radius:22px;background:linear-gradient(180deg,rgba(28,18,26,.97),rgba(12,12,20,.98));border:1px solid rgba(255,90,70,.35);padding:16px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+h1,h2{font-family:LalezarLocal,serif;font-weight:400;margin:0;color:var(--gold)}h1{font-size:34px}h2{font-size:28px}
+.card p{margin:7px 0;font-size:15px;line-height:1.6;color:#e5dbc4}
+.go{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:16px;background:linear-gradient(180deg,#5be37d,#22a447);color:#06200e;font:inherit;font-size:20px;font-weight:800}
+.go.sec{background:#1c2542;color:var(--ink);border:1px solid rgba(255,207,106,.25);font-size:15px;font-weight:600}
+.stars{font-size:34px;letter-spacing:6px;color:var(--gold);margin:2px 0}.stars .o{color:#334}
+</style>
+</head>
+<body>
+<div id="scan"></div>
+<div class="hud">
+  <a class="ibtn" id="back" href="../index.html" aria-label="رجوع">↩</a>
+  <div class="chip" id="rnd">الجولة <b>١</b> من ٣</div>
+  <div class="sp"></div>
+  <div class="chip" id="hearts">🧠🧠🧠</div>
+</div>
+<div id="app">
+  <div id="eyeBox"><svg id="eye" viewBox="-110 -60 220 120"></svg><div id="say">…</div></div>
+  <div id="q"></div>
+  <div id="tm"><i></i></div>
+  <div id="stage"></div>
+</div>
+<div class="flash" id="flash"></div>
+
+<div class="card on" id="start"><div class="in">
+  <h1>أثبت إنك إنسان</h1>
+  <p>سنة ٢٠٤٤. البشر نسيوا يفكّروا… بس <b style="color:#ff6b5e">زيرو</b> لقط إشارة عقل لسا شغّال. رح يفحصك بسرعة. كل تحدّي إلو ثواني.</p>
+  <p style="font-size:13px;color:#cfc4ab">كل غلطة بتخسّرك 🧠 وحدة.</p>
+  <button class="go" id="play">شغّل عقلك</button>
+</div></div>
+<div class="card" id="end"><div class="in">
+  <h2 id="eT"></h2>
+  <div class="stars" id="eS"></div>
+  <p id="eP"></p>
+  <button class="go" id="eNext">التالي ◀</button>
+  <button class="go sec" id="eAgain">العب من جديد</button>
+</div></div>
+
+<script>
+/* ================= «أثبت إنك إنسان» — Zero's reverse-CAPTCHA (Idlib, first game) =================
+   Zero has found one human mind still thinking and tests it with rapid micro-challenges that only a human
+   mind solves well. Each challenge is a tiny preview of a later game (gears of Hama, logic of Ebla, honest
+   paths of the souk, Morse light of Damascus…). 3 rounds × 5 challenges; time per challenge shrinks.
+   Everything is drawn in code (inline SVG). */
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const $ = id => document.getElementById(id);
+const R = n => Math.floor(Math.random() * n), pick = a => a[R(a.length)], shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = R(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const SAVE = 'idlib.human.stars';
+
+/* ---------- Zero's eye ---------- */
+const eye = $('eye');
+eye.innerHTML = `<defs><radialGradient id="iris"><stop offset="0" stop-color="#fff2c0"/><stop offset=".25" stop-color="#ff5a3c"/><stop offset=".7" stop-color="#a0100c"/><stop offset="1" stop-color="#3a0204"/></radialGradient>
+  <filter id="gl"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <ellipse rx="104" ry="54" fill="#ff2a1a" opacity=".35" filter="url(#gl)"/>
+  <path id="lid" d="M-100 0 Q0 -58 100 0 Q0 58 -100 0Z" fill="#14060a" stroke="#ff4a3a" stroke-width="3"/>
+  <g id="pup"><circle r="30" fill="url(#iris)"/><circle id="pupc" r="11" fill="#050102"/><circle cx="-8" cy="-9" r="4" fill="#fff" opacity=".8"/></g>
+  <g id="cracks" opacity="0" stroke="#ffe08a" stroke-width="2.5" fill="none"><path d="M0 -50 L-6 -20 L6 -6 L-4 12 L8 40"/><path d="M-6 -20 L-30 -34"/><path d="M6 -6 L34 -18"/><path d="M-4 12 L-36 22"/></g>`;
+let look = [0, 0];
+addEventListener('pointermove', e => { const r = eye.getBoundingClientRect(); look = [Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / innerWidth * 3)), Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / innerHeight * 3))]; });
+let eyeMood = 0, eyeT = 0; // 0 calm, 1 hit (squint), 2 gloat
+function eyeLoop(t) {
+  requestAnimationFrame(eyeLoop);
+  const p = $('pup'); const jit = eyeMood === 1 ? (Math.random() - .5) * 8 : 0;
+  p.setAttribute('transform', `translate(${look[0] * 50 + Math.sin(t / 900) * 6 + jit},${look[1] * 16})`);
+  const open = eyeMood === 1 ? .35 : eyeMood === 2 ? 1.15 : (Math.sin(t / 2600) > .985 ? .1 : 1);
+  $('lid').setAttribute('d', `M-100 0 Q0 ${-58 * open} 100 0 Q0 ${58 * open} -100 0Z`);
+  $('pupc').setAttribute('r', eyeMood === 2 ? 6 : 11 + Math.sin(t / 400) * 1.5);
+  if (eyeMood && performance.now() > eyeT) eyeMood = 0;
+}
+requestAnimationFrame(eyeLoop);
+function mood(m, ms) { eyeMood = m; eyeT = performance.now() + (ms || 700); }
+function say(t) { $('say').textContent = t; }
+
+/* ---------- audio ---------- */
+let AC = null; function initAudio() { if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+function tone(f, d, type = 'triangle', v = .12, at = 0) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + d + .02); }
+const sOk = () => { tone(660, .1); tone(990, .16, 'triangle', .12, .08); }, sBad = () => { tone(150, .35, 'sawtooth', .14); tone(110, .4, 'square', .06, .05); };
+
+/* ---------- SVG helpers ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function gearPath(n, r) { const ro = r * 1.12, ri = r * .86; let d = ''; for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = a0 + Math.PI / n * .45, a2 = a0 + Math.PI / n, a3 = a2 + Math.PI / n * .55; const P = (a, rr) => (rr * Math.cos(a)).toFixed(1) + ' ' + (rr * Math.sin(a)).toFixed(1); d += (i ? 'L' : 'M') + P(a0, ri) + 'L' + P(a0 + .04, ro) + 'L' + P(a1, ro) + 'L' + P(a1 + .04, ri) + 'L' + P(a3, ri); } return d + 'Z'; }
+function btn(x, y, w, h, label, val, fs) { return `<g class="tap opt" data-v="${val}"><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="16" fill="#1a2238" stroke="#ffcf6a" stroke-opacity=".5" stroke-width="2"/><text x="${x}" y="${y + (fs || 26) * .36}" text-anchor="middle" font-family="LalezarLocal,CairoLocal" font-size="${fs || 26}" fill="#f4ead2">${label}</text></g>`; }
+
+/* ---------- micro-challenges: each returns {q, svg, wire(el, done)} ---------- */
+const MG = {
+  gears() { // Hama: meshed gears alternate direction
+    const n = 3 + R(3), r = 34, gap = r * 2.02, x0 = 200 - (n - 1) * gap / 2; let s = '';
+    for (let i = 0; i < n; i++) s += `<g transform="translate(${x0 + i * gap},90)"><g ${i === 0 ? 'class="spin"' : ''}><path d="${gearPath(12, r)}" fill="${i === n - 1 ? '#ffcf6a' : '#b98a3c'}" stroke="#4a2c04" stroke-width="2"/><circle r="8" fill="#2a1a08"/></g></g>`;
+    s += `<path d="M${x0 - 20} 38 A 30 30 0 0 1 ${x0 + 20} 38" fill="none" stroke="#3be27d" stroke-width="4" marker-end="url(#ar)"/>`;
+    s += `<text x="${x0 + (n - 1) * gap}" y="152" text-anchor="middle" font-size="20" fill="#ffcf6a" font-family="LalezarLocal">؟</text>`;
+    const ans = n % 2 ? 'cw' : 'ccw';
+    s += btn(140, 200, 120, 54, '↻', 'cw', 34) + btn(260, 200, 120, 54, '↺', 'ccw', 34);
+    return { q: 'المسنن الذهبي لوين بيدور؟', svg: s, ans };
+  },
+  logic() { // Ebla: light the lamp through a gate
+    const g = pick(['AND', 'OR']), init = g === 'AND' ? [R(2), 0] : [0, 0];
+    const s = `<g id="sw0" class="tap"><rect x="40" y="50" width="70" height="50" rx="12" fill="#1a2238" stroke="#7fd3ff" stroke-width="2"/><text id="t0" x="75" y="85" text-anchor="middle" font-size="30" font-family="LalezarLocal" fill="#7fd3ff">${init[0]}</text></g>
+      <g id="sw1" class="tap"><rect x="40" y="140" width="70" height="50" rx="12" fill="#1a2238" stroke="#7fd3ff" stroke-width="2"/><text id="t1" x="75" y="175" text-anchor="middle" font-size="30" font-family="LalezarLocal" fill="#7fd3ff">${init[1]}</text></g>
+      <path d="M110 75 H170 V100 H190 M110 165 H170 V140 H190" stroke="#556" stroke-width="5" fill="none"/>
+      <path d="${g === 'AND' ? 'M190 85 H225 A35 35 0 0 1 225 155 H190Z' : 'M185 85 Q230 85 255 120 Q230 155 185 155 Q205 120 185 85Z'}" fill="#24304d" stroke="#ffcf6a" stroke-width="3"/>
+      <text x="${g === 'AND' ? 220 : 218}" y="130" text-anchor="middle" font-size="26" font-family="LalezarLocal" fill="#ffcf6a">${g === 'AND' ? 'و' : 'أو'}</text>
+      <path d="M260 120 H310" stroke="#556" stroke-width="5"/><circle id="lamp" cx="335" cy="120" r="26" fill="#2a2a30" stroke="#ffcf6a" stroke-width="3"/>`;
+    return { q: 'ضوّي المصباح', svg: s, wire(el, done) { const v = init.slice(); const upd = () => { el.querySelector('#t0').textContent = v[0]; el.querySelector('#t1').textContent = v[1]; const on = g === 'AND' ? v[0] && v[1] : v[0] || v[1]; el.querySelector('#lamp').setAttribute('fill', on ? '#ffe08a' : '#2a2a30'); if (on) done(true); };
+      [0, 1].forEach(i => el.querySelector('#sw' + i).addEventListener('pointerdown', () => { v[i] ^= 1; tone(500, .05); upd(); })); } };
+  },
+  path() { // Aleppo souk: tap the shorter route
+    const ys = shuffle([40, 200]), A = [40, 120], B = [360, 120];
+    const mk = (y, wig) => { let d = `M${A[0]} ${A[1]}`, l = 0, px = A[0], py = A[1]; const pts = [[100, y], ...Array.from({ length: wig }, (_, k) => [130 + k * (200 / wig), y + (k % 2 ? -1 : 1) * 30]), [300, y], B]; pts.forEach(p => { d += ` L${p[0]} ${p[1]}`; l += Math.hypot(p[0] - px, p[1] - py); px = p[0]; py = p[1]; }); return { d, l }; };
+    const w = shuffle([0, 2 + R(2)]), r0 = mk(ys[0], w[0] ? w[0] + 1 : 0), r1 = mk(ys[1], w[1] ? w[1] + 1 : 0);
+    const ans = r0.l < r1.l ? 'a' : 'b';
+    const s = `<path class="tap opt" data-v="a" d="${r0.d}" stroke="#7fd3ff" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>
+      <path class="tap opt" data-v="b" d="${r1.d}" stroke="#ff9a2e" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>
+      <circle cx="${A[0]}" cy="${A[1]}" r="14" fill="#3be27d"/><text x="${A[0]}" y="${A[1] + 40}" text-anchor="middle" font-size="16" fill="#e5dbc4" font-family="CairoLocal">أنت</text>
+      <circle cx="${B[0]}" cy="${B[1]}" r="14" fill="#ffcf6a"/><text x="${B[0]}" y="${B[1] + 40}" text-anchor="middle" font-size="16" fill="#e5dbc4" font-family="CairoLocal">السوق</text>`;
+    return { q: 'اختار الطريق الأقصر', svg: s, ans };
+  },
+  simon() { // Damascus Morse light: repeat the flashes
+    const cols = ['#ff5a4a', '#3be27d', '#7fd3ff'], seq = Array.from({ length: 3 }, () => R(3));
+    const s = cols.map((c, i) => `<circle id="pd${i}" class="tap" data-i="${i}" cx="${110 + i * 90}" cy="120" r="36" fill="${c}" opacity=".3" stroke="${c}" stroke-width="3"/>`).join('');
+    return { q: 'عيد الضو متل ما شفته', svg: s, extra: 1.6, wire(el, done, hold) { hold(true); let k = 0; const pads = [0, 1, 2].map(i => el.querySelector('#pd' + i));
+      const flash = (i, on) => pads[i].setAttribute('opacity', on ? 1 : .3);
+      seq.forEach((i, j) => { setTimeout(() => { flash(i, 1); tone(400 + i * 200, .2); }, 300 + j * 520); setTimeout(() => flash(i, 0), 300 + j * 520 + 330); });
+      setTimeout(() => hold(false), 300 + seq.length * 520);
+      pads.forEach((p, i) => p.addEventListener('pointerdown', () => { flash(i, 1); setTimeout(() => flash(i, 0), 150); tone(400 + i * 200, .12); if (i !== seq[k]) return done(false); if (++k === seq.length) done(true); })); } };
+  },
+  seq() { // patterns
+    const P = pick([[2, 4, 8, 16], [1, 4, 9, 16], [3, 6, 9, 12], [1, 2, 4, 8], [5, 10, 20, 40], [1, 3, 6, 10]]);
+    const ans = P[3], opts = shuffle([ans, ans + 2 + R(3), Math.max(1, ans - 1 - R(3))]);
+    const s = `<text x="200" y="100" text-anchor="middle" font-size="52" font-family="LalezarLocal" fill="#f4ead2">${AR(P[0])} ، ${AR(P[1])} ، ${AR(P[2])} ، <tspan fill="#ffcf6a">؟</tspan></text>` + opts.map((o, i) => btn(100 + i * 100, 195, 84, 58, AR(o), o, 32)).join('');
+    return { q: 'كمّل', svg: s, ans: String(ans) };
+  },
+  human() { // find the human among robots
+    const n = 8, h = R(n); let s = '';
+    for (let i = 0; i < n; i++) { const x = 60 + (i % 4) * 93, y = 70 + Math.floor(i / 4) * 105;
+      s += i === h ? `<g class="tap opt" data-v="h" transform="translate(${x},${y})"><circle r="34" fill="#e8b98a"/><path d="M-34 -6 Q-30 -40 0 -40 Q30 -40 34 -6 Q20 -26 0 -24 Q-20 -26 -34 -6Z" fill="#3a2414"/><circle cx="-12" cy="-4" r="4" fill="#222"/><circle cx="12" cy="-4" r="4" fill="#222"/><path d="M-14 12 Q0 24 14 12" stroke="#7a3a2a" stroke-width="3" fill="none"/></g>`
+        : `<g class="tap opt" data-v="r" transform="translate(${x},${y})"><rect x="-32" y="-32" width="64" height="64" rx="10" fill="#5a6378"/><line x1="0" y1="-32" x2="0" y2="-46" stroke="#5a6378" stroke-width="4"/><circle cy="-48" r="5" fill="#ff3b30"/><rect x="-20" y="-12" width="14" height="10" fill="#ff5a4a"/><rect x="6" y="-12" width="14" height="10" fill="#ff5a4a"/><rect x="-16" y="12" width="32" height="6" fill="#2a3040"/></g>`; }
+    return { q: 'وين الإنسان؟', svg: s, ans: 'h' };
+  },
+  count() { // olives
+    const n = 3 + R(5); let s = ''; const used = [];
+    for (let i = 0; i < n; i++) { let x, y, t = 0; do { x = 60 + R(280); y = 40 + R(110); t++; } while (used.some(u => Math.hypot(u[0] - x, u[1] - y) < 46) && t < 50); used.push([x, y]); s += `<ellipse cx="${x}" cy="${y}" rx="17" ry="12" transform="rotate(${R(60) - 30} ${x} ${y})" fill="#556b2f" stroke="#2c3a12" stroke-width="2"/><ellipse cx="${x - 5}" cy="${y - 4}" rx="5" ry="3" fill="#8ca35a"/>`; }
+    const opts = shuffle([n, n + 1, n - 1]);
+    s += opts.map((o, i) => btn(100 + i * 100, 205, 84, 54, AR(o), o, 30)).join('');
+    return { q: 'كم زيتونة؟', svg: s, ans: String(n), cover: 1.4 };
+  },
+  balance() { // lever: weight × distance
+    let m1, d1, m2, d2; do { m1 = 1 + R(3); d1 = 1 + R(3); m2 = 1 + R(3); d2 = 1 + R(3); } while (m1 === m2 && d1 === d2);
+    const L = m1 * d1, Rt = m2 * d2, ans = L > Rt ? 'r' : L < Rt ? 'l' : 'e'; // world left = screen left (svg is not mirrored)
+    const blk = (x, m) => Array.from({ length: m }, (_, k) => `<rect x="${x - 14}" y="${86 - (k + 1) * 22}" width="28" height="20" rx="3" fill="#c98a4a" stroke="#3a2008"/>`).join('');
+    let s = `<line x1="40" y1="90" x2="360" y2="90" stroke="#ddd" stroke-width="6"/><path d="M200 90 L180 130 H220Z" fill="#8f806a"/>`;
+    for (let k = 1; k <= 3; k++) s += `<line x1="${200 - k * 50}" y1="84" x2="${200 - k * 50}" y2="96" stroke="#ffcf6a" stroke-width="3"/><line x1="${200 + k * 50}" y1="84" x2="${200 + k * 50}" y2="96" stroke="#ffcf6a" stroke-width="3"/>`;
+    s += blk(200 - d1 * 50, m1) + blk(200 + d2 * 50, m2);
+    s += btn(95, 200, 110, 54, 'يسار', 'r', 24) + btn(200, 200, 90, 54, 'متوازن', 'e', 22) + btn(305, 200, 110, 54, 'يمين', 'l', 24);
+    return { q: 'لوين بتميل؟', svg: s, ans };
+  },
+  illusion() { // Müller-Lyer: humans know their eyes can be fooled
+    const eq = Math.random() < .7, la = 150, lb = eq ? 150 : pick([115, 185]);
+    const line = (y, l, inw) => { const x0 = 200 - l / 2, x1 = 200 + l / 2, f = inw ? 1 : -1; return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#f4ead2" stroke-width="5"/><path d="M${x0 + 18 * f} ${y - 16} L${x0} ${y} L${x0 + 18 * f} ${y + 16} M${x1 - 18 * f} ${y - 16} L${x1} ${y} L${x1 - 18 * f} ${y + 16}" stroke="#f4ead2" stroke-width="5" fill="none"/>`; };
+    const s = line(50, la, true) + line(125, lb, false) + btn(85, 205, 130, 52, 'الفوق أطول', 'a', 20) + btn(200, 205, 100, 52, 'متساويين', 'e', 20) + btn(315, 205, 130, 52, 'التحت أطول', 'b', 20);
+    return { q: 'أي خط أطول؟', svg: s, ans: eq ? 'e' : lb > la ? 'b' : 'a' };
+  },
+  wire() { // trace the tangled wire that feeds Zero
+    const ends = shuffle([0, 1, 2]), xs = [90, 200, 310]; let s = '';
+    xs.forEach((x, i) => { const tx = xs[ends[i]], c1 = 60 + R(280), c2 = 60 + R(280); s += `<path d="M${x} 200 C${c1} 140 ${c2} 90 ${tx} 40" stroke="#8a93a8" stroke-width="6" fill="none"/>`; });
+    xs.forEach((x, i) => s += ends.indexOf(i) >= 0 ? (i === 1 ? `<circle cx="${x}" cy="28" r="18" fill="#3a0204" stroke="#ff3b30" stroke-width="3"/><circle cx="${x}" cy="28" r="7" fill="#ff3b30"/>` : `<circle cx="${x}" cy="28" r="16" fill="#ffe08a" opacity=".85"/>`) : '');
+    xs.forEach((x, i) => s += `<g class="tap opt" data-v="${ends[i] === 1 ? 'z' : 'n' + i}"><circle cx="${x}" cy="212" r="22" fill="#1a2238" stroke="#ffcf6a" stroke-width="3"/><text x="${x}" y="221" text-anchor="middle" font-size="24">✂️</text></g>`);
+    return { q: 'قصّ سلك زيرو', svg: s, ans: 'z', extra: .6 };
+  },
+  captcha() { // read the warped word (classic «are you human?» test)
+    const W = ['إدلب', 'حلب', 'حماة', 'حمص', 'دمشق', 'سراقب', 'إيبلا', 'زيتون'], w = pick(W), opts = shuffle([w, ...shuffle(W.filter(x => x !== w)).slice(0, 2)]);
+    const sd = R(999);
+    const s = `<defs><filter id="wv"><feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="2" seed="${sd}"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter></defs>
+      <rect x="90" y="30" width="220" height="90" rx="10" fill="#d9d2c2"/>
+      ${Array.from({ length: 6 }, () => `<line x1="${90 + R(220)}" y1="${30 + R(90)}" x2="${90 + R(220)}" y2="${30 + R(90)}" stroke="#555" stroke-width="2"/>`).join('')}
+      <text x="200" y="96" text-anchor="middle" font-size="54" font-family="LalezarLocal" fill="#2a2a40" filter="url(#wv)" transform="rotate(${R(10) - 5} 200 75)">${w}</text>` + opts.map((o, i) => btn(90 + i * 110, 195, 100, 54, o, o, 24)).join('');
+    return { q: 'شو مكتوب؟', svg: s, ans: w };
+  }
+};
+const KEYS = Object.keys(MG);
+
+/* ---------- game flow ---------- */
+let cur = null, round = 0, idx = 0, hearts = 3, bag = [], busy = false, timer = null, tLeft = 0, tMax = 0, holdT = false, raf = 0, wins = 0;
+const ROUND_T = [5.5, 4.5, 3.6], PER = 5;
+const LINES = { start: ['إنت آلة… متلي. أثبت العكس.'], ok: ['صدفة.', 'همم…', 'مستحيل!', 'كيف عرفت؟', 'هاد مو منطقي!', 'عقل بشري؟!'], bad: ['آلة! كنت عارف.', 'هههه… متلي.', 'غلط. نسيت تفكّر؟'], round: ['جولة أسرع…', 'خلّينا نشوف هلّق.'] };
+function hud() { $('hearts').innerHTML = [0, 1, 2].map(i => `<span class="${i < hearts ? '' : 'off'}">🧠</span>`).join(''); $('rnd').innerHTML = `الجولة <b>${AR(round + 1)}</b> من ٣`; }
+function startGame() { round = 0; hearts = 3; wins = 0; hud(); say(LINES.start[0]); startRound(); }
+function startRound() { idx = 0; bag = shuffle(KEYS.slice()).slice(0, PER); hud(); setTimeout(next, 900); }
+function next() {
+  if (idx >= PER) { if (round === 2) return finish(true); round++; say(pick(LINES.round)); mood(2, 900); tone(220, .3, 'square', .06); return startRound(); }
+  const m = MG[bag[idx]](); busy = false; holdT = false;
+  const st = $('stage'); st.innerHTML = `<svg class="mg" viewBox="0 -10 400 250" preserveAspectRatio="xMidYMid meet"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#3be27d"/></marker></defs><style>.spin{animation:sp 2.4s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes sp{to{transform:rotate(360deg)}}</style>${m.svg}</svg>`;
+  const q = $('q'); q.textContent = m.q; q.classList.add('pop'); setTimeout(() => q.classList.remove('pop'), 250);
+  const el = st.querySelector('svg');
+  const done = ok => { if (busy) return; busy = true; result(ok); };
+  cur = { m, done };
+  if (m.wire) m.wire(el, done, h => { holdT = h; });
+  if (m.ans != null) el.querySelectorAll('.opt').forEach(o => o.addEventListener('pointerdown', () => done(String(o.dataset.v) === String(m.ans))));
+  if (m.cover) setTimeout(() => { if (!busy) el.querySelectorAll('ellipse').forEach(e => e.setAttribute('opacity', 0)); }, m.cover * 1000); // olives vanish: count from memory
+  tMax = ROUND_T[round] + (m.extra || 0); tLeft = tMax; cancelAnimationFrame(raf); let last = performance.now(), tick = 0;
+  const loop = now => { const dt = (now - last) / 1000; last = now; if (busy) return; if (!holdT) tLeft -= dt; $('tm').firstElementChild.style.transform = `scaleX(${Math.max(0, tLeft / tMax)})`;
+    if (tLeft < 1.5 && (tick += dt) > .25) { tick = 0; tone(880, .04, 'square', .04); }
+    if (tLeft <= 0) return done(false); raf = requestAnimationFrame(loop); };
+  raf = requestAnimationFrame(loop);
+}
+function result(ok) {
+  const f = $('flash'); f.className = 'flash ' + (ok ? 'ok' : 'bad') + ' on'; setTimeout(() => f.classList.remove('on'), 300);
+  if (ok) { wins++; sOk(); mood(1, 600); say(pick(LINES.ok)); }
+  else { sBad(); hearts--; hud(); mood(2, 800); say(pick(LINES.bad)); try { if (window.RADAA_ZERO) RADAA_ZERO.glitch(); } catch (e) {} if (navigator.vibrate) navigator.vibrate([40, 40, 40]); }
+  idx++;
+  if (hearts <= 0) return setTimeout(() => finish(false), 700);
+  setTimeout(next, 700);
+}
+function fit(card) { const c = card.querySelector('.in'); c.style.zoom = ''; requestAnimationFrame(() => { const h = c.scrollHeight, a = innerHeight - 16; if (h > a) c.style.zoom = Math.max(.5, a / h); }); }
+function finish(win) {
+  busy = true; cancelAnimationFrame(raf); $('stage').innerHTML = ''; $('q').textContent = '';
+  const sN = win ? hearts : 0;
+  if (win) { try { const o = JSON.parse(localStorage.getItem(SAVE)) || {}; o[0] = Math.max(o[0] || 0, sN); localStorage.setItem(SAVE, JSON.stringify(o)); } catch (e) {} }
+  if (win) { $('cracks').setAttribute('opacity', 1); mood(1, 3000); say('في إنسان… لسا بيفكّر. رح وقّفك!'); tone(330, .2); tone(440, .2, 'triangle', .12, .2); tone(660, .4, 'triangle', .12, .4); }
+  else { mood(2, 3000); say('مجرّد آلة… متل الباقيين.'); }
+  setTimeout(() => {
+    $('eT').textContent = win ? 'أثبتّ إنك إنسان!' : 'زيرو شكّ فيك…';
+    $('eS').innerHTML = win ? [0, 1, 2].map(i => `<span class="${i < sN ? '' : 'o'}">★</span>`).join('') : '';
+    $('eP').innerHTML = win ? `حلّيت ${AR(wins)} من ${AR(PER * 3)} تحدّي. عين زيرو انشقّت… وأرشيف <b>إيبلا</b> انفتح قدّامك: هناك بتبلّش تعيد بناء «سيلك لينك».` : 'عقلك شغّال، بس استعجلت. ركّز وجرّب مرة تانية.';
+    $('eNext').textContent = win ? 'التالي ◀' : 'جرّب من جديد';
+    $('eNext').onclick = () => { $('end').classList.remove('on'); if (win) $('back').click(); else { $('cracks').setAttribute('opacity', 0); startGame(); } };
+    $('eAgain').style.display = win ? '' : 'none';
+    $('eAgain').onclick = () => { $('end').classList.remove('on'); $('cracks').setAttribute('opacity', 0); startGame(); };
+    $('end').classList.add('on'); fit($('end'));
+  }, 1800);
+}
+$('play').onclick = () => { initAudio(); $('start').classList.remove('on'); startGame(); };
+fit($('start')); say('…إشارة؟');
+window.__human = { MG, get hearts() { return hearts; }, get round() { return round; }, get idx() { return idx; }, startGame, finish, get busy() { return busy; }, get cur() { return cur; } };
+</script>
+<script src="../radaa.js" data-mission="0" data-key="idlib.human.stars" data-n="99"></script>
+</body>
+</html>
