@@ -160,7 +160,7 @@ const Game = {
       ${L.par ? `<div class="wnote" style="margin-top:8px">⭐⭐⭐ لمن يحلّها بـ ${AR(L.par)} ${L.prog ? 'تعليمات' : L.par > 2 ? 'قطع' : 'قطعة'} أو أقل</div>` : ''}
       <div class="acts"><button class="btn cy" id="lGo">${start ? 'ابدأ البناء' : 'متابعة'}</button></div>`);
     Widget.mount(c.querySelector('#lw'), ls.w);
-    c.querySelector('#lGo').onclick = () => { SND.tap(); UI.close('mLesson'); Tutor.maybeStart(this.L); };
+    c.querySelector('#lGo').onclick = () => { SND.tap(); UI.close('mLesson'); if (start) Board.intro(); Tutor.maybeStart(this.L); };
   },
 
   // ---------- palette
@@ -715,6 +715,8 @@ $('bStats').onclick = () => { SND.tap(); openStats(); };
 $('pBack').onclick = () => { SND.tap(); Game.home(); };
 $('pHint').onclick = () => Game.hint();
 $('pMenu').onclick = () => Game.menu();
+function goalVis(show) { $('play').classList.toggle('nogoal', !show); LS.set('goalHide', !show); const g = $('bGoal'); if (g) g.classList.toggle('hide', show); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); }
+$('pGoalX').onclick = e => { e.stopPropagation(); SND.tap(); goalVis(false); };
 $('pGoal').onclick = () => { if (Game.L && !Game.L.sandbox) { SND.tap(); Game.lesson(false); } };
 $('verify').onclick = () => { SND.unlock(); Game.verify(); };
 $('ttBtn').onclick = () => { SND.tap(); Game.ttShow(!$('tt').classList.contains('on')); };
@@ -723,10 +725,13 @@ $('ttX').onclick = () => { SND.tap(); Game.ttShow(false); };
 (function () {
   const box = document.createElement('div'); box.className = 'pe'; box.id = 'btools';
   box.style.cssText = 'position:absolute;top:8px;left:calc(10px + var(--safe-l));display:flex;flex-direction:column;gap:8px;z-index:2';
-  box.innerHTML = `<button class="ibtn" id="bUndo" aria-label="تراجع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="ibtn" id="bFit" aria-label="إعادة العرض"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`;
+  box.innerHTML = `<button class="ibtn" id="bUndo" aria-label="تراجع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="ibtn dang" id="bClr" aria-label="امسح الكل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button><button class="ibtn" id="bFit" aria-label="إعادة العرض"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="ibtn hide" id="bGoal" aria-label="أظهر الهدف">🎯</button>`;
   $('boardArea').appendChild(box);
   $('bUndo').onclick = () => Game.undo();
   $('bFit').onclick = () => { SND.tap(); Board.resetView(); };
+  $('bClr').onclick = () => { if (!Game.L) return; Game.clearBoard(); UI.toast('🧹 انمسح كل شي — ↶ للتراجع', '', 1800); };
+  $('bGoal').onclick = () => { SND.tap(); goalVis(true); };
+  if (LS.get('goalHide', false)) goalVis(false);
 })();
 
 // ---------- sheets: notebook, settings, stats, guide
@@ -830,3 +835,4 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && Gam
   if (/[?&]dbg=1/.test(location.search)) Object.assign(window, { Game, BL, LEVELS, CHAPTERS, Board, City, R3, Tutor, UI, THREE });
   const m = location.hash.match(/lv=(\d+)/); if (m && /[?&]dbg=1/.test(location.search)) setTimeout(() => Game.play(+m[1] - 1), 400);
 })();
+window.Board = Board; window.Game = Game;

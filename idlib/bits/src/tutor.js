@@ -25,14 +25,14 @@ const Tutor = (function () {
     if (L.i === 0 && lvl === 0) start(S1);
     else if (L.i === 1 && lvl <= 1) start(S2);
   };
-  function start(s) { steps = s; k = 0; T.on = true; $('tut').classList.remove('hide'); show(); }
+  function start(s) { steps = s; k = 0; T.on = true; $('tut').classList.remove('hide', 'min'); $('tChip').classList.add('hide'); show(); }
   function show() {
     const s = steps[k]; if (!s) return T.end();
     $('tTxt').innerHTML = s.txt; $('tNext').classList.toggle('hide', !s.next);
     t = 0; place([]);
   }
   T.end = function (silent) {
-    if (!T.on) return; T.on = false; $('tut').classList.add('hide');
+    if (!T.on) return; T.on = false; $('tut').classList.add('hide'); $('tChip').classList.add('hide');
     if (!silent && steps === S1) LS.set('tut', Math.max(1, LS.get('tut', 0)));
     if (!silent && steps === S2) LS.set('tut', 2);
   };
@@ -44,6 +44,8 @@ const Tutor = (function () {
     setTimeout(show, 350);
   };
   $('tNext').onclick = () => { SND.tap(); k++; show(); };
+  $('tMin').onclick = () => { SND.tap(); $('tut').classList.add('min'); $('tChip').classList.remove('hide'); };
+  $('tChip').onclick = () => { SND.tap(); $('tut').classList.remove('min'); $('tChip').classList.add('hide'); };
   $('tSkip').onclick = () => { SND.tap(); LS.set('tut', 2); T.end(true); };
   let lastPlace = '';
   function place(pts) {

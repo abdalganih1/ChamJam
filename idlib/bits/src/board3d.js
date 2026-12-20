@@ -1,11 +1,11 @@
 // ===== 3D circuit board =====
 const Board = (function () {
   const B = {};
-  let scene, cam, root, compG, wireG, fxG, decoG, skyM = null;
+  let hallG = null, scene, cam, root, compG, wireG, fxG, decoG, skyM = null;
   let C = null, L = null, W = 12, H = 8, EX = 0, port = false;
   const meshes = {}; // comp id -> rec
   const wires = {};  // "dst:i" -> rec
-  const view = { tx: 0, tz: 0, dist: 20, fit: 20, el: 52 * Math.PI / 180 };
+  const view = { tx: 0, tz: 0, dist: 20, fit: 20, el: 52 * Math.PI / 180, pitch: 7 * Math.PI / 180, yaw: -4 * Math.PI / 180, fly: null };
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(V3(0, 1, 0), 0), tmpV = V3(0, 0, 0);
   let time = 0, D = 0.11, sched = [], labelEls = {}, tagEls = {}, rect = { x: 0, y: 0, w: 1, h: 1 };
   let tempWire = null, ghost = null, selId = null, selWire = null, hoverPin = null, shake = 0;
@@ -72,10 +72,11 @@ const Board = (function () {
     scene.fog = new THREE.Fog('#101521', 40, 110);
     scene.environment = R3.env;
     cam = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
-    scene.add(new THREE.HemisphereLight('#ecd7b2', '#1e2942', 0.7));
-    const key = new THREE.DirectionalLight('#fff1dc', 1.5); key.position.set(-8, 20, 10); scene.add(key);
+    scene.add(new THREE.HemisphereLight('#ecd7b2', '#1e2942', 0.42));
+    const key = new THREE.DirectionalLight('#fff1dc', 0.9); key.position.set(-10, 16, -8); scene.add(key);
     const rim = new THREE.DirectionalLight('#d4793b', 0.7); rim.position.set(10, 6, -12); scene.add(rim);
     root = new THREE.Group(); scene.add(root);
+    hallG = Hall.build(); scene.add(hallG);
     // floating bits backdrop
     const bitG = new THREE.Group(); scene.add(bitG); B._bits = bitG;
     const t0 = labelTex('0', '#faaa41'), t1 = labelTex('1', '#eb7f73');
@@ -89,7 +90,7 @@ const Board = (function () {
     const sky = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#131a2a', emissive: '#ffffff', emissiveMap: wt, emissiveIntensity: 0.6, roughness: 0.8 }), 90);
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = V3(1, 1, 1);
     for (let i = 0; i < 90; i++) { const a = i / 90 * Math.PI * 2 + Math.random() * 0.05, r = 74 + Math.random() * 16, h = 6 + Math.random() * 18; sc.set(2.5 + Math.random() * 3, h, 2.5 + Math.random() * 3); q.setFromAxisAngle(V3(0, 1, 0), -a); mtx.compose(V3(Math.cos(a) * r, h / 2 - 30, Math.sin(a) * r), q, sc); sky.setMatrixAt(i, mtx); }
-    scene.add(sky); skyM = sky;
+    scene.add(sky); skyM = sky; sky.visible = false; bitG.visible = false;
     // particles
     ptsGeo = new THREE.BufferGeometry(); const N = 260;
     ptsGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
@@ -111,7 +112,19 @@ const Board = (function () {
     buildDecor();
     B.sync(true);
     B.fit(true);
+    view.fly = { t: 0 };
   };
+  // room axes in board frame: U = room up, N = toward viewer, R = right
+  function axes() { return port ? { U: V3(-1, 0, 0), N: V3(0, 1, 0), R: V3(0, 0, -1) } : { U: V3(0, 0, -1), N: V3(0, 1, 0), R: V3(1, 0, 0) }; }
+  function placeHall() {
+    if (!hallG) return;
+    const pw = port ? H + 1.4 : W + EX + 1.4, ph = port ? W + EX + 1.4 : H + 1.4;
+    Hall.fitPanel(pw, ph);
+    hallG.rotation.set(-Math.PI / 2, port ? Math.PI / 2 : 0, 0, 'YXZ'); hallG.updateMatrix();
+    // room point (0, yc, 0) sits on the board centre
+    const c = V3(0, Hall.yc, 0).applyEuler(hallG.rotation);
+    hallG.position.set(EX / 2 - c.x, -c.y, -c.z);
+  }
   function buildSlab() {
     const cc = new THREE.Color(L.col || '#faad48');
     const SW = W + EX + 1.4, SH = H + 1.4;
@@ -123,7 +136,7 @@ const Board = (function () {
       for (let y = 0, r = 0; y <= h; y += 64, r++) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); for (let x = (r % 2) * 64; x <= w; x += 128) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 64); g.stroke(); } }
     });
     st.wrapS = st.wrapT = THREE.RepeatWrapping; st.repeat.set(SW / 4, SH / 4);
-    const slab = new THREE.Mesh(extrudeFlat(roundRectShape(SW, SH, 0.25), 0.32, 0.08), new THREE.MeshStandardMaterial({ map: st, color: '#ffffff', metalness: 0, roughness: 0.9, envMapIntensity: 0.4 }));
+    const slab = new THREE.Mesh(extrudeFlat(roundRectShape(SW, SH, 0.25), 0.32, 0.08), new THREE.MeshStandardMaterial({ map: st, color: '#8f8068', metalness: 0, roughness: 0.9, envMapIntensity: 0.15 }));
     slab.position.set(EX / 2, -0.56, 0); root.add(slab);
     // inner floor: dark basalt tiles with a brass stud on every grid point
     const gt = canvasTex(128, 128, (g) => {
@@ -134,10 +147,10 @@ const Board = (function () {
       g.fillStyle = r; g.fillRect(52, 52, 24, 24);
     });
     gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.repeat.set(W + EX + 1, H + 1); gt.anisotropy = 8;
-    const top = new THREE.Mesh(new THREE.PlaneGeometry(W + EX + 1, H + 1), new THREE.MeshStandardMaterial({ map: gt, metalness: 0, roughness: 0.95, envMapIntensity: 0.2, emissive: '#ffffff', emissiveMap: gt, emissiveIntensity: 0.12 }));
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(W + EX + 1, H + 1), new THREE.MeshStandardMaterial({ map: gt, metalness: 0, roughness: 0.95, envMapIntensity: 0.2, emissive: '#ffffff', emissiveMap: gt, emissiveIntensity: 0.07 }));
     top.rotation.x = -Math.PI / 2; top.position.set(EX / 2, 0.0, 0); root.add(top);
     // warm lantern pool in the middle
-    const spot = new THREE.Mesh(new THREE.PlaneGeometry((W + EX) * 1.1, H * 1.3), new THREE.MeshBasicMaterial({ map: glowTex(), color: '#ffb060', transparent: true, opacity: 0.14, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const spot = new THREE.Mesh(new THREE.PlaneGeometry((W + EX) * 1.1, H * 1.3), new THREE.MeshBasicMaterial({ map: glowTex(), color: '#ffb060', transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending }));
     spot.rotation.x = -Math.PI / 2; spot.position.set(EX / 2, 0.003, 0); root.add(spot);
     // rails for inputs / outputs
     const rail = (x0, x1, col) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, H + 0.6), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.03, depthWrite: false, blending: THREE.AdditiveBlending })); m.rotation.x = -Math.PI / 2; m.position.set(wx((x0 + x1) / 2), 0.005, 0); root.add(m); const e = new THREE.Mesh(new THREE.PlaneGeometry(0.04, H + 0.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(0.6), transparent: true, opacity: 0.5, depthWrite: false })); e.rotation.x = -Math.PI / 2; e.position.set(wx(col === '#faaa41' ? x1 : x0), 0.006, 0); root.add(e); };
@@ -548,13 +561,15 @@ const Board = (function () {
   };
 
   // ---------- camera
-  function camDir() { const e = view.el; return port ? V3(Math.cos(e), Math.sin(e), 0) : V3(0, Math.sin(e), Math.cos(e)); }
+  function camDir() { const a = axes(), f = view.fly, k = f ? 1 - easeF(f.t) : 0, p = view.pitch + k * 0.16, y = view.yaw + k * 0.35; return a.N.clone().multiplyScalar(Math.cos(p) * Math.cos(y)).add(a.U.clone().multiplyScalar(Math.sin(p))).add(a.R.clone().multiplyScalar(Math.cos(p) * Math.sin(y))); }
+  function easeF(t) { t = Math.min(1, t); return 1 - Math.pow(1 - t, 3); }
   function placeCam(sh) {
-    const t = V3(view.tx, 0, view.tz), d = camDir().multiplyScalar(view.dist);
+    const f = view.fly, dm = f ? 1 + (1 - easeF(f.t)) * 2.4 : 1;
+    const t = V3(view.tx, 0, view.tz), d = camDir().multiplyScalar(view.dist * dm);
     cam.position.copy(t).add(d);
     if (sh) cam.position.add(V3((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh));
-    cam.up.set(0, 1, 0); cam.lookAt(t); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-    if (scene.fog) { scene.fog.near = view.dist + 12; scene.fog.far = view.dist + 60; }
+    cam.up.copy(axes().U); cam.lookAt(t); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    if (scene.fog) { scene.fog.near = view.dist * dm + 30; scene.fog.far = view.dist * dm + 150; }
     if (skyM) { const k = Math.max(0, Math.min(1, (64 - view.dist) / 18)); skyM.visible = k > 0.02; skyM.material.emissiveIntensity = 0.42 * k; }
   }
   function corners() { const xs = [wx(-0.6), wx(W + EX + 0.6)], zs = [wz(-0.6), wz(H + 0.6)], out = []; xs.forEach(x => zs.forEach(z => { out.push(V3(x, 0, z)); out.push(V3(x, 1.3, z)); })); return out; }
@@ -571,21 +586,22 @@ const Board = (function () {
       const sl = Math.min(cw / bw, ch / (bh * 0.9)), sp = Math.min(cw / bh, ch / (bw * 0.9));
       const np = sp > sl * 1.12;
       if (np !== port) { port = np; refreshOrient(); }
+      placeHall();
       const ar = (W + EX) / H;
-      view.el = (port ? (ar > 2.2 ? 64 : ar > 1.5 ? 58 : 54) : (ar < 1 ? 58 : 52)) * Math.PI / 180;
     }
-    const m = 10, nx0 = (rect.x + m) / fw * 2 - 1, nx1 = (rect.x + cw - m) / fw * 2 - 1, nyt = 1 - (rect.y + m) / fh * 2, nyb = 1 - (rect.y + ch - m) / fh * 2;
+    const m = 10 + Math.min(cw, ch) * (cw > ch * 1.25 ? 0.1 : 0.05), nx0 = (rect.x + m) / fw * 2 - 1, nx1 = (rect.x + cw - m) / fw * 2 - 1, nyt = 1 - (rect.y + m) / fh * 2, nyb = 1 - (rect.y + ch - m) / fh * 2;
     const ncx = (nx0 + nx1) / 2, ncy = (nyt + nyb) / 2;
     view.tx = wx((W + EX) / 2); view.tz = 0;
+    const fly = view.fly; view.fly = null;
     for (let k = 0; k < 4; k++) {
       let lo = 3, hi = 240;
       for (let it = 0; it < 26; it++) { view.dist = (lo + hi) / 2; placeCam(); const b = projBox(); if (b.x0 < nx0 || b.x1 > nx1 || b.y0 < nyb || b.y1 > nyt) lo = view.dist; else hi = view.dist; }
       view.dist = hi; placeCam();
       const b = projBox(), cx = (b.x0 + b.x1) / 2 - ncx, cy = (b.y0 + b.y1) / 2 - ncy;
       const hh = view.dist * Math.tan(cam.fov * Math.PI / 360), hw = hh * cam.aspect;
-      if (port) { view.tz -= cx * hw; view.tx -= cy * hh / Math.sin(view.el); } else { view.tx += cx * hw; view.tz -= cy * hh / Math.sin(view.el); }
+      const a = axes(); view.tx += a.R.x * cx * hw + a.U.x * cy * hh; view.tz += a.R.z * cx * hw + a.U.z * cy * hh;
     }
-    view.fit = view.dist; view.ftx = view.tx; view.ftz = view.tz; placeCam();
+    view.fit = view.dist; view.ftx = view.tx; view.ftz = view.tz; view.fly = fly; placeCam();
   };
   function applyViewport() {
     const fw = R3.w, fh = R3.h; cam.fov = 38; cam.aspect = fw / Math.max(1, fh);
@@ -598,6 +614,7 @@ const Board = (function () {
     for (const id in meshes) { const r = meshes[id]; if (r.chipTex) { const [w, d] = BL.foot(r.g); const nt = chipTex(r.g, w - 0.4, d - 0.32); r.grp.traverse(o => { if (o.material && o.material.map === r.chipTex) { o.material.map = nt; o.material.needsUpdate = true; } }); r.chipTex.dispose(); r.chipTex = nt; } }
   }
   B.isPort = () => port;
+  B.intro = function () { view.fly = { t: 0 }; placeCam(); };
   B.zoom = function (f, sx, sy) {
     const before = sx != null ? boardPt(sx, sy) : null;
     view.dist = Math.max(view.fit * 0.3, Math.min(view.fit * 1.5, view.dist / f)); placeCam();
@@ -682,6 +699,8 @@ const Board = (function () {
   // ---------- per-frame
   B.frame = function (dt) {
     time += dt;
+    if (view.fly) { view.fly.t += dt / 2.2; if (view.fly.t >= 1) view.fly = null; placeCam(); }
+    Hall.tick(time);
     // schedules
     if (sched.length) { const now = time; const due = sched.filter(s => s.t <= now); if (due.length) { sched = sched.filter(s => s.t > now); due.forEach(s => s.f()); } }
     for (const k in wires) {
@@ -703,7 +722,7 @@ const Board = (function () {
     // particles
     const pos = ptsGeo.attributes.position.array, col = ptsGeo.attributes.color.array;
     parts.forEach((p, k) => {
-      if (p.life > 0) { p.life -= dt; p.vy -= 6 * dt; p.x += p.vx * dt; p.y = Math.max(0.05, p.y + p.vy * dt); p.z += p.vz * dt; const f = Math.max(0, p.life / p.max); pos[k * 3] = p.x; pos[k * 3 + 1] = p.y; pos[k * 3 + 2] = p.z; col[k * 3] = p.c.r * f; col[k * 3 + 1] = p.c.g * f; col[k * 3 + 2] = p.c.b * f; }
+      if (p.life > 0) { p.life -= dt; { const U = axes().U; p.vx -= U.x * 6 * dt; p.vz -= U.z * 6 * dt; } p.x += p.vx * dt; p.y = Math.max(0.05, p.y + p.vy * dt); p.z += p.vz * dt; const f = Math.max(0, p.life / p.max); pos[k * 3] = p.x; pos[k * 3 + 1] = p.y; pos[k * 3 + 2] = p.z; col[k * 3] = p.c.r * f; col[k * 3 + 1] = p.c.g * f; col[k * 3 + 2] = p.c.b * f; }
       else { col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = 0; pos[k * 3 + 1] = -50; }
     });
     ptsGeo.attributes.position.needsUpdate = true; ptsGeo.attributes.color.needsUpdate = true;
