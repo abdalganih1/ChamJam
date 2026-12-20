@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>رياح إدلب</title>
+<meta name="theme-color" content="#050a14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>
+:root{--gold:#f2b544;--gold2:#ffd98a;--ink:#f4ead2;--mute:#9fb0c8;--line:rgba(255,255,255,.13);--ok:#9bdc4d;--bad:#ff5a4d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#050a14;color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.top{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:8px;z-index:3}
+.sp{flex:1}
+.ib{height:42px;min-width:42px;padding:0 12px;border-radius:14px;background:rgba(6,12,24,.72);border:1px solid var(--line);color:var(--ink);font:700 14px 'IBM Plex Sans Arabic';display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;backdrop-filter:blur(6px);cursor:pointer}
+.lv{font-family:Changa;font-weight:800;font-size:15px;padding:0 14px}
+/* power meter (goal) */
+.meter{position:fixed;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(300px,70vw);z-index:3;display:flex;align-items:center;gap:8px}
+.meter .bar{flex:1;height:12px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid var(--line)}
+.meter .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2b544,#9bdc4d);transition:width .15s}
+.meter .bulb{font-size:20px;filter:grayscale(1) brightness(.6);transition:filter .3s}
+.meter .bulb.on{filter:none;text-shadow:0 0 12px #ffd24a}
+/* bottom gearbox panel */
+.box{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,14,28,0),rgba(8,14,28,.94) 22%);}
+.inner{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.mech{display:flex;align-items:center;gap:10px}
+.mech svg{flex:none}
+.gauge{flex:1;display:flex;justify-content:center}
+.tray{display:flex;gap:8px;justify-content:center}
+.chip{width:62px;height:62px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;position:relative;touch-action:none}
+.chip.sel{border-color:var(--gold);background:rgba(242,181,68,.14);box-shadow:0 0 18px rgba(242,181,68,.35)}
+.chip.sel2{border-color:#4ff0d0;background:rgba(79,240,208,.12);box-shadow:0 0 18px rgba(79,240,208,.3)}
+.chip b{position:absolute;bottom:3px;font:800 11px Changa;color:var(--mute)}
+.acts{display:flex;gap:10px}
+.go{flex:1;min-height:56px;border:0;border-radius:18px;background:linear-gradient(180deg,#ffd98a,#f2b544);color:#2a1a02;font:800 19px 'IBM Plex Sans Arabic';cursor:pointer;box-shadow:0 10px 30px rgba(242,181,68,.25);display:flex;align-items:center;justify-content:center;gap:8px}
+.go:disabled{filter:grayscale(.8) brightness(.6)}
+.shift{width:110px;min-height:56px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.07);color:var(--ink);font:800 16px Changa;cursor:pointer;display:none;align-items:center;justify-content:center;gap:6px;touch-action:none}
+.shift.on{display:flex}
+.shift.hi{background:rgba(79,240,208,.16);border-color:#4ff0d0}
+.brake{width:76px;min-height:56px;border:1px solid rgba(255,90,77,.5);border-radius:18px;background:rgba(255,90,77,.12);color:#ffb0a5;font-size:24px;display:none;align-items:center;justify-content:center;cursor:pointer;touch-action:none}
+.brake.on{display:flex}.brake.down{background:rgba(255,90,77,.35)}
+.timer{font:800 15px Changa;color:var(--mute);min-width:44px;text-align:center}
+.sheet{position:fixed;inset:0;display:none;place-items:center;background:rgba(3,6,12,.72);backdrop-filter:blur(6px);z-index:6;padding:22px}
+.sheet.on{display:grid}
+.card{width:min(360px,100%);text-align:center;background:linear-gradient(180deg,#14223c,#0a1222);border:1px solid var(--line);border-radius:26px;padding:22px 18px}
+.card h2{font-family:Changa;font-size:28px;margin:2px 0 4px}
+.stars{font-size:40px;letter-spacing:6px;color:#3a4558;margin:4px 0}.stars .on{color:var(--gold);text-shadow:0 0 14px rgba(242,181,68,.6)}
+.card p{color:var(--mute);margin:4px 0 12px;font-size:15px}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:18px;background:linear-gradient(180deg,#ffd98a,#f2b544);color:#2a1a02;font:800 18px 'IBM Plex Sans Arabic';cursor:pointer;margin-top:8px}
+.btn.g{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line)}
+.lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.lvls button{min-height:58px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:800 20px Changa;cursor:pointer}
+.lvls button small{display:block;font-size:11px;color:var(--gold)}
+.toast{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);z-index:5;font:800 30px Changa;color:var(--gold2);text-shadow:0 4px 24px #000;pointer-events:none;opacity:0;transition:opacity .25s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top">
+  <a class="ib" href="../index.html">‹ إدلب</a>
+  <span class="sp"></span>
+  <button class="ib lv" id="lvBtn">١ / ٦</button>
+  <button class="ib" id="snd" aria-label="الصوت">🔊</button>
+</div>
+<div class="meter"><span class="bulb" id="bulb">💡</span><div class="bar"><i id="pw"></i></div><span class="timer" id="tm"></span></div>
+<div class="toast" id="toast"></div>
+<div class="box"><div class="inner">
+  <div class="mech">
+    <svg id="mech" width="150" height="104" viewBox="0 0 150 104"></svg>
+    <div class="gauge"><svg id="gauge" width="150" height="104" viewBox="0 0 150 104"></svg></div>
+  </div>
+  <div class="tray" id="tray"></div>
+  <div class="acts">
+    <button class="brake" id="brake" aria-label="فرامل">✋</button>
+    <button class="shift" id="shift" aria-label="بدّل السرعة">⇅ <span id="shTxt">١</span></button>
+    <button class="go" id="go">▶</button>
+  </div>
+</div></div>
+<div class="sheet" id="win"><div class="card">
+  <h2 id="wT">القرية ضوّت!</h2>
+  <div class="stars" id="wS"><span>★</span><span>★</span><span>★</span></div>
+  <p id="wM"></p>
+  <button class="btn" id="wNext">المرحلة التالية</button>
+  <button class="btn g" id="wAgain">مرة كمان</button>
+</div></div>
+<div class="sheet" id="lvS"><div class="card">
+  <h2>المراحل</h2>
+  <div class="lvls" id="lvls"></div>
+  <button class="btn g" id="lvClose">رجوع</button>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+const $ = s => document.querySelector(s);
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const store = { get(k, d) { try { const v = localStorage.getItem('idlib.wind.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('idlib.wind.' + k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ================= levels =================
+   rotor gear on the blade shaft has 48 teeth. Player picks the generator pinion.
+   generator rpm = rotor rpm × 48 / pinion. The generator must stay inside [lo, hi] (green arc).
+   wind(t) → rotor rpm. Fill the power bar by staying green. */
+const PIN = [48, 24, 16, 12, 8];           // pinion choices → ×1 ×2 ×3 ×4 ×6
+const LV = [
+  { wind: t => 10, lo: 26, hi: 34, need: 6, time: 14, pins: [48, 24, 16, 12] },                                           // ×3
+  { wind: t => 7.5, lo: 26, hi: 34, need: 6, time: 14, pins: [48, 24, 16, 12] },                                          // ×4
+  { wind: t => 5 + 0 * t, lo: 26, hi: 34, need: 6, time: 14, pins: [24, 16, 12, 8] },                                     // ×6
+  { wind: t => 9 + 2.2 * Math.sin(t * .7), lo: 22, hi: 38, need: 9, time: 18, pins: [48, 24, 16, 12] },                   // gusty, ×3
+  { wind: t => t % 10 < 5 ? 6 + Math.sin(t * 2) * .6 : 13 + Math.sin(t * 2) * .8, lo: 22, hi: 38, need: 10, time: 22, pins: [48, 24, 16, 12, 8], two: true }, // calm↔windy, shift ×4/×2  (or ×6/×3)
+  { wind: t => { const b = 8 + 4 * Math.sin(t * .45); return t % 9 > 6.5 ? 22 : b; }, lo: 22, hi: 38, need: 11, time: 24, pins: [48, 24, 16, 12, 8], two: true, brake: true } // storm gusts → brake
+];
+const MAX_SAFE = 46;   // above this the generator overheats
+
+/* ================= sound ================= */
+let AC, muted = store.get('mute', false), hum = null;
+function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} return AC; }
+function tone(f, d = .12, type = 'triangle', v = .08, slide = 0) { if (muted || !ac()) return; const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f, n); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, n + d); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0008, n + d); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + d + .02); }
+function humOn() { if (muted || !ac() || hum) return; const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 600; g.gain.value = 0; o.connect(f).connect(g).connect(AC.destination); o.start(); hum = { o, g }; }
+function humSet(rpm, on) { if (!hum) return; const n = AC.currentTime; hum.o.frequency.setTargetAtTime(40 + rpm * 4, n, .08); hum.g.gain.setTargetAtTime(on ? .028 : 0, n, .1); }
+function humOff() { if (hum) { try { hum.o.stop(); } catch (e) {} hum = null; } }
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+/* ================= 3D world ================= */
+const cv = $('#c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+R.setPixelRatio(Math.min(2, devicePixelRatio)); R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#0b1530', .022);
+const cam = new THREE.PerspectiveCamera(50, 1, .1, 400);
+// sky dome
+const sky = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: {}, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=p.y;vec3 c=mix(vec3(.11,.16,.3),vec3(.02,.04,.1),smoothstep(0.,.6,h));c+=vec3(.25,.15,.1)*pow(1.-abs(h),8.)*.6;gl_FragColor=vec4(c,1.);}' }));
+scene.add(sky);
+{ const g = new THREE.BufferGeometry(), N = 600, a = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const t = Math.random() * 6.28, u = Math.random() * .9 + .08, r = 180; a.set([Math.cos(t) * r * Math.sqrt(1 - u * u), u * r, Math.sin(t) * r * Math.sqrt(1 - u * u)], i * 3); } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff', size: .8, sizeAttenuation: false, fog: false }))); }
+const moon = new THREE.DirectionalLight('#b8c8ff', .9); moon.position.set(-30, 40, 20); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); Object.assign(moon.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 }); scene.add(moon);
+scene.add(new THREE.HemisphereLight('#6d86c8', '#1a1408', .55));
+const Hh = (x, z) => 2.2 * Math.sin(x * .09) * Math.cos(z * .07) + 1.4 * Math.sin((x + z) * .05) + Math.max(0, 5 - Math.hypot(x - 0, z + 2) * .35) - Math.max(0, 3 - Math.hypot(x + 10, z - 14) * .2) * 1.2;
+{ const g = new THREE.PlaneGeometry(220, 220, 160, 160); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = []; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = Hh(x, z); p.setY(i, y); const c = new THREE.Color('#2c3a1e').lerp(new THREE.Color('#5a4a2c'), Math.min(1, Math.max(0, (y + 1) / 7))); col.push(c.r, c.g, c.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); m.receiveShadow = true; scene.add(m); }
+const mat = (c, e, ei = 0, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .8, emissive: e || '#000', emissiveIntensity: ei }, o));
+// olive trees (procedural low-poly)
+{ const trunk = new THREE.CylinderGeometry(.08, .14, .8, 6), crown = new THREE.IcosahedronGeometry(.6, 0), tm = mat('#4a3420'), cm = mat('#4f6b3a'); for (let i = 0; i < 160; i++) { const x = (Math.random() - .5) * 90, z = (Math.random() - .5) * 70 - 5; if (Math.hypot(x, z + 2) < 5 || Math.hypot(x + 10, z - 14) < 9) continue; const y = Hh(x, z), s = .7 + Math.random() * .6; const t = new THREE.Mesh(trunk, tm); t.position.set(x, y + .4 * s, z); t.scale.setScalar(s); t.castShadow = true; scene.add(t); const c = new THREE.Mesh(crown, cm); c.position.set(x, y + .95 * s, z); c.scale.set(s, s * .75, s); c.rotation.y = Math.random() * 3; c.castShadow = true; scene.add(c); } }
+// village (houses with windows that light up)
+const winMat = new THREE.MeshStandardMaterial({ color: '#221a0c', emissive: '#ffb347', emissiveIntensity: 0 });
+const lamps = [];
+{ const vx = -10, vz = 14; for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 7; const x = vx + Math.cos(a) * r, z = vz + Math.sin(a) * r, y = Hh(x, z); const w = 1 + Math.random() * 1.2, h = .9 + Math.random() * 1.1, d = 1 + Math.random() * 1; const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat('#cdbb9a')); b.position.set(x, y + h / 2, z); b.rotation.y = Math.random() * .6; b.castShadow = b.receiveShadow = true; scene.add(b); const win = new THREE.Mesh(new THREE.PlaneGeometry(.28, .32), winMat); win.position.set(0, .05, d / 2 + .01); b.add(win); if (i % 2) { const w2 = win.clone(); w2.position.x = w * .28; b.add(w2); } }
+  for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#ffb347', 0, 12); l.position.set(vx + (i % 2 ? 3 : -3), Hh(vx, vz) + 3, vz + (i < 2 ? 3 : -3)); scene.add(l); lamps.push(l); }
+  // dome + minaret
+  const dm = new THREE.Mesh(new THREE.SphereGeometry(1.4, 20, 10, 0, 6.28, 0, Math.PI / 2), mat('#d9c9a6')); dm.position.set(vx, Hh(vx, vz) + 1.6, vz); scene.add(dm); const bs = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.6, 2.8), mat('#cdbb9a')); bs.position.set(vx, Hh(vx, vz) + .8, vz); bs.castShadow = true; scene.add(bs);
+  const mn = new THREE.Mesh(new THREE.CylinderGeometry(.22, .28, 4.2, 10), mat('#d9c9a6')); mn.position.set(vx + 2, Hh(vx + 2, vz) + 2.1, vz - 1); mn.castShadow = true; scene.add(mn); const mt = new THREE.Mesh(new THREE.ConeGeometry(.3, .7, 10), mat('#d9c9a6', '#ffb347', 0)); mt.position.set(vx + 2, Hh(vx + 2, vz) + 4.5, vz - 1); scene.add(mt); lamps.mt = mt.material; }
+// power line from turbine to village (catenary poles)
+const wireMat = new THREE.MeshBasicMaterial({ color: '#2a3550' });
+{ const A = new THREE.Vector3(0, 0, -2), B = new THREE.Vector3(-10, 0, 14), poles = 5; let prev = null; for (let i = 0; i <= poles; i++) { const t = i / poles, x = A.x + (B.x - A.x) * t + 2.2, z = A.z + (B.z - A.z) * t, y = Hh(x, z); const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, 2.4, 6), mat('#4a3a2a')); p.position.set(x, y + 1.2, z); p.castShadow = true; scene.add(p); const top = new THREE.Vector3(x, y + 2.35, z); if (prev) { const mid = prev.clone().lerp(top, .5); mid.y -= .35; const c = new THREE.QuadraticBezierCurve3(prev, mid, top); scene.add(new THREE.Mesh(new THREE.TubeGeometry(c, 12, .025, 4), wireMat)); } prev = top; } }
+// spark pulses travelling along the line
+const pulses = []; { const pg = new THREE.SphereGeometry(.12, 8, 6), pm = new THREE.MeshBasicMaterial({ color: '#ffd24a' }); for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(pg, pm); m.visible = false; scene.add(m); pulses.push({ m, t: i / 6 }); } }
+// wind turbine (mechanically sensible: tower, nacelle, hub, 3 blades; low-speed shaft → gearbox → generator)
+const TB = new THREE.Group(); const tx = 0, tz = -2, ty = Hh(tx, tz); TB.position.set(tx, ty, tz); scene.add(TB);
+const steel = mat('#d8dde4', null, 0, { metalness: .4, roughness: .45 });
+{ const tw = new THREE.Mesh(new THREE.CylinderGeometry(.28, .55, 9, 20), steel); tw.position.y = 4.5; tw.castShadow = true; TB.add(tw); const bse = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.1, .4, 20), mat('#8a8070')); bse.position.y = .2; TB.add(bse); }
+const nac = new THREE.Group(); nac.position.y = 9.2; TB.add(nac);
+{ const body = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 2.4), steel); body.position.z = -.4; body.castShadow = true; nac.add(body); const nose = new THREE.Mesh(new THREE.SphereGeometry(.45, 16, 12), steel); nose.position.z = 1.05; nose.scale.z = 1.3; nac.add(nose);
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff3b3b' })); beacon.position.set(0, .56, -1.2); nac.add(beacon); nac.beacon = beacon; }
+const hub = new THREE.Group(); hub.position.z = 1.2; nac.add(hub);
+const bladeMat = mat('#eef1f4', null, 0, { roughness: .5 });
+for (let i = 0; i < 3; i++) { const sh = new THREE.Shape(); sh.moveTo(-.12, 0); sh.quadraticCurveTo(-.32, 1.2, -.08, 5.4); sh.lineTo(.04, 5.5); sh.quadraticCurveTo(.2, 2, .14, 0); const b = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .06, bevelEnabled: false }), bladeMat); b.castShadow = true; const arm = new THREE.Group(); arm.rotation.z = i * Math.PI * 2 / 3; arm.add(b); b.position.y = .3; hub.add(arm); }
+// sparks & smoke when overspeed
+const sparks = []; { const sg = new THREE.SphereGeometry(.05, 6, 4), sm = new THREE.MeshBasicMaterial({ color: '#ffb000' }); for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(sg, sm); m.visible = false; scene.add(m); sparks.push({ m, l: 0, v: new THREE.Vector3() }); } }
+// wind streaks
+const streaks = []; { const g = new THREE.PlaneGeometry(2.4, .03), m = new THREE.MeshBasicMaterial({ color: '#cfe3ff', transparent: true, opacity: .0, depthWrite: false, side: THREE.DoubleSide }); for (let i = 0; i < 40; i++) { const s = new THREE.Mesh(g, m.clone()); s.position.set((Math.random() - .5) * 40, 4 + Math.random() * 10, (Math.random() - .5) * 30); s.rotation.y = Math.PI / 2; scene.add(s); streaks.push(s); } }
+
+function resize() { if (!innerWidth || !innerHeight) return; R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 62 : 48; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(document.documentElement); resize();
+
+/* ================= gearbox UI (SVG) ================= */
+const NS = 'http://www.w3.org/2000/svg';
+function gearPath(teeth, r) { const ro = r, ri = r - Math.max(3, r * .16); let d = ''; for (let i = 0; i < teeth; i++) { const a0 = i / teeth * Math.PI * 2, a1 = a0 + Math.PI / teeth * .45, a2 = a0 + Math.PI / teeth, a3 = a2 + Math.PI / teeth * .45; const P = (a, rr) => `${(Math.cos(a) * rr).toFixed(2)},${(Math.sin(a) * rr).toFixed(2)}`; d += (i ? 'L' : 'M') + P(a0, ri) + 'L' + P(a1, ro) + 'L' + P(a2, ro) + 'L' + P(a3, ri); } return d + 'Z'; }
+const RADIUS = t => 3 + t * .78;   // module: radius proportional to teeth → real meshing
+function gearSVG(teeth, color, hole = true) { const r = RADIUS(teeth); return `<path d="${gearPath(teeth, r)}" fill="${color}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>${hole ? `<circle r="${Math.max(2.5, r * .22)}" fill="#0a1222"/><rect x="-1" y="${-r * .8}" width="2" height="${r * .5}" fill="rgba(0,0,0,.35)"/>` : ''}`; }
+const mech = $('#mech'), gauge = $('#gauge');
+let rotA = 0, pinA = 0;
+function drawMech(pin) {
+  // big rotor gear (48T) on the left, pinion meshing on the right, generator body behind pinion
+  const R1 = RADIUS(48) * .9, R2 = RADIUS(pin) * .9, cy = 52, x1 = 12 + R1 * .0 + 40, x2 = x1 + R1 + R2 - 1.5;
+  const sc = .9;
+  mech.innerHTML = `<g transform="translate(${x1},${cy}) scale(${sc})"><g id="gA">${gearSVG(48, '#d9a441')}</g></g>
+   <rect x="${x2 - 14}" y="${cy - 16}" width="${Math.min(46, 150 - x2 + 12)}" height="32" rx="6" fill="#2b3a55" stroke="#4a5d80"/>
+   <g transform="translate(${x2},${cy}) scale(${sc})"><g id="gB">${pin ? gearSVG(pin, '#4ff0d0') : `<circle r="12" fill="none" stroke="#4ff0d0" stroke-dasharray="3 3" stroke-width="2"/>`}</g></g>`;
+}
+function drawGauge(rpm, lo, hi) {
+  const A = v => Math.PI * (1 - Math.min(60, Math.max(0, v)) / 60), P = (v, r) => `${75 + Math.cos(A(v)) * r},${86 - Math.sin(A(v)) * r}`;
+  const arc = (a, b, c, w) => `<path d="M${P(a, 58)} A58 58 0 0 1 ${P(b, 58)}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+  const col = rpm > MAX_SAFE ? '#ff5a4d' : rpm >= lo && rpm <= hi ? '#9bdc4d' : '#f2b544';
+  gauge.innerHTML = arc(0, 60, 'rgba(255,255,255,.12)', 10) + arc(lo, hi, '#9bdc4d', 10) + arc(MAX_SAFE, 60, '#ff5a4d', 10)
+    + `<line x1="75" y1="86" x2="${P(rpm, 50).split(',')[0]}" y2="${P(rpm, 50).split(',')[1]}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><circle cx="75" cy="86" r="7" fill="${col}"/>`
+    + `<text x="75" y="70" text-anchor="middle" font-family="Changa" font-weight="800" font-size="16" fill="${col}">⚡</text>`;
+}
+
+/* ================= game state ================= */
+let L = 0, lv, sel = [], gear = 0, running = false, t = 0, power = 0, inBand = 0, braking = false, over = false, heat = 0, best = store.get('stars', {});
+function setLevel(i) {
+  L = i; lv = LV[i]; sel = []; gear = 0; running = false; t = 0; power = 0; inBand = 0; heat = 0; over = false; braking = false;
+  $('#lvBtn').textContent = AR(i + 1) + ' / ' + AR(LV.length);
+  $('#tray').innerHTML = lv.pins.map(p => `<div class="chip" data-p="${p}"><svg width="48" height="48" viewBox="-24 -24 48 48"><g transform="scale(${18 / RADIUS(p) > 1.6 ? 1.6 : Math.min(1.6, 20 / RADIUS(p))})">${gearSVG(p, '#4ff0d0')}</g></svg><b>${AR(p)}</b></div>`).join('');
+  $('#shift').classList.toggle('on', !!lv.two); $('#brake').classList.toggle('on', !!lv.brake);
+  $('#tray').style.display = ''; $$('.chip').forEach(c => c.onclick = () => pick(+c.dataset.p));
+  updSel(); $('#tm').textContent = AR(lv.time); $('#pw').style.width = '0%'; $('#bulb').classList.remove('on');
+  winMat.emissiveIntensity = 0; lamps.forEach(l => l.intensity = 0);
+  tone(440, .08);
+}
+const $$ = s => [...document.querySelectorAll(s)];
+function pick(p) {
+  if (running) return;
+  const max = lv.two ? 2 : 1; const k = sel.indexOf(p);
+  if (k >= 0) sel.splice(k, 1); else { if (sel.length >= max) sel.shift(); sel.push(p); }
+  tone(600 + p * 6, .07, 'square', .04); buzz(8); updSel();
+}
+function updSel() {
+  $$('.chip').forEach(c => { const p = +c.dataset.p; c.classList.toggle('sel', sel[0] === p); c.classList.toggle('sel2', sel[1] === p); });
+  drawMech(sel[gear] || sel[0] || 0);
+  $('#go').disabled = sel.length < (lv.two ? 2 : 1);
+  $('#shTxt').textContent = AR(gear + 1);
+  $('#shift').classList.toggle('hi', gear === 1);
+}
+function start() {
+  if (running || $('#go').disabled) return;
+  ac(); humOn(); running = true; t = 0; power = 0; inBand = 0; heat = 0; gear = 0; updSel(); $('#go').innerHTML = '■'; tone(330, .2, 'triangle', .08, 2);
+}
+function stop(msg) { running = false; humSet(0, false); $('#go').innerHTML = '▶'; if (msg) toast(msg); }
+function finish(ok) {
+  running = false; humSet(0, false); $('#go').innerHTML = '▶';
+  if (!ok) { toast('😵'); buzz([30, 50, 30]); tone(200, .4, 'sawtooth', .05, .5); return; }
+  const frac = inBand / Math.max(.01, t), st = frac > .85 ? 3 : frac > .65 ? 2 : 1;
+  if (st > (best[L] || 0)) { best[L] = st; store.set('stars', best); }
+  const prog = store.get('prog', { s: {} }); if (st > (prog.s[L] || 0)) { prog.s[L] = st; store.set('prog', prog); }
+  [...$('#wS').children].forEach((s, i) => s.className = i < st ? 'on' : '');
+  $('#wT').textContent = st === 3 ? 'القرية ضوّت كلها!' : 'القرية ضوّت!';
+  $('#wM').textContent = '';
+  $('#wNext').style.display = L < LV.length - 1 ? '' : 'none';
+  [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => tone(f, .25, 'triangle', .08), k * 110)); buzz([20, 40, 20, 40, 60]);
+  setTimeout(() => $('#win').classList.add('on'), 600);
+}
+let toastT; function toast(s) { const e = $('#toast'); e.textContent = s; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1100); }
+
+$('#go').onclick = () => running ? stop() : start();
+const sh = $('#shift'); sh.onpointerdown = e => { e.preventDefault(); if (!lv.two || sel.length < 2) return; gear = 1 - gear; updSel(); tone(gear ? 880 : 520, .08, 'square', .05); buzz(12); };
+const bk = $('#brake'); bk.onpointerdown = e => { e.preventDefault(); braking = true; bk.classList.add('down'); }; addEventListener('pointerup', () => { braking = false; bk.classList.remove('down'); });
+$('#wNext').onclick = () => { $('#win').classList.remove('on'); setLevel(Math.min(LV.length - 1, L + 1)); };
+$('#wAgain').onclick = () => { $('#win').classList.remove('on'); setLevel(L); };
+$('#lvBtn').onclick = () => { $('#lvls').innerHTML = LV.map((_, i) => `<button data-i="${i}">${AR(i + 1)}<small>${'★'.repeat(best[i] || 0) || '·'}</small></button>`).join(''); $$('#lvls button').forEach(b => b.onclick = () => { $('#lvS').classList.remove('on'); stop(); setLevel(+b.dataset.i); }); $('#lvS').classList.add('on'); };
+$('#lvClose').onclick = () => $('#lvS').classList.remove('on');
+$('#snd').onclick = () => { muted = !muted; store.set('mute', muted); $('#snd').textContent = muted ? '🔇' : '🔊'; if (muted) humOff(); };
+$('#snd').textContent = muted ? '🔇' : '🔊';
+
+/* ================= loop ================= */
+let last = performance.now(), rotorRpm = 0, genRpm = 0, light = 0, camA = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  // wind & rotor (inertia)
+  const tw = running ? t : now / 1000 % 30;
+  let target = lv.wind(tw) * (running ? 1 : .6);
+  if (braking) target *= .35;
+  rotorRpm += (target - rotorRpm) * Math.min(1, dt * (braking ? 3 : 1.4));
+  const pin = sel[gear] || sel[0] || 0;
+  genRpm = pin ? rotorRpm * 48 / pin : 0;
+  const ok = running && genRpm >= lv.lo && genRpm <= lv.hi, hot = genRpm > MAX_SAFE;
+  if (running) {
+    t += dt;
+    if (ok) { inBand += dt; power += dt; }
+    if (hot) { heat += dt; if (Math.random() < .5) { const s = sparks.find(s => s.l <= 0); if (s) { s.l = .6; s.m.visible = true; s.m.position.set(tx, ty + 9.3, tz - .4); s.v.set((Math.random() - .5) * 4, Math.random() * 3 + 1, (Math.random() - .5) * 4); } } } else heat = Math.max(0, heat - dt * .5);
+    if (heat > 1.6) finish(false);
+    else if (power >= lv.need) finish(true);
+    else if (t >= lv.time) finish(false);
+    $('#pw').style.width = Math.min(100, power / lv.need * 100) + '%';
+    $('#tm').textContent = AR(Math.max(0, Math.ceil(lv.time - t)));
+    humSet(genRpm, true);
+  }
+  light += ((ok ? 1 : genRpm > lv.lo * .6 && running ? .25 : 0) - light) * Math.min(1, dt * 5);
+  winMat.emissiveIntensity = light * 2.2 * (ok ? 1 : .6 + Math.random() * .4); lamps.forEach(l => l.intensity = light * 9); lamps.mt.emissiveIntensity = light * 1.5;
+  $('#bulb').classList.toggle('on', ok);
+  // animate turbine
+  hub.rotation.z -= rotorRpm / 60 * Math.PI * 2 * dt; nac.beacon.visible = (now / 600 | 0) % 2 === 0;
+  nac.rotation.y = Math.sin(now / 9000) * .25;
+  // SVG gears (real ratio)
+  rotA += rotorRpm * 6 * dt; pinA -= genRpm * 6 * dt;
+  const gA = document.getElementById('gA'), gB = document.getElementById('gB'); if (gA) gA.setAttribute('transform', `rotate(${rotA})`); if (gB) gB.setAttribute('transform', `rotate(${pinA})`);
+  drawGauge(genRpm, lv.lo, lv.hi);
+  // pulses on the line when powered
+  pulses.forEach(p => { p.t = (p.t + dt * .35) % 1; p.m.visible = ok; const A = new THREE.Vector3(2.2, 0, -2), B = new THREE.Vector3(-7.8, 0, 14), x = A.x + (B.x - A.x) * p.t, z = A.z + (B.z - A.z) * p.t; p.m.position.set(x, Hh(x, z) + 2.25, z); });
+  sparks.forEach(s => { if (s.l > 0) { s.l -= dt; s.v.y -= 9 * dt; s.m.position.addScaledVector(s.v, dt); if (s.l <= 0) s.m.visible = false; } });
+  const ws = rotorRpm / 12; streaks.forEach((s, i) => { s.position.x -= (8 + ws * 22) * dt; if (s.position.x < -22) s.position.x = 22; s.material.opacity = Math.min(.35, ws * .25) * (.5 + .5 * Math.sin(i + now / 300)); });
+  // camera: slow orbit framing turbine + village
+  camA += dt * .03;
+  const portrait = cam.aspect < .8;
+  const cx = 9 + Math.sin(camA) * 2, cz = 12 + Math.cos(camA) * 2;
+  cam.position.set(portrait ? cx + 3 : cx, portrait ? 13 : 10, portrait ? cz + 8 : cz);
+  cam.lookAt(-3, portrait ? 3.6 : 5, 4);
+  R.render(scene, cam); requestAnimationFrame(frame);
+}
+setLevel(Math.min(LV.length - 1, Object.keys(best).length));
+requestAnimationFrame(frame);
+window.__dbg = { setLevel, pick, start, get st() { return { running, t, power, genRpm, sel, L }; }, LV, set gear(v) { gear = v; updSel(); } };
+</script>
+<script src="../radaa.js" data-mission="5" data-key="idlib.wind.prog" data-field="s" data-n="6"></script>
+</body>
+</html>
