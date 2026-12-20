@@ -35,10 +35,10 @@ var Draw = {
   },
   /* screen <-> canvas-local mapping. H is a homography (canvas px -> stage px) set when the board is shown on the
      tilted 3D machine table (the canvas is CSS-warped onto it); null = flat. */
-  H: null, Hi: null,
+  HM: null, HMi: null,
   rect: function () { return this.cv.parentNode.getBoundingClientRect(); },
-  scr: function (x, y) { var r = this.rect(), H = this.H; if (!H) return { x: r.left + x, y: r.top + y }; var w = H[6] * x + H[7] * y + H[8]; return { x: r.left + (H[0] * x + H[1] * y + H[2]) / w, y: r.top + (H[3] * x + H[4] * y + H[5]) / w }; },
-  loc: function (cx, cy) { var r = this.rect(), x = cx - r.left, y = cy - r.top, H = this.Hi; if (!H) return { x: x, y: y }; var w = H[6] * x + H[7] * y + H[8]; return { x: (H[0] * x + H[1] * y + H[2]) / w, y: (H[3] * x + H[4] * y + H[5]) / w }; },
+  scr: function (x, y) { var r = this.rect(), H = this.HM; if (!H) return { x: r.left + x, y: r.top + y }; var w = H[6] * x + H[7] * y + H[8]; return { x: r.left + (H[0] * x + H[1] * y + H[2]) / w, y: r.top + (H[3] * x + H[4] * y + H[5]) / w }; },
+  loc: function (cx, cy) { var r = this.rect(), x = cx - r.left, y = cy - r.top, H = this.HMi; if (!H) return { x: x, y: y }; var w = H[6] * x + H[7] * y + H[8]; return { x: (H[0] * x + H[1] * y + H[2]) / w, y: (H[3] * x + H[4] * y + H[5]) / w }; },
   X: function (x) { return this.ox + x * this.s; }, Y: function (y) { return this.oy + y * this.s; },
   toU: function (px, py) { return [(px - this.ox) / this.s, (py - this.oy) / this.s]; },
   /* cached sprites */

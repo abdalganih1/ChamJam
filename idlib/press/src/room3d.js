@@ -257,11 +257,11 @@ if (R) {
     const w = innerWidth, h = innerHeight, sr = Draw.rect();
     const src = [[Draw.X(0), Draw.Y(0)], [Draw.X(L.w), Draw.Y(0)], [Draw.X(L.w), Draw.Y(L.h)], [Draw.X(0), Draw.Y(L.h)]];
     const dst = [W3(0, 0, GY), W3(L.w, 0, GY), W3(L.w, L.h, GY), W3(0, L.h, GY)].map(p => { const q = proj(p, w, h); return [q[0] - sr.left, q[1] - sr.top]; });
-    const H = solveH(src, dst); Draw.H = H; Draw.Hi = inv3(H);
+    const H = solveH(src, dst); Draw.HM = H; Draw.HMi = inv3(H);
     Draw.cv.style.transformOrigin = '0 0';
     Draw.cv.style.transform = `matrix3d(${H[0]},${H[3]},0,${H[6]},${H[1]},${H[4]},0,${H[7]},0,0,1,0,${H[2]},${H[5]},0,${H[8]})`;
   }
-  function clearH() { if (Draw.H) { Draw.H = Draw.Hi = null; Draw.cv.style.transform = ''; } }
+  function clearH() { if (Draw.HM) { Draw.HM = Draw.HMi = null; Draw.cv.style.transform = ''; } }
   let curOff = [0, 0];
   function setOff(o) { curOff = o; const w = innerWidth, h = innerHeight; if (Math.abs(o[0]) + Math.abs(o[1]) < 0.5) cam.clearViewOffset(); else cam.setViewOffset(w, h, o[0], o[1], w, h); cam.updateProjectionMatrix(); }
   function syncBoard() { // per frame while playing: gear meshes follow the game state
