@@ -9,7 +9,7 @@ const EMBED = window.parent !== window;
 const S = (() => { try { return JSON.parse(localStorage.getItem('chamjam-aleppo-v1') || '{}'); } catch (e) { return {}; } })();
 const cleared = new Set(S.cleared || []);
 const siegeStars = +(localStorage.getItem('siege.stars') || 0);
-const textileStars = +(localStorage.getItem('aleppo.textile.stars') || 0);
+const textileStars = +(localStorage.getItem('aleppo.silk.stars') || 0);
 const starsOf = n => n === 5 ? siegeStars : n === 6 ? textileStars : cleared.has(n - 1) ? (n === 4 ? (S.stars || 3) : 3) : 0;
 
 // الأماكن (إحداثيات العالم؛ أرض المدينة على ارتفاع −8 وساحة القلعة على 0)
@@ -18,7 +18,7 @@ const PLACES = [
   { n: 2, name: 'ليلة البيمارستان', icon: '🎶', color: '#7ffcf0', pos: [31, -8, 16], make: bimaristan, top: 6, cam: { dist: 20, pitch: .62, yaw: .45 } },
   { n: 3, name: 'المأدبة الحلبية', icon: '🍲', color: '#ffb36a', pos: [27, -8, -24], make: feastKhan, top: 6, cam: { dist: 20, pitch: .6, yaw: .9 } },
   { n: 4, name: 'التسلل إلى القلعة', icon: '🤖', color: '#9fd8ff', pos: [-8, -8, 22], top: 7, cam: { dist: 24, pitch: .4, yaw: -.45 } },
-  { n: 6, name: 'خربطها يا خياط', icon: '🧵', color: '#f2b632', pos: [-30, -8, -22], make: silkKhan, top: 6, cam: { dist: 20, pitch: .55, yaw: -.8 } },
+  { n: 6, name: 'مظلة الحرير', icon: '🪂', color: '#f2b632', pos: [-30, -8, -22], make: silkKhan, top: 6, cam: { dist: 20, pitch: .55, yaw: -.8 } },
   { n: 5, name: 'حصار العقول', icon: '⚔️', color: '#ff7a6a', pos: [0, 0, -1], top: 5, cam: { dist: 30, pitch: .78, yaw: 0 } }
 ];
 const view = new View($('#cv'), { lim: { x: 60, z: 55, dist: 130 }, clear: PLACES.filter(p => p.make).map(p => ({ x: p.pos[0], z: p.pos[2], r: 6 })) });
@@ -76,7 +76,7 @@ function hub() {
 function enter(p) {
   if (leaving) return; leaving = true; initAudio(); sfx('phase');
   sessionStorage.setItem('aleppo.fromWorld', '1');
-  const go = p.n === 5 ? 'siege/index.html' : p.n === 6 ? 'textile/index.html' : 'missions.html#m' + p.n;
+  const go = p.n === 5 ? 'siege/index.html' : p.n === 6 ? 'silk/index.html' : 'missions.html#m' + p.n;
   Object.assign(view.camT, { tx: p.pos[0], tz: p.pos[2], ty: p.pos[1] + p.top * .45, dist: p.cam.dist * (view.portrait ? 1.3 : .9), pitch: p.cam.pitch, yaw: p.cam.yaw });
   layer.querySelectorAll('.pin').forEach(e => e.style.opacity = e === pins[PLACES.indexOf(p)][0] ? 1 : 0);
   setTimeout(() => { location.href = go; }, 1100);
