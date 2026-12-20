@@ -6,8 +6,9 @@
 <title>ردع الظلام: البرج الدخيل</title>
 <link rel="stylesheet" href="common.css">
 <style>
-.city{position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none}
-.street{position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(#1b2436,#0c111c);border-top:2px solid #2b3a57}
+.stage #zara{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .crowd{z-index:2}.stage .foot,.stage .timer{z-index:3}
+.crowd:before{content:'';position:absolute;left:0;right:0;bottom:-14%;height:46%;background:linear-gradient(transparent,#05070fcc 60%);z-index:-1;pointer-events:none}
 .crowd{position:absolute;left:0;right:0;bottom:12%;top:6%;display:flex;justify-content:center;align-items:flex-end;direction:ltr;padding:0 6px}
 .bot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;transition:transform .2s}
 .bot svg.body{width:100%;height:auto;filter:drop-shadow(0 6px 6px #0009);transition:transform .25s}
@@ -40,7 +41,7 @@
 .crowd.linked .bot:not(.caught) .waves path{animation:wv 1s infinite;opacity:1}
 .bot.caught .waves path{stroke:#ff4d4d;opacity:.9}
 @keyframes wv{50%{opacity:.2}}
-.bot .ant{animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.25}}
+.bot .ant{animation:blink 1.4s infinite}.bot.caught .led{fill:#ff3030}.bot.cleared .led{fill:#555}@keyframes blink{50%{opacity:.25}}
 </style>
 </head>
 <body>
@@ -53,16 +54,17 @@
 </div>
 <div class="stage" id="stage">
   <div class="timer"><i id="tbar"></i></div>
-  <svg class="city" id="city" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice"></svg>
-  <div class="street"></div>
+  <canvas id="zara"></canvas>
   <div class="win-glow" id="glow"></div>
   <div class="crowd" id="crowd"></div>
   <div class="foot"><button class="btn red" id="catch" disabled>✂️ افصل البرج</button></div>
 </div>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+<script type="module" src="zara.js"></script>
 <script src="common.js"></script>
 <script>
 const KEY = 'chamjam.homs.tower';
-const STATION = 'محطة أبراج حمص';
+const STATION = 'محطة الزارة الحرارية';
 const COLORS = ['#e8564b', '#3d8bfd', '#f2b632', '#9b59d6', '#1fb58f', '#ff7fb0', '#7f8c8d'];
 const LEVELS = [
   { n: 3, types: ['point'], t: 60 },
@@ -109,20 +111,20 @@ function generate(n, types) {
 
 // ---- drawing ----
 function botSVG(c, num) {
-  // lattice telecom tower: dishes, panels, beacon; the number plaque is the tower's id
-  let lat = '';
-  for (let k = 0; k < 7; k++) { const y = 34 + k * 10, w1 = 8 + k * 2.6, w2 = 8 + (k + 1) * 2.6; lat += `<line x1="${40 - w1}" y1="${y}" x2="${40 + w2}" y2="${y + 10}"/><line x1="${40 + w1}" y1="${y}" x2="${40 - w2}" y2="${y + 10}"/><line x1="${40 - w1}" y1="${y}" x2="${40 + w1}" y2="${y}"/>`; }
-  return `<svg class="body" viewBox="0 0 80 120">
-   <g class="waves" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M27 8q-6 6 0 12"/><path d="M53 8q6 6 0 12"/><path d="M22 4q-11 10 0 20"/><path d="M58 4q11 10 0 20"/></g>
-   <line x1="40" y1="2" x2="40" y2="34" stroke="#c9d2e6" stroke-width="3"/>
-   <circle cx="40" cy="4" r="4" fill="#ff4d4d" class="ant"/>
-   <rect x="31" y="16" width="5" height="13" rx="1.5" fill="#dfe6f5"/><rect x="44" y="16" width="5" height="13" rx="1.5" fill="#dfe6f5"/>
-   <path d="M40 34L22 104M40 34L58 104" stroke="#aab6cf" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-   <g stroke="#8794b0" stroke-width="1.4">${lat}</g>
-   <ellipse cx="27" cy="50" rx="6" ry="7" fill="${c}" stroke="#0005" stroke-width="1.5"/><ellipse cx="54" cy="60" rx="5" ry="6" fill="${c}" stroke="#0005" stroke-width="1.5"/>
-   <circle class="eye" cx="27" cy="50" r="2" fill="#6ff"/><circle class="eye" cx="54" cy="60" r="2" fill="#6ff"/>
-   <rect x="12" y="102" width="56" height="14" rx="4" fill="${c}" stroke="#0004" stroke-width="2"/>
-   <circle cx="40" cy="80" r="11" fill="#0b1324" stroke="${c}" stroke-width="2"/><text x="40" y="86" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="sans-serif">${num}</text>
+  // a control tower: tall switchgear cabinet with a status screen, LED rows and a beacon on top
+  let leds = ''; for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) leds += `<circle cx="${25 + k * 10}" cy="${70 + r * 8}" r="2.3" fill="${(r + k) % 3 ? '#3ad17a' : '#ffcf4a'}" class="led"/>`;
+  return `<svg class="body" viewBox="0 0 80 124">
+   <g class="waves" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M28 6q-6 6 0 12"/><path d="M52 6q6 6 0 12"/><path d="M22 2q-11 10 0 20"/><path d="M58 2q11 10 0 20"/></g>
+   <rect x="36" y="8" width="8" height="10" rx="2" fill="#30363f"/><circle cx="40" cy="8" r="4.5" fill="#ff4d4d" class="ant"/>
+   <rect x="12" y="18" width="56" height="94" rx="5" fill="#d9dde3" stroke="#0005" stroke-width="2"/>
+   <rect x="12" y="18" width="56" height="9" rx="4" fill="${c}"/>
+   <rect x="18" y="31" width="44" height="28" rx="4" fill="#0b1324" stroke="${c}" stroke-width="2"/>
+   <text x="40" y="52" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="sans-serif">${num}</text>
+   <circle class="eye" cx="22" cy="35" r="2" fill="#6ff"/>
+   ${leds}
+   <line x1="40" y1="62" x2="40" y2="110" stroke="#0002" stroke-width="1.5"/>
+   <rect x="58" y="80" width="4" height="12" rx="2" fill="#888"/>
+   <rect x="9" y="110" width="62" height="8" rx="3" fill="#3b4250"/>
   </svg>
   <svg class="net" viewBox="0 0 100 100"><g stroke="#ff4d4d" stroke-width="5" stroke-linecap="round"><line x1="15" y1="15" x2="85" y2="85"/><line x1="85" y1="15" x2="15" y2="85"/></g></svg>`;
 }
@@ -132,24 +134,11 @@ function bubbleHTML(st) {
   if (st.k === 'side') return `<span class="mask">😈</span><span class="arrow">${st.dir > 0 ? '→' : '←'}</span>`;
   return `${mini(st.j)}<span class="eq">${st.same ? '=' : '≠'}</span>${mini(st.m)}`;
 }
-function drawCity(lit) {
-  const svg = document.getElementById('city'); let h = '';
-  let x = 0, k = 0; const rnd = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(7);
-  while (x < 400) {
-    const w = 24 + rnd() * 30, ht = 40 + rnd() * 70, dist = Math.floor(x / 134);
-    const on = dist < lit;
-    h += `<rect x="${x}" y="${120 - ht}" width="${w - 2}" height="${ht}" fill="${on ? '#14304a' : '#0d1220'}"/>`;
-    for (let yy = 120 - ht + 6; yy < 112; yy += 10) for (let xx = x + 4; xx < x + w - 8; xx += 8)
-      if (rnd() < .55) h += `<rect x="${xx}" y="${yy}" width="4" height="5" fill="${on ? '#ffd77a' : '#1a2233'}" opacity="${on ? .5 + rnd() * .5 : 1}"/>`;
-    if (rnd() < .2) h += `<circle cx="${x + w / 2}" cy="${120 - ht}" r="${w / 3}" fill="${on ? '#14304a' : '#0d1220'}"/>`;
-    x += w; k++;
-  }
-  svg.innerHTML = h;
-}
+function drawCity(lit) { if (window.ZARA) ZARA.set(lit); }
 function render() {
   const crowd = document.getElementById('crowd'), st = document.getElementById('stage');
   const W = st.clientWidth, H = st.clientHeight;
-  const bw = Math.min((W - 20) / L.n, H * .42, 120);
+  const bw = Math.min((W - 20) / L.n, H * (W > H ? .26 : .36), 110);
   crowd.innerHTML = ''; const vert = bw < 78; crowd.classList.toggle('v', vert);
   stmts.forEach((s, i) => {
     const b = document.createElement('div'); b.className = 'bot'; b.style.width = bw + 'px';
@@ -176,7 +165,7 @@ function start(i) {
   sel = -1; lives = 3; mistakes = 0; timeLeft = L.t; busy = false;
   document.getElementById('lvl').textContent = (i + 1) + ' / ' + LEVELS.length;
   document.getElementById('glow').classList.remove('on');
-  R.close('ov'); render(); hud();
+  R.close('ov'); render(); hud(); window.ZARA && ZARA.reset();
   const go = () => { R.close('ov'); clearInterval(timer); timer = setInterval(tick, 250); };
   if (i === 0 || L.intro) intro(L.intro || 'basic', go); else go();
 }
@@ -195,19 +184,19 @@ async function accuse() {
     b.querySelectorAll('.eye').forEach(e => e.setAttribute('fill', '#ff2d2d'));
     R.sfx.good(); await R.wait(500);
     bots.forEach((x, i) => { if (i !== spy) x.querySelector('svg.body').style.transform = 'translateY(-14px)'; });
-    document.getElementById('glow').classList.add('on'); lives = Math.max(lives, 1); drawCity(3); R.sfx.win(); document.getElementById('crowd').classList.add('linked');
+    document.getElementById('glow').classList.add('on'); lives = Math.max(lives, 1); drawCity(3); window.ZARA && ZARA.win(); R.sfx.win(); document.getElementById('crowd').classList.add('linked');
     await R.wait(900);
     const stars = mistakes === 0 ? (timeLeft > L.t / 2 ? 3 : 2) : 1;
     R.save(KEY, lvIdx, stars);
     if (lvIdx === LEVELS.length - 1) { const d = R.load(KEY); const avg = Math.round(LEVELS.reduce((a, _, i) => a + (d[i] || 1), 0) / LEVELS.length); R.done('tower', Math.max(1, Math.min(3, avg))); }
     const last = lvIdx === LEVELS.length - 1;
-    R.overlay('ov', `<h2>انفصل البرج الدخيل! 📶</h2><p>رجعت الإشارة لـ${STATION}</p><div class="stars">${R.starsHTML(stars)}</div>
+    R.overlay('ov', `<h2>انفصل البرج الدخيل! ⚡</h2><p>دارت التوربينات وطلع البخار من أبراج التبريد</p><div class="stars">${R.starsHTML(stars)}</div>
       <div class="row"><button class="btn ghost" onclick="start(${lvIdx})">↻</button><button class="btn ghost" onclick="menu()">☰</button>
       ${last ? `<button class="btn gold" onclick="R.back()">↩ الخريطة</button>` : `<button class="btn" onclick="start(${lvIdx + 1})">التالي ←</button>`}</div>`);
   } else {
     const b = bots[sel]; R.sfx.bad(); R.shake(document.getElementById('stage'));
     b.classList.add('cleared');
-    mistakes++; lives--; timeLeft = Math.max(1, timeLeft - 8); R.toast('برج سليم! انقطعت الإشارة عن حي 😬 −8 ثواني'); sel = -1; hud();
+    mistakes++; lives--; timeLeft = Math.max(1, timeLeft - 8); R.toast('برج سليم! انطفى حي بحمص 😬 −8 ثواني'); sel = -1; hud();
     busy = false; refreshSel();
     if (lives <= 0) escape();
   }
@@ -216,17 +205,17 @@ async function escape() {
   clearInterval(timer); busy = true; refreshSel();
   const bots = [...document.getElementById('crowd').children];
   const b = bots[spy]; b.querySelectorAll('.eye').forEach(e => e.setAttribute('fill', '#ff2d2d'));
-  R.sfx.zap(); lives = 0; drawCity(0);
+  R.sfx.zap(); lives = 0; drawCity(0); window.ZARA && ZARA.fail();
   b.style.transition = 'transform .8s, opacity .8s'; b.style.transform = 'translateY(-40px) scale(.6)'; b.style.opacity = '0';
   await R.wait(900);
-  R.overlay('ov', `<h2>زيرو سيطر على الشبكة! 😈</h2><p>البرج الدخيل كان رقم ${spy + 1}</p>
+  R.overlay('ov', `<h2>زيرو أطفأ المحطة! 😈</h2><p>البرج الدخيل كان رقم ${spy + 1}</p>
     <div class="row"><button class="btn" onclick="start(${lvIdx})">↻ جرّب مرة تانية</button><button class="btn ghost" onclick="menu()">☰</button></div>`);
 }
 function intro(kind, go) {
   const ex = { point: { k: 'point', j: 1, spy: true }, ok: { k: 'point', j: 2, spy: false }, side: { k: 'side', dir: 1 }, eq: { k: 'pair', j: 0, m: 2, same: true }, ne: { k: 'pair', j: 0, m: 2, same: false } };
   const row = (st, txt) => `<div><span class="bubble">${bubbleHTML(st)}</span><span>${txt}</span></div>`;
   let body;
-  if (kind === 'basic') body = `<h2>${STATION} 📡</h2><p>زيرو زرع برجاً دخيلاً بين الأبراج.<br>البرج السليم يبث الحقيقة، والدخيل يكذب دائماً.</p>
+  if (kind === 'basic') body = `<h2>${STATION} ⚡</h2><p>زيرو زرع برج تحكم دخيلاً فتوقفت التوربينات.<br>البرج السليم يقول الحقيقة، والدخيل يكذب دائماً.</p>
     <div class="legend">${row(ex.point, '«البرج 2 هو الدخيل»')}${row(ex.ok, '«البرج 3 سليم»')}</div>`;
   if (kind === 'side') body = `<h2>إشارة جديدة</h2><div class="legend">${row(ex.side, '«الدخيل بهالجهة مني»')}</div>`;
   if (kind === 'pair') body = `<h2>إشارات جديدة</h2><div class="legend">${row(ex.eq, '«1 و 3 متل بعض»')}${row(ex.ne, '«واحد منهن بس دخيل»')}</div>`;
@@ -236,7 +225,7 @@ function intro(kind, go) {
 function menu() {
   clearInterval(timer);
   const d = R.load(KEY);
-  R.overlay('ov', `<h2>📡 البرج الدخيل</h2><p>${STATION}</p><div class="levels">${LEVELS.map((_, i) =>
+  R.overlay('ov', `<h2>⚡ البرج الدخيل</h2><p>${STATION}</p><div class="levels">${LEVELS.map((_, i) =>
     `<button class="lv ${d[i] ? 'done' : ''}" onclick="start(${i})">${i + 1}<small>${'★'.repeat(d[i] || 0)}</small></button>`).join('')}</div>
     <button class="btn ghost" onclick="R.back()">↩ رجوع</button>`);
 }
