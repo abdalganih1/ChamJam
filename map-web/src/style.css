@@ -181,13 +181,19 @@ button { font-family: inherit; color: inherit; }
 .install-sheet b.ios { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); background: rgba(255,255,255,.1); padding: 0 8px; border-radius: 8px; }
 #install-btn { margin-top: 10px; }
 /* خريطة المدير */
-#dir-bar { display: none; }
-body.director #dir-bar { display: flex; position: fixed; top: calc(10px + var(--safe-t)); left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); z-index: 25; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
-body.director #dir-bar > * { pointer-events: auto; }
-#dir-bar .btn, .dir-title { height: 40px; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.dir-title { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); border-radius: 14px; padding: 0 12px; display: flex; align-items: center; justify-content: center; margin-inline-end: auto; }
-.dir-title b { font-family: Lalezar, Cairo; font-weight: 400; font-size: 18px; line-height: 1; color: var(--gold); overflow: hidden; text-overflow: ellipsis; }
-#dir-bar a.btn { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; background: var(--glass); }
+#isl-bar { display: none; }
+#isl-bar.show { display: flex; position: fixed; top: calc(10px + var(--safe-t)); left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); z-index: 25; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
+#isl-bar > * { pointer-events: auto; }
+#isl-bar.bottom { top: auto; bottom: calc(12px + var(--safe-b)); justify-content: center; }
+#isl-bar.bottom .isl-title { margin-inline-end: 0; }
+.pin.lock { opacity: .6; filter: grayscale(.6); } .pin.cur { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,211,107,.35), 0 8px 24px rgba(0,0,0,.5); }
+body.on-island #hint, body.on-island .drag-hand, body.on-island #progress-ring { display: none !important; }
+#isl-bar [hidden] { display: none !important; }
+.isl-title { flex-shrink: 0 !important; }
+#isl-bar .btn, .isl-title { height: 40px; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.isl-title { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); border-radius: 14px; padding: 0 12px; display: flex; align-items: center; justify-content: center; margin-inline-end: auto; }
+.isl-title b { font-family: Lalezar, Cairo; font-weight: 400; font-size: 18px; line-height: 1; color: var(--gold); overflow: hidden; text-overflow: ellipsis; }
+#isl-bar a.btn { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; background: var(--glass); }
 body.director #hud, body.director #progress-ring, body.director #legend, body.director #hint { display: none; }
 .pin { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 14px; border: 1px solid rgba(255,255,255,.25); background: rgba(10,14,26,.88); color: #fff; font-family: inherit; cursor: pointer; transform: translateY(-70%); white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.5); min-height: 44px; animation: pinIn .4s backwards; }
 .pin:active { transform: translateY(-50%) scale(.95); }
@@ -292,7 +298,7 @@ html, body { width: 100%; height: 100%; position: fixed; inset: 0; }
   .tool { min-height: 52px; } .tool .ti { width: 26px; height: 26px; }
   .arena-top h2 { font-size: 18px; } .arena-note { display: none; } #arena-canvas { width: 56vh; height: 56vh; }
   .install-sheet img { width: 44px; height: 44px; } .install-sheet h2 { font-size: 18px; } .install-sheet p { font-size: 13px; }
-  #dir-bar .btn, .dir-title { height: 34px; min-height: 34px; } .dir-title b { font-size: 16px; }
+  #isl-bar .btn, .isl-title { height: 34px; min-height: 34px; } .isl-title b { font-size: 16px; }
   #game-done span { font-size: 36px; } #game-done b { font-size: 30px; }
 }
 @media (max-height: 340px) {
@@ -307,3 +313,4 @@ html, body { width: 100%; height: 100%; position: fixed; inset: 0; }
   #bag-list { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .tool { min-height: 66px; padding: 4px 2px; } .tool .ti { width: 30px; height: 30px; font-size: 16px; }
 }
+.pin.done i { font-size: 0; position: relative; } .pin.done i::after { font-size: 15px; color: #111; }

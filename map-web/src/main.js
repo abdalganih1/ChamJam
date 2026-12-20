@@ -15,7 +15,8 @@ import { initAudio, sfx, setMusic, toggleMute } from './audio.js';
 import './style.css';
 import { initPWA } from './pwa.js';
 import { createDirector } from './director.js';
-import { initGames, loadRegistry, gameFor, openGame } from './games.js';
+import { initGames, loadRegistry, gameFor, openGame, openWorld } from './games.js';
+import { createIsland } from './island.js';
 const DIRECTOR = location.hash === '#director';
 addEventListener('hashchange', () => location.reload());
 initPWA();
@@ -566,7 +567,7 @@ function startArena(iso, idx) {
   const real = gameFor(iso, idx);
   if (real) {
     closePanel();
-    openGame(real, `${P[iso].g.name} · ${m.t}`, (stars) => { finishMission(iso, idx, stars); openPanel(iso); });
+    openGame(real, `${P[iso].g.name} · ${m.t}`, (stars) => { finishMission(iso, idx, stars); if (!isl || !isl.active) openPanel(iso); });
     return;
   }
   Object.assign(AR, { on: true, iso, idx, ang: Math.random() * 6, speed: 2.2 + idx * 0.5 + (P[iso].g.main || 3) * 0.25, zone: Math.random() * Math.PI * 2, w: 0.95 - idx * 0.08, inner: 0.26, stopped: false });
@@ -616,9 +617,11 @@ async function finishMission(iso, idx, stars) {
   flyRes(g.res, stars, from);
   const gained = Math.max(0, stars - prev); if (gained) setTimeout(() => flyRes('sparks', gained, from), 300);
   refreshPanel();
+  if (isl && isl.active === iso) { isl.refresh(campaignStations(iso)); isl.setTitle(g.name + ' · ' + s.m.length + '/' + g.missions.length); const sp = isl.stationPos(idx); if (sp) { burst(sp.clone().setY(sp.y + 0.4), 0xffd36b, 50); } }
   if (first && s.m.length === g.missions.length && s.st === 1) {
     await wait(1.6);
     closePanel();
+    if (isl && isl.active) await leaveIsland(true);
     await revealRewards(iso);
     await liberate(iso);
   }
@@ -821,7 +824,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (hit) {
     const iso = hit.object.userData.node;
     const outs = ROUTES.map((r, i) => i).filter((i) => ROUTES[i].a === iso && routeAvailable(i));
-    if (S.prov[iso].st === 2 && outs.length) {
+    if (S.prov[iso].st === 2 && outs.length && !(isl && isl.active)) {
       controls.enabled = false;
       drag = { from: iso, outs, snap: -1 };
       down = { x: e.clientX, y: e.clientY, t: now, node: iso };
@@ -857,7 +860,7 @@ window.addEventListener('pointerup', (e) => {
     const moved = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10;
     const snap = drag.snap; const from = drag.from; drag = null; controls.enabled = true;
     if (snap >= 0) { tryBuild(snap); return; }
-    if (!moved) openPanel(from);
+    if (!moved) onProvince(from);
     down = null; return;
   }
   if (!down) return;
@@ -867,13 +870,15 @@ window.addEventListener('pointerup', (e) => {
   if (moved < 8 && now - down.t < 0.5 && e.target === canvas) {
     setRay(e); const h = ray.intersectObjects(provMeshes)[0];
     if (DIRECTOR) { if (h) director.click(h.object.userData.iso); }
+    else if (isl && isl.active) { /* داخل الجزيرة: المحطات هي الأزرار */ }
     else if (h) onProvince(h.object.userData.iso); else closePanel();
   }
   down = null;
 });
 function onProvince(iso) {
   const p = P[iso]; const s = S.prov[iso];
-  if (s.st === 1 || s.st === 2 || s.hacked) { openPanel(iso); flyTo(p.cx - 1.2, p.cz, 11, 1.1); hideHint(); }
+  if (s.hacked) { openPanel(iso); flyTo(p.cx - 1.2, p.cz, 11, 1.1); hideHint(); }
+  else if (s.st === 1 || s.st === 2) { hideHint(); enterIsland(iso); }
   else if (availTarget(iso)) { openPanel(iso); }
   else { toast(`${p.g.name} غارقة في الظلام 🔒 — أضِئ محافظة مجاورة ثم مدّ خط نور`); sfx('err', 0.3); shockwave(p.cx, p.cz, 0x8a2be2, 1.5, 0.7); }
 }
@@ -902,6 +907,58 @@ $('#d-raid').onclick = () => { $('#dir').classList.remove('show'); if (litCount(
 $('#d-all').onclick = () => { for (const k in S.prov) { S.prov[k].st = 2; S.prov[k].m = GOV[k].missions.map(() => 3); } ROUTES.forEach((r, i) => S.routes[i] = true); save(); syncAll(); $('#dir').classList.remove('show'); };
 $('#d-map').onclick = () => { location.hash = '#director'; };
 $('#d-reset').onclick = () => { localStorage.removeItem(SAVE); location.reload(); };
+
+// ───────────────────────── دخول المحافظة 3D (نفس كود خريطة المدير) ─────────────────────────
+let isl = null; let islRegistry = null;
+const routeBtn = document.createElement('button'); routeBtn.className = 'btn small'; routeBtn.textContent = '✨ خط نور'; routeBtn.hidden = true;
+routeBtn.onclick = async () => { const iso = isl && isl.active; if (!iso) return; await leaveIsland(); openPanel(iso); };
+function campaignStations(iso) {
+  const p = P[iso], g = p.g, s = S.prov[iso]; const n = g.missions.length;
+  const ang0 = Math.atan2(p.cz, p.cx) + Math.PI;
+  return g.missions.map((m, i) => {
+    const real = islRegistry && islRegistry.games.find((x) => x.gov === iso && x.mission === i);
+    let x, z;
+    if (real && real.at) [x, z] = proj(...real.at);
+    else { const a = ang0 + (i / n) * Math.PI * 2; const r = 0.5 + 0.08 * (i % 2); x = p.cx + Math.cos(a) * r; z = p.cz + Math.sin(a) * r; }
+    const done = i < s.m.length, cur = i === s.m.length && s.st === 1;
+    const state = done ? 'done' : cur ? 'cur' : 'lock';
+    return { x, z, num: i + 1, title: m.t, sub: SKILL[m.s], skill: SKILL[m.s], state, stars: done ? s.m[i] : 0,
+      onClick: () => {
+        if (state === 'lock') { sfx('err', 0.4); toast('🔒 أنهِ المهمة ' + (s.m.length + 1) + ' أولاً'); return; }
+        startArena(iso, i);
+      } };
+  });
+}
+async function enterIsland(iso) {
+  if (!isl || isl.active) return;
+  closePanel(); hideDragHand(); document.body.classList.add('on-island');
+  islRegistry = await loadRegistry();
+  const s = S.prov[iso];
+  routeBtn.hidden = !(s.st === 2 && ROUTES.some((r, i) => r.a === iso && routeAvailable(i)));
+  const world = islRegistry.worlds && islRegistry.worlds[iso];
+  const st = campaignStations(iso);
+  await isl.enter(iso, st, { title: P[iso].g.name + ' · ' + s.m.length + '/' + st.length, onWorld: world ? () => enterCampaignWorld(iso, world) : null });
+}
+async function leaveIsland(quick) {
+  if (!isl || !isl.active) return;
+  const iso = isl.active; await isl.exit(quick); isl.setVisible(false); document.body.classList.remove('on-island');
+  if (!quick) { const p = P[iso]; flyTo(p.cx, p.cz, 14, 1.1); }
+}
+function enterCampaignWorld(iso, path) {
+  const p = P[iso]; const pending = [];
+  sfx('field', 0.8, 0.8);
+  flyTo(p.cx, p.cz, 1.2, 1.1, 0.6, 1.1).then(() => {
+    openWorld(path, 'عالم ' + p.g.name, (d) => {
+      const g = islRegistry.games.find((x) => x.gov === iso && x.mid !== undefined && x.mid === d.mission) || islRegistry.games.find((x) => x.gov === iso && x.mission === d.mission);
+      const idx = g && typeof g.mission === 'number' ? g.mission : -1;
+      if (idx >= 0 && idx < p.g.missions.length) pending.push([idx, Math.max(1, Math.min(3, +d.stars || 3))]);
+    }, async () => {
+      await isl.exit(true); await enterIsland(iso);
+      pending.sort((a, b) => a[0] - b[0]);
+      for (const [idx, st] of pending) { if (idx <= S.prov[iso].m.length && S.prov[iso].st >= 1) await finishMission(iso, idx, st); }
+    });
+  });
+}
 
 // ───────────────────────── الخاتمة ─────────────────────────
 async function finale() {
@@ -1045,5 +1102,6 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
     if (motes) { const at = motes.geometry.attributes.aState; motes.userData.own.forEach((iso, i) => { at.array[i] = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'].includes(iso) ? 2 : 0; }); at.needsUpdate = true; }
     document.addEventListener('pointerdown', () => initAudio().catch(() => {}), { once: true });
   }
-  window.__radaa = { S, P, startRaid, finishMission, tryBuild, openPanel }; window.__cam = camera;
+  if (!DIRECTOR) isl = createIsland({ setTargetY: (y) => { targetY = y; }, scene, P, TOP, DEPTH, flyTo, sfx, controls, tween, easeOut, loadGLB, fitHeight, barBottom: true, backLabel: '↩ الخريطة', barExtra: routeBtn, onBack: () => leaveIsland() });
+  window.__radaa = { S, P, startRaid, finishMission, tryBuild, openPanel, enterIsland, leaveIsland, get isl() { return isl; } }; window.__cam = camera;
 })();
