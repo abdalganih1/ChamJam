@@ -192,7 +192,7 @@ function drawSquare(L,o){
 }
 
 /* ---------- scenes ---------- */
-const SCN={};let SC=null,scName='',fade=0,fadeTo=null,hintP=null,showHint=0,lastPort=null;
+const JR=48;const SCN={};let SC=null,scName='',fade=0,fadeTo=null,hintP=null,showHint=0,lastPort=null;
 const ORDER=['l1','l2'],ICON=['1','2'];
 function go(name,opt){SC=SCN[name];scName=name;P.length=0;hintP=null;showHint=0;$('#spd').style.display='flex';SC.init(opt||{});updSteps()}
 function goT(name,opt){fadeTo=[name,opt]}
@@ -232,7 +232,7 @@ SCN.sensor={
   for(const s of this.sens){if(s.bot){const k=.5-.5*Math.cos(T*s.spd+s.ph),dk=Math.sin(T*s.spd+s.ph);s.x=lerp(s.p0.x,s.p1.x,k);s.y=lerp(s.p0.y,s.p1.y,k);const ta=Math.atan2((s.p1.y-s.p0.y)*dk,(s.p1.x-s.p0.x)*dk);let d=ta-s.a;d=Math.atan2(Math.sin(d),Math.cos(d));s.a+=d*Math.min(1,dt*6)}else s.a=s.a0+s.sw*Math.sin(T*.9+s.ph)}
   if(this.won)return;
   // move toward finger
-  let sp=0;if(this.tg){const dx=this.tg.x-p.x,dy=this.tg.y-p.y,d=Math.hypot(dx,dy);const vmax=(this.slow?.075:.32)*this.u;if(d>4){const v=Math.min(vmax,d*6);p.vx=dx/d*v;p.vy=dy/d*v}else{p.vx=p.vy=0}}else{p.vx*=.6;p.vy*=.6}
+  let sp=0;if(this.tg){const J=this.tg,dx=J.x-J.cx,dy=J.y-J.cy,d=Math.hypot(dx,dy);const vmax=(this.slow?.075:.32)*this.u;if(d>6){const v=vmax*Math.min(1,d/JR);p.vx=dx/d*v;p.vy=dy/d*v}else{p.vx=p.vy=0}}else{p.vx*=.6;p.vy*=.6}
   p.x+=p.vx*dt;p.y+=p.vy*dt;sp=Math.hypot(p.vx,p.vy);if(sp>5){p.ph+=dt*sp*.08;if(Math.sin(p.ph)>.95&&!this.slow)SFX.step()}
   p.x=clamp(p.x,R.x+p.r,R.x+R.w-p.r);p.y=clamp(p.y,R.y+p.r,R.y+R.h-p.r);
   for(const b of this.blocks){const qx=clamp(p.x,b.x,b.x+b.w),qy=clamp(p.y,b.y,b.y+b.h),dx=p.x-qx,dy=p.y-qy,d=Math.hypot(dx,dy);if(d<p.r){if(d<1e-6){p.x=b.x-p.r}else{p.x=qx+dx/d*p.r;p.y=qy+dy/d*p.r}}}
@@ -262,18 +262,19 @@ SCN.sensor={
    if(s.m>0.02&&s.on){cx.strokeStyle=s.m>.6?'#ff4040':'#ffcc33';cx.lineWidth=4;cx.beginPath();cx.arc(s.x,s.y,16,-Math.PI/2,-Math.PI/2+6.283*s.m);cx.stroke()}}
   if(this.pathT>0&&this.path.length){const a=Math.min(1,this.pathT);cx.save();cx.globalAlpha=a;cx.strokeStyle='#ffd36b';cx.lineWidth=5;cx.lineCap='round';cx.lineJoin='round';cx.setLineDash([2,12]);cx.lineDashOffset=-T*40;cx.shadowColor='#ffb627';cx.shadowBlur=12;cx.beginPath();this.path.forEach((q,i)=>i?cx.lineTo(q.x,q.y):cx.moveTo(q.x,q.y));cx.stroke();cx.restore()}
   // finger target
-  if(this.tg){cx.strokeStyle='rgba(255,230,160,.5)';cx.lineWidth=2;cx.beginPath();cx.arc(this.tg.x,this.tg.y,10,0,6.283);cx.stroke()}
+
   // player (top-down)
   drawHalawa(p.x,p.y,p.r*1.25,Math.hypot(p.vx,p.vy)>5?Math.sin(p.ph):0,this.sens.some(q=>q.see));
   if(this.slow){cx.strokeStyle='rgba(126,226,160,.7)';cx.lineWidth=2;cx.setLineDash([3,4]);cx.beginPath();cx.arc(p.x,p.y,p.r+6,0,6.283);cx.stroke();cx.setLineDash([])}
   cx.restore();cx.strokeStyle='#8e1f22';cx.lineWidth=4;rr(R.x,R.y,R.w,R.h,14);cx.stroke();
+  if(this.tg){const J=this.tg,dx=J.x-J.cx,dy=J.y-J.cy,d=Math.hypot(dx,dy),k=d>JR?JR/d:1;cx.fillStyle='rgba(10,14,24,.35)';cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=3;cx.beginPath();cx.arc(J.cx,J.cy,JR,0,6.283);cx.fill();cx.stroke();cx.fillStyle='rgba(255,211,107,.85)';cx.beginPath();cx.arc(J.cx+dx*k,J.cy+dy*k,JR*.45,0,6.283);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}
   const sy=R.y-this.sb-2,sh=this.sb;const sg=cx.createLinearGradient(0,sy,0,sy+sh);sg.addColorStop(0,'#cfe6f0');sg.addColorStop(1,'#9fc6d8');cx.fillStyle=sg;rr(R.x,sy,R.w,sh,10);cx.fill();cx.strokeStyle='#8e1f22';cx.lineWidth=2;cx.stroke();
   cx.save();cx.direction='rtl';cx.font='900 '+Math.round(sh*.78)+'px system-ui,Tahoma,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText('سلورة',R.x+R.w/2,sy+sh*.54);cx.fillStyle='#d3263a';cx.fillText('سلورة',R.x+R.w/2,sy+sh*.54);cx.restore();
   trayHalawa(R.x+sh*.7,sy+sh/2,sh*.38);trayBaklava(R.x+R.w-sh*.75,sy+sh/2,sh*.7,sh*.6);
  },
  down(x,y){if(this.won)return;
-  this.tg={x,y}},
- move(x,y){if(this.tg)this.tg={x,y}},
+  this.tg={cx:x,cy:y,x,y}},
+ move(x,y){const J=this.tg;if(!J)return;const dx=x-J.cx,dy=y-J.cy,d=Math.hypot(dx,dy);if(d>JR*1.6){J.cx=x-dx/d*JR*1.6;J.cy=y-dy/d*JR*1.6}J.x=x;J.y=y},
  up(){this.tg=null}
 };
 function rayRect(p,d,r){let t0=-1e9,t1=1e9;for(const[o,dd,mn,mx]of[[p.x,d.x,r.x,r.x+r.w],[p.y,d.y,r.y,r.y+r.h]]){if(Math.abs(dd)<1e-9){if(o<mn||o>mx)return -1}else{let a=(mn-o)/dd,b=(mx-o)/dd;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b)}}if(t0>t1||t1<0)return -1;return Math.max(t0,0)}
