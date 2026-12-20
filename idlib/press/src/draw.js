@@ -6,7 +6,7 @@ var STYLES = {
   red: { a: '#ffd0c8', b: '#ff6b6b', c: '#a82a2a', e: '#4a0c0c', hub: '#701818', hi: 'rgba(255,230,230,.5)' }
 };
 var DEVC = { dial: '#34c27a', fan: '#5aa8ff', winch: '#ff7a59', mixer: '#ffd23f', clockM: '#a98bff', clockH: '#a98bff', piston: '#ff9d5c', wheel: '#34c27a' };
-var DEVN = { dial: 'العدّاد', fan: 'المروحة', winch: 'الرافعة', mixer: 'المضرب', clockM: 'عقرب الدقائق', clockH: 'عقرب الساعات', piston: 'المكبس', wheel: 'العجلة' };
+var DEVN = { dial: 'العدّاد', fan: 'المروحة', winch: 'الرافعة', mixer: 'العجّانة', clockM: 'عقرب الدقائق', clockH: 'عقرب الساعات', piston: 'المكبس', wheel: 'العجلة' };
 
 function gearPath(c, T, rp, ro, rr) {
   var p = 2 * Math.PI / T; c.beginPath();
@@ -86,37 +86,7 @@ var Draw = {
   buildBase: function (L) {
     var d = this.dpr, cv = document.createElement('canvas'); cv.width = this.cv.width; cv.height = this.cv.height;
     var c = cv.getContext('2d'); c.scale(d, d); var s = this.s, x0 = this.ox, y0 = this.oy, bw = L.w * s, bh = L.h * s;
-    // limestone frame (Aleppo/Idlib ashlar) around a dark walnut press board
-    var fr = Math.max(10, s * 0.9);
-    c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowOffsetY = 8; c.shadowBlur = 18;
-    rr(c, x0 - fr, y0 - fr, bw + fr * 2, bh + fr * 2, 6); c.fillStyle = '#cdbb97'; c.fill(); c.restore();
-    c.save(); rr(c, x0 - fr, y0 - fr, bw + fr * 2, bh + fr * 2, 6); c.clip();
-    var sg = c.createLinearGradient(0, y0 - fr, 0, y0 + bh + fr); sg.addColorStop(0, '#efe3c9'); sg.addColorStop(1, '#bfa983'); c.fillStyle = sg; c.fillRect(x0 - fr, y0 - fr, bw + fr * 2, bh + fr * 2);
-    // ashlar joints
-    c.strokeStyle = 'rgba(90,66,36,.45)'; c.lineWidth = 1; var bl = fr * 2.6, row = 0;
-    function joints(X, Y, W, H, horiz) { if (horiz) { for (var q = X + (row++ % 2) * bl / 2; q < X + W; q += bl) { c.beginPath(); c.moveTo(q + 0.5, Y); c.lineTo(q + 0.5, Y + H); c.stroke(); } } else { for (var q2 = Y + (row++ % 2) * bl / 2; q2 < Y + H; q2 += bl) { c.beginPath(); c.moveTo(X, q2 + 0.5); c.lineTo(X + W, q2 + 0.5); c.stroke(); } } }
-    joints(x0 - fr, y0 - fr, bw + fr * 2, fr, true); joints(x0 - fr, y0 + bh, bw + fr * 2, fr, true); joints(x0 - fr, y0, fr, bh, false); joints(x0 + bw, y0, fr, bh, false);
-    // stone speckle
-    for (var sp = 0; sp < 160; sp++) { var px = x0 - fr + Math.random() * (bw + fr * 2), py = y0 - fr + Math.random() * (bh + fr * 2); c.fillStyle = Math.random() < 0.5 ? 'rgba(120,92,52,.18)' : 'rgba(255,250,235,.25)'; c.fillRect(px, py, 1.5, 1.5); }
-    c.restore();
-    // inner board: walnut planks
-    c.save(); c.beginPath(); c.rect(x0 - 2, y0 - 2, bw + 4, bh + 4); c.clip();
-    var g = c.createLinearGradient(x0, y0, x0 + bw, y0 + bh); g.addColorStop(0, '#4a3020'); g.addColorStop(1, '#2c1c12'); c.fillStyle = g; c.fillRect(x0 - 2, y0 - 2, bw + 4, bh + 4);
-    var pw = Math.max(18, s * 3);
-    for (var i = 0, px2 = x0; px2 < x0 + bw; px2 += pw, i++) {
-      c.fillStyle = i % 2 ? 'rgba(255,220,170,.035)' : 'rgba(0,0,0,.06)'; c.fillRect(px2, y0 - 2, pw, bh + 4);
-      c.strokeStyle = 'rgba(15,8,3,.55)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(px2 + 0.5, y0 - 2); c.lineTo(px2 + 0.5, y0 + bh + 2); c.stroke();
-      c.strokeStyle = 'rgba(255,210,150,.05)'; c.lineWidth = 1; for (var k2 = 0; k2 < 4; k2++) { var gx = px2 + pw * (0.2 + k2 * 0.2); c.beginPath(); c.moveTo(gx, y0); c.bezierCurveTo(gx + 3, y0 + bh * 0.3, gx - 3, y0 + bh * 0.6, gx + 2, y0 + bh); c.stroke(); }
-    }
-    // faint chalk measuring grid (keeps the engineering feel)
-    for (i = 0; i <= L.w; i += 4) { c.strokeStyle = 'rgba(243,236,223,.06)'; c.beginPath(); c.moveTo(x0 + i * s + 0.5, y0); c.lineTo(x0 + i * s + 0.5, y0 + bh); c.stroke(); }
-    for (i = 0; i <= L.h; i += 4) { c.strokeStyle = 'rgba(243,236,223,.06)'; c.beginPath(); c.moveTo(x0, y0 + i * s + 0.5); c.lineTo(x0 + bw, y0 + i * s + 0.5); c.stroke(); }
-    var vg = c.createRadialGradient(x0 + bw / 2, y0 + bh * 0.35, Math.min(bw, bh) * 0.15, x0 + bw / 2, y0 + bh / 2, Math.max(bw, bh) * 0.75);
-    vg.addColorStop(0, 'rgba(255,190,110,.10)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); c.fillStyle = vg; c.fillRect(x0 - 2, y0 - 2, bw + 4, bh + 4);
-    c.restore();
-    c.strokeStyle = 'rgba(40,24,10,.8)'; c.lineWidth = 2; c.strokeRect(x0 - 1, y0 - 1, bw + 2, bh + 2);
-    // iron corner nails
-    [[x0 + 6, y0 + 6], [x0 + bw - 6, y0 + 6], [x0 + 6, y0 + bh - 6], [x0 + bw - 6, y0 + bh - 6]].forEach(function (p) { c.beginPath(); c.arc(p[0], p[1], 3, 0, Math.PI * 2); c.fillStyle = '#2a2622'; c.fill(); c.beginPath(); c.arc(p[0] - 0.8, p[1] - 0.8, 1.2, 0, Math.PI * 2); c.fillStyle = '#9a8f80'; c.fill(); });
+    this.scene(c, this.W, this.H, x0, y0, bw, bh);
     // walls
     L.walls.forEach(function (w) {
       var X = x0 + w[0] * s, Y = y0 + w[1] * s, W = w[2] * s, H = w[3] * s;
@@ -125,6 +95,96 @@ var Draw = {
       c.restore(); rr(c, X, Y, W, H, 3); c.strokeStyle = '#5a4224'; c.lineWidth = 1.5; c.stroke();
     });
     this.base = cv;
+  },
+  /* ---- the room: inside an old Idlib olive press (stone vault, millstone, jars, straw mats, lantern) ---- */
+  scene: function (c, W, H, x0, y0, bw, bh) {
+    var seed = 11; function R() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var fy = H * 0.8; // floor line
+    // back wall: limestone ashlar
+    var wg = c.createLinearGradient(0, 0, 0, fy); wg.addColorStop(0, '#5e5040'); wg.addColorStop(0.55, '#8a7558'); wg.addColorStop(1, '#6e5c44');
+    c.fillStyle = wg; c.fillRect(0, 0, W, fy);
+    var bhh = Math.max(16, Math.min(28, W / 16)), blw = bhh * 2.3;
+    for (var ry = 0, r = 0; ry < fy; ry += bhh, r++) {
+      for (var rx = -((r % 2) * blw / 2) - R() * 6; rx < W; rx += blw) {
+        var tone = 0.85 + R() * 0.3; c.fillStyle = 'rgba(' + Math.round(150 * tone) + ',' + Math.round(126 * tone) + ',' + Math.round(92 * tone) + ',.35)';
+        c.fillRect(rx + 1.5, ry + 1.5, blw - 3, bhh - 3);
+      }
+      c.fillStyle = 'rgba(40,28,16,.45)'; c.fillRect(0, ry, W, 1.5);
+      for (rx = -((r % 2) * blw / 2); rx < W; rx += blw) c.fillRect(rx, ry, 1.5, bhh);
+    }
+    // big pointed vault arch in the back wall
+    var ax = W / 2, aw = Math.min(W * 0.78, bw * 1.05), atop = Math.max(8, H * 0.06);
+    c.beginPath(); c.moveTo(ax - aw / 2, fy); c.lineTo(ax - aw / 2, atop + aw * 0.45);
+    c.quadraticCurveTo(ax - aw / 2, atop, ax, atop - aw * 0.05); c.quadraticCurveTo(ax + aw / 2, atop, ax + aw / 2, atop + aw * 0.45); c.lineTo(ax + aw / 2, fy); c.closePath();
+    var ag = c.createLinearGradient(0, atop, 0, fy); ag.addColorStop(0, '#2a2018'); ag.addColorStop(1, '#3d3024'); c.fillStyle = ag; c.fill();
+    c.lineWidth = Math.max(6, bhh * 0.5); c.strokeStyle = '#a8916a'; c.stroke(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(40,28,16,.6)'; c.stroke();
+    // voussoir joints on the arch
+    for (var k = 0; k <= 14; k++) { var t = k / 14, px = ax + (t - 0.5) * aw, py = atop + aw * 0.45 - Math.sin(t * Math.PI) * aw * 0.47; if (t > 0.08 && t < 0.92) { c.beginPath(); c.moveTo(px, py); c.lineTo(px + (px - ax) * 0.04, py - bhh * 0.45); c.strokeStyle = 'rgba(40,28,16,.5)'; c.stroke(); } }
+    // small barred window up in the arch, moonlight
+    var wx = ax, wy = atop + aw * 0.16, ww = Math.max(14, aw * 0.08);
+    c.fillStyle = '#1c2a44'; c.beginPath(); c.moveTo(wx - ww / 2, wy + ww * 1.4); c.lineTo(wx - ww / 2, wy + ww * 0.4); c.arc(wx, wy + ww * 0.4, ww / 2, Math.PI, 0); c.lineTo(wx + ww / 2, wy + ww * 1.4); c.closePath(); c.fill();
+    c.strokeStyle = '#2a2018'; c.lineWidth = 2; c.beginPath(); c.moveTo(wx, wy - ww * 0.1); c.lineTo(wx, wy + ww * 1.4); c.stroke();
+    var mg = c.createLinearGradient(wx, wy, wx + aw * 0.25, fy); mg.addColorStop(0, 'rgba(150,180,230,.10)'); mg.addColorStop(1, 'rgba(150,180,230,0)');
+    c.fillStyle = mg; c.beginPath(); c.moveTo(wx - ww / 2, wy + ww); c.lineTo(wx + ww / 2, wy + ww); c.lineTo(wx + aw * 0.32, fy); c.lineTo(wx - aw * 0.05, fy); c.closePath(); c.fill();
+    // wooden beams across the vault
+    c.fillStyle = '#3a2616'; c.fillRect(0, atop * 0.3, W, Math.max(6, bhh * 0.45)); c.fillStyle = 'rgba(255,200,140,.08)'; c.fillRect(0, atop * 0.3, W, 2);
+    // floor: stone flags
+    var fg = c.createLinearGradient(0, fy, 0, H); fg.addColorStop(0, '#4a3c2c'); fg.addColorStop(1, '#2a2118'); c.fillStyle = fg; c.fillRect(0, fy, W, H - fy);
+    c.strokeStyle = 'rgba(20,14,8,.5)'; c.lineWidth = 1;
+    for (var fl = 0; fl < 4; fl++) { var yy = fy + (H - fy) * (fl / 4) * (0.6 + fl * 0.15); c.beginPath(); c.moveTo(0, yy); c.lineTo(W, yy); c.stroke(); }
+    for (k = -6; k <= 6; k++) { c.beginPath(); c.moveTo(W / 2 + k * W * 0.09, fy); c.lineTo(W / 2 + k * W * 0.2, H); c.stroke(); }
+    // ---- props ----
+    var u = Math.max(10, Math.min(W, H) / 22);
+    // left: basalt millstone (vertical wheel) in its round stone basin
+    var mx = Math.max(u * 3.2, x0 * 0.5 + u * 1.6), my = fy + (H - fy) * 0.35;
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(mx, my + u * 1.3, u * 3.6, u * 0.9, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#9a8566'; c.beginPath(); c.ellipse(mx, my + u * 0.6, u * 3.4, u * 1.1, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#3e4a24'; c.beginPath(); c.ellipse(mx, my + u * 0.5, u * 2.9, u * 0.8, 0, 0, Math.PI * 2); c.fill(); // olive paste
+    c.fillStyle = 'rgba(160,180,60,.25)'; c.beginPath(); c.ellipse(mx - u * 0.6, my + u * 0.35, u * 1.2, u * 0.3, 0, 0, Math.PI * 2); c.fill();
+    var sg = c.createLinearGradient(mx - u * 0.9, 0, mx + u * 0.9, 0); sg.addColorStop(0, '#1e1e20'); sg.addColorStop(0.5, '#4a4a4e'); sg.addColorStop(1, '#18181a');
+    c.fillStyle = sg; c.beginPath(); c.ellipse(mx, my - u * 1.4, u * 0.85, u * 2.2, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1; c.stroke();
+    c.fillStyle = '#5a3a1e'; c.fillRect(mx - u * 3.6, my - u * 1.6, u * 7.2, u * 0.35); // beam through the stone
+    c.fillStyle = '#2a2a2c'; c.beginPath(); c.arc(mx, my - u * 1.43, u * 0.28, 0, Math.PI * 2); c.fill();
+    // stacked straw mats (شوامي) with oil stains, centre-left
+    var sx = W * 0.5 - u * 3.5, sy = fy + (H - fy) * 0.55;
+    for (k = 0; k < 7; k++) { var my2 = sy - k * u * 0.38; c.fillStyle = k % 2 ? '#8a6a34' : '#a07c3e'; c.beginPath(); c.ellipse(sx, my2, u * 1.6, u * 0.42, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = 'rgba(40,24,8,.55)'; c.stroke(); }
+    c.fillStyle = 'rgba(60,70,10,.45)'; c.beginPath(); c.ellipse(sx, sy - u * 2.3, u * 1.1, u * 0.25, 0, 0, Math.PI * 2); c.fill();
+    // right: clay oil jars
+    function jar(jx, jy, js) {
+      c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(jx, jy + js * 0.05, js * 0.55, js * 0.14, 0, 0, Math.PI * 2); c.fill();
+      var jg = c.createLinearGradient(jx - js * 0.5, 0, jx + js * 0.5, 0); jg.addColorStop(0, '#7a3e1e'); jg.addColorStop(0.4, '#c0703c'); jg.addColorStop(1, '#5a2a12');
+      c.fillStyle = jg; c.beginPath(); c.moveTo(jx - js * 0.18, jy); c.bezierCurveTo(jx - js * 0.62, jy - js * 0.2, jx - js * 0.6, jy - js * 0.85, jx - js * 0.16, jy - js * 0.95);
+      c.lineTo(jx - js * 0.16, jy - js * 1.08); c.lineTo(jx + js * 0.16, jy - js * 1.08); c.lineTo(jx + js * 0.16, jy - js * 0.95);
+      c.bezierCurveTo(jx + js * 0.6, jy - js * 0.85, jx + js * 0.62, jy - js * 0.2, jx + js * 0.18, jy); c.closePath(); c.fill();
+      c.fillStyle = '#4a2410'; c.beginPath(); c.ellipse(jx, jy - js * 1.08, js * 0.17, js * 0.05, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(255,220,180,.18)'; c.beginPath(); c.moveTo(jx - js * 0.45, jy - js * 0.55); c.quadraticCurveTo(jx, jy - js * 0.62, jx + js * 0.45, jy - js * 0.55); c.stroke();
+    }
+    var jx0 = W - Math.max(u * 3, (W - x0 - bw) * 0.5 + u);
+    jar(jx0, fy + (H - fy) * 0.75, u * 3.2); jar(jx0 - u * 2.6, fy + (H - fy) * 0.62, u * 2.4); jar(jx0 + u * 1.6, fy + (H - fy) * 0.5, u * 1.9);
+    // olive sacks + basket of olives
+    function sack(qx, qy, qs) { c.fillStyle = '#8c7650'; c.beginPath(); c.moveTo(qx - qs * 0.5, qy); c.quadraticCurveTo(qx - qs * 0.6, qy - qs * 0.8, qx - qs * 0.15, qy - qs); c.lineTo(qx + qs * 0.15, qy - qs); c.quadraticCurveTo(qx + qs * 0.6, qy - qs * 0.8, qx + qs * 0.5, qy); c.closePath(); c.fill(); c.strokeStyle = 'rgba(50,34,14,.5)'; c.stroke(); c.fillStyle = '#5a4628'; c.fillRect(qx - qs * 0.18, qy - qs * 1.02, qs * 0.36, qs * 0.1); }
+    sack(W * 0.5 + u * 2.2, fy + (H - fy) * 0.8, u * 2.4); sack(W * 0.5 + u * 4, fy + (H - fy) * 0.72, u * 2);
+    var bx = W * 0.5 + u * 0.2, by = fy + (H - fy) * 0.92; c.fillStyle = '#6a4a22'; c.beginPath(); c.ellipse(bx, by, u * 1.3, u * 0.4, 0, 0, Math.PI); c.lineTo(bx - u * 1.3, by); c.fill();
+    for (k = 0; k < 16; k++) { c.fillStyle = R() < 0.5 ? '#2e3a14' : '#4a5a1c'; c.beginPath(); c.arc(bx + (R() - 0.5) * u * 2.1, by - R() * u * 0.35, u * 0.17, 0, Math.PI * 2); c.fill(); }
+    // hanging oil lantern (warm light source)
+    var lx = W * 0.18, ly = Math.max(atop + u * 2, H * 0.14);
+    c.strokeStyle = '#1a1208'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(lx, 0); c.lineTo(lx, ly - u * 0.6); c.stroke();
+    var lg = c.createRadialGradient(lx, ly, 0, lx, ly, Math.max(W, H) * 0.6); lg.addColorStop(0, 'rgba(255,190,100,.35)'); lg.addColorStop(0.25, 'rgba(255,160,70,.12)'); lg.addColorStop(1, 'rgba(255,160,70,0)');
+    c.fillStyle = lg; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#2a1a0c'; c.fillRect(lx - u * 0.45, ly - u * 0.7, u * 0.9, u * 0.2); c.fillRect(lx - u * 0.45, ly + u * 0.5, u * 0.9, u * 0.2);
+    var fl2 = c.createRadialGradient(lx, ly, 0, lx, ly, u * 0.7); fl2.addColorStop(0, '#fff2c0'); fl2.addColorStop(0.5, '#ffb050'); fl2.addColorStop(1, 'rgba(255,140,40,.2)');
+    c.fillStyle = fl2; c.fillRect(lx - u * 0.38, ly - u * 0.5, u * 0.76, u * 1.0);
+    // gloom toward the corners
+    var vg = c.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.3, W / 2, H * 0.5, Math.max(W, H) * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+    // the machine: gears mounted on a wooden frame bolted to the wall (board area slightly darker for contrast)
+    c.fillStyle = 'rgba(20,12,6,.38)'; c.fillRect(x0, y0, bw, bh);
+    var bt = Math.max(6, u * 0.55);
+    function beam(X, Y, Wd, Ht) { var g = c.createLinearGradient(X, Y, X + (Wd < Ht ? Wd : 0), Y + (Wd < Ht ? 0 : Ht)); g.addColorStop(0, '#6a4626'); g.addColorStop(0.5, '#4a301a'); g.addColorStop(1, '#2e1c0e'); c.fillStyle = g; c.fillRect(X, Y, Wd, Ht); c.strokeStyle = 'rgba(15,8,3,.7)'; c.lineWidth = 1; c.strokeRect(X + 0.5, Y + 0.5, Wd - 1, Ht - 1); }
+    c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 10; c.shadowOffsetY = 4;
+    beam(x0 - bt, y0 - bt, bw + bt * 2, bt); beam(x0 - bt, y0 + bh, bw + bt * 2, bt); beam(x0 - bt, y0, bt, bh); beam(x0 + bw, y0, bt, bh);
+    c.restore();
+    [[x0 - bt / 2, y0 - bt / 2], [x0 + bw + bt / 2, y0 - bt / 2], [x0 - bt / 2, y0 + bh + bt / 2], [x0 + bw + bt / 2, y0 + bh + bt / 2]].forEach(function (q) { c.beginPath(); c.arc(q[0], q[1], bt * 0.32, 0, Math.PI * 2); c.fillStyle = '#1e1a16'; c.fill(); c.beginPath(); c.arc(q[0] - 1, q[1] - 1, bt * 0.12, 0, Math.PI * 2); c.fillStyle = '#8a8070'; c.fill(); });
   },
   socket: function (c, p, L, hi) {
     var s = this.s, X = this.X(p.x), Y = this.Y(p.y), r = Math.max(5, s * 0.55);
@@ -271,7 +331,12 @@ var Draw = {
       c.strokeStyle = 'rgba(216,199,154,.85)'; c.lineWidth = 1; for (k = -2; k <= 2; k++) { c.beginPath(); c.arc(0, 0, dr * (0.55 + k * 0.08), 0.2, 2.6); c.stroke(); }
       c.beginPath(); c.moveTo(0, 0); c.lineTo(dr * 0.8, 0); c.strokeStyle = '#3a1408'; c.lineWidth = 2; c.stroke();
     } else if (o.kind === 'mixer') {
-      c.rotate(a); var mr = s * 2.2; c.strokeStyle = 'rgba(255,230,140,.9)'; c.lineWidth = Math.max(1.5, s * 0.14);
+      var mr = s * 2.2, bR = mr * 1.18;
+      c.beginPath(); c.arc(0, 0, bR + s * 0.35, 0, Math.PI * 2); c.fillStyle = '#a8916a'; c.fill(); c.strokeStyle = '#5a4224'; c.lineWidth = 1.5; c.stroke();
+      var pg = c.createRadialGradient(-bR * 0.3, -bR * 0.3, 0, 0, 0, bR); pg.addColorStop(0, '#6a7a2a'); pg.addColorStop(1, '#2e3612');
+      c.beginPath(); c.arc(0, 0, bR, 0, Math.PI * 2); c.fillStyle = pg; c.fill();
+      c.save(); c.rotate(a * 0.5); c.strokeStyle = 'rgba(200,210,90,.28)'; c.lineWidth = Math.max(1, s * 0.12); for (k = 0; k < 3; k++) { c.beginPath(); c.arc(0, 0, bR * (0.35 + k * 0.2), k, k + 2.2); c.stroke(); } c.restore();
+      c.rotate(a); c.strokeStyle = '#c89a5a'; c.lineWidth = Math.max(2, s * 0.22);
       for (k = 0; k < 3; k++) { c.save(); c.rotate(k * Math.PI / 3); c.beginPath(); c.ellipse(0, 0, mr, mr * 0.32, 0, 0, Math.PI * 2); c.stroke(); c.restore(); }
       c.beginPath(); c.arc(0, 0, s * 0.6, 0, Math.PI * 2); c.fillStyle = '#ffd23f'; c.fill();
     } else if (o.kind === 'clockM' || o.kind === 'clockH') {
