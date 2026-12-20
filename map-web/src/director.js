@@ -147,7 +147,7 @@ export function createDirector(ctx) {
     const P0 = P[iso]; sfx('field', 0.8, 0.8);
     flyTo(P0.cx, P0.cz, 1.2, 1.1, 0.6, 1.1).then(() => {
       openWorld(path, `عالم ${P0.g.name}`, (d) => {
-        const g = reg.games.find((x) => x.gov === iso && x.mission === (typeof d.mission === 'number' ? d.mission : -1));
+        const g = reg.games.find((x) => x.gov === iso && (x.mission === d.mission || (x.mid && x.mid === d.mission)));
         if (g) { doneMap[g.path] = Math.max(doneMap[g.path] || 0, +d.stars || 3); try { localStorage.setItem(DONE_KEY, JSON.stringify(doneMap)); } catch (e) {} }
       }, () => { const it = iso; exitDio(true).then(() => focus(it)); });
     });

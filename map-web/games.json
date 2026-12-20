@@ -111,7 +111,8 @@
         33.51
       ],
       "mission": 0,
-      "reports": true
+      "reports": true,
+      "mid": "train"
     },
     {
       "gov": "SYR-DI",
@@ -123,7 +124,8 @@
         33.62
       ],
       "mission": 1,
-      "reports": true
+      "reports": true,
+      "mid": "umayyad"
     },
     {
       "gov": "SYR-DI",
@@ -135,7 +137,8 @@
         33.6
       ],
       "mission": 2,
-      "reports": true
+      "reports": true,
+      "mid": "qasioun"
     },
     {
       "gov": "SYR-HM",
