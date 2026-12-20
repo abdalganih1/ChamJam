@@ -184,7 +184,10 @@
    "mid": 1,
    "ownBack": true,
    "gives": "silent_step",
-   "uses": [],
+   "uses": [
+    "citadel_stone",
+    "souk_algo"
+   ],
    "plan": [
     "citadel_stone",
     "souk_algo"
