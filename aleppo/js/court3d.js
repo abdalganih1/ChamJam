@@ -119,7 +119,9 @@ const Court3D = (() => {
   }
   const TYPES_P = { L: 1.2, A: 2, F: 5 };
   let dots = null;
-  function start() {
+  let onFrame = null;
+  function start(cb) {
+    onFrame = cb || onFrame;
     S.resize();
     if (!dots) { dots = Kit.particles(120, '#ffe08a', .1); S.scene.add(dots); }
     let ft = 0;
@@ -160,6 +162,7 @@ const Court3D = (() => {
       });
       sp.needsUpdate = true; sparkT = Math.max(0, sparkT - dt);
       water.material.emissiveIntensity = .3 + Math.sin(t * 2) * .08;
+      if (onFrame) onFrame(loads.map(l => S.toScreen(l.g.position.clone().add(new THREE.Vector3(0, l.k === 'L' ? 1.9 : 1.6, 0)))));
     });
   }
   return { init: c => S || build(c), setRound, update, start, stop: () => S && S.stop() };

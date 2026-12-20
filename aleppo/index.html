@@ -65,13 +65,12 @@
     <h2>ليلة الطرب في بيمارستان أرغون</h2>
     <div class="timer"><span>اللحن</span><i><b id="m2Beat"></b></i></div>
   </header>
-  <p class="brief" id="m2Brief"></p>
-  <div class="court scene3d" id="m2Court"><canvas id="m2Cv"></canvas><div class="dark" id="m2Dark"></div></div>
-  <div class="readout">التيار: <b id="m2I">0</b> أمبير &nbsp;·&nbsp; المصهر يحتمل: <b id="m2Fuse">0</b> أمبير &nbsp;·&nbsp; البطارية 12 فولت</div>
-  <div id="m2Loads" class="loads"></div>
-  <details class="learn"><summary>التوالي والتوازي باختصار</summary>
-    <p>على التوازي: كل جهاز يأخذ 12 فولت كاملة، فيضيء بقوة، لكن تيار كل فرع يُجمع: I = V ÷ R لكل جهاز. على التوالي: الأجهزة في سلسلة واحدة تتقاسم الجهد، فالمقاومة الكلية تُجمع والتيار أقل: I = 12 ÷ (R1 + R2 + …). القدرة التي يحصل عليها كل جهاز P = I² × R. إذا تجاوز مجموع التيارات حد المصهر احترق.</p>
-  </details>
+  <p class="brief" id="m2Brief" hidden></p>
+  <div class="court scene3d" id="m2Court"><canvas id="m2Cv"></canvas><div class="dark" id="m2Dark"></div>
+    <div class="meter" id="m2Meter" aria-label="التيار مقابل حد المصهر"><i id="m2Fill"></i><b></b></div>
+    <div id="m2Tags"></div>
+  </div>
+  <div class="legend2"><span><svg width="34" height="20"><circle cx="5" cy="10" r="4" fill="#e9dcc1"/><circle cx="29" cy="10" r="4" fill="#e9dcc1"/><path d="M9 10H25" stroke="#d4793b" stroke-width="3"/></svg>توالٍ</span><span><svg width="34" height="20"><path d="M4 5H30M4 15H30" stroke="#c0392b" stroke-width="3"/></svg>توازٍ</span></div>
 </section>
 
 <!-- مهمة 3: السفرة -->

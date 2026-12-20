@@ -30,23 +30,23 @@
     });
     return { I, res, Is };
   }
+  const ICON = {
+    '': '<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="9" fill="none" stroke="#59607a" stroke-width="3"/></svg>',
+    s: '<svg width="34" height="30" viewBox="0 0 34 30"><circle cx="6" cy="15" r="4.5" fill="#e9dcc1"/><circle cx="28" cy="15" r="4.5" fill="#e9dcc1"/><path d="M10 15H24" stroke="#d4793b" stroke-width="3.5"/></svg>',
+    p: '<svg width="34" height="30" viewBox="0 0 34 30"><path d="M5 9H29M5 21H29" stroke="#c0392b" stroke-width="3.5"/></svg>'
+  };
   function render() {
     const r = ROUNDS[round], ev = evaluate();
-    $('m2Brief').textContent = r.text;
-    $('m2Fuse').textContent = r.fuse;
-    $('m2I').textContent = ev.I.toFixed(2);
-    $('m2I').style.color = ev.I > r.fuse ? '#e2483c' : '';
-    $('m2Loads').innerHTML = r.loads.map((k, i) => {
-      const t = TYPES[k], e = ev.res[i];
-      return `<div class="load ${assign[i] ? (e.ok ? 'ok' : 'weak') : ''}">
-        <h4>${t.name}</h4><p>${t.R} أوم · يحتاج ${t.P} واط · يأخذ ${e.P.toFixed(1)} واط</p>
-        <div class="seg" role="group" aria-label="${t.name}">
-          ${[['', 'مطفأ'], ['s', 'توالٍ'], ['p', 'توازٍ']].map(([v, n]) => `<button data-i="${i}" data-v="${v}" class="${(assign[i] || '') === v ? 'on' : ''}">${n}</button>`).join('')}
-        </div></div>`;
+    const fill = $('m2Fill'), frac = ev.I / r.fuse;
+    fill.style.width = Math.min(100, frac * 80) + '%'; fill.classList.toggle('over', frac > 1);
+    $('m2Tags').innerHTML = r.loads.map((k, i) => {
+      const e = ev.res[i];
+      return `<button class="dtag ${assign[i] ? (e.ok ? 'ok' : 'weak') : ''}" data-i="${i}" aria-label="${TYPES[k].name}">${ICON[assign[i] || '']}</button>`;
     }).join('');
-    $('m2Loads').querySelectorAll('.seg button').forEach(b => b.onclick = () => {
-      if (burnt > 0 || !active) return; // أثناء احتراق المصهر الدائرة مقطوعة
-      assign[+b.dataset.i] = b.dataset.v; G.tone(700, .04, 'square', .05);
+    $('m2Tags').querySelectorAll('.dtag').forEach(b => b.onclick = () => {
+      if (burnt > 0 || !active) return;
+      const i = +b.dataset.i, order = ['', 's', 'p'];
+      assign[i] = order[(order.indexOf(assign[i] || '') + 1) % 3]; G.tone(700, .04, 'square', .05);
       check(); render(); drawCourt();
     });
     drawCourt();
@@ -56,7 +56,6 @@
     if (ev.I > r.fuse + 1e-9) {
       burnt = 6; G.fail(); assign = assign.map(() => '');
       $('m2Court').classList.remove('burn'); void $('m2Court').offsetWidth; $('m2Court').classList.add('burn');
-      $('m2Brief').textContent = 'احترق المصهر! انقطع التيار عن الفناء كله. انتظر حتى يُستبدل...';
       return;
     }
     solvedAt = ev.res.every(x => x.ok) ? beat : -1;
@@ -101,5 +100,5 @@
     render();
     beatTimer = setTimeout(tick, 400);
   }
-  G.on('m2', { enter() { start(0); if (window.THREE) Court3D.start(); }, leave() { stop(); if (window.THREE) Court3D.stop(); } });
+  G.on('m2', { enter() { start(0); if (window.THREE) Court3D.start(pts => { $('m2Tags').querySelectorAll('.dtag').forEach((b, i) => { const p = pts[i]; if (p) b.style.transform = `translate(${p.x - 22}px, ${p.y - 22}px)`; }); }); }, leave() { stop(); if (window.THREE) Court3D.stop(); } });
 }
