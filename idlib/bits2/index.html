@@ -813,7 +813,7 @@ const LEVELS = [
     ins: [{ id: 'a', n: 'مفتاح', ic: '🔘' }], outs: [{ id: 'y', n: 'مصباح الشارع', k: 'lamp' }],
     parts: '', sol: 'y=a', f: a => [a], par: 0, hint: 'اسحب من النقطة المضيئة يمين المفتاح إلى النقطة يسار المصباح.' },
   { id: 'night', ch: 0, n: 'مصباح الليل', goal: 'مصابيح طريق سراقب تضيء ليلاً فقط: حين لا تكون هناك شمس.',
-    lesson: { h: 'بوابة «ليس» NOT', p: 'أول بوابة منطقية! تقلب الإشارة: إذا دخلها ١ خرج ٠، وإذا دخلها ٠ خرج ١. جرّبها:', w: GW('NOT') },
+    lesson: { h: 'بوابة «ليس» NOT', p: 'بصمة عقلك فتحت أرشيف إيبلا، بس زيرو قفله بالبتّات. أول بوابة منطقية! تقلب الإشارة: إذا دخلها ١ خرج ٠، وإذا دخلها ٠ خرج ١. جرّبها:', w: GW('NOT') },
     ins: [{ id: 's', n: 'حسّاس الشمس', ic: '☀️' }], outs: [{ id: 'y', n: 'مصباح الشارع', k: 'lamp' }],
     parts: 'NOT', sol: 'n=NOT s;y=n', f: s => [s ^ 1], par: 1, hint: 'ضع بوابة «ليس» بين الحسّاس والمصباح.', unlock: 'NOT' },
   { id: 'door', ch: 0, n: 'باب الأرشيف', goal: 'باب أرشيف إيبلا يُفتح فقط إذا وُضع المفتاح وتطابقت البصمة معاً.',
@@ -824,10 +824,10 @@ const LEVELS = [
     lesson: { h: 'بوابة «أو» OR', p: 'تخرج ١ إذا كان أحد المدخلين <b>أو</b> كلاهما ١. لا تخرج ٠ إلا إذا كان الاثنان ٠.', w: GW('OR') },
     ins: [{ id: 'f', n: 'الباب الأمامي', ic: '🚪' }, { id: 'b', n: 'الباب الخلفي', ic: '🚪' }], outs: [{ id: 'y', n: 'الجرس', k: 'siren' }],
     parts: 'AND OR NOT', sol: 'g=OR f b;y=g', f: (f, b) => [f | b], par: 1, hint: 'أي زر يكفي… هذه مهمة «أو».', unlock: 'OR' },
-  { id: 'fire', ch: 1, n: 'إنذار البستان', goal: 'إنذار الحريق في بستان الكرز ينطلق عند وجود دخان، إلا إذا كان وضع الصيانة مفعّلاً.',
+  { id: 'fire', ch: 1, n: 'إنذار البستان', goal: 'الإنذار ينطلق عند الدخان إلا بوضع الصيانة. زيرو دسّ بوابة حمراء خاطئة: بدّلها.',
     lesson: { h: 'نجمع البوابات', p: 'الجمل المنطقية تُترجَم مباشرة: «دخان <b>و</b> <b>ليس</b> صيانة». كل كلمة صارت بوابة!', w: null },
     ins: [{ id: 'd', n: 'الدخان', ic: '💨' }, { id: 't', n: 'وضع الصيانة', ic: '🔧' }], outs: [{ id: 'y', n: 'الإنذار', k: 'siren' }],
-    parts: 'AND OR NOT', sol: 'n=NOT t;g=AND d n;y=g', f: (d, t) => [d & (t ^ 1)], par: 2, hint: 'اعكس «وضع الصيانة» ببوابة «ليس» ثم أدخله مع الدخان في «و».' },
+    parts: 'AND OR NOT', sol: 'n=NOT t;g=AND d n;y=g', bug: 'OR', bugId: 'g', f: (d, t) => [d & (t ^ 1)], par: 2, hint: 'اعكس «وضع الصيانة» ببوابة «ليس» ثم أدخله مع الدخان في «و».' },
   { id: 'vault', ch: 1, n: 'خزنة الألواح', goal: 'الخزنة تحتاج المفاتيح الثلاثة معاً، لكن زيرو قلب إشارة المفتاح ٣: يعطي ٠ حين يكون موضوعاً.',
     lesson: { h: 'سلسلة البوابات', p: 'البوابة لها مدخلان فقط، لكن خرجها يمكن أن يدخل بوابة أخرى. هكذا نبني شروطاً أطول: (أ و ب) و ج.', w: null },
     ins: [{ id: 'a', n: 'المفتاح ١', ic: '🔑' }, { id: 'b', n: 'المفتاح ٢', ic: '🔑' }, { id: 'c', n: 'المفتاح ٣ (قلبه زيرو)', ic: '👁️' }], outs: [{ id: 'y', n: 'الخزنة', k: 'door' }],
@@ -847,11 +847,14 @@ const FACTS = {
   night: 'مصابيح الشوارع الحقيقية تعمل بحسّاس ضوء وبوابة «ليس» مثل التي بنيتها.',
   door: 'عُثر في إيبلا على أرشيف من نحو ١٧ ألف لوح طيني عمره ٤٥٠٠ سنة.',
   bell: 'كل لوحة مفاتيح فيها آلاف البوابات من نوع «أو».',
-  fire: 'إنذار الحريق في البيوت يطبّق الجملة نفسها: دخان و ليس صيانة.',
+  fire: 'هذه أول مكالمة بين البشر منذ عشر سنين، عبر أول مفتاح على خط الألياف.',
   vault: 'هكذا يعمل المخترقون: يقلبون إشارة واحدة. وبوابة «ليس» تعيدها.',
   guard: '«ليس أو» وحدها تكفي لبناء أي حاسوب. هكذا بُنيت حواسيب رحلات أبولو.',
   vote: 'هذه أول مكالمة بين البشر منذ عشر سنين، عبر أول مفتاح على خط الألياف.'
 };
+// user (2026-12-21): just 3 stages: easy (learn to play), medium, a bit harder
+const KEEP = ['night', 'door', 'fire'];
+LEVELS.splice(0, LEVELS.length, ...KEEP.map(id => LEVELS.find(L => L.id === id)));
 LEVELS.forEach((L, i) => {
   L.i = i;
   // parse parts "AND OR NOT:1"
@@ -2366,7 +2369,7 @@ const Tutor = (function () {
     { txt: 'رائع! الدارة تُختبر وحدها في كل الحالات…', wait: 'win', bub: 'mid' }
   ];
   const S2 = [
-    { txt: 'الآن نحتاج <b>بوابة</b>! اسحب بوابة <b>«ليس»</b> من الصندوق إلى وسط اللوحة (أو المسها مرة واحدة).', wait: 'place', point: () => { const el = document.querySelector('.pt'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, bub: 'top' },
+    { txt: 'نحتاج <b>بوابة</b>! اسحب بوابة <b>«ليس»</b> من الصندوق إلى وسط اللوحة (أو المسها مرة واحدة).', wait: 'place', point: () => { const el = document.querySelector('.pt'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, bub: 'top' },
     { txt: 'وصّل <b>حسّاس الشمس</b> بمدخل البوابة (النقطة على يسارها).', wait: 'connect', cond: d => d.dst.t !== 'OUT', drag: () => { const a = inG(), b = gate(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
     { txt: 'ثم وصّل <b>مخرج البوابة</b> (يمينها) بالمصباح.', wait: 'connect', cond: d => d.dst.t === 'OUT', drag: () => { const a = gate(), b = outG(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
     { txt: 'جرّب: حين تكون الشمس <b class="on1">١</b> ينطفئ المصباح، وحين <b class="on0">٠</b> يضيء. هذه هي «ليس»!', wait: 'win', bub: 'mid' }
@@ -2374,8 +2377,7 @@ const Tutor = (function () {
   T.maybeStart = function (L) {
     if (LS.get('tut', 0) >= 2) return;
     const lvl = LS.get('tut', 0);
-    if (L.i === 0 && lvl === 0) start(S1);
-    else if (L.i === 1 && lvl <= 1) start(S2);
+    if (L.i === 0) start(S2); // the first stage is now «ليس»: one guided pass through placing a gate and two wires
   };
   function start(s) { steps = s; k = 0; T.on = true; $('tut').classList.remove('hide', 'min'); $('tChip').classList.add('hide'); show(); }
   function show() {
@@ -2910,14 +2912,13 @@ const Game = {
       <div class="res-row"><span class="pill">${L.prog ? '📜 تعليماتك' : '🔧 قطعك'} <b>${AR(cnt)}</b></span><span class="pill">🏆 الأفضل <b>${AR(L.par)}</b></span>${this.solShown ? '<span class="pill">💡 بالحل</span>' : ''}</div>
       ${st < 3 && !this.solShown ? `<p style="text-align:center;font-size:13px;color:var(--mute)">جرّب حلاً بـ ${AR(L.par)} ${L.prog ? 'تعليمات' : L.par > 2 ? 'قطع' : 'قطعة'} للحصول على ثلاث نجوم.</p>` : ''}
       ${lit ? `<p style="text-align:center;margin-top:6px">${lit}</p>` : ''}${FACTS[L.id] ? `<p class="fact" style="text-align:center;font-size:13px;color:#f3d9a4;margin:6px 0 0">💡 ${FACTS[L.id]}</p>` : ''}${inv}
-      <div class="acts ${last ? '' : 'two'}">${last ? '' : `<button class="btn glass" id="rCity">${firstWin && chDone ? 'التالي ←' : 'المدينة'}</button>`}<button class="btn cy" id="rNext">${last ? 'شاهد المدينة تضيء ✨' : firstWin && chDone ? 'شاهد الحيّ يضيء ✨' : 'التالي ←'}</button></div>
+      <div class="acts"><button class="btn" id="rNext" style="background:linear-gradient(180deg,#5be37d,#22a447);color:#06200e;font-size:20px;min-height:56px;font-weight:800">التالي ◀</button></div>
       <button class="btn glass" id="rAgain" style="width:100%;margin-top:10px;min-height:46px;font-size:14px">${st < 3 ? 'أعد المحاولة للنجوم الثلاث' : 'العب المرحلة من جديد'}</button>`);
     const ss = c.querySelectorAll('.stars svg'); ss.forEach((s, i) => setTimeout(() => { s.classList.add('in'); if (i < st) SND.star(i); }, 250 + i * 260));
     if (inv) setTimeout(() => SND.unlockS(), 1100);
     const nx = c.querySelector('#rNext');
-    const toCity = last || (firstWin && chDone);
-    nx.onclick = () => { SND.tap(); UI.close('mResult'); if (toCity) this.home(); else this.play(L.i + 1); };
-    const ct = c.querySelector('#rCity'); if (ct) ct.onclick = () => { SND.tap(); UI.close('mResult'); if (toCity) this.play(L.i + 1); else this.home(); };
+    // user rule: one big green «التالي»: next stage, or after the last stage out to the map / next game (never the stage list)
+    nx.onclick = () => { SND.tap(); UI.close('mResult'); if (!last) return this.play(L.i + 1); const a = document.getElementById('toNizal'); if (a) a.click(); else this.home(); };
     c.querySelector('#rAgain').onclick = () => { SND.tap(); UI.close('mResult'); this.clearBoard(true); };
   },
   clearBoard(quiet) {

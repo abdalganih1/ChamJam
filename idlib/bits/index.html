@@ -842,6 +842,9 @@ const LEVELS = [
     parts: 'AND OR NOT', sol: 'o=OR a b;x=AND a b;w=AND o c;m=OR x w;y=m', f: (a, b, c) => [+(a + b + c >= 2)], par: 4,
     hint: 'إمّا أن يوافق ١ و٢ معاً، أو يوافق ٣ مع واحد منهما على الأقل: (١ و ٢) أو (٣ و (١ أو ٢)).' }
 ];
+// user (2026-12-21): just 3 stages: easy (learn to play), medium, a bit harder
+const KEEP = ['night', 'door', 'fire'];
+LEVELS.splice(0, LEVELS.length, ...KEEP.map(id => LEVELS.find(L => L.id === id)));
 LEVELS.forEach((L, i) => {
   L.i = i;
   // parse parts "AND OR NOT:1"
@@ -2356,7 +2359,7 @@ const Tutor = (function () {
     { txt: 'رائع! الدارة تُختبر وحدها في كل الحالات…', wait: 'win', bub: 'mid' }
   ];
   const S2 = [
-    { txt: 'الآن نحتاج <b>بوابة</b>! اسحب بوابة <b>«ليس»</b> من الصندوق إلى وسط اللوحة (أو المسها مرة واحدة).', wait: 'place', point: () => { const el = document.querySelector('.pt'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, bub: 'top' },
+    { txt: 'نحتاج <b>بوابة</b>! اسحب بوابة <b>«ليس»</b> من الصندوق إلى وسط اللوحة (أو المسها مرة واحدة).', wait: 'place', point: () => { const el = document.querySelector('.pt'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, bub: 'top' },
     { txt: 'وصّل <b>حسّاس الشمس</b> بمدخل البوابة (النقطة على يسارها).', wait: 'connect', cond: d => d.dst.t !== 'OUT', drag: () => { const a = inG(), b = gate(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
     { txt: 'ثم وصّل <b>مخرج البوابة</b> (يمينها) بالمصباح.', wait: 'connect', cond: d => d.dst.t === 'OUT', drag: () => { const a = gate(), b = outG(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
     { txt: 'جرّب: حين تكون الشمس <b class="on1">١</b> ينطفئ المصباح، وحين <b class="on0">٠</b> يضيء. هذه هي «ليس»!', wait: 'win', bub: 'mid' }
@@ -2364,8 +2367,7 @@ const Tutor = (function () {
   T.maybeStart = function (L) {
     if (LS.get('tut', 0) >= 2) return;
     const lvl = LS.get('tut', 0);
-    if (L.i === 0 && lvl === 0) start(S1);
-    else if (L.i === 1 && lvl <= 1) start(S2);
+    if (L.i === 0) start(S2); // the first stage is now «ليس»: one guided pass through placing a gate and two wires
   };
   function start(s) { steps = s; k = 0; T.on = true; $('tut').classList.remove('hide', 'min'); $('tChip').classList.add('hide'); show(); }
   function show() {
@@ -2893,14 +2895,13 @@ const Game = {
       <div class="res-row"><span class="pill">${L.prog ? '📜 تعليماتك' : '🔧 قطعك'} <b>${AR(cnt)}</b></span><span class="pill">🏆 الأفضل <b>${AR(L.par)}</b></span>${this.solShown ? '<span class="pill">💡 بالحل</span>' : ''}</div>
       ${st < 3 && !this.solShown ? `<p style="text-align:center;font-size:13px;color:var(--mute)">جرّب حلاً بـ ${AR(L.par)} ${L.prog ? 'تعليمات' : L.par > 2 ? 'قطع' : 'قطعة'} للحصول على ثلاث نجوم.</p>` : ''}
       ${lit ? `<p style="text-align:center;margin-top:6px">${lit}</p>` : ''}${inv}
-      <div class="acts ${last ? '' : 'two'}">${last ? '' : `<button class="btn glass" id="rCity">${firstWin && chDone ? 'التالي ←' : 'المدينة'}</button>`}<button class="btn cy" id="rNext">${last ? 'شاهد المدينة تضيء ✨' : firstWin && chDone ? 'شاهد الحيّ يضيء ✨' : 'التالي ←'}</button></div>
+      <div class="acts"><button class="btn" id="rNext" style="background:linear-gradient(180deg,#5be37d,#22a447);color:#06200e;font-size:20px;min-height:56px;font-weight:800">التالي ◀</button></div>
       <button class="btn glass" id="rAgain" style="width:100%;margin-top:10px;min-height:46px;font-size:14px">${st < 3 ? 'أعد المحاولة للنجوم الثلاث' : 'العب المرحلة من جديد'}</button>`);
     const ss = c.querySelectorAll('.stars svg'); ss.forEach((s, i) => setTimeout(() => { s.classList.add('in'); if (i < st) SND.star(i); }, 250 + i * 260));
     if (inv) setTimeout(() => SND.unlockS(), 1100);
     const nx = c.querySelector('#rNext');
-    const toCity = last || (firstWin && chDone);
-    nx.onclick = () => { SND.tap(); UI.close('mResult'); if (toCity) this.home(); else this.play(L.i + 1); };
-    const ct = c.querySelector('#rCity'); if (ct) ct.onclick = () => { SND.tap(); UI.close('mResult'); if (toCity) this.play(L.i + 1); else this.home(); };
+    // user rule: one big green «التالي»: next stage, or after the last stage out to the map / next game (never the stage list)
+    nx.onclick = () => { SND.tap(); UI.close('mResult'); if (!last) return this.play(L.i + 1); const a = document.getElementById('toNizal'); if (a) a.click(); else this.home(); };
     c.querySelector('#rAgain').onclick = () => { SND.tap(); UI.close('mResult'); this.clearBoard(true); };
   },
   clearBoard(quiet) {
@@ -3299,5 +3300,5 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && Gam
 window.Board = Board; window.Hall = Hall; window.Game = Game;
 
 </script>
-<script src="../radaa.js" data-mission="1" data-key="idlib.bits.save" data-field="done" data-n="8"></script>
+<script src="../radaa.js" data-mission="1" data-key="idlib.bits.save" data-field="done" data-n="3"></script>
 </body></html>

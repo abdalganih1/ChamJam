@@ -479,14 +479,13 @@ const Game = {
       <div class="res-row"><span class="pill">${L.prog ? '📜 تعليماتك' : '🔧 قطعك'} <b>${AR(cnt)}</b></span><span class="pill">🏆 الأفضل <b>${AR(L.par)}</b></span>${this.solShown ? '<span class="pill">💡 بالحل</span>' : ''}</div>
       ${st < 3 && !this.solShown ? `<p style="text-align:center;font-size:13px;color:var(--mute)">جرّب حلاً بـ ${AR(L.par)} ${L.prog ? 'تعليمات' : L.par > 2 ? 'قطع' : 'قطعة'} للحصول على ثلاث نجوم.</p>` : ''}
       ${lit ? `<p style="text-align:center;margin-top:6px">${lit}</p>` : ''}${inv}
-      <div class="acts ${last ? '' : 'two'}">${last ? '' : `<button class="btn glass" id="rCity">${firstWin && chDone ? 'التالي ←' : 'المدينة'}</button>`}<button class="btn cy" id="rNext">${last ? 'شاهد المدينة تضيء ✨' : firstWin && chDone ? 'شاهد الحيّ يضيء ✨' : 'التالي ←'}</button></div>
+      <div class="acts"><button class="btn" id="rNext" style="background:linear-gradient(180deg,#5be37d,#22a447);color:#06200e;font-size:20px;min-height:56px;font-weight:800">التالي ◀</button></div>
       <button class="btn glass" id="rAgain" style="width:100%;margin-top:10px;min-height:46px;font-size:14px">${st < 3 ? 'أعد المحاولة للنجوم الثلاث' : 'العب المرحلة من جديد'}</button>`);
     const ss = c.querySelectorAll('.stars svg'); ss.forEach((s, i) => setTimeout(() => { s.classList.add('in'); if (i < st) SND.star(i); }, 250 + i * 260));
     if (inv) setTimeout(() => SND.unlockS(), 1100);
     const nx = c.querySelector('#rNext');
-    const toCity = last || (firstWin && chDone);
-    nx.onclick = () => { SND.tap(); UI.close('mResult'); if (toCity) this.home(); else this.play(L.i + 1); };
-    const ct = c.querySelector('#rCity'); if (ct) ct.onclick = () => { SND.tap(); UI.close('mResult'); if (toCity) this.play(L.i + 1); else this.home(); };
+    // user rule: one big green «التالي»: next stage, or after the last stage out to the map / next game (never the stage list)
+    nx.onclick = () => { SND.tap(); UI.close('mResult'); if (!last) return this.play(L.i + 1); const a = document.getElementById('toNizal'); if (a) a.click(); else this.home(); };
     c.querySelector('#rAgain').onclick = () => { SND.tap(); UI.close('mResult'); this.clearBoard(true); };
   },
   clearBoard(quiet) {
