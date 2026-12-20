@@ -114,11 +114,11 @@ const Tutor = {
     $('#tut').classList.remove('hide');
     const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, big = r.width > 200 && r.height > 120;
     $('#tRing').style.cssText = `left:${cx}px;top:${cy}px;opacity:${big ? 0 : 1}`;
-    $('#tHand').style.cssText = `left:${cx}px;top:${cy}px;opacity:${s.next || big ? 0 : 1}`;
+    $('#tHand').style.cssText = `left:${Math.min(r.right - 6, innerWidth - 30)}px;top:${cy}px;opacity:${s.next || big ? 0 : 1}`;
     const bub = $('#tBub'); bub.style.display = ''; bub.innerHTML = s.text + (s.next ? '<button class="nx">التالي</button>' : '');
     const bw = Math.min(290, innerWidth - 24); bub.style.maxWidth = bw + 'px';
     requestAnimationFrame(() => {
-      const bh = bub.offsetHeight; let top = big ? r.top + 20 : (cy > innerHeight * .55 ? r.top - bh - 18 : r.bottom + 16);
+      const bh = bub.offsetHeight; let top = big ? r.top + 20 : (cy > innerHeight * .55 ? (innerHeight > innerWidth ? 64 : r.top - bh - 18) : r.bottom + 16);
       top = Math.max(10, Math.min(innerHeight - bh - 10, top));
       bub.style.left = Math.max(12, Math.min(innerWidth - bw - 12, cx - bw / 2)) + 'px'; bub.style.top = top + 'px';
       const nx = bub.querySelector('.nx'); if (nx) nx.onclick = () => { Sound.click(); this.i++; this.show(); };
@@ -337,7 +337,8 @@ const Game = {
       if (this.hintI === L.hints.length) $('#gHintN').textContent = '!';
       return;
     }
-    if (confirm('هل تريد رؤية الحلّ الكامل؟ ستحصل على نجمة واحدة فقط في هذه المرحلة.')) {
+    if (!this.solAsk || Date.now() - this.solAsk > 4000) { this.solAsk = Date.now(); this.tip('اضغط 💡 مرة تانية لتشوف الحل (بتاخد نجمة وحدة).', 4000); return; }
+    { this.solAsk = 0;
       Editor.snapshot(); const s = SW.parse(L.sol); this.prog.length = 0; s.forEach(n => this.prog.push(n));
       this.sol = true; Prog.hint[L.id] = 1; saveAll(); Editor.cur = { list: this.prog, idx: this.prog.length }; Editor.changed();
       this.tip('هذا حلّ ممكن. اضغط على كل كتلة وافهمها، ثم شغّل.');
@@ -582,17 +583,15 @@ $('#gBack').onclick = () => { Sound.click(); Game.stop(true); Tutor.hide(); toMa
 $('#gLesson').onclick = () => { Sound.click(); if (Game.L && Game.mode === 'level') showLesson(Game.L.ch); };
 $('#gHint').onclick = () => Game.hint();
 $('#gUndo').onclick = () => { Sound.click(); Editor.undo(); };
-$('#gReset').onclick = () => { if (!Game.prog.length) return; if (confirm('امسح البرنامج كله؟')) { Editor.clear(); Sound.remove(); } };
+$('#gReset').onclick = () => { if (!Game.prog.length) return; Editor.clear(); Sound.remove(); toast('انمسح البرنامج — ↶ للتراجع'); };
 $('#gTipX').onclick = () => Game.tipOff();
 $('#goBtn').onclick = () => { Sound.init(); Game.toggle(); };
 $('#stepBtn').onclick = () => { Sound.init(); Game.stepOnce(); };
 $('#vCam').onclick = () => { Sound.click(); View.resetCam(); };
 $('#pkOk').onclick = () => { Sound.click(); Picker.ok(); };
 $('#wNext').onclick = () => { sheet('win', false); if (Game.idx >= LEVELS.length - 1) { toMap(); return; } Game.start(Game.idx + 1); };
-$('#wAgain').onclick = () => { sheet('win', false); Game.fresh(false); Sound.click(); };
-$('#wMap').onclick = () => { sheet('win', false); UI.show('map'); };
 $('#sTut').onclick = () => { for (const k in TUTS) store.set('tut.' + k, 0); for (let i = 0; i < CHAPTERS.length; i++) store.set('lesson.' + i, 0); toast('سيظهر الدرس التعليمي من جديد ✓'); };
-$('#sWipe').onclick = () => { if (!confirm('هل تريد مسح كل التقدّم؟')) return; Prog.done = {}; Prog.hint = {}; for (const k in Progs) delete Progs[k]; Object.keys(Stats).forEach(k => Stats[k] = 0); saveAll(); UI.home(); toast('مُسح التقدّم'); };
+$('#sWipe').onclick = () => { const b = $('#sWipe'); if (!b.dataset.ask || Date.now() - b.dataset.ask > 4000) { b.dataset.ask = Date.now(); toast('اضغط مرة تانية لمسح كل التقدّم'); return; } b.dataset.ask = ''; Prog.done = {}; Prog.hint = {}; for (const k in Progs) delete Progs[k]; Object.keys(Stats).forEach(k => Stats[k] = 0); saveAll(); UI.home(); toast('مُسح التقدّم'); };
 $('#arLocal').onclick = () => { Sound.click(); Arena.begin('local'); };
 $('#arNet').onclick = () => { Sound.click(); Lobby.open(); };
 $('#lHost').onclick = () => { Sound.click(); Lobby.host(); };

@@ -110,7 +110,7 @@ const View = {
     { this.drones = []; const body = M(0x2a1416, { metalness: .6, roughness: .4 }), eye = new THREE.MeshBasicMaterial({ color: 0xff2a2a }), rot = M(0x111111);
       for (let k = 0; k < 3; k++) { const d = new THREE.Group(); d.add(new THREE.Mesh(new THREE.BoxGeometry(.9, .25, .9), body)); const e = new THREE.Mesh(new THREE.SphereGeometry(.18, 10, 8), eye); e.position.set(0, -.12, .45); d.add(e);
         for (const [x, z] of [[-.6, -.6], [.6, -.6], [-.6, .6], [.6, .6]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .04, 12), rot); r.position.set(x, .18, z); d.add(r); }
-        const l = new THREE.PointLight(0xff2020, 2, 6, 1.6); l.position.y = -.4; d.add(l); d.userData = { a: k * 2.1, r: 4.2 + k * .6, h: 2.4 + k * .4, y: 0 }; env.add(d); this.drones.push(d); } }
+        const l = new THREE.PointLight(0xff2020, 2, 6, 1.6); l.position.y = -.4; d.add(l); d.userData = { a: k * 2.1, r: 6.5 + k * 1.2, h: 5.6 + k * .7, y: 0 }; env.add(d); this.drones.push(d); } }
     this.noria = wheel;
     // aqueduct arches leading from the noria
     for (let i = 0; i < 7; i++) { const x = 7 + i * 2.6; const p = new THREE.Mesh(new THREE.BoxGeometry(.7, 4, 1.2), stone); p.position.set(x, -3.5, -8.9); env.add(p); const a = new THREE.Mesh(new THREE.TorusGeometry(.95, .3, 6, 16, Math.PI), stone); a.position.set(x + 1.3, -1.6, -8.9); env.add(a); }
@@ -582,7 +582,7 @@ const View = {
       }
     }
     if (this.noria) this.noria.rotation.z -= dt * (this.lit ? .25 : .03);
-    if (this.drones) this.drones.forEach((d, k) => { const u = d.userData; u.a += dt * (.35 + k * .08); u.y += ((this.lit ? 14 : 0) - u.y) * Math.min(1, dt * (this.lit ? .8 : 2)); d.position.set(Math.cos(u.a) * u.r, u.h + u.y + Math.sin(now * .002 + k) * .25, Math.sin(u.a) * u.r * .7 - 2); d.rotation.y = -u.a; d.visible = u.y < 13; });
+    if (this.drones) this.drones.forEach((d, k) => { const u = d.userData; u.a += dt * (.35 + k * .08); u.y += ((this.lit ? 14 : 0) - u.y) * Math.min(1, dt * (this.lit ? .8 : 2)); d.position.set(Math.cos(u.a) * u.r, u.h + u.y + Math.sin(now * .002 + k) * .25, Math.sin(u.a) * 1.2 - 10.5); d.rotation.y = -u.a; d.visible = u.y < 13; });
     if (this.winMat) { const t = this.lit ? 1.4 : 0; this.winMat.emissiveIntensity += (t - this.winMat.emissiveIntensity) * Math.min(1, dt * 1.5); }
     // decor animation
     for (const g of this.decor.values()) {
