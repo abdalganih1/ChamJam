@@ -40,7 +40,7 @@ var Game = {
     $('#gLesson').classList.toggle('hide', !!L.free); $('#gHint').classList.toggle('hide', !!L.free);
     $('#gHintN').textContent = toAr(3);
     this.tip(L.brief);
-    show('game'); Draw.resize(L); this.buildTray(); this.buildGoals(); this.changed(true); this.idle = 0; this.setRun(true, true); /* the motor always runs: win the moment the gears are right */
+    show('game'); Draw.resize(L); this.buildTray(); this.buildGoals(); this.changed(true); this.idle = 0;
     if (!L.free && L.id === 1 && !store.get('tut')) setTimeout(function () { Tutor.start(); }, 500);
     else if (!L.free && !store.get('les.' + L.ch) && CH[L.ch]) setTimeout(function () { UI.lesson(L.ch); store.set('les.' + L.ch, 1); }, 350);
   },
@@ -57,6 +57,13 @@ var Game = {
     }
     this.lastJam = this.st.jam;
     this.updValid(); this.updTray(); this.updInfo();
+    this.autoRun();
+  },
+  /* gears stay still while you build; the motor starts by itself only when the layout is already a correct solution */
+  autoRun: function () {
+    var L = this.L; if (!L || L.free || this.won) return;
+    var ok = !this.st.jam && this.jamK == null && GE.judge(L, this.S, this.st).rows.every(function (r) { return r.ok; });
+    if (ok && !this.run) this.setRun(true, true); else if (!ok && this.run) this.setRun(false, true);
   },
   updValid: function () {
     var L = this.L, S = this.S, self = this; this.valid = null;
@@ -473,7 +480,7 @@ var UI = {
       ['الورشة', 'في كل مرحلة <b>محرّك</b> يدور وآلة تنتظر الحركة: عدّاد أو مروحة أو رافعة. مهمّتك أن تنقل الدوران إليها بالسرعة والاتجاه والقوة المطلوبة.', 'mesh'],
       ['ركّب ترساً', 'اختر ترساً من <b>صندوق القطع</b> بالأسفل، فتضيء المحاور التي يتّسع فيها بحلقة خضراء. المس المحور لتركّبه. المس أي ترس مركّب لترى سرعته وعزمه أو لتبدّله.', 'ratio'],
       ['التعشيق', 'يتعشّق ترسان فقط إذا كانت المسافة بين محوريهما تساوي <b>مجموع نصفي قطريهما</b>. نصف قطر الترس بالخانات = عدد أسنانه ÷ ٤.', 'mesh'],
-      ['يدور وحده', 'المحرّك يعمل دائماً: حين يتحقّق الهدف تفوز فوراً.', 'torque'],
+      ['يدور وحده', 'حين يصير ترتيب التروس صحيحاً يدور المحرّك وحده وتفوز.', 'torque'],
       ['النجوم', 'ثلاث نجوم لمن يبني الآلة بأقل عدد من القطع. التلميح يُريك أطياف الحلّ لكنه يحدّ من النجوم.', 'compound']
     ];
     $('#gpages').innerHTML = pages.map(function (p) { return '<div class="gp"><div class="art">' + UI.art(p[2]) + '</div><h3>' + p[0] + '</h3><p>' + p[1] + '</p></div>'; }).join('');
@@ -545,7 +552,7 @@ var BG = {
   $('#goBtn').onclick = function () { Sound.init(); Game.setRun(!Game.run); Tutor.event('run'); };
   $$('#spd button').forEach(function (b) { b.onclick = function () { Game.spd = +b.dataset.s; $$('#spd button').forEach(function (x) { x.classList.toggle('on', x === b); }); Sound.tap(); }; });
   $('#wNext').onclick = function () { sheet('win', false); Game.load(LEVELS[Game.L.idx + 1]); };
-  $('#wAgain').onclick = function () { sheet('win', false); Game.won = false; Game.setRun(true, true); };
+  $('#wAgain').onclick = function () { sheet('win', false); Game.won = false; Game.setRun(false, true); };
   $('#wMap').onclick = function () { sheet('win', false); Game.setRun(false, true); show('map'); };
   // board input: tap, long-press to delete
   var cv = $('#cv'), press = null;
