@@ -322,7 +322,9 @@
    "mid": 6,
    "reports": true,
    "gives": "jacquard_card",
-   "uses": [],
+   "uses": [
+    "olive_gear"
+   ],
    "plan": [
     "olive_gear"
    ],
