@@ -7,7 +7,8 @@ export async function loadRegistry() {
   return reg;
 }
 export const gameFor = (iso, idx) => reg && (reg.games.find((g) => g.gov === iso && g.mission === idx) || reg.games.find((g) => g.gov === iso && g.mission === 'all'));
-export const gameUrl = (g) => { const [f, h] = g.path.split('#'); return 'games/' + f.replace(/index\.html$/, '').replace(/\.html$/, '') + (h ? '#' + h : ''); };
+// نشيل index.html بس؛ باقي الصفحات (مثل homs/world.html) بتضل بامتدادها، وإلا بترجع 404 على أي خادم غير Cloudflare Pages
+export const gameUrl = (g) => { const [f, h] = g.path.split('#'); return 'games/' + f.replace(/index\.html$/, '') + (h ? '#' + h : ''); };
 
 function readTrack(t) {
   try { const v = JSON.parse(localStorage.getItem(t.key) || '{}'); const m = v[t.field] || {}; const vals = Object.values(m).map(Number).filter((x) => x > 0); return { n: vals.length, sum: JSON.stringify(m), avg: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0 }; } catch (e) { return { n: 0, sum: '', avg: 0 }; }
