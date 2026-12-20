@@ -215,7 +215,10 @@
    "reports": true,
    "mid": 2,
    "gives": "fireflies",
-   "uses": [],
+   "uses": [
+    "ebla_tablet",
+    "jacquard_card"
+   ],
    "plan": [
     "ebla_tablet",
     "jacquard_card"
