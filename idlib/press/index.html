@@ -1025,7 +1025,7 @@ var CH = {}; CHAPTERS.forEach(function (c, i) { c.n = i + 1; CH[c.id] = c; });
 LEVELS.forEach(function (L, i) { L.idx = i; });
 function solvedCount() { return Object.keys(Prog.done).length; }
 function starSum() { var n = 0; for (var k in Prog.done) n += Prog.done[k]; return n; }
-function unlocked(L) { return Settings.open || L.idx === 0 || !!Prog.done[LEVELS[L.idx - 1].id] || !!Prog.done[L.id]; }
+function unlocked(L) { return true || L.idx === 0 || !!Prog.done[LEVELS[L.idx - 1].id] || !!Prog.done[L.id]; }
 function nextLevel() { for (var i = 0; i < LEVELS.length; i++) if (!Prog.done[LEVELS[i].id]) return LEVELS[i]; return LEVELS[LEVELS.length - 1]; }
 var WHY = {
   busy: 'هذا المحور مشغول في هذه الطبقة. المس الترس لتحذفه أو تستبدله.',

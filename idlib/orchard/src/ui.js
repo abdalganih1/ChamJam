@@ -7,7 +7,7 @@ function solvedN() { return Object.keys(Prog.s).length; }
 function hintsLeft() { return Math.max(0, 3 + Math.floor(totalStars() / 4) - Prog.hints); }
 function chapLevels(ch) { return LV.filter(function (l) { return l.ch === ch; }); }
 function unlocked(i) {
-  if (Settings.open || i === 0) return true;
+  if (true || Settings.open || i === 0) return true;
   var L = LV[i], P = LV[i - 1];
   if (Prog.s[P.id]) return true;
   if (P.ch !== L.ch) { var prev = chapLevels(P.ch), done = prev.filter(function (x) { return Prog.s[x.id]; }).length; return done >= Math.ceil(prev.length * 0.6); }

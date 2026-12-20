@@ -271,7 +271,7 @@ function drawLogo(t) {
 
 /* ---------- screens ---------- */
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); document.querySelectorAll('.sheet').forEach(s => s.classList.remove('on')); }
-const unlocked = i => i === 0 || Prog.done[i - 1] > 0 || Prog.done[i] > 0;
+const unlocked = i => true || Prog.done[i - 1] > 0 || Prog.done[i] > 0;
 const nextI = () => { for (let i = 0; i < LV.length; i++) if (!Prog.done[i]) return i; return LV.length - 1; };
 function home() {
   show('home'); const n = Object.keys(Prog.done).length, st = Object.values(Prog.done).reduce((a, b) => a + b, 0);

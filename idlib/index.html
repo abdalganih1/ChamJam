@@ -107,7 +107,7 @@ function scene(S) {
   for (let i = 0; i < 3; i++) { const a = SPOTS[order[i]], b = SPOTS[order[i + 1]], on = S[i].done >= M[i].n;
     h += `<path d="M${a.x} ${a.y} Q200 160 ${b.x} ${b.y}" fill="none" stroke="${on ? '#f2b544' : '#26324a'}" stroke-width="2.5" stroke-dasharray="6 6" ${on ? 'filter="url(#glow)"' : ''}><animate attributeName="stroke-dashoffset" from="24" to="0" dur="1.2s" repeatCount="${on ? 'indefinite' : 0}"/></path>`; }
   SPOTS.forEach((sp, i) => {
-    const s = S[i], full = s.done >= M[i].n, open = i === 0 || S[i - 1].done >= M[i - 1].n;
+    const s = S[i], full = s.done >= M[i].n, open = true;
     h += `<g transform="translate(${sp.x} ${sp.y})" ${full ? 'filter="url(#glow)"' : ''}>${sp.draw(s, full)}`;
     for (let k = 0; k < M[i].n; k++) { const x = (k - (M[i].n - 1) / 2) * 10, lit = k < s.done; h += `<circle cx="${x}" cy="34" r="3.4" fill="${lit ? '#ffe1a0' : '#1e2636'}" ${lit ? 'filter="url(#glow)"' : ''}/>`; }
     h += `<text y="54" text-anchor="middle" font-family="Tajawal" font-weight="800" font-size="13" fill="${full ? '#d8f5a6' : open ? '#ffe1a0' : '#4a5a74'}">${M[i].name}</text></g>`;
@@ -122,7 +122,7 @@ function render() {
   $('#stars').textContent = ar(S.reduce((a, s) => a + s.stars, 0)); $('#lit').textContent = ar(all ? 1 : 0);
   $('#ttl').classList.toggle('dark', !all); $('#sub').innerHTML = all ? 'عاد النور إلى إدلب… <b>وحلب صارت متاحة</b>' : 'أرض الزيتون والمدن المنسية… <b>أعد إليها النور</b>';
   $('#bitrow').textContent = all ? '1 1 1 1 1 1 1 1' : (total.toString(2).padStart(8, '0')).split('').join(' ');
-  $('#ms').innerHTML = M.map((m, i) => { const s = S[i], full = s.done >= m.n, open = i === 0 || S[i - 1].done >= M[i - 1].n, cls = full ? 'done' : open ? 'now' : 'lock';
+  $('#ms').innerHTML = M.map((m, i) => { const s = S[i], full = s.done >= m.n, open = true, cls = full ? 'done' : open ? 'now' : 'lock';
     return `<a class="m ${cls}" href="${m.id}/index.html"><span class="ic">${full ? '✓' : open ? m.ic : '🔒'}</span><span style="flex:1"><b>${m.name}</b><small>${open ? m.sub : 'أكمل المهمة السابقة لتفتح هذه'}</small><div class="bar"><i style="width:${s.done / m.n * 100}%"></i></div></span><span class="st">${ar(s.done)} / ${ar(m.n)}</span></a>`; }).join('');
   $('#rw').innerHTML = all ? `<p style="color:var(--mute);margin:0 0 10px">كلها في حقيبتك. أوصافها غامضة عن قصد: عليك أن تقرر أين تفيدك كل واحدة.</p><div class="rw">${REW.map(([n, d]) => `<div class="card"><b>${n}</b><p>«${d}»</p></div>`).join('')}</div>`
     : `<div class="locked">ثلاث مكافآت غامضة تنتظرك حين يعود النور إلى إدلب.</div>`;
