@@ -456,7 +456,7 @@ var UI = {
       ['ركّب ترساً', 'اختر ترساً من <b>صندوق القطع</b> بالأسفل، فتضيء المحاور التي يتّسع فيها بحلقة خضراء. المس المحور لتركّبه. المس أي ترس مركّب لترى سرعته وعزمه أو لتبدّله.', 'ratio'],
       ['التعشيق', 'يتعشّق ترسان فقط إذا كانت المسافة بين محوريهما تساوي <b>مجموع نصفي قطريهما</b>. نصف قطر الترس بالخانات = عدد أسنانه ÷ ٤.', 'mesh'],
       ['شغّل وراقب', 'اضغط <b>شغّل الآلة</b>. بطاقات الأهداف بالأعلى تمتلئ حين يتحقّق الشرط. استعمل <b>×٢ و×٤</b> لتسريع الوقت حين ترفع صندوقاً ثقيلاً.', 'torque'],
-      ['النجوم', 'ثلاث نجوم لمن يبني الآلة بأقل عدد من القطع. التلميح يُريك أطياف الحلّ لكنه يحدّ من النجوم. في <b>الورشة الحرّة</b> أضف محاور حيث تشاء وجرّب.', 'compound']
+      ['النجوم', 'ثلاث نجوم لمن يبني الآلة بأقل عدد من القطع. التلميح يُريك أطياف الحلّ لكنه يحدّ من النجوم.', 'compound']
     ];
     $('#gpages').innerHTML = pages.map(function (p) { return '<div class="gp"><div class="art">' + UI.art(p[2]) + '</div><h3>' + p[0] + '</h3><p>' + p[1] + '</p></div>'; }).join('');
     $('#gdots').innerHTML = pages.map(function (_, i) { return '<i class="' + (i ? '' : 'on') + '"></i>'; }).join('');
@@ -509,7 +509,6 @@ var BG = {
   Draw.init($('#cv')); BG.init(); UI.logo();
   $('#hPlay').onclick = function () { Sound.init(); Sound.tap(); Game.load(nextLevel()); };
   $('#hMap').onclick = function () { Sound.init(); Sound.tap(); show('map'); };
-  $('#hLab').onclick = function () { Sound.init(); Sound.tap(); var W = JSON.parse(JSON.stringify(WORKSHOP)); Game.load(W); };
   $('#hHelp').onclick = function () { Sound.init(); UI.guide(); };
   $('#hStats').onclick = function () { UI.stats(); };
   $('#hSet').onclick = function () { UI.settings(); };
