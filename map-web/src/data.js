@@ -103,7 +103,7 @@ export const GOV = {
   },
   'SYR-DI': {
     name: 'دمشق', city: [36.29, 33.51], res: 'silk', main: 5,
-    tagline: 'هنا قلب النظام صفر. أصعب ليلة في الرحلة.',
+    tagline: 'هنا قلب النظام صفر… آخر وأصعب تحدّيات الآلة.',
     landmark: [{ f: 'damascus_scimitar.glb', h: 0.9, dx: 0, dz: 0, sword: true }],
     missions: [
       { t: 'قطار الحجاز', s: 'gears' },

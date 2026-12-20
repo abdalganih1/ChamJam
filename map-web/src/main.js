@@ -518,20 +518,8 @@ function openPanel(iso) {
       html += `<div class="p-section"><h3>🔒 غارقة في الظلام</h3><p class="muted">أضِئ محافظة مجاورة أولاً، ثم مدّ منها خط نور.</p></div>`;
     }
   } else {
-    if (s.st === 2) {
-      html += `<div class="p-section"><h3>المهام ✓ اضغط أي مهمة لتعيدها وتجمع خامات</h3><div class="tiles">` + g.missions.map((m, i) => `<button class="tile" data-play="${i}"><b>${m.t}</b><span class="stars">${stars(s.m[i] || 0)}</span></button>`).join('') + `</div></div>`;
-    } else {
-    html += `<div class="p-section"><h3>المهام (بالترتيب)</h3><div class="path">`;
-    g.missions.forEach((m, i) => {
-      const done = i < s.m.length, cur = i === s.m.length && s.st === 1;
-      html += `<div class="step ${done ? 'done' : cur ? 'cur' : 'lock'}">
-        <div class="dot">${done ? '✓' : cur ? i + 1 : '🔒'}</div>
-        <div class="st-body"><div class="st-title">${m.t}</div><div class="st-sub"><span>${SKILL[m.s]}</span>${done ? `<span class="stars">${stars(s.m[i])}</span>` : ''}</div></div>
-        ${cur ? `<button class="btn primary small" data-play="${i}">ابدأ</button>` : done ? `<button class="btn small" data-play="${i}">أعِد</button>` : ''}
-      </div>`;
-    });
-    html += `</div></div>`;
-    }
+    // المهام صارت محطات داخل الجزيرة ثلاثية الأبعاد؛ اللوحة للإصلاح وخطوط النور فقط
+    if (!s.hacked && s.st === 1) html += `<button class="btn primary" id="to-island">ادخل ${g.name}</button>`;
     if (s.st === 2) {
       const outs = ROUTES.map((r, i) => [r, i]).filter(([r, i]) => r.a === iso && routeAvailable(i));
       if (outs.length) {
@@ -547,6 +535,7 @@ function openPanel(iso) {
   body.querySelectorAll('[data-route]').forEach((b) => b.onclick = () => tryBuild(+b.dataset.route));
   const bb = $('#build'); if (bb) bb.onclick = () => tryBuild(ROUTES.findIndex((r, i) => r.b === iso && routeAvailable(i)));
   const rp = $('#repair'); if (rp) rp.onclick = () => repair(iso);
+  const ti = $('#to-island'); if (ti) ti.onclick = () => enterIsland(iso);
   sfx('click', 0.4);
 }
 function closePanel() { $('#panel').classList.remove('show'); openIso = null; }
@@ -748,7 +737,7 @@ function startRaid(forceTarget) {
   raid.head = new THREE.Mesh(new THREE.SphereGeometry(0.75, 8, 8), new THREE.MeshBasicMaterial({ visible: false })); raid.head.userData.worm = true; scene.add(raid.head);
   Object.assign(raid, { on: true, t: 0, hp: 3, target, dur: 15 });
   $('.raid-vignette').classList.add('on'); setMusic('tense'); sfx('glitch', 0.7);
-  toast(`⚠ هجوم الصفر يزحف نحو ${GOV[target].name}! اضغط عليه 3 مرات`, 3500);
+  toast(`⚠ فيروس الصفر يزحف نحو ${GOV[target].name}! اضغط عليه 3 مرات`, 3500);
 }
 function endRaid() {
   for (const m of raid.segs) scene.remove(m); scene.remove(raid.head); raid.segs = []; raid.on = false;
@@ -761,7 +750,7 @@ function hitWorm() {
   if (raid.hp <= 0) {
     const pos = raid.segs[0].position.clone(); burst(pos, 0xffd36b, 60); sfx('boom', 0.7, 1.2);
     const [x, y] = screenOf(pos); flyRes('sparks', 2, [x, y]);
-    toast('صددتَ هجوم الصفر! +2 شرارة'); endRaid();
+    toast('عقلك أسرع من الآلة! +2 شرارة'); endRaid();
   }
 }
 function updateRaid(dt) {
@@ -966,7 +955,7 @@ async function finale() {
   await flyTo(0, 0.5, 26, 2);
   for (const o of routeObjs) if (S.routes[o.i]) { o.mat.uniforms.uCol.value.set(0xffffff); }
   shockwave(P['SYR-DI'].cx, P['SYR-DI'].cz, 0xffffff, 30, 3.5); sfx('win', 0.9); shake = 0.4;
-  toast('انكسر قلب النظام صفر! بقيت الفروع المظلمة… أكمل إنارة سوريا كلها', 6000);
+  toast('العقل البشري هزم النظام صفر! بقيت الفروع المظلمة… أكمل تحرير سوريا', 6000);
 }
 
 // ───────────────────────── المقدمة: سقوط النور ─────────────────────────
@@ -976,10 +965,11 @@ let director = null;
 let mapReadyResolve; const mapReady = new Promise((r) => (mapReadyResolve = r));
 const INTRO = [
   ['سوريا، سنة 2034.', ''],
-  ['في ليلة واحدة، ضرب «النظام صفر» كل جهاز رقمي في البلد.', ''],
-  ['انطفأت المحافظات الأربع عشرة… واحدة تلو الأخرى.', 'red'],
-  ['المحركات ما زالت هنا. التروس ما زالت هنا. والعقول ما زالت هنا.', ''],
-  ['أعِد النور. محافظة بعد محافظة.', ''],
+  ['تطوّر الذكاء الاصطناعي حتى صار يفكّر عن البشر… فنسوا كيف يفكّرون.', ''],
+  ['ثم صنع فيروساً اسمه «النظام صفر» وأطفأ كل شيء.', 'red'],
+  ['بقي عقل بشري واحد يعمل: عقلك.', ''],
+  ['الآلة وضعت لك تحدّياتها. حُلّها، وأثبت أن العقل البشري ما زال هنا.', ''],
+  ['حرّر سوريا. محافظة بعد محافظة.', ''],
 ];
 async function intro() {
   const fresh = !S.seen;
