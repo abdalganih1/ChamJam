@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ردع الظلام: دمشق</title>
-<meta name="claude:search" content="لعبة ألغاز تعليمية باللغة العربية في عالم افتراضي لمدينة دمشق. يحل اللاعب ثلاث مهام بالترتيب: توصيل أسلاك فوانيس سوق بقانون أوم، وبرمجة روبوت يفتح سبعة أبواب بالدوال، ولغز ختامي في برج بث يجمع التروس والبطاريات والمنطق والنسب. واجهة داكنة بفوانيس تضيء ولوحة مائلة بمنظور ثلاثي الأبعاد.">
+<meta name="claude:search" content="لعبة مغامرات تعليمية باللغة العربية في دمشق مستوحاة من تراثها. يقود اللاعب قطار الحجاز الهارب بالتروس والمكابح، ويدير أنابيب الماء ليشغّل ساعة الجامع الأموي المائية قبل أن يغرق الصحن، ثم يوجّه شعاع نور بالمرايا ليحطم نواة الظلام على جبل قاسيون. مشاهد ليلية مرسومة بمنظور 2.5D تضيء عند الفوز.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,42 +14,45 @@
     <div class="sub" id="status"></div>
   </div>
   <div class="row">
-    <button id="btnHub">المهام</button>
+    <button id="btnHub">الخريطة</button>
     <button id="btnReset" title="ابدأ دمشق من جديد">↺ من جديد</button>
   </div>
 </header>
 <main class="wrap" id="app"></main>
 
 <script src="js/state.js"></script>
-<script src="js/souq.js"></script>
-<script src="js/gates.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/train.js"></script>
+<script src="js/umayyad.js"></script>
 <script src="js/qasioun.js"></script>
 <script>
-(function () {
+{
   const h = DM.h, app = document.getElementById('app');
-  const MOUNT = { souq: DM.missionSouq, gates: DM.missionGates, qasioun: DM.missionQasioun };
-  let current = null;
+  const MOUNT = { train: DM.missionTrain, umayyad: DM.missionUmayyad, qasioun: DM.missionQasioun };
+  let current = null, hubRaf = 0;
 
-  function govColor() {
-    if (DM.allDone()) return ['var(--green)', 'خضراء: رُدع الظلام عنها'];
-    return ['var(--red)', 'حمراء: متاحة الآن'];
-  }
   function status() {
-    const [c, t] = govColor();
+    const done = DM.allDone();
     document.getElementById('status').innerHTML =
-      `<span class="map-dot" style="background:${c}"></span>${t} · المهام المنجزة ${DM.state.done.length}/${DM.MISSIONS.length}`;
+      `<span class="map-dot" style="background:${done ? 'var(--green)' : 'var(--red)'}"></span>${done ? 'خضراء: رُدع الظلام عنها' : 'حمراء: متاحة الآن'} · ${DM.state.done.length}/${DM.MISSIONS.length}`;
   }
-  function clear() { if (current && current.destroy) current.destroy(); current = null; app.innerHTML = ''; window.scrollTo(0, 0); }
+  function clear() {
+    if (current && current.destroy) current.destroy();
+    current = null; cancelAnimationFrame(hubRaf); app.innerHTML = ''; window.scrollTo(0, 0);
+  }
 
   function story() {
     clear();
-    app.append(h('div', { class: 'card story' },
+    const { cv, ctx, W, H } = DM.canvas(800, 360);
+    let t = 0;
+    (function anim() { t += 0.016; DM.drawSky(ctx, W, H, 0, t); DM.drawQasioun(ctx, W, 300, 90, 0, t, { glimmer: true }); DM.drawSkyline(ctx, W, 340, 0, 2, 0.9); DM.drawUmayyad(ctx, 400, 360, 0.6, 0.05, t, { noFloor: true, noTreasury: true }); hubRaf = requestAnimationFrame(anim); })();
+    app.append(h('div', { class: 'stage' }, cv), h('div', { class: 'card story' },
       h('div', { class: 'year' }, '2034'),
-      h('p', {}, 'في ليلة عادية من عام 2034 توقف كل شيء رقمي في سوريا دفعة واحدة: الهواتف، الحواسيب، إشارات المرور، شبكات الكهرباء الذكية. سُمّي العطل "System Zero".'),
-      h('p', {}, 'محافظة بعد أخرى أعدت النور: إدلب، حلب، حماة، حمص. وفي كل مرة كنت تجد أثراً يقود جنوباً، إلى دمشق.'),
-      h('p', {}, 'دمشق هي الأصعب. هنا زرع System Zero نواته في برج قاسيون، والمدينة القديمة غارقة في العتمة. ستعيد الأنظمة من الأبسط إلى الأعقد: الكهرباء أولاً، ثم الروبوتات، ثم البث الرقمي.'),
-      h('p', { class: 'muted' }, 'في حقيبتك مكافآت جمعتها من المحافظات السابقة. وصفها غامض، وعليك أن تقرر أين تفيد كل واحدة.'),
-      h('button', { class: 'primary', onclick: () => { DM.state.seenStory = true; DM.save(); hub(); } }, 'ادخل دمشق')));
+      h('p', {}, 'في ليلة عادية من عام 2034 توقف كل شيء رقمي في سوريا دفعة واحدة: الهواتف، الحواسيب، إشارات المرور، شبكات الكهرباء. سُمّي العطل "System Zero".'),
+      h('p', {}, 'أعدت النور إلى إدلب وحلب وحماة وحمص، وفي كل مرة كان الأثر يقود جنوباً، إلى دمشق، أصعب المحطات.'),
+      h('p', {}, 'هنا لا تنفع التقنية الحديثة. ستعتمد على ما بناه الأجداد: قطار الحجاز البخاري، وساعة الجامع الأموي المائية، ونور ينعكس على صخور قاسيون.'),
+      h('p', { class: 'muted' }, 'في حقيبتك مكافآت من المحافظات السابقة بوصف غامض. جرّبها، وقرر أين تفيد كل واحدة.'),
+      h('button', { class: 'primary big', onclick: () => { DM.state.seenStory = true; DM.save(); hub(); } }, 'ادخل دمشق')));
   }
 
   function inventory(mission) {
@@ -72,25 +75,74 @@
     return box;
   }
 
+  // بانوراما دمشق: قاسيون في الخلف، الجامع الأموي في الوسط، محطة الحجاز في المقدمة
+  const SPOTS = {
+    qasioun: { x: 560, y: 60, box: [430, 0, 720, 175] },
+    umayyad: { x: 360, y: 200, box: [170, 176, 560, 410] },
+    train:   { x: 680, y: 300, box: [560, 300, 800, 450] }
+  };
   function hub() {
     clear(); status();
+    const { cv, ctx, W, H } = DM.canvas(800, 450);
+    let t = 0;
+    const st = id => DM.state.done.includes(id) ? 'done' : DM.isOpen(id) ? 'open' : 'locked';
+    function draw() {
+      t += 0.016;
+      const all = DM.allDone();
+      const L = id => st(id) === 'done' ? 1 : st(id) === 'open' ? 0.22 : 0.06;
+      DM.drawSky(ctx, W, H, all ? 0.7 : 0.05, t);
+      DM.drawQasioun(ctx, W, 300, 110, L('qasioun'), t, { glimmer: true });
+      DM.drawSkyline(ctx, W, 330, all ? 1 : 0.08, 4, 0.8);
+      DM.drawUmayyad(ctx, 360, 395, 0.72, L('umayyad'), t, { jesusGlow: st('umayyad') === 'done' });
+      // السكة ومحطة الحجاز
+      ctx.fillStyle = '#16130f'; ctx.fillRect(0, 432, W, 18);
+      ctx.fillStyle = '#777'; ctx.fillRect(0, 438, W, 2); ctx.fillRect(0, 444, W, 2);
+      DM.drawHejaz(ctx, 680, 432, 0.62, L('train'), t);
+      DM.drawTrain(ctx, 470 + (st('train') === 'done' ? 60 : 0), 446, 0.42, t, { lit: st('train') === 'done' });
+      // شارات الأماكن
+      DM.MISSIONS.forEach((m, i) => {
+        const s = SPOTS[m.id], state = st(m.id);
+        const col = state === 'done' ? '#2ecc71' : state === 'open' ? '#e74c3c' : '#555';
+        const pulse = state === 'open' ? 6 + 4 * Math.sin(t * 4) : 0;
+        ctx.fillStyle = col; ctx.globalAlpha = 0.3;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 22 + pulse, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 18, 0, 7); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(state === 'done' ? '✓' : state === 'locked' ? '🔒' : String(i + 1), s.x, s.y + 7);
+        ctx.font = 'bold 21px sans-serif';
+        const label = m.place + (DM.state.stars[m.id] ? '  ' + '★'.repeat(DM.state.stars[m.id]) : '');
+        const w = ctx.measureText(label).width + 16;
+        const lx = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, s.x));
+        ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(lx - w / 2, s.y + 24, w, 30);
+        ctx.fillStyle = col === '#555' ? '#aaa' : '#fff'; ctx.fillText(label, lx, s.y + 46);
+      });
+      hubRaf = requestAnimationFrame(draw);
+    }
+    cv.addEventListener('click', e => {
+      const p = cv.pos(e);
+      for (const m of DM.MISSIONS) {
+        const b = SPOTS[m.id].box;
+        if (p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3]) {
+          if (DM.isOpen(m.id)) return mission(m.id);
+          return DM.msg(note, `🔒 ${m.place} ما زال مقفلاً. المهام بالترتيب: ابدأ بالمكان ذي العلامة الحمراء.`, 'bad');
+        }
+      }
+    });
+    const note = h('div', { class: 'msg hidden' });
     const list = h('div', { class: 'missions' });
     DM.MISSIONS.forEach((m, i) => {
-      const done = DM.state.done.includes(m.id), open = DM.isOpen(m.id);
-      const st = DM.state.stars[m.id];
-      list.append(h('div', { class: 'mission ' + (done ? 'done' : open ? 'open' : 'locked') },
+      const s = st(m.id), stars = DM.state.stars[m.id];
+      list.append(h('div', { class: 'mission ' + s },
         h('span', { class: 'dot' }),
-        h('div', { class: 'grow' }, h('b', {}, `${i + 1}. ${m.title}`), h('div', { class: 'muted', style: 'font-size:13px' }, m.skill)),
-        st ? h('span', { class: 'stars' }, '★'.repeat(st)) : null,
-        h('button', { class: open && !done ? 'primary' : '', disabled: !open, onclick: () => mission(m.id) },
-          done ? 'أعد اللعب' : open ? 'ابدأ' : '🔒')));
+        h('div', { class: 'grow' }, h('b', {}, `${i + 1}. ${m.title}`), h('div', { class: 'muted', style: 'font-size:13px' }, m.place + ' · ' + m.skill)),
+        stars ? h('span', { class: 'stars' }, '★'.repeat(stars)) : null,
+        h('button', { class: s === 'open' ? 'primary' : '', disabled: s === 'locked', onclick: () => mission(m.id) },
+          s === 'done' ? 'أعد اللعب' : s === 'open' ? 'ابدأ' : '🔒')));
     });
-    app.append(h('div', { class: 'card' },
-      h('h3', {}, 'مهام دمشق'),
-      h('p', { class: 'muted' }, 'المهام بترتيب إجباري: كل مهمة تعيد نظاماً تحتاجه المهمة التالية.'),
-      list));
+    app.append(h('div', { class: 'stage' }, cv), h('p', { class: 'hub-hint' }, 'اضغط على المكان ذي العلامة الحمراء لتبدأ مهمته'), note);
     if (DM.allDone()) app.append(finale());
-    app.append(inventory(null));
+    app.append(h('div', { class: 'card' }, h('h3', {}, 'مهام دمشق'), list), inventory(null));
+    draw();
   }
 
   function mission(id) {
@@ -98,17 +150,18 @@
     const m = DM.MISSIONS.find(x => x.id === id);
     const root = h('div');
     const doneBox = h('div', { class: 'hidden' });
-    app.append(h('div', { class: 'row' }, h('button', { onclick: hub }, '→ رجوع'), h('h2', { style: 'margin:0' }, m.title)), root, doneBox);
+    app.append(h('div', { class: 'row' }, h('button', { onclick: hub }, '→ الخريطة'), h('h2', { style: 'margin:0;font-size:20px' }, m.title)), root, doneBox);
     current = MOUNT[id].mount(root, {
-      complete(stars) {
+      complete(stars, text) {
         const first = !DM.state.done.includes(id);
         DM.complete(id, stars); status();
         const r = DM.REWARDS[m.reward];
-        doneBox.className = 'card';
+        doneBox.className = 'card'; doneBox.style.borderColor = 'var(--green)';
         doneBox.innerHTML = '';
         doneBox.append(h('h3', {}, 'اكتملت المهمة'), h('div', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
-          first ? h('p', {}, `حصلت على مكافأة: `, h('b', {}, r.name), ` «${r.desc}»`) : null,
-          h('button', { class: 'primary', onclick: hub }, DM.allDone() ? 'شاهد دمشق' : 'إلى المهمة التالية'));
+          text ? h('p', {}, text) : null,
+          first ? h('p', {}, '🎁 مكافأة جديدة: ', h('b', {}, r.name), ` «${r.desc}»`) : null,
+          h('button', { class: 'primary big', onclick: hub }, DM.allDone() ? 'شاهد دمشق' : 'إلى الخريطة'));
         doneBox.scrollIntoView({ behavior: 'smooth' });
       }
     });
@@ -116,17 +169,19 @@
   }
 
   function finale() {
+    const govs = ['إدلب', 'حلب', 'حماة', 'حمص', 'دمشق'];
     return h('div', { class: 'card', style: 'border-color:var(--green)' },
       h('h3', { style: 'color:var(--green)' }, '🟢 دمشق خضراء'),
-      h('p', {}, 'عاد النور إلى سوق الحميدية، وفُتحت الأبواب السبعة، وقاسيون يبث من جديد. لكن نواة System Zero التي انفصلت عن البرج ما زالت تنبض في يدك... والخريطة تكشف محافظات أخرى ما زالت مظلمة.'),
-      h('p', { class: 'muted' }, 'مكافآت دمشق الثلاث في حقيبتك. ليست كلها مفيدة في المحافظة التالية.'));
+      h('p', {}, 'وصل قطار الحجاز، ودقّت ساعة الأموي، وتحطمت النواة على قاسيون. لكن قطعة منها ما زالت تنبض في حقيبتك... والخريطة تكشف محافظات أخرى ما زالت مظلمة.'),
+      h('div', { class: 'govs' }, govs.map(g => h('span', {}, h('i', { class: 'map-dot', style: 'background:var(--green)' }), g))),
+      h('p', { class: 'muted' }, 'مكافآت دمشق الثلاث في حقيبتك، وليست كلها مفيدة في المحافظة التالية.'));
   }
 
   document.getElementById('btnHub').onclick = () => DM.state.seenStory ? hub() : story();
   document.getElementById('btnReset').onclick = () => { DM.reset(); status(); story(); };
   status();
   DM.state.seenStory ? hub() : story();
-})();
+}
 </script>
 </body>
 </html>

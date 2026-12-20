@@ -1,7 +1,7 @@
 // حالة اللعبة المشتركة لمحافظة دمشق: التقدم + حقيبة المكافآت (غير محدودة)
 window.DM = window.DM || {};
 (function (DM) {
-  const KEY = 'chamjam.damascus.v1';
+  const KEY = 'chamjam.damascus.v2';
 
   // مكافآت يُفترض أن اللاعب جمعها من المحافظات السابقة.
   // الوصف غامض عمداً: لا يقول أين تفيد المكافأة.
@@ -11,15 +11,15 @@ window.DM = window.DM || {};
     navchip: { name: 'شريحة الملاحة', from: 'إدلب', desc: 'من يحملها لا يضل في الأرض المفتوحة.' },
     olive:   { name: 'خلية الزيتون الشمسية', from: 'إدلب', desc: 'تختزن ما تعطيه الشمس لمن يحتاجه.' },
     // مكافآت دمشق نفسها (تفيد في محافظات لاحقة)
-    lantern: { name: 'قنديل الحميدية', from: 'دمشق', desc: 'نوره لا يخفت مهما طال الطريق.' },
-    gatemap: { name: 'خريطة الأبواب السبعة', from: 'دمشق', desc: 'من يعرف الطريق لا يضيع مرتين.' },
+    whistle: { name: 'صفّارة قطار الحجاز', from: 'دمشق', desc: 'صوتها يوقظ ما نام على السكة.' },
+    falcon:  { name: 'صقر الساعة النحاسي', from: 'دمشق', desc: 'يعرف متى يحين الوقت، ولا يخطئ الكأس.' },
     core:    { name: 'قطعة من نواة System Zero', from: 'دمشق', desc: 'قلب الظلام بين يديك.' }
   };
 
   DM.MISSIONS = [
-    { id: 'souq',    title: 'فوانيس سوق الحميدية', skill: 'الكهرباء: قانون أوم وهبوط الجهد', reward: 'lantern' },
-    { id: 'gates',   title: 'أبواب دمشق السبعة',   skill: 'البرمجة: الدوال والتسلسل',     reward: 'gatemap' },
-    { id: 'qasioun', title: 'برج قاسيون',          skill: 'التحدي الختامي: كل المهارات',   reward: 'core' }
+    { id: 'train',   title: 'قطار الحجاز الهارب',  place: 'محطة الحجاز', skill: 'التروس والسرعة والقوة', reward: 'whistle' },
+    { id: 'umayyad', title: 'سر ساعة الجامع الأموي', place: 'الجامع الأموي', skill: 'الماء والتفرّع والكسور', reward: 'falcon' },
+    { id: 'qasioun', title: 'قلب الظلام على قاسيون', place: 'جبل قاسيون', skill: 'الضوء والمرايا والانعكاس', reward: 'core' }
   ];
 
   const fresh = () => ({ done: [], inventory: ['noria', 'circkey', 'navchip', 'olive'], stars: {}, seenStory: false });
