@@ -92,17 +92,13 @@
     <h2>اختراق قلعة حلب</h2>
     <div class="stars" id="m4Stars"></div>
   </header>
-  <p class="brief" id="m4Brief"></p>
+  <p class="brief" id="m4Brief" hidden></p>
   <div class="scene3d sq"><canvas id="m4Cv"></canvas></div>
   <div class="prog">
     <div class="cmds" id="m4Cmds"></div>
     <ol id="m4Prog" class="progList"></ol>
-    <label class="code">رمز باب قاعة العرش <input id="m4Code" inputmode="numeric" maxlength="6" placeholder="؟؟؟؟"></label>
-    <div class="row"><button class="btn" id="m4Run">نفّذ البرنامج</button><button class="btn ghost" id="m4Clear">امسح</button></div>
+    <div class="row runrow"><button class="btn ghost" id="m4Clear" aria-label="امسح">🗑</button><button class="btn" id="m4Run" aria-label="شغّل">▶</button></div>
   </div>
-  <details class="learn"><summary>نصائح البرمجة</summary>
-    <p>كل أمر يستغرق نبضة زمنية واحدة، والانعطاف لا يحرّك الروبوت. اضغط على أمر داخل البرنامج لتكرّره حتى 9 مرات، وهذه هي الحلقة. الليزر يعمل نبضتين ويتوقف نبضتين، والحارس يصعد وينزل في ممرّه بإيقاع ثابت. استعمل "انتظر" لتضبط توقيتك. وكلما كان برنامجك أقصر نلت نجوماً أكثر.</p>
-  </details>
 </section>
 
 <!-- نافذة النتائج -->

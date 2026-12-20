@@ -59,26 +59,33 @@ if (typeof module !== 'undefined') module.exports = CitadelSim;
 
 if (typeof document !== 'undefined') {
   const G = Game, $ = G.$, S = CitadelSim;
-  const CMDS = [{ c: 'F', n: 'تقدّم' }, { c: 'L', n: 'يسار' }, { c: 'R', n: 'يمين' }, { c: 'W', n: 'انتظر' }];
-  const NAME = Object.fromEntries(CMDS.map(c => [c.c, c.n]));
-  const FAILS = {
-    wall: 'اصطدم الروبوت بجدار القلعة وأحدث ضجة!',
-    door: 'باب قاعة العرش مقفل. الرمز غير صحيح.',
-    guard: 'أمسك الحارس الآلي بالروبوت!',
-    laser: 'قطع الروبوت شعاع الليزر، فانطلق الإنذار!',
-    short: 'توقف البرنامج قبل أن يصل الروبوت إلى قاعة العرش.'
+  const SVG = {
+    F: '<svg viewBox="0 0 32 32" width="30" height="30"><path d="M16 4l9 11h-6v13h-6V15H7z" fill="currentColor"/></svg>',
+    L: '<svg viewBox="0 0 32 32" width="30" height="30"><path d="M24 28V16q0-6-6-6h-6V5l-8 8 8 8v-5h6v12z" fill="currentColor"/></svg>',
+    R: '<svg viewBox="0 0 32 32" width="30" height="30"><path d="M8 28V16q0-6 6-6h6V5l8 8-8 8v-5h-6v12z" fill="currentColor"/></svg>',
+    W: '<svg viewBox="0 0 32 32" width="30" height="30"><path d="M8 4h16v3q0 6-6 9 6 3 6 9v3H8v-3q0-6 6-9-6-3-6-9z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 26q0-4 4-6 4 2 4 6z" fill="currentColor"/></svg>'
   };
+  const CMDS = ['F', 'L', 'R', 'W'];
+  const LABEL = { F: 'تقدّم', L: 'انعطف يساراً', R: 'انعطف يميناً', W: 'انتظر' };
   let prog = [], view = null, playing = null, frame = { ...S.start(), t: 0 }, activeIdx = -1;
+  const doorOpen = () => !!G.state.code;
 
   function renderProg() {
-    $('m4Prog').innerHTML = prog.length ? prog.map((p, i) =>
-      `<li class="${i === activeIdx ? 'act' : ''}"><button data-i="${i}" aria-label="كرّر">${NAME[p.c]} × ${p.n}</button><button class="x" data-x="${i}" aria-label="احذف">✕</button></li>`).join('')
-      : '<span class="ph">أضف أوامر من الأزرار أعلاه. اضغط على أمر لتكرّره.</span>';
+    $('m4Prog').innerHTML = prog.map((p, i) =>
+      `<li class="${i === activeIdx ? 'act' : ''}"><button data-i="${i}" aria-label="${LABEL[p.c]} ${p.n}">${SVG[p.c]}${p.n > 1 ? `<b>${p.n}</b>` : ''}</button><button class="x" data-x="${i}" aria-label="احذف">✕</button></li>`).join('')
+      + (prog.length ? '' : '<li class="ghost"><button tabindex="-1">' + SVG.F + '</button></li>');
     $('m4Prog').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (playing) return; const p = prog[+b.dataset.i]; p.n = p.n % 9 + 1; renderProg(); });
     $('m4Prog').querySelectorAll('[data-x]').forEach(b => b.onclick = () => { if (playing) return; prog.splice(+b.dataset.x, 1); renderProg(); });
+    if (!playing) preview();
+  }
+  function preview() {
+    if (!window.THREE) return;
+    const { frames, result } = S.run(prog, doorOpen());
+    Citadel3D.setPath(prog.length ? frames : [], result);
+    $('m4Run').classList.toggle('ready', result === 'win');
   }
   function draw() {
-    if (window.THREE) { Citadel3D.show(frame, S, !!G.state.code && $('m4Code').value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) === G.state.code); return; }
+    if (window.THREE) { Citadel3D.show(frame, S, doorOpen()); return; }
     if (!view) return;
     const { c, w } = view, n = S.MAP.length, cs = w / n, t = frame.t, hgt = cs * .35;
     c.fillStyle = '#0b0f18'; c.fillRect(0, 0, w, w);
@@ -88,7 +95,7 @@ if (typeof document !== 'undefined') {
       c.fillStyle = (x + y) % 2 ? '#3a3326' : '#40382a'; c.fillRect(px, py, cs, cs);
       if (ch === 'T') { c.fillStyle = '#5a1f1a'; c.fillRect(px, py, cs, cs); c.fillStyle = '#e2483c'; c.beginPath(); c.arc(px + cs / 2, py + cs / 2, cs * .25 + Math.sin(performance.now() / 200) * 2, 0, 7); c.fill(); }
       if (ch === 'S') { c.strokeStyle = '#34c27a'; c.strokeRect(px + 3, py + 3, cs - 6, cs - 6); }
-      if (ch === 'D') { const open = $('m4Code').value.trim() === G.state.code && G.state.code; c.fillStyle = open ? '#34c27a55' : '#6b4a26'; c.fillRect(px + 2, py + cs * .1, cs - 4, cs * .8); c.fillStyle = '#e9dcc1'; c.font = `700 ${cs * .35}px Tajawal`; c.textAlign = 'center'; c.fillText(open ? '' : '#', px + cs / 2, py + cs * .62); }
+      if (ch === 'D') { const open = doorOpen(); c.fillStyle = open ? '#34c27a55' : '#6b4a26'; c.fillRect(px + 2, py + cs * .1, cs - 4, cs * .8); c.fillStyle = '#e9dcc1'; c.font = `700 ${cs * .35}px Tajawal`; c.textAlign = 'center'; c.fillText(open ? '' : '#', px + cs / 2, py + cs * .62); }
       if (ch === 'G') { c.fillStyle = '#ffffff08'; c.fillRect(px, py, cs, cs); }
     }
     // ليزر
@@ -123,8 +130,7 @@ if (typeof document !== 'undefined') {
   }
   function runProg() {
     if (playing || !prog.length) return;
-    const doorOpen = !!G.state.code && $('m4Code').value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) === G.state.code;
-    const { frames, result } = S.run(prog, doorOpen);
+    const { frames, result } = S.run(prog, doorOpen());
     let k = 0;
     const acts = S.expand(prog);
     const blockOf = i => { let s = 0; for (let b = 0; b < prog.length; b++) { s += prog[b].n; if (i < s) return b; } return -1; };
@@ -135,8 +141,8 @@ if (typeof document !== 'undefined') {
       if (k >= frames.length) {
         clearInterval(playing); playing = null; activeIdx = -1;
         if (result === 'win') return win();
-        G.fail();
-        G.modal('انكشف الروبوت', `<p>${FAILS[result]}</p>`, 'عدّل البرنامج', () => { frame = { ...S.start(), t: 0 }; renderProg(); draw(); });
+        G.fail(); playing = 1;
+        setTimeout(() => { playing = null; frame = { ...S.start(), t: 0 }; if (window.THREE) Citadel3D.reset(); renderProg(); draw(); }, 1400);
       }
     }, 380);
   }
@@ -153,14 +159,13 @@ if (typeof document !== 'undefined') {
       if (!G.state.code) { G.state.code = '4500'; G.save(); } // رمز المطبخ (للتقييم بلا ترتيب)
       if (window.THREE) { Citadel3D.init($('m4Cv'), S); Citadel3D.reset(); Citadel3D.start(S); } else view = G.fitCanvas($('m4Cv'));
       frame = { ...S.start(), t: 0 };
-      $('m4Brief').textContent = 'قلب System Zero في قاعة العرش. برمج الروبوت ليعبر المدخل المنكسر وأشعة الليزر والحارس الآلي، ثم يفتح باب القاعة بالرمز الذي عرفته في المطبخ.';
       $('m4Stars').textContent = G.state.stars ? '★'.repeat(G.state.stars) : '';
       renderProg(); draw(); idleLoop();
     },
     leave() { if (playing) { clearInterval(playing); playing = null; } if (window.THREE) Citadel3D.stop(); }
   });
   document.addEventListener('DOMContentLoaded', () => {
-    $('m4Cmds').innerHTML = CMDS.map(c => `<button data-c="${c.c}">${c.n}</button>`).join('');
+    $('m4Cmds').innerHTML = CMDS.map(c => `<button data-c="${c}" aria-label="${LABEL[c]}">${SVG[c]}</button>`).join('');
     $('m4Cmds').querySelectorAll('button').forEach(b => b.onclick = () => {
       if (playing) return;
       const last = prog[prog.length - 1];
@@ -169,7 +174,6 @@ if (typeof document !== 'undefined') {
     });
     $('m4Run').addEventListener('click', runProg);
     $('m4Clear').addEventListener('click', () => { if (playing) return; prog = []; frame = { ...S.start(), t: 0 }; renderProg(); draw(); });
-    $('m4Code').addEventListener('input', draw);
     window.addEventListener('resize', () => { if (!window.THREE && $('m4').classList.contains('on')) { view = G.fitCanvas($('m4Cv')); draw(); } });
   });
 }

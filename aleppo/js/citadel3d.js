@@ -1,6 +1,6 @@
 // قلعة حلب من الداخل (2.5D): ممرات حجرية، ليزر، حارس آلي، روبوت اللاعب، وقلب System Zero
 const Citadel3D = (() => {
-  let S = null, robot, guard, lasers = [], door, core, coreLight, target = null, cur = null, doorOpen = 0, alarm = 0;
+  let S = null, pathG = null, robot, guard, lasers = [], door, core, coreLight, target = null, cur = null, doorOpen = 0, alarm = 0;
   const W = (x, y) => new THREE.Vector3(x - 5, 0, y - 5);
 
   function build(canvas, sim) {
@@ -99,5 +99,25 @@ const Citadel3D = (() => {
       if (alarm > 0) { alarm -= dt; S.scene.background.setRGB(.25 * Math.abs(Math.sin(t * 10)) * Math.min(1, alarm), .02, .03); } else S.scene.background.set('#07080d');
     });
   }
-  return { init: (c, sim) => S || build(c, sim), show, start, stop: () => S && S.stop(), reset() { cur = null; } };
+  // المسار المتوقع: نقاط مضيئة على البلاط، وعلامة حمراء حيث سيفشل الروبوت
+  function setPath(frames, result) {
+    if (!S) return;
+    if (pathG) S.scene.remove(pathG);
+    pathG = new THREE.Group(); S.scene.add(pathG);
+    const seen = new Set(), ok = new THREE.MeshBasicMaterial({ color: '#7cffb2', transparent: true, opacity: .9 });
+    frames.slice(1).forEach((f, k) => {
+      const key = f.x + ',' + f.y; if (seen.has(key) || f.fail) return; seen.add(key);
+      const p = W(f.x, f.y), d = new THREE.Mesh(new THREE.CircleGeometry(.17, 16), ok); d.rotation.x = -Math.PI / 2; d.position.set(p.x, -.18, p.z); pathG.add(d);
+    });
+    const last = frames[frames.length - 1];
+    if (!last || frames.length < 2) return;
+    const p = W(last.x, last.y);
+    if (result === 'win') { const r = new THREE.Mesh(new THREE.RingGeometry(.3, .42, 24), new THREE.MeshBasicMaterial({ color: '#ffd27a' })); r.rotation.x = -Math.PI / 2; r.position.set(p.x, -.17, p.z); pathG.add(r); return; }
+    const red = new THREE.MeshBasicMaterial({ color: result === 'short' ? '#ffb35c' : '#ff3b30' });
+    let q = p;
+    if (last.fail === 'wall' || last.fail === 'door') { const [dx, dy] = CitadelSim.DIRS[last.d]; q = W(last.x + dx * .5, last.y + dy * .5); }
+    if (result === 'short') { const r = new THREE.Mesh(new THREE.RingGeometry(.18, .26, 20), red); r.rotation.x = -Math.PI / 2; r.position.set(q.x, -.17, q.z); pathG.add(r); return; }
+    [1, -1].forEach(sg => { const b = new THREE.Mesh(new THREE.BoxGeometry(.6, .05, .12), red); b.rotation.y = sg * Math.PI / 4; b.position.set(q.x, .02, q.z); pathG.add(b); });
+  }
+  return { init: (c, sim) => S || build(c, sim), show, start, setPath, stop: () => S && S.stop(), reset() { cur = null; } };
 })();
