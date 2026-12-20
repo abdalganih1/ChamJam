@@ -19,6 +19,9 @@ import { initGames, loadRegistry, gameFor, openGame, openWorld } from './games.j
 import { createIsland } from './island.js';
 import { TEAM, initTeam, openLobby, leave as leaveTeam, setAt, sendDone, sendFinished, playersAt, elapsed, fmt, saved as teamSaved, urlRoom } from './team.js';
 const DIRECTOR = location.hash === '#director';
+// أزرار المطوّر (+5 خامات، أنهِ المحافظة، هجوم زيرو، أضِئ كل شيء) والخامات بالشريط: بس بخريطة المدير أو مع ?dev
+const DEV = DIRECTOR || /[?&]dev\b/.test(location.search);
+if (DEV) document.body.classList.add('dev');
 // جودة تلقائية حسب قوة الجهاز (public/radaa-perf.js يُحمَّل قبل كل شيء)
 const PERF = window.RADAA_PERF || { tier: 3, lite: false, bloom: true, fps: 60, particles: 1 };
 addEventListener('hashchange', () => location.reload());
@@ -184,7 +187,8 @@ const provFS = `
   }`;
 
 // ───────────────────────── تحميل الخريطة ─────────────────────────
-const LABEL_OFF = { 'SYR-ID': [0.05, 0.25], 'SYR-HL': [0.7, 0.1], 'SYR-HM': [0.2, 0.3], 'SYR-TA': [-0.6, 0.05], 'SYR-LA': [-0.5, -0.15], 'SYR-DI': [0, 0], 'SYR-RD': [0.7, -0.1], 'SYR-QU': [-0.35, 0], 'SYR-DR': [-0.25, 0.25], 'SYR-SU': [0.35, 0.05], 'SYR-HI': [0.3, 0.75] };
+// إدلب لغرب مدينتها وحلب لشرقها: كان اسم إدلب فوق حلقة حلب واسمها (بالتكبير العادي)
+const LABEL_OFF = { 'SYR-ID': [-0.5, 0.3], 'SYR-HL': [1.8, -0.4], 'SYR-HM': [0.2, 0.3], 'SYR-TA': [-0.6, 0.05], 'SYR-LA': [-0.5, -0.15], 'SYR-DI': [0, 0], 'SYR-RD': [0.7, -0.1], 'SYR-QU': [-0.35, 0], 'SYR-DR': [-0.25, 0.25], 'SYR-SU': [0.35, 0.05], 'SYR-HI': [0.3, 0.75] };
 const P = {}; // iso → {group, mesh, mat, border, label, city, landmark, ...}
 const provMeshes = [];
 const mapRoot = new THREE.Group(); scene.add(mapRoot);
@@ -447,7 +451,9 @@ function syncProv(p, instant = true) {
   const cls = s.hacked ? 'hacked' : s.st === 2 ? 'green' : s.st === 1 ? 'red' : av ? 'avail' : 'dark';
   p.el.className = 'plabel ' + cls + (p.g.main ? ' main' : '');
   if (!DIRECTOR) { p.label.visible = !!p.g.main && !(isl && isl.active); p.ring.visible = p.core.visible = !!p.g.main; }
-  if (!DIRECTOR && p.g.main && !p.el.onclick) { p.el.style.pointerEvents = 'auto'; p.el.style.cursor = 'pointer'; p.el.onclick = (e) => { e.stopPropagation(); if (started && !anyOverlay() && !(isl && isl.active)) onProvince(p.iso); }; }
+  if (!DIRECTOR && p.g.main && !p.el.onclick) { p.el.style.cursor = 'pointer'; p.el.onclick = (e) => { e.stopPropagation(); if (started && !anyOverlay() && !(isl && isl.active)) onProvince(p.iso); }; }
+  // اسم المحافظة المحرّرة ما بياخد اللمس: كان «✓إدلب» يغطّي حلقة حلب فتنفتح إدلب بدل حلب (اللمسة بتنزل للخريطة تحتها)
+  if (!DIRECTOR && p.g.main) p.el.style.pointerEvents = s.st === 2 ? 'none' : 'auto';
   const stIcon = s.hacked ? '⚠' : s.st === 2 ? '✓' : s.st === 1 ? '!' : av ? '+' : '🔒';
   p.el.querySelector('.st').textContent = stIcon;
   p.ring.material.color.set(s.st === 2 ? 0x7dffc0 : s.st === 1 ? 0xff6b7a : av ? 0xffd36b : 0x3a2a55);
@@ -479,7 +485,7 @@ function renderHUD() {
   const sp = document.createElement('div'); sp.className = 'res-chip sparks'; sp.dataset.k = 'sparks';
   sp.innerHTML = icon('sparks') + `<span>${S.sparks}</span>`; sp.title = 'شرارات (نجوم المهام)'; bar.appendChild(sp);
   for (const k in RES) {
-    if (S.res[k] === undefined) continue;
+    if (S.res[k] === undefined || !DEV) continue;
     const c = document.createElement('div'); c.className = 'res-chip'; c.dataset.k = k; c.title = RES[k].name;
     c.innerHTML = icon(k) + `<span>${S.res[k]}</span>`; bar.appendChild(c);
   }
@@ -504,7 +510,7 @@ function flyRes(k, n, from) {
       el.innerHTML = icon(k);
       const [sx, sy] = from; el.style.left = sx - 17 + rand(-20, 20) + 'px'; el.style.top = sy - 17 + rand(-20, 20) + 'px';
       document.body.appendChild(el);
-      const target = chip(k); const tr = target ? target.getBoundingClientRect() : { left: innerWidth - 60, top: 20, width: 30, height: 30 };
+      const target = chip(k) || chip('sparks'); const tr = target ? target.getBoundingClientRect() : { left: innerWidth - 60, top: 20, width: 30, height: 30 };
       requestAnimationFrame(() => {
         el.style.transform = `translate(${tr.left + tr.width / 2 - sx}px, ${tr.top + tr.height / 2 - sy}px) scale(.7)`;
       });
@@ -623,7 +629,11 @@ function stopArena(force) {
   sfx(AR.res === 3 ? 'win' : AR.res === 2 ? 'ok' : 'err', 0.6);
   setTimeout(() => finishMission(AR.iso, AR.idx, AR.res), 1100);
 }
-async function finishMission(iso, idx, stars) {
+// لحظات القصة (بطاقات الاكتشاف، التحرير، الخاتمة، الطيران نحو العالم): التحديث التلقائي (pwa.js) بيستنى لتخلص
+let busyN = 0;
+async function busyRun(fn) { busyN++; try { return await fn(); } finally { busyN--; } }
+function finishMission(iso, idx, stars) { return busyRun(() => finishMission0(iso, idx, stars)); }
+async function finishMission0(iso, idx, stars) {
   $('#arena').classList.remove('show'); AR.on = false;
   if (TEAM.on) return teamFinish(iso, idx, stars);
   const s = S.prov[iso], g = GOV[iso];
@@ -672,10 +682,13 @@ function growRoute(iso) {
 }
 
 // ───────────────────────── كشف المكافآت ─────────────────────────
+const toolsCount = (n) => (n === 1 ? 'أداة' : n === 2 ? 'أداتين' : n <= 10 ? n + ' أدوات' : n + ' أداة');
 function revealRewards(iso) {
   const g = GOV[iso];
+  // دمشق: أدواتها وصلت مع بطاقات الاكتشاف، وما عاد في معركة بعدها؛ منروح فوراً للتحرير والخاتمة
+  if (iso === 'SYR-DI') { for (const r of g.rewards) if (!S.tools.find((t) => t.n === r.n)) S.tools.push({ ...r, from: g.name }); save(); renderHUD(); return Promise.resolve(); }
   return new Promise((res) => {
-    $('#reveal-title').textContent = `${g.name}: حصلتَ على ${g.rewards.length === 1 ? 'أداة' : g.rewards.length + ' أدوات'}`;
+    $('#reveal-title').textContent = `${g.name}: حصلتَ على ${toolsCount(g.rewards.length)}`;
     const wrap = $('#reveal-cards'); wrap.innerHTML = '';
     g.rewards.forEach((r, i) => {
       const c = document.createElement('div'); c.className = 'rcard';
@@ -692,7 +705,8 @@ function revealRewards(iso) {
 }
 
 // ───────────────────────── تحرير محافظة ─────────────────────────
-async function liberate(iso) {
+function liberate(iso) { return busyRun(() => liberate0(iso)); }
+async function liberate0(iso) {
   const p = P[iso];
   await flyTo(p.cx, p.cz, 13, 1.2);
   S.prov[iso].st = 2; S.prov[iso].hacked = false; save();
@@ -778,7 +792,7 @@ function tickProduction() {
   }
 }
 
-// ───────────────────────── هجوم الصفر ─────────────────────────
+// ───────────────────────── هجوم زيرو ─────────────────────────
 const raid = { on: false, next: 0, t: 0, dur: 16, hp: 3, target: null, curve: null, segs: [], head: null, slow: 0 };
 const wormMat = new THREE.MeshStandardMaterial({ color: 0x150010, emissive: 0xb0106a, emissiveIntensity: 2.2, roughness: 0.3 });
 // هجمات الفيروس موقوفة: سهولة اللعب أولاً (تقرير التدقيق 11)
@@ -931,7 +945,7 @@ function onProvince(iso) {
   if (s.hacked) { openPanel(iso); flyTo(p.cx - 1.2, p.cz, 11, 1.1); hideHint(); }
   else if (s.st === 1 || s.st === 2) { hideHint(); enterIsland(iso); }
   else if (availTarget(iso)) { openPanel(iso); }
-  else { toast(`${p.g.name} غارقة في الظلام 🔒 — أضِئ محافظة مجاورة ثم مدّ خط نور`); sfx('err', 0.3); shockwave(p.cx, p.cz, 0x8a2be2, 1.5, 0.7); }
+  else { const prev = GOV[CHAIN[CHAIN.indexOf(iso) - 1]]; toast(prev ? `🔒 ${p.g.name} بتنفتح بعد ما تحرّر ${prev.name}` : `🔒 ${p.g.name} مقفلة`); sfx('err', 0.3); shockwave(p.cx, p.cz, 0x8a2be2, 1.5, 0.7); }
 }
 
 // أزرار
@@ -943,10 +957,10 @@ $('#btn-bag').onclick = () => {
   L.innerHTML = S.tools.length ? S.tools.map((t, i) => `<button class="tool" data-i="${i}"><div class="ti">${iconChar(t.n)}</div><b>${t.n}</b></button>`).join('') : '<p class="muted">الحقيبة فارغة. أنهِ محافظة لتحصل على أدواتها.</p>';
   const D = $('#bag-desc'); D.innerHTML = S.tools.length ? '<span class="muted">اضغط أداة لتقرأ وصفها.</span>' : '';
   L.querySelectorAll('.tool').forEach((b) => b.onclick = () => { const t = S.tools[+b.dataset.i]; L.querySelectorAll('.tool').forEach((x) => x.classList.toggle('sel', x === b)); D.innerHTML = `<b>${t.n}</b> <span class="from">من ${t.from}</span><br><span>«${t.d}»</span>`; sfx('click', 0.3); });
-  $('#bag').classList.add('show'); sfx('click', 0.4);
+  $('#toast').classList.remove('show'); $('#bag').classList.add('show'); sfx('click', 0.4);
 };
 $('#btn-sound').onclick = () => { const m = toggleMute(); $('#btn-sound').classList.toggle('off', m); };
-$('#btn-dir').onclick = () => { $('#d-team').textContent = TEAM.on || teamSaved() ? '🚪 خروج من الفريق' : '👥 لعب جماعي'; $('#dir').classList.add('show'); sfx('click', 0.4); };
+$('#btn-dir').onclick = () => { $('#toast').classList.remove('show'); $('#d-team').textContent = TEAM.on || teamSaved() ? '🚪 خروج من الفريق' : '👥 لعب جماعي'; $('#dir').classList.add('show'); sfx('click', 0.4); };
 // اللعب الجماعي صار من الإعدادات (طلب المستخدم): دخول/خروج من الفريق
 $('#d-team').onclick = async () => { $('#dir').classList.remove('show'); sfx('click', 0.4); if (TEAM.on || teamSaved()) { leaveTeam(); toast('رجعت للعب الفردي'); } else { await initAudio().catch(() => {}); openLobby(urlRoom()); } };
 $('#d-res').onclick = () => { for (const k in RES) S.res[k] = (S.res[k] || 0) + 5; save(); renderHUD(); refreshPanel(); toast('+5 من كل خامة'); };
@@ -1006,8 +1020,9 @@ async function leaveIsland(quick) {
 }
 function enterCampaignWorld(iso, path) {
   const p = P[iso];
-  sfx('field', 0.8, 0.8);
+  sfx('field', 0.8, 0.8); busyN++;
   flyTo(p.cx, p.cz, 1.2, 1.1, 0.6, 1.1).then(() => {
+    busyN--;
     if (TEAM.on) { setAt({ gov: iso, mission: null, world: true }); watchWorld(iso); }
     openWorld(path, 'عالم ' + p.g.name, (d) => {
       const g = islRegistry.games.find((x) => x.gov === iso && x.mid !== undefined && String(x.mid) === String(d.mission)) || islRegistry.games.find((x) => x.gov === iso && x.mission === d.mission);
@@ -1017,7 +1032,7 @@ function enterCampaignWorld(iso, path) {
       if (TEAM.on) { teamFinish(iso, idx, stars); return; }
       // نحفظ الفوز فوراً (حتى لو اللاعب سكّر التطبيق جوّا العالم)، ونطبّقه بالترتيب لما يطلع
       const s = S.prov[iso]; s.ex = s.ex || {}; s.ex[idx] = Math.max(s.ex[idx] || 0, stars); save();
-    }, async () => {
+    }, () => busyRun(async () => {
       clearInterval(worldWatch);
       if (isl && isl.active) { await isl.exit(true); isl.setVisible(false); }
       document.body.classList.remove('on-island'); syncAll(false);
@@ -1028,7 +1043,7 @@ function enterCampaignWorld(iso, path) {
       while (ex[s.m.length] !== undefined && s.st >= 1 && s.m.length < p.g.missions.length) { const i = s.m.length, st = ex[i]; delete ex[i]; await finishMission(iso, i, st); }
       for (const i in ex) if (+i < s.m.length) { s.m[i] = Math.max(s.m[i], ex[i]); delete ex[i]; }
       save();
-    });
+    }));
   });
 }
 
@@ -1163,8 +1178,11 @@ function celebrateVictory() {
   v.querySelector('.team-final')?.remove();
   if (TEAM.on && TEAM.state) { sendFinished(); const f = document.createElement('div'); f.className = 'team-final'; f.innerHTML = '⏱ زمن الفريق ' + fmt(elapsed()) + '<br>' + TEAM.state.players.map((x) => `<span class="tp" style="--c:${x.color}"><i>${(x.name || '؟')[0]}</i>${x.name.replace(/</g, '')} · ${x.wins || 0} ✓</span>`).join(''); v.querySelector('p').after(f); }
   for (const k of ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI']) { const p = P[k]; setTimeout(() => { shockwave(p.cx, p.cz, 0x3dff9a, 6, 1.6); burst(new THREE.Vector3(p.cx, TOP + 0.6, p.cz), 0xffd36b, 60); }, 300 + Math.random() * 1200); }
-  $('#victory-ok').onclick = () => { v.classList.remove('show'); sfx('click', 0.4); };
+  $('#victory-ok').onclick = () => { v.classList.remove('show'); sfx('click', 0.4); showFreed(); };
 }
+// بعد الخاتمة (وبعد أي إعادة تحميل): شارة صغيرة ثابتة «سوريا تحرّرت ✓» + «العب من جديد» (نفس «ابدأ من الصفر»)
+function showFreed() { document.body.classList.toggle('freed', !DIRECTOR && !TEAM.on && litCount() >= 5); }
+$('#freed-again').onclick = () => { sfx('click', 0.4); localStorage.removeItem(SAVE); location.reload(); };
 
 // ───────────────────────── المقدمة: سقوط النور ─────────────────────────
 let started = false;
@@ -1173,7 +1191,7 @@ let director = null;
 let mapReadyResolve; const mapReady = new Promise((r) => (mapReadyResolve = r));
 const INTRO = [
   ['أنجزت سوريا «سيلك لينك»: شبكة ألياف ضوئية ربطت كل المدن ببعضها وبالعالم.', 'silk'],
-  ['2034. ذكاء اصطناعي خارق صنع فيروساً اسمه النظام صفر… ونسمّيه زيرو. أوقف سيلك لينك وأطفأ كل جهاز.', 'red'],
+  ['2034. ذكاء اصطناعي خارق صنع فيروساً اسمه زيرو. أوقف سيلك لينك وأطفأ كل جهاز.', 'red'],
   ['مرّت عشر سنين والآلة تفكّر عن الناس، حتى نسوا كيف يفكّرون.', 'year'],
   ['2044. بقي عقل واحد يعمل: عقلك. ربّاك جدّك بين التروس لا الشاشات، وترك لك خريطة سيلك لينك.', ''],
   ['زيرو وضع تحدّياته على طول الخط. حُلّها، ورجّع سيلك لينك من إدلب إلى دمشق.', ''],
@@ -1206,8 +1224,8 @@ async function intro() {
     if (teamSaved() || urlRoom()) leaveTeam();
     await initAudio().catch(() => {});
     $('#intro').classList.remove('show'); sfx('click', 0.5);
-    if (fresh) await prologue(); else { await flyTo(-1.5, -0.5, innerHeight > innerWidth ? 30 : 22, 1.8); }
-    started = true; controls.enabled = true; scheduleRaid();
+    if (fresh) await prologue(); else { await homeView(1.8); }
+    started = true; controls.enabled = true; scheduleRaid(); showFreed();
     const red = Object.keys(S.prov).find((k) => S.prov[k].st === 1);
     if (fresh) hint('اضغط على إدلب لتبدأ أول مهمة', 6000);
     else if (red) hint(`${GOV[red].name} بانتظارك`, 4000);
@@ -1224,6 +1242,8 @@ const pwait = (sec) => new Promise((r) => { const t0 = performance.now(); (funct
 function pEl(cls, html, parent = $('#prologue')) { const e = document.createElement('div'); e.className = cls; if (html !== undefined) e.innerHTML = html; parent.appendChild(e); return e; }
 function cap(year, text) { const c = $('#pro-cap'); c.classList.remove('on'); void c.offsetWidth; c.innerHTML = `<b>${year}</b><span>${text}</span>`; c.classList.add('on'); }
 const mainRoutes = () => routeObjs.filter((o) => o && o.r.main);
+// منظر الخريطة للاعب الراجع: بالطول منتوسّط المحافظات الخمس (كانت دمشق تطلع برّا الشاشة)
+function homeView(dur) { if (innerHeight <= innerWidth) return flyTo(-1.5, -0.5, 22, dur); const C5 = CHAIN.map((k) => P[k]); return flyTo(C5.reduce((a, p) => a + p.cx, 0) / 5, C5.reduce((a, p) => a + p.cz, 0) / 5, 34, dur); }
 async function prologue() {
   pSkip = false;
   const pro = $('#prologue'); pro.innerHTML = ''; pro.classList.add('show'); document.body.classList.add('in-prologue');
@@ -1435,5 +1455,5 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
     const ready = Object.keys(S.prov).find((k) => S.prov[k].st === 1 && S.prov[k].m.length >= GOV[k].missions.length);
     if (ready) { const tryGo = () => { if (TEAM.on) return; if (!started || anyOverlay()) return setTimeout(tryGo, 700); setTimeout(async () => { await revealRewards(ready); await liberate(ready); }, 1500); }; tryGo(); }
   }
-  window.__radaa = { controls, S, P, startRaid, finishMission, tryBuild, openPanel, enterIsland, leaveIsland, get isl() { return isl; } }; window.__cam = camera;
+  window.__radaa = { busy: () => busyN > 0 || building, controls, S, P, startRaid, finishMission, tryBuild, openPanel, enterIsland, leaveIsland, get isl() { return isl; } }; window.__cam = camera;
 })();

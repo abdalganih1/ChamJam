@@ -1,16 +1,18 @@
-// تثبيت كتطبيق: زر في المقدمة + نافذة تلقائية مرة واحدة
+// تثبيت كتطبيق: زر في المقدمة فقط (بلا نافذة تلقائية فوق بطاقة البداية)
 const $ = (s) => document.querySelector(s);
 const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let deferred = null;
 
-// تحديث تلقائي: أي نسخة جديدة تنزل تُحمَّل لحالها (وننتظر إذا اللاعب جوّا لعبة)
+// تحديث تلقائي: أي نسخة جديدة تنزل تُحمَّل لحالها، بس على الخريطة الهادية:
+// مش جوّا لعبة/عالم، ولا فوق بطاقة اكتشاف أو مكافأة أو تحرير أو المقدمة أو الخاتمة (main.js بيعرّف __radaa.busy)
+const busy = () => !!(document.querySelector('.overlay.show, #prologue.show') || document.body.classList.contains('in-prologue') || (window.__radaa && window.__radaa.busy && window.__radaa.busy()));
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const hadCtrl = !!navigator.serviceWorker.controller;
-  let pending = false;
-  const doReload = () => { if (document.querySelector('#game.show')) { pending = true; return; } location.reload(); };
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl) doReload(); });
-  setInterval(() => { if (pending && !document.querySelector('#game.show')) location.reload(); }, 1000);
+  let pending = false, idle = 0;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl) pending = true; });
+  // لازم الخريطة تضل هادية ثانيتين متتاليتين (بين بطاقة وبطاقة في لحظات فاضية قصيرة)
+  setInterval(() => { if (!pending) return; idle = busy() ? 0 : idle + 1; if (idle >= 2) location.reload(); }, 1000);
   addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
     const check = () => reg.update().catch(() => {});
     setInterval(check, 60000);
@@ -40,11 +42,7 @@ export function initPWA() {
     if (!deferred) return;
     deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('#install').classList.remove('show'); btn.hidden = true;
   };
-  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; maybeAuto(); });
+  // ما منفتح نافذة التثبيت لحالها (كانت تغطّي بطاقة البداية)؛ الزر «📲 ثبّت اللعبة كتطبيق» بيفتحها
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; });
   addEventListener('appinstalled', () => { btn.hidden = true; $('#install').classList.remove('show'); });
-  if (ios) maybeAuto();
-}
-function maybeAuto() {
-  try { if (localStorage.getItem('radaa.installAsked')) return; localStorage.setItem('radaa.installAsked', '1'); } catch (e) {}
-  setTimeout(openSheet, 1500);
 }
