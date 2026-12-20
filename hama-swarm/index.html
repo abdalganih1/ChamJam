@@ -1257,6 +1257,18 @@ const View = {
     const cyp = M(0x2f5a3c), olive = M(0x6f8a56), trunk = M(0x5a4632);
     for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, R = 10 + Math.random() * 12; const h = 3 + Math.random() * 3; const c = new THREE.Mesh(new THREE.ConeGeometry(.45, h, 8), cyp); c.position.set(Math.cos(a) * R, -5.4 + h / 2 + 1.5, Math.sin(a) * R); c.scale.set(1, 1, 1); env.add(c); }
     for (let i = 0; i < 16; i++) { const a = Math.random() * Math.PI * 2, R = 10 + Math.random() * 6; const t = new THREE.Group(); t.position.set(Math.cos(a) * R, -4.2, Math.sin(a) * R); const tr = new THREE.Mesh(new THREE.CylinderGeometry(.12, .18, 1.6, 6), trunk); tr.position.y = .8; t.add(tr); for (let k = 0; k < 4; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.7 + Math.random() * .3, 8, 6), olive); s.position.set((Math.random() - .5) * 1, 1.8 + Math.random() * .4, (Math.random() - .5) * 1); t.add(s); } env.add(t); }
+    // Hama citadel tell (same look as the Hama world): oval mound by the Orontes, Ayyubid ablaq wall stubs and towers, garden on top, lanterns
+    { const C = new THREE.Group(); C.position.set(-7.5, -5.4, -9); env.add(C);
+      const tell = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), M(0x6e5a44)); tell.scale.set(5.2, 2.6, 3.9); C.add(tell);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, .08, 24), M(0x3e5a32)); top.scale.z = .75; top.position.y = 2.35; C.add(top);
+      const lime = M(0xe6d3ae, { map: this.tex.block }), bas = M(0x2c2a2e);
+      for (let i = 0; i < 9; i++) { if (i === 3 || i === 6) continue; const a = i / 9 * Math.PI * 2, x = Math.cos(a) * 3.1, z = Math.sin(a) * 2.3;
+        const tw = new THREE.Group(); tw.position.set(x, 2.3, z); C.add(tw);
+        for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.55, .22, .55), k % 2 ? bas : lime); b.position.y = .11 + k * .22; tw.add(b); }
+        const lp = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), M(0xffd9a0, { emissive: 0xffb050, emissiveIntensity: 2.5 })); lp.position.y = 1.0; tw.add(lp);
+        const n = (i + 1) / 9 * Math.PI * 2; if (i % 3 !== 2) { const wl = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(Math.cos(n) * 3.1 - x, Math.sin(n) * 2.3 - z), .35, .18), lime); wl.position.set((x + Math.cos(n) * 3.1) / 2, 2.48, (z + Math.sin(n) * 2.3) / 2); wl.rotation.y = -Math.atan2(Math.sin(n) * 2.3 - z, Math.cos(n) * 3.1 - x); C.add(wl); } }
+      for (let i = 0; i < 7; i++) { const t = new THREE.Mesh(new THREE.SphereGeometry(.35 + Math.random() * .2, 8, 6), M(0x3f6a3a)); t.position.set((Math.random() - .5) * 3.4, 2.65, (Math.random() - .5) * 2.4); C.add(t); }
+      const ramp = new THREE.Mesh(new THREE.BoxGeometry(.8, .1, 3.2), lime); ramp.position.set(2.2, 1.2, 2.6); ramp.rotation.x = -.7; ramp.rotation.y = .5; C.add(ramp); }
     // distant hills
     for (const [x, z, r, h] of [[-60, -110, 50, 14], [10, -130, 60, 18], [80, -100, 45, 12]]) { const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 16), M(0xb49a8a)); c.position.set(x, -5 + h / 2, z); env.add(c); }
     return env;
