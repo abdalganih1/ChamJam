@@ -362,6 +362,10 @@ body{background:radial-gradient(120% 70% at 50% 0%,#1c2240 0%,#100f18 50%,#0d0b0
   .run{padding:4px 8px calc(6px + var(--safe-b));gap:6px}.go,.stp{min-height:40px!important;height:40px}.go{font-size:15px!important}.spd button{height:38px;width:30px;font-size:11px}
   .tip{font-size:12.5px;inset:auto 8px 34px 8px}
 }
+#wNext.go2{background:linear-gradient(180deg,#b8ffcf,#3fd27c 55%,#1c8a4a);color:#03210f;font-size:19px;min-height:56px;box-shadow:0 0 0 1px #d8ffe4 inset,0 10px 30px rgba(63,210,124,.35),0 2px 0 #0d4a26}
+.spd button{min-width:40px!important;width:auto!important;padding:0 4px}
+.pal .blk{font-size:12px!important}
+.gbar .ibtn{min-width:40px;min-height:40px}
 </style>
 </head>
 <body>
@@ -528,7 +532,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#1c2240 0%,#100f18 50%,#0d0b0
   <div class="run">
     <button class="stp" id="stepBtn" aria-label="خطوة واحدة"><svg class="ico" style="width:22px;height:22px"><use href="#i-step"/></svg></button>
     <button class="go" id="goBtn"><svg class="ico"><use href="#i-play"/></svg><span>شغّل السرب</span></button>
-    <div class="spd" id="spd"><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button><button data-s="8">×8</button></div>
+    <div class="spd" id="spd"><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button><button data-s="8">×8</button><button data-s="16">×16</button></div>
   </div>
 </section>
 
@@ -544,9 +548,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#1c2240 0%,#100f18 50%,#0d0b0
   <div class="wrow" id="wRow"></div>
   <div class="learned" id="wLearn"></div>
   <div class="wbtns">
-    <button class="btn amber" id="wNext"><svg class="ico"><use href="#i-play"/></svg>المرحلة التالية</button>
-    <button class="btn glass" id="wAgain"><svg class="ico"><use href="#i-reset"/></svg>حسّن البرنامج</button>
-    <button class="btn glass" id="wMap"><svg class="ico"><use href="#i-map"/></svg>المراحل</button>
+    <button class="btn amber go2" id="wNext"><svg class="ico"><use href="#i-play"/></svg>المرحلة التالية</button>
   </div>
 </div></div>
 
@@ -1262,7 +1264,7 @@ const View = {
     { this.drones = []; const body = M(0x2a1416, { metalness: .6, roughness: .4 }), eye = new THREE.MeshBasicMaterial({ color: 0xff2a2a }), rot = M(0x111111);
       for (let k = 0; k < 3; k++) { const d = new THREE.Group(); d.add(new THREE.Mesh(new THREE.BoxGeometry(.9, .25, .9), body)); const e = new THREE.Mesh(new THREE.SphereGeometry(.18, 10, 8), eye); e.position.set(0, -.12, .45); d.add(e);
         for (const [x, z] of [[-.6, -.6], [.6, -.6], [-.6, .6], [.6, .6]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .04, 12), rot); r.position.set(x, .18, z); d.add(r); }
-        const l = new THREE.PointLight(0xff2020, 2, 6, 1.6); l.position.y = -.4; d.add(l); d.userData = { a: k * 2.1, r: 4.2 + k * .6, h: 2.4 + k * .4, y: 0 }; env.add(d); this.drones.push(d); } }
+        const l = new THREE.PointLight(0xff2020, 2, 6, 1.6); l.position.y = -.4; d.add(l); d.userData = { a: k * 2.1, r: 6.5 + k * 1.2, h: 5.6 + k * .7, y: 0 }; env.add(d); this.drones.push(d); } }
     this.noria = wheel;
     // aqueduct arches leading from the noria
     for (let i = 0; i < 7; i++) { const x = 7 + i * 2.6; const p = new THREE.Mesh(new THREE.BoxGeometry(.7, 4, 1.2), stone); p.position.set(x, -3.5, -8.9); env.add(p); const a = new THREE.Mesh(new THREE.TorusGeometry(.95, .3, 6, 16, Math.PI), stone); a.position.set(x + 1.3, -1.6, -8.9); env.add(a); }
@@ -1734,7 +1736,7 @@ const View = {
       }
     }
     if (this.noria) this.noria.rotation.z -= dt * (this.lit ? .25 : .03);
-    if (this.drones) this.drones.forEach((d, k) => { const u = d.userData; u.a += dt * (.35 + k * .08); u.y += ((this.lit ? 14 : 0) - u.y) * Math.min(1, dt * (this.lit ? .8 : 2)); d.position.set(Math.cos(u.a) * u.r, u.h + u.y + Math.sin(now * .002 + k) * .25, Math.sin(u.a) * u.r * .7 - 2); d.rotation.y = -u.a; d.visible = u.y < 13; });
+    if (this.drones) this.drones.forEach((d, k) => { const u = d.userData; u.a += dt * (.35 + k * .08); u.y += ((this.lit ? 14 : 0) - u.y) * Math.min(1, dt * (this.lit ? .8 : 2)); d.position.set(Math.cos(u.a) * u.r, u.h + u.y + Math.sin(now * .002 + k) * .25, Math.sin(u.a) * 1.2 - 10.5); d.rotation.y = -u.a; d.visible = u.y < 13; });
     if (this.winMat) { const t = this.lit ? 1.4 : 0; this.winMat.emissiveIntensity += (t - this.winMat.emissiveIntensity) * Math.min(1, dt * 1.5); }
     // decor animation
     for (const g of this.decor.values()) {
@@ -2149,11 +2151,11 @@ const Tutor = {
     $('#tut').classList.remove('hide');
     const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, big = r.width > 200 && r.height > 120;
     $('#tRing').style.cssText = `left:${cx}px;top:${cy}px;opacity:${big ? 0 : 1}`;
-    $('#tHand').style.cssText = `left:${cx}px;top:${cy}px;opacity:${s.next || big ? 0 : 1}`;
+    $('#tHand').style.cssText = `left:${Math.min(r.right - 6, innerWidth - 30)}px;top:${cy}px;opacity:${s.next || big ? 0 : 1}`;
     const bub = $('#tBub'); bub.style.display = ''; bub.innerHTML = s.text + (s.next ? '<button class="nx">التالي</button>' : '');
     const bw = Math.min(290, innerWidth - 24); bub.style.maxWidth = bw + 'px';
     requestAnimationFrame(() => {
-      const bh = bub.offsetHeight; let top = big ? r.top + 20 : (cy > innerHeight * .55 ? r.top - bh - 18 : r.bottom + 16);
+      const bh = bub.offsetHeight; let top = big ? r.top + 20 : (cy > innerHeight * .55 ? (innerHeight > innerWidth ? 64 : r.top - bh - 18) : r.bottom + 16);
       top = Math.max(10, Math.min(innerHeight - bh - 10, top));
       bub.style.left = Math.max(12, Math.min(innerWidth - bw - 12, cx - bw / 2)) + 'px'; bub.style.top = top + 'px';
       const nx = bub.querySelector('.nx'); if (nx) nx.onclick = () => { Sound.click(); this.i++; this.show(); };
@@ -2372,7 +2374,8 @@ const Game = {
       if (this.hintI === L.hints.length) $('#gHintN').textContent = '!';
       return;
     }
-    if (confirm('هل تريد رؤية الحلّ الكامل؟ ستحصل على نجمة واحدة فقط في هذه المرحلة.')) {
+    if (!this.solAsk || Date.now() - this.solAsk > 4000) { this.solAsk = Date.now(); this.tip('اضغط 💡 مرة تانية لتشوف الحل (بتاخد نجمة وحدة).', 4000); return; }
+    { this.solAsk = 0;
       Editor.snapshot(); const s = SW.parse(L.sol); this.prog.length = 0; s.forEach(n => this.prog.push(n));
       this.sol = true; Prog.hint[L.id] = 1; saveAll(); Editor.cur = { list: this.prog, idx: this.prog.length }; Editor.changed();
       this.tip('هذا حلّ ممكن. اضغط على كل كتلة وافهمها، ثم شغّل.');
@@ -2617,17 +2620,15 @@ $('#gBack').onclick = () => { Sound.click(); Game.stop(true); Tutor.hide(); toMa
 $('#gLesson').onclick = () => { Sound.click(); if (Game.L && Game.mode === 'level') showLesson(Game.L.ch); };
 $('#gHint').onclick = () => Game.hint();
 $('#gUndo').onclick = () => { Sound.click(); Editor.undo(); };
-$('#gReset').onclick = () => { if (!Game.prog.length) return; if (confirm('امسح البرنامج كله؟')) { Editor.clear(); Sound.remove(); } };
+$('#gReset').onclick = () => { if (!Game.prog.length) return; Editor.clear(); Sound.remove(); toast('انمسح البرنامج — ↶ للتراجع'); };
 $('#gTipX').onclick = () => Game.tipOff();
 $('#goBtn').onclick = () => { Sound.init(); Game.toggle(); };
 $('#stepBtn').onclick = () => { Sound.init(); Game.stepOnce(); };
 $('#vCam').onclick = () => { Sound.click(); View.resetCam(); };
 $('#pkOk').onclick = () => { Sound.click(); Picker.ok(); };
 $('#wNext').onclick = () => { sheet('win', false); if (Game.idx >= LEVELS.length - 1) { toMap(); return; } Game.start(Game.idx + 1); };
-$('#wAgain').onclick = () => { sheet('win', false); Game.fresh(false); Sound.click(); };
-$('#wMap').onclick = () => { sheet('win', false); UI.show('map'); };
 $('#sTut').onclick = () => { for (const k in TUTS) store.set('tut.' + k, 0); for (let i = 0; i < CHAPTERS.length; i++) store.set('lesson.' + i, 0); toast('سيظهر الدرس التعليمي من جديد ✓'); };
-$('#sWipe').onclick = () => { if (!confirm('هل تريد مسح كل التقدّم؟')) return; Prog.done = {}; Prog.hint = {}; for (const k in Progs) delete Progs[k]; Object.keys(Stats).forEach(k => Stats[k] = 0); saveAll(); UI.home(); toast('مُسح التقدّم'); };
+$('#sWipe').onclick = () => { const b = $('#sWipe'); if (!b.dataset.ask || Date.now() - b.dataset.ask > 4000) { b.dataset.ask = Date.now(); toast('اضغط مرة تانية لمسح كل التقدّم'); return; } b.dataset.ask = ''; Prog.done = {}; Prog.hint = {}; for (const k in Progs) delete Progs[k]; Object.keys(Stats).forEach(k => Stats[k] = 0); saveAll(); UI.home(); toast('مُسح التقدّم'); };
 $('#arLocal').onclick = () => { Sound.click(); Arena.begin('local'); };
 $('#arNet').onclick = () => { Sound.click(); Lobby.open(); };
 $('#lHost').onclick = () => { Sound.click(); Lobby.host(); };
