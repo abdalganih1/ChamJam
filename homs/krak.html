@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0f1e">
+<title>ردع الظلام: حصار قلعة الحصن</title>
+<meta name="claude:search" content="لعبة دفاع أركيد بالعربية أمام قلعة حجرية ليلية: يغلق اللاعب ثلاث بوابات بالتروس في الوقت المناسب، ويختار بين ترس صغير سريع ضعيف وترس كبير بطيء قوي ليصد الطائرات والروبوتات الثقيلة، ويفتح البوابة لروبوتات تحمل نوى الطاقة. شبيهة بألعاب الدفاع عن البرج والتوقيت.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#05070f;overflow:hidden;font-family:Cairo,system-ui,sans-serif;color:#f3e6c4}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,5,12,.72);backdrop-filter:blur(3px);z-index:5;padding:14px}
+.ov.on{display:flex}
+.card{background:linear-gradient(160deg,#1d1a14,#0f1320);border:2px solid #b8893c;border-radius:22px;box-shadow:0 0 0 4px rgba(184,137,60,.15),0 20px 60px rgba(0,0,0,.6);padding:20px 24px;max-width:620px;width:100%;max-height:94vh;overflow:auto;text-align:center}
+h1{margin:0 0 4px;font-size:30px;font-weight:900;color:#ffd27a;text-shadow:0 0 18px rgba(255,190,80,.45)}
+h2{margin:0 0 8px;font-size:23px;font-weight:900;color:#ffd27a}
+p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
+.small{font-size:13px;opacity:.75}
+.btn{display:inline-block;margin:10px 6px 0;padding:10px 26px;border-radius:14px;border:2px solid #ffcf6e;background:linear-gradient(#e0a640,#9a6620);color:#1b1105;font:900 18px Cairo,sans-serif;cursor:pointer;box-shadow:0 5px 0 #5c3b0f,0 0 18px rgba(255,190,80,.35)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #5c3b0f}
+.btn.gh{background:transparent;color:#ffd27a;box-shadow:none}
+.rounds{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.rd{flex:1;min-width:150px;padding:12px;border-radius:16px;border:2px solid #6b5228;background:rgba(255,255,255,.04);cursor:pointer}
+.rd b{display:block;font-size:17px;color:#ffd27a}.rd span{font-size:13px;opacity:.8}.rd .st{font-size:20px;letter-spacing:2px;color:#ffcf4a}
+.gears{display:flex;gap:14px;justify-content:center;margin:10px 0}
+.gears div{flex:1;max-width:220px;padding:10px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid #6b5228;font-size:14px;line-height:1.6}
+.rew{width:120px;filter:drop-shadow(0 0 20px rgba(255,200,80,.6));animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-3deg)}}
+#rot{position:fixed;inset:0;z-index:9;background:#05070f;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#rot .ph{font-size:70px;animation:spin 2s ease-in-out infinite}@keyframes spin{50%{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="rot"><div class="ph">📱</div><h2>أدِر الهاتف بالعرض</h2><p>اللعبة مصممة للشاشة العريضة</p><button class="btn gh" id="rotBtn">تابع على أي حال</button></div>
+
+<div class="ov on" id="intro"><div class="card">
+  <h1>حصار قلعة الحصن</h1>
+  <p class="small">ردع الظلام · حمص · 2034</p>
+  <p>جيش <b style="color:#ff6b6b">System Zero</b> يهاجم القلعة: طائرات سريعة وروبوتات ثقيلة. وروبوتات التنظيف الصديقة تحمل <b style="color:#7ff4ff">نوى الطاقة</b> وتحتاج أن تدخل.</p>
+  <p>البوابات الثلاث تعمل بالتروس. اختر الترس المناسب، وأغلق البوابة في اللحظة الصحيحة.</p>
+  <button class="btn" id="startBtn">ابدأ</button>
+</div></div>
+
+<div class="ov" id="menu"><div class="card">
+  <h2>حصار قلعة الحصن</h2><p class="small">كل الجولات مفتوحة للتجربة</p>
+  <div class="rounds" id="roundsBox"></div>
+</div></div>
+<div class="ov" id="brief"><div class="card"><h2 id="bT"></h2><div id="bB"></div><button class="btn" id="bGo">انطلق</button></div></div>
+<div class="ov" id="result"><div class="card"><h2 id="rT"></h2><div id="rB"></div><div id="rBtns"></div></div></div>
+
+<script>
+{
+'use strict';
+const W=1280,H=720;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let scale=1,ox=0,oy=0,dpr=1,portraitOK=false;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;scale=Math.min(cv.width/W,cv.height/H);ox=(cv.width-W*scale)/2;oy=(cv.height-H*scale)/2;document.getElementById('rot').style.display=(innerHeight>innerWidth&&!portraitOK)?'flex':'none';}
+addEventListener('resize',resize);resize();
+document.getElementById('rotBtn').onclick=()=>{portraitOK=true;resize();};
+const IMG={};['krak.jpg','boy_stand.png','robot_walk1.png','robot_walk2.png','robot_stand.png','cleaner.png','core.png','card.png'].forEach(n=>{const i=new Image();i.src='assets/'+n;IMG[n.split('.')[0]]=i;});
+
+// ---------- audio ----------
+let AC=null;
+function au(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,d,type='square',v=.07,slide=0,delay=0){if(!AC)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);}
+function noise(d,v=.2,fq=900){if(!AC)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,2);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=fq;s.buffer=b;g.gain.value=v;s.connect(f).connect(g).connect(AC.destination);s.start();}
+const SFX={
+  click(){tone(620,.05,'square',.05)},
+  gear(){for(let i=0;i<4;i++)tone(300+i*40,.03,'square',.04,0,i*.03)},
+  clang(){tone(180,.4,'square',.09,-90);noise(.25,.25,3000)},
+  smash(){noise(.6,.45,800);tone(90,.5,'sawtooth',.1,-50)},
+  pop(){tone(900,.12,'triangle',.06,-500);noise(.15,.15,4000)},
+  ok(){[660,880,1320].forEach((f,i)=>tone(f,.13,'triangle',.07,0,i*.07))},
+  bad(){tone(260,.3,'square',.06,-120)},
+  warn(){tone(1000,.08,'square',.04);tone(1000,.08,'square',.04,0,.15)},
+  win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.25,'triangle',.08,0,i*.12))}
+};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function sprite(im,x,y,h,flip,rot=0,a=1){if(!im.complete||!im.naturalWidth)return;const w=im.naturalWidth/im.naturalHeight*h;ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);ctx.rotate(rot);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();}
+function shadow(x,y,r,a=.45){ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.beginPath();ctx.ellipse(x,y,r,r*.3,0,0,7);ctx.fill();}
+
+// gate geometry measured from the rendered castle (krak.jpg at 1280x720)
+const GX=[373,640,907],GTOP=335,GBOT=455,GHW=36;
+const GEAR={small:{speed:2.4,str:1,name:'صغير',teeth:8,r:20},big:{speed:.75,str:3,name:'كبير',teeth:18,r:30}};
+const ROUNDS=[
+  {name:'الجولة 1: طائرات الليل',short:'الترس الصغير السريع',goal:5,types:['drone','drone','carrier'],gap:[2.2,3.2],golemAt:99},
+  {name:'الجولة 2: الروبوت الثقيل',short:'متى تحتاج الترس الكبير؟',goal:6,types:['drone','golem','carrier','carrier'],gap:[2.2,3],golemAt:0},
+  {name:'الجولة 3: الهجوم الكبير',short:'كل شيء معاً وأسرع',goal:8,types:['drone','drone','golem','carrier','carrier'],gap:[1.4,2.2],golemAt:0}
+];
+let G=null,paused=true,save={};try{save=JSON.parse(localStorage.getItem('homs_krak')||'{}');}catch(e){}
+
+function newRound(i){
+  G={ri:i,R:ROUNDS[i],t:0,hearts:3,light:0,delivered:0,units:[],warns:[],parts:[],pops:[],shake:0,over:false,nextSpawn:1.5,bubble:{txt:'',t:0},flash:0,
+     gates:GX.map(x=>({x,p:0,target:0,gear:i===1?'small':'small',closedT:0,jam:0,spin:0})),seenGolemHint:false,lit:[]};
+  if(i===0)say('اضغط على البوابة لتنزل الشبكة الحديدية قبل ما توصلها الطيارة. وافتحها لروبوت التنظيف 🧹⚡',6);
+  if(i===1)say('روبوت زيرو التقيل جاي! الترس الصغير ما بيقدر عليه. اضغط على الترس فوق البوابة لتبدّله للكبير 💪',6);
+  if(i===2)say('الهجوم الكبير! فكّر بكل بوابة: سرعة ولا قوة؟ 🏰',4);
+}
+function say(t,d=3.5){G.bubble.txt=t;G.bubble.t=d;}
+function pop(x,y,txt,c='#fff',life=1.4){G.pops.push({x:Math.min(Math.max(x,150),1130),y,txt,c,life,max:life});}
+function burst(x,y,c,n,sp=200){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=Math.random()*sp;G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:rnd(.4,.9),max:.9,c,s:rnd(2,5)});}}
+
+// ---------- units ----------
+const UT={drone:{spd:115,pow:1,fly:true},golem:{spd:42,pow:3},carrier:{spd:62,pow:0,friend:true}};
+function laneX(g,y){const startX=GX[g]+(g-1)*90;const t=(y-GBOT)/(H+60-GBOT);return GX[g]+(startX-GX[g])*t;}
+function schedule(){
+  const R=G.R;let type=R.types[Math.floor(Math.random()*R.types.length)];
+  const lane=Math.floor(Math.random()*3);
+  if(G.warns.some(w=>w.lane===lane)||G.units.some(u=>u.lane===lane&&u.y>H-60)){G.nextSpawn=.4;return;}
+  G.warns.push({lane,type,t:1.3});if(type!=='carrier')SFX.warn();
+}
+function spawn(w){const T=UT[w.type];G.units.push({type:w.type,lane:w.lane,y:H+50,spd:T.spd*rnd(.9,1.15),wait:0,state:'go',t:0,bob:Math.random()*6});}
+function updateUnits(dt){
+  for(const u of G.units){
+    u.t+=dt;const g=G.gates[u.lane];const T=UT[u.type];
+    if(u.state==='go'){
+      u.y-=u.spd*dt*(0.55+0.45*(u.y-GBOT)/(H-GBOT));
+      if(u.y<=GBOT+8){u.y=GBOT+8;arrive(u,g);}
+    }else if(u.state==='wait'){
+      u.wait-=dt;if(g.p<=.3){enterCarrier(u,g);}else if(u.wait<=0){u.state='leave';pop(g.x,GBOT-40,'راحت النواة 😢','#ffb0a0');SFX.bad();}
+    }else if(u.state==='back'||u.state==='leave'){u.y+=u.spd*1.6*dt;if(u.y>H+80)u.dead=true;}
+    else if(u.state==='in'){u.y-=30*dt;u.fade=(u.fade||1)-dt*1.5;if(u.fade<=0)u.dead=true;}
+    else if(u.state==='boom'){u.dead=true;}
+  }
+  G.units=G.units.filter(u=>!u.dead);
+}
+function arrive(u,g){
+  const T=UT[u.type];
+  if(T.friend){if(g.p<=.3)enterCarrier(u,g);else{u.state='wait';u.wait=2.6;pop(g.x,GBOT-60,'افتحوا! معي طاقة… ومكنسة 🧹','#7ff4ff',2);}return;}
+  const closed=g.p>=.95;const str=GEAR[g.gear].str;
+  if(closed&&str>=T.pow){
+    SFX.clang();G.shake=.2;burst(g.x,GBOT-30,'#ffd27a',24,220);
+    if(u.type==='drone'){u.state='boom';burst(g.x,GBOT-20,'#ff4d4d',30,260);SFX.pop();pop(g.x,GBOT-70,['تيك… بووف! 💥','دونغ!','صدّيناها!'][Math.floor(Math.random()*3)],'#ffd27a');}
+    else{u.state='back';pop(g.x,GBOT-110,'آخ راسي! 🤕','#ffd27a',1.8);}
+    return;
+  }
+  if(closed&&str<T.pow){
+    g.p=0;g.target=0;g.jam=1.6;SFX.smash();G.shake=.5;G.flash=.2;burst(g.x,GBOT-40,'#8a8a8a',40,300);
+    pop(g.x,GBOT-110,'كسر البوابة! الترس الصغير ضعيف','#ff8a7a',2);
+    if(!G.seenGolemHint){G.seenGolemHint=true;say('الترس الصغير سريع بس ضعيف! للروبوت التقيل بدك الترس الكبير ⚙️',4.5);}
+  }
+  u.state='in';hit(g);
+}
+function enterCarrier(u,g){u.state='in';G.delivered++;SFX.ok();burst(g.x,GBOT-40,'#7ff4ff',30,200);pop(g.x,GBOT-80,'+⚡','#9dffb0');G.lit.push({x:rnd(200,1080),y:rnd(120,260),t:0});
+  if(G.delivered>=G.R.goal&&!G.over){G.over=true;setTimeout(win,900);}}
+function hit(g){G.hearts--;SFX.bad();G.shake=.45;pop(g.x,GBOT-140,'دخل جيش زيرو! 😱','#ff8a7a');
+  if(G.hearts<=0&&!G.over){G.over=true;setTimeout(lose,1000);}}
+
+// ---------- gates ----------
+function updateGates(dt){
+  for(const g of G.gates){
+    if(g.jam>0){g.jam-=dt;continue;}
+    const sp=GEAR[g.gear].speed;const prev=g.p;
+    if(g.p<g.target)g.p=Math.min(g.target,g.p+sp*dt);else if(g.p>g.target)g.p=Math.max(g.target,g.p-sp*1.4*dt);
+    g.spin+=(g.p-prev)*(g.gear==='small'?14:5);
+    if(g.p>=.99&&g.target===1){g.closedT+=dt;if(g.closedT>3.2){g.target=0;g.closedT=0;}}else g.closedT=0;
+  }
+}
+cv.addEventListener('pointerdown',e=>{
+  au();if(!G||paused||G.over)return;const x=(e.clientX*dpr-ox)/scale,y=(e.clientY*dpr-oy)/scale;
+  if(Math.hypot(x-(W-50),y-40)<30){paused=true;showMenu();return;}
+  for(const g of G.gates){
+    if(Math.hypot(x-g.x,y-262)<44){g.gear=g.gear==='small'?'big':'small';SFX.gear();burst(g.x,262,'#ffd27a',14,140);pop(g.x,210,g.gear==='big'?'ترس كبير: قوي وبطيء 💪':'ترس صغير: سريع وضعيف ⚡','#ffe2a3',1.3);return;}
+    if(Math.abs(x-g.x)<80&&y>GTOP-30&&y<GBOT+120){if(g.jam>0){pop(g.x,GTOP-10,'معطّلة!','#ff8a7a',.8);SFX.bad();return;}g.target=g.target===1?0:1;g.closedT=0;SFX.click();return;}
+  }
+});
+
+// ---------- draw ----------
+function drawBG(){
+  const im=IMG.krak;if(im.complete&&im.naturalWidth)ctx.drawImage(im,0,0,W,H);else{ctx.fillStyle='#2a2440';ctx.fillRect(0,0,W,H);}
+  const dark=Math.max(0,.45-.4*Math.min(1,G.delivered/G.R.goal));ctx.fillStyle=`rgba(5,8,22,${dark})`;ctx.fillRect(0,0,W,H);
+  for(const l of G.lit){l.t+=1/60;ctx.save();ctx.globalAlpha=Math.min(1,l.t)*.8;const gr=ctx.createRadialGradient(l.x,l.y,2,l.x,l.y,30);gr.addColorStop(0,'rgba(127,244,255,.9)');gr.addColorStop(1,'rgba(127,244,255,0)');ctx.fillStyle=gr;ctx.fillRect(l.x-30,l.y-30,60,60);ctx.restore();}
+  // dirt lanes
+  for(let i=0;i<3;i++){ctx.save();ctx.fillStyle='rgba(110,85,55,.38)';ctx.beginPath();ctx.moveTo(GX[i]-GHW-4,GBOT+4);ctx.lineTo(GX[i]+GHW+4,GBOT+4);const bx=laneX(i,H+40);ctx.lineTo(bx+110,H+40);ctx.lineTo(bx-110,H+40);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(60,45,30,.4)';ctx.setLineDash([10,14]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(GX[i],GBOT+10);ctx.lineTo(bx,H+40);ctx.stroke();ctx.restore();}
+}
+function drawGate(g){
+  const x0=g.x-GHW,w=GHW*2,hh=GBOT-GTOP;const drop=g.p*hh;
+  ctx.save();ctx.beginPath();ctx.rect(x0-2,GTOP-4,w+4,hh+6);ctx.clip();
+  ctx.strokeStyle=g.jam>0?'#7a4030':'#3a3632';ctx.lineWidth=5;
+  for(let i=0;i<=5;i++){const xx=x0+i*w/5;ctx.beginPath();ctx.moveTo(xx,GTOP-hh+drop);ctx.lineTo(xx,GTOP+drop);ctx.stroke();}
+  for(let j=0;j<6;j++){const yy=GTOP-hh+drop+j*hh/5;ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(x0+w,yy);ctx.stroke();}
+  ctx.fillStyle='#5a5048';for(let i=0;i<=5;i++){ctx.beginPath();ctx.moveTo(x0+i*w/5-4,GTOP+drop);ctx.lineTo(x0+i*w/5+4,GTOP+drop);ctx.lineTo(x0+i*w/5,GTOP+drop+9);ctx.fill();}
+  ctx.restore();
+  // closed timer ring
+  if(g.target===1&&g.p>=.99){ctx.save();ctx.strokeStyle='rgba(255,210,122,.8)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(g.x,GTOP-22,12,-Math.PI/2,-Math.PI/2+(1-g.closedT/3.2)*6.283);ctx.stroke();ctx.restore();}
+  if(g.jam>0){ctx.fillStyle='#ff8a7a';ctx.font='900 15px Cairo';ctx.textAlign='center';ctx.fillText('🔧 معطّلة',g.x,GTOP-10);}
+  // gear on wall
+  const G2=GEAR[g.gear];drawGearIcon(g.x,262,G2.r,G2.teeth,g.spin,g.gear==='big'?'#d9a441':'#9fd7e0');
+  ctx.fillStyle='rgba(10,14,30,.75)';rr(g.x-40,288,80,22,10);ctx.fill();ctx.fillStyle=g.gear==='big'?'#ffd27a':'#bff8ff';ctx.font='900 13px Cairo';ctx.textAlign='center';ctx.fillText(g.gear==='big'?'💪 قوي ×3':'⚡ سريع',g.x,304);
+}
+function drawGearIcon(x,y,r,n,a,c){ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(10,14,30,.6)';ctx.beginPath();ctx.arc(0,0,38,0,7);ctx.fill();ctx.strokeStyle='#b8893c';ctx.lineWidth=2;ctx.stroke();ctx.rotate(a);ctx.fillStyle=c;ctx.beginPath();for(let i=0;i<n*2;i++){const an=i*Math.PI/n;const R=i%2?r:r+6;ctx.lineTo(Math.cos(an)*R,Math.sin(an)*R);}ctx.closePath();ctx.fill();ctx.fillStyle='#2a1c08';ctx.beginPath();ctx.arc(0,0,r*.35,0,7);ctx.fill();ctx.restore();}
+function kz(y){return .45+.75*Math.max(0,(y-GBOT))/(H-GBOT);}
+function drawUnit(u){
+  const x=laneX(u.lane,u.y);const s=kz(u.y);const a=u.fade??1;
+  if(u.type==='drone'){const yy=u.y-60*s+Math.sin(u.t*8+u.bob)*5;shadow(x,u.y,18*s,.3);ctx.save();ctx.globalAlpha=a;ctx.translate(x,yy);ctx.scale(s,s);
+    ctx.fillStyle='#2a2622';ctx.beginPath();ctx.ellipse(0,0,26,16,0,0,7);ctx.fill();ctx.strokeStyle='#b07a36';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle='#ff2a2a';ctx.shadowColor='#ff2a2a';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(0,2,6,0,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle='rgba(200,200,200,.7)';ctx.lineWidth=2;for(const sx of [-26,26]){ctx.beginPath();ctx.ellipse(sx,-14,16,3,u.t*30%6,0,7);ctx.stroke();ctx.fillStyle='#b07a36';ctx.fillRect(sx-2,-14,4,10);}
+    ctx.restore();}
+  else if(u.type==='golem'){shadow(x,u.y,40*s);const fr=u.state==='back'?IMG.robot_stand:(Math.floor(u.t*4)%2?IMG.robot_walk1:IMG.robot_walk2);sprite(fr,x,u.y,190*s,false,u.state==='back'?Math.sin(u.t*20)*.08:0,a);}
+  else{shadow(x,u.y,26*s);sprite(IMG.cleaner,x,u.y,70*s,false,0,a);sprite(IMG.core,x,u.y-62*s,46*s,false,0,a);if(u.state==='wait'){ctx.fillStyle='#7ff4ff';ctx.font='900 22px Cairo';ctx.textAlign='center';ctx.fillText('🚪?',x,u.y-120*s);}}
+  // eta
+  if(u.state==='go'&&u.y<H){const eta=(u.y-GBOT)/(u.spd*.8);ctx.save();ctx.font='900 13px Cairo';ctx.textAlign='center';const ty=u.y-(u.type==='golem'?200:u.type==='drone'?95:125)*s;ctx.fillStyle='rgba(0,0,0,.6)';rr(x-22,ty-14,44,19,8);ctx.fill();ctx.fillStyle=UT[u.type].friend?'#9dffb0':eta<1.5?'#ff8a7a':'#ffe2a3';ctx.fillText('⏱ '+eta.toFixed(1),x,ty);ctx.restore();}
+}
+function drawWarns(){for(const w of G.warns){const x=laneX(w.lane,H-30);ctx.save();ctx.globalAlpha=.6+.4*Math.sin(G.t*14);ctx.fillStyle=w.type==='carrier'?'rgba(30,120,90,.9)':'rgba(150,20,20,.9)';rr(x-34,H-58,68,40,12);ctx.fill();ctx.font='22px Cairo';ctx.textAlign='center';ctx.fillText(w.type==='drone'?'🛸':w.type==='golem'?'🤖':'⚡',x,H-30);ctx.restore();}}
+function drawFX(dt){
+  for(const p of G.parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=400*dt;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.c;ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s);ctx.globalAlpha=1;}
+  G.parts=G.parts.filter(p=>p.life>0);
+  for(const p of G.pops){p.life-=dt;p.y-=28*dt;ctx.save();ctx.globalAlpha=Math.min(1,p.life/p.max*2);ctx.font='900 19px Cairo';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(p.txt,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.txt,p.x,p.y);ctx.restore();}
+  G.pops=G.pops.filter(p=>p.life>0);
+}
+function wrap(t,mw){const w=t.split(' ');const out=[];let cur='';for(const x of w){const n=cur?cur+' '+x:x;if(ctx.measureText(n).width>mw&&cur){out.push(cur);cur=x;}else cur=n;}if(cur)out.push(cur);return out;}
+function drawHUD(){
+  ctx.save();ctx.translate(30,26);ctx.fillStyle='rgba(20,15,8,.82)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;rr(0,0,170,52,26);ctx.fill();ctx.stroke();
+  for(let i=0;i<3;i++){const on=i<G.hearts;const x=30+i*52;ctx.fillStyle=on?'#c8323a':'#2a2a2a';ctx.shadowColor='#ff5050';ctx.shadowBlur=on?12:0;ctx.beginPath();ctx.arc(x,26,17,0,7);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffcf6e';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=on?'#fff':'#555';ctx.font='900 15px Cairo';ctx.textAlign='center';ctx.fillText('🏰',x,32);}
+  ctx.restore();
+  ctx.save();ctx.translate(W/2,38);ctx.fillStyle='rgba(20,15,8,.85)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;rr(-160,-24,320,48,14);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd27a';ctx.font='900 22px Cairo';ctx.textAlign='center';ctx.fillText(`⚡ نوى دخلت القلعة: ${G.delivered} / ${G.R.goal}`,0,8);ctx.restore();
+  ctx.save();ctx.fillStyle='rgba(255,230,180,.85)';ctx.font='700 15px Cairo';ctx.textAlign='right';ctx.fillText(G.R.name,W-90,46);ctx.restore();
+  ctx.save();ctx.translate(W-50,40);ctx.fillStyle='rgba(20,15,8,.85)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,24,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd27a';ctx.fillRect(-8,-9,5,18);ctx.fillRect(3,-9,5,18);ctx.restore();
+  // boy on wall + bubble
+  sprite(IMG.boy_stand,95,250,110,false);
+  if(G.bubble.t>0){ctx.save();ctx.font='700 17px Cairo';const mw=400;const lines=wrap(G.bubble.txt,mw);const bh=lines.length*26+18;const bx=150,by=96;ctx.globalAlpha=Math.min(1,G.bubble.t*2);ctx.fillStyle='rgba(255,248,230,.96)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;rr(bx,by,mw+28,bh,14);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(bx+8,by+bh-20);ctx.lineTo(bx-18,by+bh+10);ctx.lineTo(bx+30,by+bh);ctx.fill();ctx.fillStyle='#2a1c08';ctx.textAlign='right';lines.forEach((l,i)=>ctx.fillText(l,bx+mw+14,by+30+i*26));ctx.restore();}
+}
+
+// ---------- loop ----------
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#05070f';ctx.fillRect(0,0,cv.width,cv.height);
+  if(G){const run=!paused&&!G.over;if(run)update(dt);
+    const sh=G.shake>0?G.shake*12:0;if(G.shake>0)G.shake-=dt;
+    ctx.setTransform(scale,0,0,scale,ox+rnd(-sh,sh)*scale,oy+rnd(-sh,sh)*scale);ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+    drawBG();
+    const behind=G.units.filter(u=>u.state==='in');behind.forEach(drawUnit);
+    G.gates.forEach(drawGate);
+    G.units.filter(u=>u.state!=='in').sort((a,b)=>a.y-b.y).forEach(drawUnit);
+    drawWarns();drawFX(run?dt:0);
+    if(G.flash>0){ctx.fillStyle=`rgba(255,200,120,${G.flash})`;ctx.fillRect(0,0,W,H);G.flash-=dt;}
+    drawHUD();ctx.restore();}
+  requestAnimationFrame(frame);
+}
+function update(dt){
+  G.t+=dt;if(G.bubble.t>0)G.bubble.t-=dt;
+  G.nextSpawn-=dt;if(G.nextSpawn<=0){schedule();if(G.nextSpawn<=0)G.nextSpawn=rnd(G.R.gap[0],G.R.gap[1]);}
+  for(const w of G.warns){w.t-=dt;if(w.t<=0)spawn(w);}G.warns=G.warns.filter(w=>w.t>0);
+  updateGates(dt);updateUnits(dt);
+}
+requestAnimationFrame(frame);
+
+// ---------- screens & map link ----------
+const EMB=(()=>{try{return window.parent!==window}catch(e){return true}})();
+const HM=/^#m([1-3])$/.exec(location.hash);const MISSION=HM?(+HM[1]-1):null;
+function radaaDone(stars){try{parent.postMessage({type:'radaa:done',stars:Math.max(1,Math.min(3,stars|0))},'*');}catch(e){}}
+function ov(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));}
+document.getElementById('startBtn').onclick=()=>{au();try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}catch(e){}SFX.click();showMenu();};
+function showMenu(){paused=true;const box=document.getElementById('roundsBox');box.innerHTML='';ROUNDS.forEach((r,i)=>{const s=save['r'+i]||0;const d=document.createElement('div');d.className='rd';d.innerHTML=`<b></b><span></span><div class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div>`;d.querySelector('b').textContent=r.name;d.querySelector('span').textContent=r.short;d.onclick=()=>{SFX.click();openBrief(i);};box.appendChild(d);});ov('menu');}
+const GEARS_HTML='<div class="gears"><div><b style="color:#bff8ff">⚙️ ترس صغير</b><br>ينزل البوابة بسرعة ⚡<br>لكنه ضعيف: يصد الطائرات فقط</div><div><b style="color:#ffd27a">⚙️ ترس كبير</b><br>بطيء 🐢 لكنه قوي ×3<br>يصد الروبوت الثقيل</div></div>';
+const BRIEF=[
+  '<p>اضغط على <b>البوابة</b> لتنزل الشبكة الحديدية، واضغط مرة ثانية لترفعها. البوابة ترتفع وحدها بعد 3 ثوانٍ.</p><p>🛸 أغلقها قبل وصول الطائرة. ⚡ وافتحها لروبوت التنظيف الذي يحمل الطاقة.</p><p class="small">العداد فوق كل قادم يخبرك بعد كم ثانية يصل.</p>',
+  '<p>🤖 روبوت زيرو الثقيل يكسر البوابة إذا كان الترس صغيراً.</p>'+GEARS_HTML+'<p class="small">اضغط على الترس فوق كل بوابة لتبدّله. لكن انتبه: الكبير بطيء، فابدأ الإغلاق أبكر!</p>',
+  '<p>طائرات وروبوتات وطاقة من كل الجهات، وأسرع. اختر لكل بوابة ترسها المناسب.</p>'+GEARS_HTML
+];
+function openBrief(i){document.getElementById('bT').textContent=ROUNDS[i].name;document.getElementById('bB').innerHTML=BRIEF[i];document.getElementById('bGo').onclick=()=>{SFX.click();newRound(i);ov(null);paused=false;};ov('brief');}
+function win(){
+  paused=true;SFX.win();const stars=Math.max(1,G.hearts);save['r'+G.ri]=Math.max(save['r'+G.ri]||0,stars);try{localStorage.setItem('homs_krak',JSON.stringify(save));}catch(e){}
+  const last=G.ri===2;
+  document.getElementById('rT').textContent=last?'صمدت قلعة الحصن! 🏰':'أحسنت يا نور!';
+  document.getElementById('rB').innerHTML=`<div style="font-size:34px;color:#ffcf4a;letter-spacing:4px">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`+(last?'<img class="rew" src="assets/core.png" alt=""><p><b style="color:#ffd27a">المكافأة: ترس الحصن</b></p><p class="small">"لا يستعجل… لكنه لا ينكسر."</p>':`<p>دخلت ${G.delivered} نوى طاقة للقلعة.</p><p class="small">الترس الصغير يعطي سرعة، والكبير يعطي قوة. لا يمكن أن تأخذ الاثنين معاً!</p>`);
+  const b=document.getElementById('rBtns');b.innerHTML='';
+  if(MISSION!==null||(EMB&&last)){const x=document.createElement('button');x.className='btn';x.textContent='رجوع للخريطة 🗺️';x.onclick=()=>radaaDone(stars);b.appendChild(x);}
+  if(!last&&MISSION===null){const n=document.createElement('button');n.className='btn';n.textContent='الجولة التالية';n.onclick=()=>{SFX.click();openBrief(G.ri+1);};b.appendChild(n);}
+  const m=document.createElement('button');m.className='btn gh';m.textContent='القائمة';m.onclick=()=>{SFX.click();showMenu();};b.appendChild(m);
+  ov('result');
+}
+function lose(){
+  paused=true;SFX.bad();document.getElementById('rT').textContent='دخل جيش زيرو القلعة 😵';
+  document.getElementById('rB').innerHTML='<p>🍊 أبو محمود بياع العصير: <b>"ولا يهمك، القلعة صمدت ألف سنة، بتصمد كمان مرة!"</b></p>';
+  const b=document.getElementById('rBtns');b.innerHTML='';
+  const r=document.createElement('button');r.className='btn';r.textContent='أعد المحاولة';r.onclick=()=>{SFX.click();newRound(G.ri);ov(null);paused=false;};b.appendChild(r);
+  const m=document.createElement('button');m.className='btn gh';m.textContent='القائمة';m.onclick=()=>{SFX.click();showMenu();};b.appendChild(m);
+  ov('result');
+}
+newRound(MISSION||0);
+if(MISSION!==null){document.getElementById('intro').classList.remove('on');openBrief(MISSION);}
+window.__K={get G(){return G},newRound,setPaused:v=>paused=v};
+}
+</script>
+</body>
+</html>
