@@ -91,19 +91,17 @@ $('#gpages').addEventListener('scroll', () => { const p = $('#gpages'); const i 
 
 /* ---------------- tutorial ---------------- */
 const TUTS = {
-  a1: [
-    { el: '#stage', text: 'هذه خمس «يراعات»: روبوتات صغيرة مضيئة. <b>كل ما تكتبه يُنسخ إلى كل واحدة منها</b>.', next: 1 },
-    { el: '#pal [data-op=F]', text: 'اضغط كتلة «تقدّم» لتضيفها إلى البرنامج.', wait: 'insert' },
-    { el: '#pbody', text: 'هذا برنامج كل يراعة. لا تحتاج أن تكرّره: <b>البرنامج يعيد نفسه دائماً</b>.', next: 1 },
-    { el: '#goBtn', text: 'اضغط «شغّل السرب» وشاهد الخمس تنطلق معاً!', wait: 'run' }
+  h1: [
+    { el: '#pal [data-op=F]', text: 'اضغط «تقدّم».', wait: 'insert' },
+    { el: '#goBtn', text: 'شغّل!', wait: 'run' }
   ],
-  b1: [
-    { el: '#pal [data-op=if]', text: 'كتلة «إذا» تجعل كل يراعة <b>تقرّر بنفسها</b> حسب ما تراه. اضغطها.', wait: 'insert' },
-    { el: '#pkOk', text: 'الحسّاس المختار «جدار أمامي». اضغط «تمّ».', wait: 'pick' },
-    { el: '#pal [data-op=R]', text: 'المؤشّر الآن داخل «إذا». أضف «يمين»: إذا رأت جداراً تستدير.', wait: 'insert' },
-    { el: '.x-if>.els', text: 'اضغط على «وإلا» لتنقل المؤشّر إليها.', wait: 'cursor' },
-    { el: '#pal [data-op=F]', text: 'وأضف «تقدّم»: إن لم يكن هناك جدار تتقدّم.', wait: 'insert' },
-    { el: '#goBtn', text: 'شغّل، وراقب كيف تتصرّف كل يراعة وحدها!', wait: 'run' }
+  h3: [
+    { el: '#pal [data-op=if]', text: 'اضغط «إذا».', wait: 'insert' },
+    { el: '#pkOk', text: '«سور قدّامي» ← تمّ.', wait: 'pick' },
+    { el: '#pal [data-op=R]', text: 'أضف «يمين».', wait: 'insert' },
+    { el: '.x-if>.els', text: 'اضغط «وإلا».', wait: 'cursor' },
+    { el: '#pal [data-op=F]', text: 'أضف «تقدّم».', wait: 'insert' },
+    { el: '#goBtn', text: 'شغّل!', wait: 'run' }
   ]
 };
 const Tutor = {
@@ -133,25 +131,24 @@ const Tutor = {
 
 /* ---------------- game ---------------- */
 const BASE_MS = 430;
-const FAIL = { time: ['نفد الوقت', 'تابع يراعة واحدة (اضغط عليها) واقرأ كتلتها المضيئة خطوة بخطوة.'], fell: ['سقطت يراعات في الهاوية', 'حسّاس «الطريق سالك» يمنع السقوط: لا تتقدّم إلا إذا كان صحيحاً.'], burn: ['احترقت أشجار كثيرة', 'أسرع إلى النار، ولا تترك يراعات واقفة بلا عمل.'], ore: ['لم تعد البلّورات كافية', 'هل سقطت يراعات تحمل بلّورات؟']};
+const FAIL = { time: ['ما وصلوا', 'غيّر البرنامج وجرّب كمان مرة.'], fell: ['سقطت يراعات في الهاوية', 'حسّاس «الطريق سالك» يمنع السقوط: لا تتقدّم إلا إذا كان صحيحاً.'], burn: ['احترقت أشجار كثيرة', 'أسرع إلى النار، ولا تترك يراعات واقفة بلا عمل.'], ore: ['لم تعد البلّورات كافية', 'هل سقطت يراعات تحمل بلّورات؟']};
 const Game = {
   L: null, prog: [], W: null, running: false, speed: 1, next: 0, mode: 'level', follow: -1, hintI: 0, sol: false, finished: false,
   start(idx) {
     this.mode = 'level'; Arena.end(); View.fixAz = null;
     const L = this.L = LEVELS[idx]; this.idx = idx; this.hintI = 0; this.sol = !!Prog.hint[L.id];
     this.prog = SW.clean(Progs[L.id] || []);
-    $('#gTitle').innerHTML = `<i class="lvno" style="--cc:${CHAPTERS[L.ch].color}">${AR(L.ch + 1)}-${AR(L.no)}</i>${L.name}`; $('#gSub').textContent = L.goalTxt;
-    $('#gHint').classList.remove('hide'); $('#gLesson').classList.remove('hide');
+    $('#gTitle').innerHTML = `<i class="lvno">${AR(idx + 1)}/${AR(LEVELS.length)}</i>${L.name}`; $('#gSub').textContent = L.goalTxt;
+    $('#gHint').classList.remove('hide'); $('#gLesson').classList.add('hide');
     $('#gHintN').textContent = AR(L.hints.length);
-    $('#pLbl').textContent = 'برنامج كل يراعة — يتكرّر دائماً';
+    $('#pLbl').textContent = 'برنامج اليراعات';
     $('#goBtn span').textContent = 'شغّل السرب';
     UI.show('game');
     Editor.set(this.prog, L);
     this.fresh(true);
-    this.tip(L.story, 7000);
+    this.tip(L.story, 4000);
     const firstOfCh = LEVELS.find(M => M.ch === L.ch) === L;
-    if (firstOfCh && !store.get('lesson.' + L.ch)) { store.set('lesson.' + L.ch, 1); setTimeout(() => showLesson(L.ch, () => Tutor.maybe(L)), 450); }
-    else Tutor.maybe(L);
+    Tutor.maybe(L);
   },
   seed() { return this.L.rand ? (Math.random() * 1e9) | 0 : (this.L.seed || 7); },
   /* a new world at its starting state (shown while editing) */
@@ -254,17 +251,18 @@ const Game = {
     for (let i = 0; i < 40; i++) setTimeout(() => View.parts.burst((Math.random() - .5) * W.w, .5, (Math.random() - .5) * W.h, [COL.amber, COL.cyan, COL.vio, COL.mint][i % 4], 6, 3, 1.2), i * 25);
     setTimeout(() => this.winSheet(W, st, blocks), 1300);
     // ChamJam map: a stage (chapter) counts as done when its last level is won
-    try { const chLs = LEVELS.filter(M => M.ch === L.ch); if (window.parent !== window && chLs[chLs.length - 1] === L && (!RADAA.ch || RADAA.ch - 1 === L.ch || L.idx === LEVELS.length - 1)) { const sts = chLs.map(M => Prog.done[M.id] || 1); const avg = Math.round(sts.reduce((a, b) => a + b, 0) / sts.length); setTimeout(() => parent.postMessage({ type: 'radaa:done', stars: Math.max(1, Math.min(3, avg)), game: 'hama-swarm', governorate: 'hama', stage: L.ch + 1 }, '*'), 3200); } } catch (e) {}
+    try { const chLs = LEVELS.filter(M => M.ch === L.ch); if (window.parent !== window && chLs[chLs.length - 1] === L && (!RADAA.ch || RADAA.ch - 1 === L.ch || L.idx === LEVELS.length - 1)) { const sts = chLs.map(M => Prog.done[M.id] || 1); const avg = Math.round(sts.reduce((a, b) => a + b, 0) / sts.length); Game.doneMsg = { type: 'radaa:done', stars: Math.max(1, Math.min(3, avg)), game: 'hama-swarm', governorate: 'hama', stage: L.ch + 1 }; } } catch (e) {}
   },
   winSheet(W, st, blocks) {
     const L = this.L;
     $('#wStars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 24 24"><use href="#i-star"/></svg>`).join('');
     $$('#wStars svg').forEach((s, i) => setTimeout(() => { s.classList.add(i < st ? 'on' : 'off'); if (i < st) Sound.star(i); }, 300 + i * 260));
-    $('#wT').textContent = st === 3 ? 'سرب مثالي!' : st === 2 ? 'أحسنت!' : 'نجحت!';
-    $('#wSub').textContent = this.sol ? 'استعملت الحلّ الجاهز، فالنجمة واحدة. جرّب أن تكتب حلّك!' : (st < 3 ? (W.tick > L.parT ? 'جرّب برنامجاً ينهي المهمة في ' + AR(L.parT) + ' خطوة أو أقل.' : 'جرّب برنامجاً من ' + AR(L.parB) + ' كتل أو أقل.') : 'سريع وقصير معاً — هكذا يبرمج المحترفون.');
-    $('#wRow').innerHTML = `<span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>المهمة</span><span class="chip ${W.tick <= L.parT ? 'ok' : 'no'}">الخطوات <b>${AR(W.tick)}</b> / ${AR(L.parT)}</span><span class="chip ${blocks <= L.parB ? 'ok' : 'no'}">الكتل <b>${AR(blocks)}</b> / ${AR(L.parB)}</span><span class="chip">اليراعات <b>${AR(W.total)}</b></span>`;
-    $('#wLearn').innerHTML = '<b>ماذا تعلّمت؟</b> ' + L.learn;
-    $('#wNext').classList.toggle('hide', L.idx >= LEVELS.length - 1);
+    const lastL = L.idx >= LEVELS.length - 1;
+    $('#wT').textContent = lastL ? 'رجع النور لحماة!' : (st === 3 ? 'ممتاز!' : 'أحسنت!');
+    $('#wSub').textContent = st < 3 ? (W.tick > L.parT ? 'نجمة أكتر؟ خلّيها أسرع.' : 'نجمة أكتر؟ كتل أقل.') : '';
+    $('#wRow').innerHTML = '';
+    $('#wLearn').innerHTML = '';
+    $('#wNext').innerHTML = lastL ? '<svg class="ico"><use href="#i-map"/></svg>الخريطة' : '<svg class="ico"><use href="#i-play"/></svg>التالي';
     sheet('win');
   },
   tip(t, ms) { $('#gTipT').innerHTML = t; $('#gTip').classList.remove('off'); clearTimeout(this.tipT); if (ms) this.tipT = setTimeout(() => this.tipOff(), ms); },
@@ -517,7 +515,8 @@ if ($('#hArena')) $('#hArena').onclick = () => { Sound.click(); Arena.open(); };
 $('#hSet').onclick = () => { Sound.click(); applySettings(); sheet('setS'); };
 $('#hStats').onclick = () => { Sound.click(); UI.stats(); };
 $('#gNext').onclick = () => { Sound.click(); Guide.next(); };
-$('#gBack').onclick = () => { Sound.click(); Game.stop(true); Tutor.hide(); const was = Game.mode; Arena.end(); Game.mode = 'level'; UI.show(was === 'arena' ? 'home' : 'map'); };
+function toMap() { if (window.parent !== window) parent.postMessage(Game.doneMsg || { type: 'radaa:back', governorate: 'hama' }, '*'); else location.href = 'https://radaa-map.pages.dev'; }
+$('#gBack').onclick = () => { Sound.click(); Game.stop(true); Tutor.hide(); toMap(); };
 $('#gLesson').onclick = () => { Sound.click(); if (Game.L && Game.mode === 'level') showLesson(Game.L.ch); };
 $('#gHint').onclick = () => Game.hint();
 $('#gUndo').onclick = () => { Sound.click(); Editor.undo(); };
@@ -527,7 +526,7 @@ $('#goBtn').onclick = () => { Sound.init(); Game.toggle(); };
 $('#stepBtn').onclick = () => { Sound.init(); Game.stepOnce(); };
 $('#vCam').onclick = () => { Sound.click(); View.resetCam(); };
 $('#pkOk').onclick = () => { Sound.click(); Picker.ok(); };
-$('#wNext').onclick = () => { sheet('win', false); Game.start(Math.min(LEVELS.length - 1, Game.idx + 1)); };
+$('#wNext').onclick = () => { sheet('win', false); if (Game.idx >= LEVELS.length - 1) { toMap(); return; } Game.start(Game.idx + 1); };
 $('#wAgain').onclick = () => { sheet('win', false); Game.fresh(false); Sound.click(); };
 $('#wMap').onclick = () => { sheet('win', false); UI.show('map'); };
 $('#sTut').onclick = () => { for (const k in TUTS) store.set('tut.' + k, 0); for (let i = 0; i < CHAPTERS.length; i++) store.set('lesson.' + i, 0); toast('سيظهر الدرس التعليمي من جديد ✓'); };
@@ -565,9 +564,9 @@ function boot() {
   let last = performance.now();
   const loop = t => { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t; Bg.frame(t); if (UI.cur === 'game') { Game.frame(t); View.frame(t, dt); } };
   requestAnimationFrame(loop);
-  UI.show('home');
+  { const nx = LEVELS.findIndex(M => !Prog.done[M.id]); Game.start(nx < 0 ? 0 : nx); }
   setTimeout(() => $('#boot').classList.add('off'), 350);
-  if (!store.get('seenGuide')) { store.set('seenGuide', 1); setTimeout(() => Guide.open(), 900); }
+  
   addEventListener('resize', () => { View.resize(); if (Tutor.steps) Tutor.show(); });
   document.addEventListener('pointerdown', () => Sound.init(), { once: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden && Sound.ctx) Sound.ctx.suspend(); else if (Sound.ctx) Sound.ctx.resume(); });
