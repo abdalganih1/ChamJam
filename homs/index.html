@@ -442,6 +442,11 @@ function update(dt){
 }
 requestAnimationFrame(frame);
 
+
+const EMB=(()=>{try{return window.parent!==window}catch(e){return true}})();
+const HM=/^#m([1-3])$/.exec(location.hash);const MISSION=HM?(+HM[1]-1):null;
+function radaaDone(stars){try{parent.postMessage({type:'radaa:done',stars:Math.max(1,Math.min(3,stars|0))},'*');}catch(e){}}
+function addBackBtn(b,stars){const x=document.createElement('button');x.className='btn';x.textContent='رجوع للخريطة 🗺️';x.onclick=()=>{radaaDone(stars);};b.prepend(x);}
 // ---------- screens ----------
 function ov(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));}
 function startGame(){au();try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}catch(e){}SFX.click();showMenu();}
@@ -473,7 +478,8 @@ function win(){
   document.getElementById('rB').innerHTML=`<div style="font-size:34px;color:#ffcf4a;letter-spacing:4px">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`+
    (last?`<img class="rew" src="assets/card.png" alt=""><p><b style="color:#ffd27a">المكافأة: متحكم منطقي قابل للبرمجة</b></p><p class="small">"يفكّر بدلاً عنك حين تكثر الأشياء."</p>`:`<p>وصلت ${G.delivered} نوى طاقة، وحمص صارت أضوأ.</p>`);
   const b=document.getElementById('rBtns');b.innerHTML='';
-  if(!last){const n=document.createElement('button');n.className='btn';n.textContent='الجولة التالية';n.onclick=()=>{SFX.click();openBrief(G.ri+1);};b.appendChild(n);}
+  if(!last&&MISSION===null){const n=document.createElement('button');n.className='btn';n.textContent='الجولة التالية';n.onclick=()=>{SFX.click();openBrief(G.ri+1);};b.appendChild(n);}
+  if(MISSION!==null||(EMB&&last))addBackBtn(b,stars);
   const m=document.createElement('button');m.className='btn gh';m.textContent='القائمة';m.onclick=()=>{SFX.click();showMenu();};b.appendChild(m);
   ov('result');
 }
@@ -490,7 +496,8 @@ function lose(){
 // pause button
 cv.addEventListener('pointerdown',e=>{if(!G||paused)return;const x=(e.clientX*dpr-ox)/scale,y=(e.clientY*dpr-oy)/scale;if(Math.hypot(x-(W-56),y-42)<30){paused=true;showMenu();}},true);
 // preview bg before start
-newRound(0);
+newRound(MISSION||0);
+if(MISSION!==null){document.getElementById('intro').classList.remove('on');openBrief(MISSION);}
 window.__G=()=>G;window.__T={SIG,SW,RULE,newRound,ROUNDS};
 </script>
 </body>
