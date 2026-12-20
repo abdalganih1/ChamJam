@@ -943,7 +943,9 @@ $('#btn-bag').onclick = () => {
   $('#bag').classList.add('show'); sfx('click', 0.4);
 };
 $('#btn-sound').onclick = () => { const m = toggleMute(); $('#btn-sound').classList.toggle('off', m); };
-$('#btn-dir').onclick = () => { $('#dir').classList.add('show'); sfx('click', 0.4); };
+$('#btn-dir').onclick = () => { $('#d-team').textContent = TEAM.on || teamSaved() ? '🚪 خروج من الفريق' : '👥 لعب جماعي'; $('#dir').classList.add('show'); sfx('click', 0.4); };
+// اللعب الجماعي صار من الإعدادات (طلب المستخدم): دخول/خروج من الفريق
+$('#d-team').onclick = async () => { $('#dir').classList.remove('show'); sfx('click', 0.4); if (TEAM.on || teamSaved()) { leaveTeam(); toast('رجعت للعب الفردي'); } else { await initAudio().catch(() => {}); openLobby(urlRoom()); } };
 $('#d-res').onclick = () => { for (const k in RES) S.res[k] = (S.res[k] || 0) + 5; save(); renderHUD(); refreshPanel(); toast('+5 من كل خامة'); };
 $('#d-win').onclick = async () => {
   $('#dir').classList.remove('show');
@@ -1167,6 +1169,7 @@ function yearFlip(el) {
 }
 async function intro() {
   const fresh = !S.seen;
+  if (!fresh && !urlRoom() && !teamSaved()) $('#intro').classList.add('quick');
   const lines = $('#intro-lines');
   if (fresh) {
     // قبل السقوط: سوريا مضاءة
@@ -1183,7 +1186,7 @@ async function intro() {
   $('#intro-team').onclick = async () => { await initAudio().catch(() => {}); sfx('click', 0.5); openLobby(room); };
   if (room) mapReady.then(() => setTimeout(() => { if (!TEAM.on && !started) openLobby(room); }, 600));
   await mapReady;
-  $('#intro-go').onclick = async () => {
+  const go = $('#intro-go').onclick = async () => {
     if (teamSaved() || urlRoom()) leaveTeam();
     await initAudio().catch(() => {});
     $('#intro').classList.remove('show'); sfx('click', 0.5);
@@ -1193,6 +1196,8 @@ async function intro() {
     if (fresh) hint('اضغط على إدلب لتبدأ أول مهمة', 6000);
     else if (red) hint(`${GOV[red].name} بانتظارك`, 4000);
   };
+  // لاعب راجع (مثلاً بعد فوز أو تحديث تلقائي): بلا بطاقة فردي/جماعي، بيكمل مباشرة. الجماعي من ⚙ الإعدادات
+  if (!fresh && !room && !sv) { addEventListener('pointerdown', () => initAudio().catch(() => {}), { once: true }); go(); }
 }
 // ───────────────────────── المقدمة السينمائية: قصة سيلك لينك وزيرو، ثم أول مواجهة مع زيرو ─────────────────────────
 // 2031 سيلك لينك يربط المدن والناس تحكي → 2034 عين زيرو تفتح وتقطع الخطوط وتُطفئ سوريا → عشر سنين صمت

@@ -2,7 +2,7 @@
  * تحقنه الخريطة في كل صفحة لعبة بعد radaa-zero.js.
  * كل لعبة تعطي أداة (games.json gives) والأداة تنفع في ألعاب لاحقة.
  * إذا كانت اللعبة قد طبّقت أدوات (games.json uses غير فارغة) ومع اللاعب أداة واحدة على الأقل،
- * تظهر قبل اللعب شاشة «خذ أداتين من حقيبتك» فيها كل أدواته (الحيرة مقصودة: الوصف غامض).
+ * الأدوات تشتغل تلقائياً: كل أداة مع اللاعب وموجودة بـ uses للّعبة، وتظهر شارة صغيرة باسمها (لا شاشة اختيار).
  * الأداة الخاطئة لا تفعل شيئاً، ولا تضيع أبداً.
  *
  * واجهة للألعاب:
@@ -41,6 +41,16 @@
     + '.rt-b{min-height:44px;padding:6px 28px;border-radius:14px;border:0;background:#3dff9a;color:#04210f;font:900 17px Cairo;cursor:pointer}'
     + '.rt-n{font-size:13px;color:#9aa6cc}'
     + '@media (max-height:430px){.rt-c{width:118px;padding:5px}.rt-c small{display:none}.rt-w{gap:6px}.rt-b{min-height:38px}}';
+  function chip(ids) {
+    var st = document.createElement('style');
+    st.textContent = '.rt-chip{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-150%);z-index:2147482998;display:flex;gap:6px;align-items:center;padding:5px 12px;border-radius:999px;background:rgba(20,14,4,.9);border:1px solid #a8823a;color:#ffd36b;font:800 13px Cairo,Tahoma,sans-serif;direction:rtl;pointer-events:none;transition:transform .4s,opacity .4s;opacity:0}.rt-chip.on{transform:translate(-50%,0);opacity:1}';
+    document.head.appendChild(st);
+    var c = document.createElement('div'); c.className = 'rt-chip';
+    c.textContent = '🎒 ' + ids.map(function (id) { return reg.tools[id].n; }).join(' · ');
+    document.body.appendChild(c);
+    setTimeout(function () { c.classList.add('on'); }, 600);
+    setTimeout(function () { c.classList.remove('on'); setTimeout(function () { c.remove(); }, 500); }, 4200);
+  }
   function show(ids) {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var ov = document.createElement('div'); ov.className = 'rt-ov';
@@ -72,8 +82,11 @@
     try { chosen = JSON.parse(sessionStorage.getItem(key()) || 'null'); } catch (e) { chosen = null; }
     if (chosen) return resolveReady(chosen);
     chosen = [];
-    var ids = owned();
-    if (!ids.length) return resolveReady([]);
-    if (document.body) show(ids); else document.addEventListener('DOMContentLoaded', function () { show(ids); });
+    // تلقائي (طلب المستخدم 21:19): بلا شاشة اختيار. كل أداة مع اللاعب وبتنفع بهاللعبة بتشتغل لحالها، مع شارة صغيرة
+    var ids = owned().filter(function (id) { return game.uses.indexOf(id) >= 0; });
+    chosen = ids;
+    try { sessionStorage.setItem(key(), JSON.stringify(chosen)); } catch (e) {}
+    resolveReady(chosen);
+    if (ids.length) { if (document.body) chip(ids); else document.addEventListener('DOMContentLoaded', function () { chip(ids); }); }
   });
 })();

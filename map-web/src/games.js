@@ -18,14 +18,22 @@ function check() {
   const complete = now.n >= t.levels;
   if (complete && (!cur.base.complete || now.sum !== cur.base.sum)) finish(Math.max(1, Math.min(3, Math.round(now.avg || 3))));
 }
+// الفوز: ما منسكّر اللعبة فوراً، اللاعب لازم يشوف شاشة الفوز تبع اللعبة.
+// منسجّل النجوم، وزر ✕ بيصير «✓ للخريطة» لامع. منسكّر لما اللعبة تبعت radaa:back أو تغيّر صفحتها أو يكبس اللاعب الزر.
 function finish(stars) {
-  if (!cur || cur.finished) return; cur.finished = true;
+  if (!cur || cur.finished || cur.won) return;
+  cur.won = stars; $('#game').classList.add('won');
+  const b = $('#game-close'); b.textContent = '✓ للخريطة'; b.title = 'رجوع للخريطة';
+}
+function settle() {
+  if (!cur || cur.finished || !cur.won) return false;
+  const stars = cur.won; cur.finished = true;
   const done = cur.onDone; const el = $('#game-done');
   el.querySelector('b').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
   el.classList.add('show'); sfx('win', 0.7);
   setTimeout(() => { el.classList.remove('show'); close(); done && done(stars); }, 2200);
 }
-function close() { $('#game').classList.remove('show'); $('#game-frame').src = 'about:blank'; clearInterval(cur?.timer); cur = null; onCloseHook(); }
+function close() { if (settle()) return; $('#game').classList.remove('show', 'won'); const b = $('#game-close'); b.textContent = '✕'; $('#game-frame').src = 'about:blank'; clearInterval(cur?.timer); cur = null; onCloseHook(); }
 
 export function initGames(opts) {
   sfx = opts.sfx || sfx; onCloseHook = opts.onClose || onCloseHook;
@@ -38,7 +46,7 @@ export function initGames(opts) {
     let path; try { path = $('#game-frame').contentWindow.location.pathname; } catch (e) { return; }
     if (!path || path === 'blank') return;
     const want = new URL(gameUrl(cur.g), location.href).pathname;
-    if (norm(path) !== norm(want)) { if (!cur.finished) { sfx('click', 0.4); close(); cur = null; } }
+    if (norm(path) !== norm(want)) { if (!cur.finished) { sfx('click', 0.4); const w = cur.won; close(); if (!w) cur = null; } }
   });
   $('#game-close').onclick = () => { sfx('click', 0.4); if (world) closeWorld(); else close(); };
   $('#game-manual').onclick = () => finish(3);
@@ -53,7 +61,7 @@ export function openGame(g, title, onDone, opts = {}) {
   cur.timer = setInterval(check, 1500);
   $('#game-title').textContent = title; $('#game-new').href = url; $('#game-frame').src = url;
   $('#game-manual').hidden = !!(g.track || g.reports);
-  $('#game').classList.remove('world'); $('#game').classList.toggle('ownback', !!g.ownBack); $('#game').classList.add('show'); sfx('ok', 0.5);
+  $('#game').classList.remove('world', 'won'); $('#game-close').textContent = '✕'; $('#game').classList.toggle('ownback', !!g.ownBack); $('#game').classList.add('show'); sfx('ok', 0.5);
 }
 // بعض الألعاب تبلّغ عن الفوز مرة واحدة فقط (مثلاً idlib.reported)؛ نمسح العلامة لتبلّغ الخريطة من جديد
 function resetReports() { for (const k of (reg && reg.resetOnOpen) || []) { try { localStorage.removeItem(k); } catch (e) {} } try { for (const k of Object.keys(sessionStorage)) if (k.startsWith('radaa.loadout.')) sessionStorage.removeItem(k); } catch (e) {} }

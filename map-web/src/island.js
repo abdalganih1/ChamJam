@@ -122,7 +122,9 @@ export function createIsland(ctx) {
     let r = 0.6; for (const s of stations) r = Math.max(r, Math.hypot(s.x - cx, s.z - cz));
     controls.touches.ONE = 0; controls.mouseButtons.LEFT = 0; controls.mouseButtons.RIGHT = 2;
     controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity; controls.minPolarAngle = 0.3; controls.maxPolarAngle = 1.25; controls.minDistance = 1.6;
-    controls.autoRotate = true; controls.autoRotateSpeed = 0.9;
+    const curSt = stations.find((s) => s.state === 'cur');
+    // إذا في لعبة جاية: ما في دوران تلقائي، الكاميرا بتركّز عليها (طلب المستخدم)
+    controls.autoRotate = !curSt; controls.autoRotateSpeed = 0.9;
     const stopAuto = () => { controls.autoRotate = false; controls.removeEventListener('start', stopAuto); };
     controls.addEventListener('start', stopAuto); dio.stopAuto = stopAuto;
     let sxx = 0, szz = 0, sxz = 0; for (const s of stations) { const dx = s.x - cx, dz = s.z - cz; sxx += dx * dx; szz += dz * dz; sxz += dx * dz; }
@@ -135,6 +137,11 @@ export function createIsland(ctx) {
     setTitle(opts.title || P0.g.name); setVisible(true);
     const me = dio; await flyTo(cx, cz, dio.view.dist, 1.6, yaw, 0.9);
     if (dio === me) { dio.ready = true; for (const l of dio.labels) l.visible = true; }
+    if (dio === me && curSt && stations.length > 1) {
+      // انزلاق لطيف نحو اللعبة التالية وتقريب بسيط، بدون ما تطلع باقي المحطات من الشاشة
+      const fx = cx + (curSt.x - cx) * 0.45, fz = cz + (curSt.z - cz) * 0.45;
+      await flyTo(fx, fz, dio.view.dist * 0.85, 0.9, yaw, 0.85);
+    }
   }
   function refresh(stations) { if (dio) { buildStations(spread(stations)); for (const l of dio.labels) l.visible = !!dio.ready; } }
   // تحديث شارات اللاعبين فقط بدون إعادة بناء المحطات

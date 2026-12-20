@@ -362,7 +362,7 @@ body.team-on #team-hud { display: flex; position: fixed; top: calc(64px + var(--
 #th-players .tp small { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
 .pin .who { display: flex; gap: 2px; margin-inline-start: 4px; }
 .pin .who i { width: 22px; height: 22px; font-size: 12px; border: 2px solid #fff; animation: whoPulse 1.4s infinite; }
-@keyframes whoPulse { 50% { transform: scale(1.12); } }
+@keyframes whoPulse { 50% { transform: translateY(-60%) scale(1.12); } }
 .plabel .who { display: inline-flex; gap: 2px; margin-inline-start: 4px; vertical-align: middle; }
 .plabel .who i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1.5px solid #fff; }
 .team-final { font-size: 22px; color: var(--gold); font-weight: 900; margin: 6px 0 12px; }
@@ -450,3 +450,17 @@ body.team-on #team-hud { display: flex; position: fixed; top: calc(64px + var(--
 @media (max-height: 430px) { .zd-btns .btn { min-height: 46px; font-size: 26px; } .zd-eye { width: 36px; height: 36px; } }
 
 body.in-prologue #hud, body.in-prologue #progress-ring, body.in-prologue #hint { opacity: 0 !important; pointer-events: none !important; transition: opacity .4s; }
+
+#intro.quick .intro-wrap { visibility: hidden; }
+#intro.quick { background: rgba(0,0,0,.6); }
+
+/* اللعبة التالية بالجزيرة: بتلمع متل الشمس */
+.pin.cur { animation: pinSun 1.3s ease-in-out infinite; position: relative; z-index: 3; }
+.pin.cur::after { content: '👆'; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font-size: 22px; animation: pinTap 1.3s ease-in-out infinite; pointer-events: none; }
+@keyframes pinSun { 0%,100% { box-shadow: 0 0 0 2px rgba(255,211,107,.5), 0 0 18px 4px rgba(255,211,107,.45); transform: translateY(-60%) scale(1); } 50% { box-shadow: 0 0 0 4px rgba(255,211,107,.9), 0 0 42px 14px rgba(255,200,80,.75); transform: translateY(-60%) scale(1.12); } }
+@keyframes pinTap { 0%,100% { transform: translate(-50%, 4px); } 50% { transform: translate(-50%, -4px); } }
+
+/* بعد الفوز: زر الرجوع بيصير أخضر لامع حتى لو اللعبة إلها زر رجوع خاص */
+#game.won .game-top { display: flex !important; top: auto; bottom: calc(14px + var(--safe-b, 0px)); transform: none; left: calc(10px + var(--safe-l)); }
+#game.won .game-top #game-close { width: auto; min-height: 46px; padding: 4px 16px; border-radius: 14px; border: 0; opacity: 1; font-size: 16px; font-weight: 900; background: #3dff9a; color: #04210f; animation: wonPulse 1.2s ease-in-out infinite; }
+@keyframes wonPulse { 50% { box-shadow: 0 0 0 6px rgba(61,255,154,.35), 0 0 30px rgba(61,255,154,.6); } }
