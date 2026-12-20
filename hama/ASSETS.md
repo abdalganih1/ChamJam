@@ -12,13 +12,24 @@
 | `img/column.png` | `models/ancient_column.gltf.json` (مُصيَّر بلون حجر رملي) | أعمدة أفاميا المتساقطة |
 | `img/arch.png` | `models/roman_arch.gltf.json` | بوابة الهروب في أفاميا |
 | `audio/click_002.ogg`, `confirmation_002.ogg`, `error_004.ogg`, `explosionCrunch_000.ogg`, `sfx_success_chime_jingle.ogg`, `drop_002.ogg`, `forceField_001.ogg` | `audio/` | أصوات اللعب |
+| `models/tree_palm.gltf.json`, `models/tree_fat.gltf.json`, `models/roman_arch.gltf.json` | `models/` (نُسخت كما هي) | نخيل وأشجار ضفاف العاصي وقوس أفاميا في عالم حماة ثلاثي الأبعاد (المادة غير المضيئة بُدّلت بمادة تتأثر بالإضاءة، وقوس أفاميا لُوّن بلون الحجر الرملي) |
 | `audio/music_calm_main_desert.ogg` | `audio/` | موسيقى الخلفية (زر 🔊 يطفئها) |
 | `fonts/Lalezar-Regular.ttf`, `fonts/Cairo-Variable.ttf` | خطوط الخريطة | العناوين والنصوص |
 
 الصور مُصيَّرة من المجسمات بـ three.js (إضاءة بسيطة، خلفية شفافة) ثم قُصّت حوافها، دون أي تعديل آخر.
 باقي الرسوم (النهر، المباني، الروبوت، الأنابيب) مرسومة بالكود داخل `index.html`.
 
+## عالم حماة ثلاثي الأبعاد (`index.html`)
+صفحة المحور: مشهد three.js مبني بالكود (العاصي، الناعورة مع القناطر، سهل الغاب، محطة محردة وأبراج النقل، حماة القديمة ومحل الحلويات، شارع أعمدة أفاميا). الأعمدة والناعورة والأبراج والمباني مجسمات بالكود كتبها Claude، والنخيل والأشجار والقوس من الحزمة.
+المهام تُفتح في إطار فوق العالم: `play.html#m1..#m4` والمطبخ `../hama-kitchen/index.html`.
+
 ## الربط مع خريطة المدير
+- `index.html` بلا رقم = عالم حماة. `index.html#m1..#m5` يفتح المهمة مباشرة.
+- عند إنهاء أي مهمة داخل العالم (مع أو بدون رقم) يرسل العالم للخريطة:
+  `{type:'radaa:done', stars, mission:1..5, governorate:'hama', gov:'SYR-HM'}` (المطبخ يضيف `game:'hama-kitchen'`).
+- زر «🗺 الخريطة» يرسل `{type:'radaa:back', governorate:'hama', gov:'SYR-HM'}`.
+
+## الألعاب المنفردة (`play.html`)
 - `index.html#m1` … `#m4` يفتح مهمة واحدة مباشرة (الناعورة، سباق الماء، ليلة محردة، هروب أفاميا).
 - عند الفوز في مهمة مفتوحة بـ `#mN` يصير زر «عُد إلى الخريطة»، ويرسل:
   `parent.postMessage({type:'radaa:done', stars:1..3, gov:'SYR-HM', mission:N}, '*')`.

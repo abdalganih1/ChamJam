@@ -527,5 +527,20 @@ function boot() {
   if (!store.get('seenGuide') && !/[#&]k=/.test(hash)) setTimeout(() => { if (curScreen === 'home') Guide.open(); }, 1400);
   window.addEventListener('hashchange', () => { if (/[#&]k=/.test(location.hash)) { Game.stopRun && Game.running && Game.stopRun(); Maker.fromHash(location.hash); } });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+// قاعدة «بلا تمرير»: إذا طال البرنامج نكثّف بطاقاته (بلا zoom حتى يبقى السحب دقيقاً) حتى يتسع كله في مكانه
+(() => {
+  const pg = document.getElementById('prog'); if (!pg) return;
+  let busy = false;
+  const fitProg = () => {
+    if (busy) return; busy = true;
+    pg.classList.remove('d1', 'd2');
+    if (pg.clientHeight > 40 && pg.scrollHeight > pg.clientHeight + 2) { pg.classList.add('d1');
+      if (pg.scrollHeight > pg.clientHeight + 2) pg.classList.add('d2'); }
+    requestAnimationFrame(() => { busy = false; });
+  };
+  new MutationObserver(() => requestAnimationFrame(fitProg)).observe(pg, { childList: true, subtree: true });
+  addEventListener('resize', () => setTimeout(fitProg, 80));
+})();
   if (/[?&]dbg=1/.test(location.search)) Object.assign(window, { Game, View, Ed, KE, FOOD, LEVELS, LV, CHAPTERS, prepLevel, Prog, Stats, Settings, Tutor, Maker, Unplug, show, store, closeSheets, Cards, Drag, showLesson, showHints, Guide, Home, Hud, Secret });
 }
