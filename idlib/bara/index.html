@@ -358,7 +358,7 @@ select option{background:#0a1826}
       <div class="hud" id="hud"></div>
       <div class="goalline" id="goalLine"></div>
       <div class="toast" id="toast"></div>
-      <div class="vtools"><button class="vbtn" id="pSpeed" aria-label="سرعة المحاكاة">×١</button><button class="vbtn" id="pView" aria-label="زاوية الكاميرا">3D</button></div>
+      <div class="vtools"><button class="vbtn" id="pSpeed" aria-label="سرعة المحاكاة" hidden style="display:none">×١</button><button class="vbtn" id="pView" aria-label="زاوية الكاميرا">3D</button></div>
     </div>
     <div id="panel"></div>
   </div>
@@ -407,8 +407,6 @@ select option{background:#0a1826}
     <div class="setrow">المؤثرات الصوتية<button class="tg" data-set="sfx"></button></div>
     <div class="setrow">الموسيقى<button class="tg" data-set="music"></button></div>
     <div class="setrow">الاهتزاز<button class="tg" data-set="vib"></button></div>
-    <div class="setrow">جودة الرسوم العالية<button class="tg" data-set="q"></button></div>
-    <div class="setrow">زرّ كود الأردوينو<button class="tg" data-set="code"></button></div>
     <button class="btn glass" id="resetTut">أعد عرض الشرح الموجَّه</button>
   </div>
   <button class="btn mint" style="width:100%;margin-top:12px" data-close>تمّ</button>
@@ -2096,7 +2094,7 @@ const sliderHTML = (k, label, min, max, step, val, unit = '', extra = '', cls = 
 function paintRange(r) { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty('--p', p + '%'); }
 
 const Game = {
-  speed: +(store.get('speed') || 1),
+  speed: 1,
   is3D() { return this.lvl && isCar(this.lvl.kind) && View3D.mode > 0; },
   syncTools() {
     const k = this.lvl.kind, sp = $('#pSpeed'), vw = $('#pView');
@@ -2181,7 +2179,7 @@ const Game = {
   buildPanel() {
     const Lv = this.lvl, P = this.P, pn = $('#panel'), k = Lv.kind, c = Lv.ctrl || {};
     let h = '';
-    const run = (label = 'شغّل') => `<div class="runrow"><button class="btn glass" id="rstBtn" aria-label="من جديد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button><button class="btn mint" id="runBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span id="runTxt">${label}</span></button></div>`;
+    const run = (label = 'شغّل') => `<div class="runrow"><button class="btn glass" id="rstBtn" aria-label="من جديد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button><button class="btn mint" id="runBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span id="runTxt">${label}</span></button><button class="btn amber" id="nowBtn" style="flex:0 0 34%"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>فوراً</span></button></div>`;
     if (k === 'seq') {
       h = `<div class="lbl"><span>البرنامج ${Lv.par && !Lv.free ? `• الأفضل ${ar(Lv.par)} بطاقات` : ''}</span><b id="pTime"></b></div><div class="pstrip" id="pstrip"></div>
         <div class="edit hide" id="edit"><button class="step" id="edMinus">−</button><div class="ev"><span id="edVal"></span><small id="edName"></small></div><button class="step" id="edPlus">+</button><button class="step del" id="edDel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button></div>
@@ -2257,6 +2255,7 @@ const Game = {
     $$('#panel .wire').forEach(b => { b.classList.toggle('on', b.dataset.w === P.wire); b.onclick = () => { P.wire = b.dataset.w; $$('#panel .wire').forEach(x => x.classList.toggle('on', x === b)); Sound.click(); if (this.sim.state !== 'run') { this.sim.reset(); this.clearFail(); } this.save(); }; });
     const on = (id, f) => { const e = $('#' + id); if (e) e.onclick = f; };
     on('runBtn', () => this.runToggle());
+    on('nowBtn', () => this.runNow());
     on('rstBtn', () => this.resetStage());
     if (k === 'seq') this.wireSeq();
     if (Lv.teach) {
@@ -2321,6 +2320,15 @@ const Game = {
       this.clearFail(); this.ended = false; s.run(); Sound.start(); this.sel = -1; if (k === 'seq') this.drawProg();
     }
     this.syncRun();
+  },
+  /* «فوراً»: run the whole program at once and jump to the end (same physics, no waiting) */
+  runNow() {
+    const s = this.sim; if (!s) return;
+    const live = () => s.state === 'run' || s.state === 'play';
+    if (!live()) { if (s.state !== 'idle' && s.state !== 'ready') { s.reset(); } this.runToggle(); }
+    if (!live()) return;
+    for (let i = 0; i < 60 * 600 && live(); i++) s.step(1 / 60);
+    Sound.tick && Sound.tick();
   },
   resetStage() {
     const Lv = this.lvl; Sound.tap(); this.ended = false; this.clearFail();

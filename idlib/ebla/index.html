@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .foot{text-align:center;color:var(--mute);font-size:13px;margin-top:18px;opacity:.7}
 /* level list */
 .lvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.lv{aspect-ratio:1;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.lv{aspect-ratio:1.7;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .lv b{font-family:var(--head);font-size:28px}.lv span{color:var(--gold);font-size:13px;letter-spacing:1px}
 .lv.done{border-color:rgba(242,181,68,.5);background:rgba(242,181,68,.08)}
 .lv:disabled{opacity:.35}
@@ -80,7 +80,7 @@ h2{font-family:var(--head);margin:0}
   </div>
   <div class="menu">
     <button class="btn gold" id="hPlay"><span>ابدأ<small id="hNext">المرحلة ١</small></span></button>
-    <button class="btn glass" id="hMap">المراحل</button>
+    
   </div>
   <div class="lvls" id="lvls"></div>
   <p class="foot">ردع الظلام · المهمة ٤ من ٤ في إدلب</p>
@@ -281,7 +281,7 @@ function home() {
 }
 $('#lvls').onclick = e => { const b = e.target.closest('.lv'); if (b && !b.disabled) { S.tap(); load_(+b.dataset.i); } };
 $('#hPlay').onclick = () => { S.tap(); load_(nextI()); };
-$('#hMap').onclick = () => $('#lvls').scrollIntoView({ behavior: 'smooth' });
+// (no scrolling: levels are always visible)
 $('#sndBtn').onclick = () => { snd = snd ? 0 : 1; store.set('snd', snd); $('#sndW').style.opacity = snd ? 1 : .15; S.tap(); };
 $('#sndW').style.opacity = snd ? 1 : .15;
 async function winSheet(st) {

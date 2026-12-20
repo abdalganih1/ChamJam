@@ -26,4 +26,46 @@
     post({ type: 'radaa:done', mission: mission, stars: Math.max(1, Math.min(3, avg)) });
   }
   setInterval(check, 1500); addEventListener('load', check);
+
+  /* ---- phone screens: never scroll ----
+     1) short landscape (phone on its side): ask to rotate to portrait.
+     2) any panel that would need scrolling is shrunk (CSS zoom) until it fits. */
+  var css = document.createElement('style');
+  css.textContent = '#rdRot{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#050a14;color:#f4ead2;font:600 17px/1.5 Tajawal,Cairo,system-ui,sans-serif;text-align:center}' +
+    '#rdRot svg{width:84px;height:84px;animation:rdR 2.2s ease-in-out infinite}@keyframes rdR{0%,25%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}' +
+    '@media (orientation:landscape) and (max-height:520px){#rdRot{display:flex}}' +
+    'html,body{overscroll-behavior:none}';
+  document.head.appendChild(css);
+  function addRot() {
+    if (document.getElementById('rdRot')) return;
+    var r = document.createElement('div'); r.id = 'rdRot';
+    r.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#f2b544" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><div>دوّر الموبايل بالطول</div>';
+    document.body.appendChild(r);
+  }
+  var CAND = [], scanned = 0;
+  function scan() {
+    CAND = []; var all = document.body.getElementsByTagName('*');
+    for (var i = 0; i < all.length; i++) { var e = all[i]; if (e.id === 'rdRot' || e instanceof SVGElement) continue;
+      var oy = getComputedStyle(e).overflowY; if (oy === 'auto' || oy === 'scroll') CAND.push(e); }
+    scanned = Date.now();
+  }
+  function fitAll() {
+    if (matchMedia('(orientation:landscape) and (max-height:520px)').matches) return;
+    if (Date.now() - scanned > 1500) scan();
+    var de = document.scrollingElement; if (de && de.scrollHeight > innerHeight + 1) { document.documentElement.style.overflow = 'hidden'; }
+    for (var i = 0; i < CAND.length; i++) {
+      var e = CAND[i], z = parseFloat(e.style.zoom) || 1;
+      for (var k = 0; k < 4; k++) {
+        var sh = e.scrollHeight, ch = e.clientHeight;
+        if (!ch) break;
+        if (sh > ch + 1) z = Math.max(.6, z * ch / sh * .99);
+        else if (z < 1 && sh < ch * .96) z = Math.min(1, z * 1.04); else break;
+        if (String(z) !== e.style.zoom) e.style.zoom = z;
+      }
+    }
+  }
+  var t, t2; function soon() { clearTimeout(t); clearTimeout(t2); t = setTimeout(fitAll, 60); t2 = setTimeout(fitAll, 450); }
+  function boot() { addRot(); fitAll(); new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] }); }
+  addEventListener('resize', soon); addEventListener('orientationchange', soon);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

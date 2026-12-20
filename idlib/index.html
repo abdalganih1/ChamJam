@@ -55,6 +55,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rw b{font-family:var(--head);color:var(--gold2);font-size:19px}.rw p{margin:2px 0 0;font-size:15px;font-style:italic}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);z-index:6;background:#03060c;transition:opacity .6s}
 #load.off{opacity:0;pointer-events:none}
+@media (orientation:landscape) and (max-height:560px){
+.title{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin:0}.title h1{font-size:34px}.title p{display:none}
+.card{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right));width:min(340px,46vw);padding:12px;border-radius:20px}
+.story,.dots{display:none}.num{width:40px;height:40px;font-size:19px;border-radius:12px}.card h2{font-size:19px}.bar{margin:10px 0}
+.go,.nav{min-height:46px;border-radius:14px}.nav{width:46px}.go{font-size:16px}}
+@media (orientation:portrait) and (max-height:640px){.title h1{font-size:40px}.title p{display:none}.story{font-size:14px;margin:8px 0 10px}.dots{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -256,8 +262,8 @@ $('#winGo').onclick = () => $('#win').classList.remove('on');
 let AC; function tone(f, t) { try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.08, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + t); } catch (e) {} }
 
 /* ---------- loop ---------- */
-function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 58 : 46; cam.updateProjectionMatrix(); }
-addEventListener('resize', resize); resize();
+function resize() { if (!innerWidth || !innerHeight) return; R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 58 : 46; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); if (window.ResizeObserver) new ResizeObserver(resize).observe(document.documentElement); if (window.visualViewport) visualViewport.addEventListener('resize', resize); resize();
 const v = new THREE.Vector3(), wob = new THREE.Vector3(), clock = new THREE.Clock();
 function frame() {
   requestAnimationFrame(frame); const t = clock.getElapsedTime();
