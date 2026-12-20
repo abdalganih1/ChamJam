@@ -135,9 +135,9 @@ const state = () => M.map(m => { const v = Object.values(m.f(LS.get(m.key))).fil
 /* ---------- renderer & scene ---------- */
 const cv = $('#c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
 R.setPixelRatio(Math.min(2, devicePixelRatio)); R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#070b16', 0.022);
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#070b16', 0.013);
 const cam = new THREE.PerspectiveCamera(48, 1, 0.1, 300);
-const hemi = new THREE.HemisphereLight('#4a5a8a', '#0b0e14', 0.55); scene.add(hemi);
+const hemi = new THREE.HemisphereLight('#4a5a8a', '#0b0e14', 0.75); scene.add(hemi);
 const moon = new THREE.DirectionalLight('#9fb6ff', 0.9); moon.position.set(-20, 30, 10); moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024);
 Object.assign(moon.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 }); scene.add(moon);
 
@@ -152,7 +152,7 @@ const noise = (x, z) => Math.sin(x * .18) * Math.cos(z * .21) * 1.1 + Math.sin(x
 const flat = (x, z) => { let f = 1; for (const m of M) { const d = Math.hypot(x - m.pos[0], z - m.pos[2]); f = Math.min(f, THREE.MathUtils.smoothstep(d, 3.5, 7)); } return f; };
 const H = (x, z) => { const r = Math.hypot(x, z); return noise(x, z) * flat(x, z) * .8 - Math.max(0, r - 26) * .6; };
 { const g = new THREE.PlaneGeometry(90, 90, 160, 160); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = [];
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = H(x, z); p.setY(i, y); const c = new THREE.Color().setHSL(.22 + noise(z, x) * .02, .35, .09 + y * .015); col.push(c.r, c.g, c.b); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = H(x, z); p.setY(i, y); const rn = noise(z * 1.7, x * 1.3), c = new THREE.Color().setHSL(.035 + rn * .012, .5, .13 + y * .018 + rn * .012); col.push(c.r, c.g, c.b); }
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); m.receiveShadow = true; scene.add(m); }
 // roads between places (glow when the earlier mission is done)
@@ -190,9 +190,74 @@ async function build() {
     const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(.45, 1), new THREE.MeshBasicMaterial({ color: '#2a3550' })); orb.position.y = 4.2; p.g.add(orb);
     for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, l = new THREE.Mesh(new THREE.BoxGeometry(.08, .04, 1.4), new THREE.MeshBasicMaterial({ color: '#1a2a3a' })); l.position.set(Math.cos(a) * 1.5, .25, Math.sin(a) * 1.5); l.rotation.y = -a + Math.PI / 2; p.g.add(l); p.win.push(l.material); }
     p.core = [core.material, tower.material]; p.orb = orb; }
-  const s = await load('tree_fat');
-  if (s) for (let k = 0; k < 46; k++) { const a = k * 2.399, r = 6 + (k * 7.3 % 18), x = Math.cos(a) * r, z = Math.sin(a) * r; if (M.some(m => Math.hypot(x - m.pos[0], z - m.pos[2]) < 5)) continue;
-    const o = fit(s.clone(true), .9 + (k % 5) * .15); o.position.x += x; o.position.z += z; o.position.y += H(x, z); scene.add(o); }
+  await idlibScene();
+}
+
+/* ---------- Idlib itself: city + clock tower, mosque, red-soil olive groves, Al-Bara tombs ---------- */
+const CITY = [2, -17], BARA = [-21, 13], CLOCK = [2, -13.5];
+const cityMats = [];
+function cTex(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const nearPad = (x, z, r) => M.some(m => Math.hypot(x - m.pos[0], z - m.pos[2]) < r);
+async function idlibScene() {
+  const rnd = (() => { let a = 7; return () => (a = (a * 16807) % 2147483647) / 2147483647; })();
+  const stoneT = cTex(128, 128, (g, w, h) => { g.fillStyle = '#cbb894'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = rnd() < .5 ? 'rgba(90,70,40,.18)' : 'rgba(255,250,230,.15)'; g.fillRect(rnd() * w, rnd() * h, 2, 2); } g.strokeStyle = 'rgba(90,70,40,.35)'; g.lineWidth = 2; for (let y = 0; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } });
+  const winT = cTex(64, 64, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let y = 10; y < 56; y += 22) for (let x = 8; x < 56; x += 18) if (rnd() < .55) { g.fillStyle = rnd() < .3 ? '#ffcf7a' : '#ffb25a'; g.fillRect(x, y, 8, 10); } });
+  // houses: flat-roofed limestone blocks of old Idlib
+  const hm = new THREE.MeshStandardMaterial({ map: stoneT, color: '#bfae8c', roughness: .9, emissive: '#ffffff', emissiveMap: winT, emissiveIntensity: .25 }); cityMats.push(hm);
+  const N = 520, houses = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), hm, N); houses.castShadow = houses.receiveShadow = true;
+  const mt = new THREE.Matrix4(), q = new THREE.Quaternion(), V = (x, y, z) => new THREE.Vector3(x, y, z); let n = 0;
+  for (let k = 0; k < 3000 && n < N; k++) {
+    const a = rnd() * Math.PI * 2, r = 2.2 + Math.sqrt(rnd()) * 12.5, x = CITY[0] + Math.cos(a) * r * 1.25, z = CITY[1] + Math.sin(a) * r * .8;
+    if (Math.hypot(x - CLOCK[0], z - CLOCK[1]) < 2.4 || nearPad(x, z, 5.2) || Math.hypot(x + 4.5, z + 19) < 2.4) continue;
+    if (Math.abs((x - CITY[0]) * .7 + (z - CITY[1]) * .7) < .55 || Math.abs((x - CITY[0]) * .7 - (z - CITY[1]) * .7) < .55) continue; // two main streets
+    const w = .7 + rnd() * .9, d = .7 + rnd() * .9, h = .55 + rnd() * (r < 7 ? 1.3 : .8);
+    q.setFromAxisAngle(V(0, 1, 0), Math.round(rnd() * 4) * Math.PI / 2 + .785); mt.compose(V(x, H(x, z) + h / 2 - .05, z), q, V(w, h, d)); houses.setMatrixAt(n++, mt);
+  }
+  houses.count = n; scene.add(houses);
+  // Idlib clock tower in the central square
+  const sq = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.2, .12, 40), new THREE.MeshStandardMaterial({ color: '#3a342c', roughness: .9 })); sq.position.set(CLOCK[0], H(CLOCK[0], CLOCK[1]) + .06, CLOCK[1]); scene.add(sq);
+  const ct = new THREE.Group(); ct.position.set(CLOCK[0], H(CLOCK[0], CLOCK[1]), CLOCK[1]); scene.add(ct);
+  const stM = new THREE.MeshStandardMaterial({ map: stoneT, color: '#e3d3b0', roughness: .85 });
+  const add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = true; ct.add(o); return o; };
+  add(new THREE.BoxGeometry(1.5, .5, 1.5), stM, .25); add(new THREE.BoxGeometry(1, 5.2, 1), stM, 3.1); add(new THREE.BoxGeometry(1.25, .25, 1.25), stM, 5.8);
+  add(new THREE.BoxGeometry(1.1, 1.2, 1.1), stM, 6.5); add(new THREE.BoxGeometry(1.3, .18, 1.3), stM, 7.2);
+  const cap = add(new THREE.ConeGeometry(.85, 1.3, 4), new THREE.MeshStandardMaterial({ color: '#8a6a3a', metalness: .5, roughness: .4 }), 7.95); cap.rotation.y = Math.PI / 4;
+  add(new THREE.SphereGeometry(.12, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd98a' }), 8.7);
+  const faceT = cTex(128, 128, (g, w) => { g.fillStyle = '#f7ecd0'; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill(); g.strokeStyle = '#3a2a14'; g.lineWidth = 6; g.stroke(); g.fillStyle = '#3a2a14'; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillRect(64 + Math.cos(a) * 46 - 3, 64 + Math.sin(a) * 46 - 3, 6, 6); } g.lineCap = 'round'; g.lineWidth = 7; g.beginPath(); g.moveTo(64, 64); g.lineTo(64, 30); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(64, 64); g.lineTo(92, 70); g.stroke(); });
+  const faceM = new THREE.MeshStandardMaterial({ map: faceT, emissive: '#ffe2a0', emissiveMap: faceT, emissiveIntensity: .35, roughness: .6 }); cityMats.push(faceM);
+  for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.CircleGeometry(.46, 32), faceM), a = i * Math.PI / 2; f.position.set(Math.sin(a) * .56, 6.5, Math.cos(a) * .56); f.rotation.y = a; ct.add(f); }
+  const clockLight = new THREE.PointLight('#ffd08a', 6, 10, 1.6); clockLight.position.set(0, 6.5, 0); ct.add(clockLight); cityMats.push({ light: clockLight });
+  // Grand Mosque: dome + slender minaret
+  const mx = -4.5, mz = -19, my = H(mx, mz);
+  const mos = new THREE.Group(); mos.position.set(mx, my, mz); scene.add(mos);
+  const mB = new THREE.Mesh(new THREE.BoxGeometry(3, 1.4, 2.4), stM); mB.position.y = .7; mB.castShadow = true; mos.add(mB);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(.95, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#7d8f86', metalness: .3, roughness: .5 })); dome.position.y = 1.4; mos.add(dome);
+  const mn = new THREE.Mesh(new THREE.CylinderGeometry(.22, .28, 5.6, 10), stM); mn.position.set(1.8, 2.8, -1); mn.castShadow = true; mos.add(mn);
+  const bal = new THREE.Mesh(new THREE.CylinderGeometry(.42, .3, .25, 12), stM); bal.position.set(1.8, 4.6, -1); mos.add(bal);
+  const mc = new THREE.Mesh(new THREE.ConeGeometry(.25, .9, 10), new THREE.MeshStandardMaterial({ color: '#7d8f86', metalness: .3, roughness: .5 })); mc.position.set(1.8, 6, -1); mos.add(mc);
+  const mlamp = new THREE.Mesh(new THREE.TorusGeometry(.36, .04, 6, 24), new THREE.MeshBasicMaterial({ color: '#7ad98a' })); mlamp.rotation.x = Math.PI / 2; mlamp.position.set(1.8, 4.75, -1); mos.add(mlamp);
+  // olive groves in rows on the red soil
+  const trunkM = new THREE.MeshStandardMaterial({ color: '#4a3a2a', roughness: 1 }), leafM = new THREE.MeshStandardMaterial({ color: '#6f8a52', roughness: .9, flatShading: true });
+  const TN = 1400, trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.06, .1, .7, 5), trunkM, TN), crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.5, 0), leafM, TN);
+  crowns.castShadow = true; let t = 0; const col = new THREE.Color();
+  for (let gz = -34; gz < 36 && t < TN; gz += 1.6) for (let gx = -38; gx < 38 && t < TN; gx += 1.6) {
+    const x = gx + Math.sin(gz * .7) * .3 + (rnd() - .5) * .25, z = gz + (rnd() - .5) * .25;
+    if (Math.hypot(x, z) > 30 || nearPad(x, z, 5.5) || Math.hypot((x - CITY[0]) / 1.25, (z - CITY[1]) / .8) < 16 || Math.hypot(x - BARA[0], z - BARA[1]) < 6.5) continue;
+    if (Math.floor((x + 40) / 9 + Math.floor((z + 40) / 7)) % 4 === 0) continue; // field gaps
+    const sc = .75 + rnd() * .45, y = H(x, z);
+    q.setFromAxisAngle(V(0, 1, 0), rnd() * 6); mt.compose(V(x, y + .35 * sc, z), q, V(sc, sc, sc)); trunks.setMatrixAt(t, mt);
+    mt.compose(V(x, y + .85 * sc, z), q, V(sc * 1.15, sc * .8, sc * 1.15)); crowns.setMatrixAt(t, mt); col.setHSL(.24 + rnd() * .04, .25, .32 + rnd() * .1); crowns.setColorAt(t, col); t++;
+  }
+  trunks.count = crowns.count = t; scene.add(trunks, crowns);
+  // Al-Bara (Dead Cities): two pyramid-roofed tombs, columns and an arch
+  const by = H(BARA[0], BARA[1]), bg = new THREE.Group(); bg.position.set(BARA[0], by, BARA[1]); scene.add(bg);
+  const oldM = new THREE.MeshStandardMaterial({ map: stoneT, color: '#a89878', roughness: .95 });
+  for (const [x, z, s2] of [[0, 0, 1], [3.2, -1.4, .8]]) { const tb = new THREE.Group(); tb.position.set(x, 0, z); tb.scale.setScalar(s2); bg.add(tb);
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 2.2), oldM); cube.position.y = 1.1; cube.castShadow = true; tb.add(cube);
+    const cor = new THREE.Mesh(new THREE.BoxGeometry(2.4, .2, 2.4), oldM); cor.position.y = 2.25; tb.add(cor);
+    const pyr = new THREE.Mesh(new THREE.ConeGeometry(1.75, 2.3, 4), oldM); pyr.rotation.y = Math.PI / 4; pyr.position.y = 3.5; pyr.castShadow = true; tb.add(pyr);
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(.6, .9), new THREE.MeshBasicMaterial({ color: '#120c08' })); door.position.set(0, .45, 1.11); tb.add(door); }
+  await put(bg, 'ancient_column', 2.2, -2.6, 2.2, 0); await put(bg, 'ancient_column', 1.8, -3.6, .8, 0); await put(bg, 'ancient_stone_arch', 2.6, 1.2, 3, .4);
 }
 
 /* ---------- pins, camera, story (same flow as the Damascus entry) ---------- */
@@ -203,7 +268,7 @@ function pinW(i) { const [x, , z] = M[i].pos; return new THREE.Vector3(x, H(x, z
 function hubAim() { // fit every pin (and the places under them) in the free part of the screen
   const c = new THREE.Vector3(); M.forEach((m, i) => c.add(pinW(i))); c.divideScalar(M.length); c.y = 1.5;
   const dir = new THREE.Vector3(0.12, 0.62, 1).normalize(), pts = [];
-  M.forEach((m, i) => { const [x, , z] = m.pos, y = H(x, z); pts.push(pinW(i).add(new THREE.Vector3(0, 1.2, 0)), new THREE.Vector3(x - 3.6, y, z + 3.6), new THREE.Vector3(x + 3.6, y, z + 3.6)); });
+  M.forEach((m, i) => { const [x, , z] = m.pos, y = H(x, z); pts.push(pinW(i).add(new THREE.Vector3(0, 1.2, 0)), new THREE.Vector3(x - 3.6, y, z + 3.6), new THREE.Vector3(x + 3.6, y, z + 3.6)); }); pts.push(new THREE.Vector3(CLOCK[0], 8.8, CLOCK[1]));
   const cardH = ($('#hub').getBoundingClientRect().height || 60) + 30, top = 1 - 2 * 90 / innerHeight, bot = -1 + 2 * cardH / innerHeight;
   const tmp = new THREE.PerspectiveCamera(cam.fov, cam.aspect, .1, 300); let lo = 6, hi = 90;
   const ok = d => { tmp.position.copy(c).addScaledVector(dir, d); tmp.lookAt(c); tmp.updateMatrixWorld(); return pts.every(p => { const q = p.clone().project(tmp); return Math.abs(q.x) < .86 && q.y < top && q.y > bot; }); };
@@ -215,12 +280,12 @@ function hubAim() { // fit every pin (and the places under them) in the free par
   const sh = up.multiplyScalar((have - want) * hh); camT.pos.add(sh); camT.look.add(sh);
 }
 const STORY = [
-  ['2034', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.', () => { camT.pos.set(-30, 26, 38); camT.look.set(0, 0, 0); }],
+  ['2034', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.', () => { camT.pos.set(14, 9, -2); camT.look.set(CLOCK[0], 5, CLOCK[1]); }],
   ['System Zero', 'ذكاء اصطناعي أطفأ الأجهزة والعقول. عقلك البشري هو آخر عقل ما زال يعمل.', () => { const [x, , z] = M[0].pos; camT.pos.set(x + 7, 6, z + 9); camT.look.set(x, 1.5, z); }],
-  ['إدلب', 'أرض الزيتون. أول طريق النور: المعصرة، ثم عقل إيبلا.', () => { const [x, , z] = M[1].pos; camT.pos.set(x - 6, 8, z + 11); camT.look.set(x, 2.5, z); }]
+  ['إدلب', 'أرض الزيتون والمدن المنسية. أول طريق النور: المعصرة، ثم عقل إيبلا.', () => { camT.pos.set(-8, 16, 30); camT.look.set(-2, 1, -6); }]
 ];
 let si = 0;
-function story() { mode = 'story'; $('#hub').classList.add('hidden'); $('#story').classList.remove('hidden'); pins.forEach(p => p.style.opacity = 0); si = 0; showStory(); camC.pos.set(-55, 40, 60); camC.look.set(0, 0, 0); }
+function story() { mode = 'story'; $('#hub').classList.add('hidden'); $('#story').classList.remove('hidden'); pins.forEach(p => p.style.opacity = 0); si = 0; showStory(); camC.pos.set(-10, 30, 50); camC.look.set(0, 0, -8); }
 function showStory() { const [t, p, cm] = STORY[si]; $('#sT').textContent = t; $('#sT').classList.toggle('olive', si === 2); $('#sP').textContent = p; $('#sNext').textContent = si < STORY.length - 1 ? 'التالي' : 'ادخل إدلب'; cm(); const c = $('#story'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
 function storyDone() { try { localStorage.setItem('idlib.seenStory', '1'); } catch (e) {} hub(); }
 $('#sNext').onclick = () => { tone(660, .1); if (++si >= STORY.length) storyDone(); else showStory(); };
@@ -263,8 +328,9 @@ function applyLight(t) {
     if (p.bot) { p.bot.position.x = .6 + Math.sin(t * .6) * f * 1.2; p.bot.rotation.y = Math.cos(t * .6) * f; p.botEye.color.set(f ? '#4fd6c8' : '#223'); }
     if (p.core) { p.core.forEach(m => m.emissiveIntensity = .05 + f * .9); p.orb.material.color.set(f ? '#b4fcff' : '#2a3550'); p.orb.rotation.y += .01 * f; p.orb.position.y = 4.2 + Math.sin(t * 2) * .1 * f; }
   });
+  { const fr = S.reduce((a, x, i) => a + x.done / M[i].n, 0) / M.length; cityMats.forEach(m => { if (m.light) m.light.intensity = 2 + fr * 14; else m.emissiveIntensity = THREE.MathUtils.lerp(m.emissiveIntensity, .22 + fr * 1.3, .05); }); }
   for (let i = 0; i < roads.length; i++) roads[i].color.set(S[i].full ? '#f2b544' : '#2a3550');
-  const all = S.every(x => x.full); scene.fog.color.lerp(all ? fogLit : fogDark, .02); hemi.intensity = THREE.MathUtils.lerp(hemi.intensity, all ? 1.1 : .55, .02);
+  const all = S.every(x => x.full); scene.fog.color.lerp(all ? fogLit : fogDark, .02); hemi.intensity = THREE.MathUtils.lerp(hemi.intensity, all ? 1.2 : .75, .02);
 }
 
 /* ---------- report progress to the Syria map ---------- */

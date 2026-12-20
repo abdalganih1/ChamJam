@@ -2873,6 +2873,12 @@ const Game = {
     this.C.comps.forEach(g => g.ins.fill(null)); this.solShown = false;
     if (!quiet) SND.del(); this.changed(); Board.snap();
   },
+  clearWires() { // remove every wire at once, keep the pieces where they are
+    this.snapshot();
+    if (this.L.prog) { this.clearBoard(); return; }
+    this.C.comps.forEach(g => g.ins.fill(null)); BL.relink(this.C); this.solShown = false;
+    SND.del(); this.changed(); Board.snap();
+  },
   hint() {
     const L = this.L; SND.tap(); this.save.st.hints++;
     const c = UI.modal('mGen', `<div class="kick">💡 تلميح</div><h3>${L.n}</h3><p>${L.hint}</p>
@@ -3120,7 +3126,7 @@ $('ttX').onclick = () => { SND.tap(); Game.ttShow(false); };
   $('boardArea').appendChild(box);
   $('bUndo').onclick = () => Game.undo();
   $('bFit').onclick = () => { SND.tap(); Board.resetView(); };
-  $('bClr').onclick = () => { if (!Game.L) return; Game.clearBoard(); UI.toast('🧹 انمسح كل شي — ↶ للتراجع', '', 1800); };
+  $('bClr').onclick = () => { if (!Game.L) return; Game.clearWires(); UI.toast('🧹 انشالت كل الوصلات، والقطع بمحلها — ↶ للتراجع', '', 1800); };
   $('bGoal').onclick = () => { SND.tap(); goalVis(true); };
   if (LS.get('goalHide', false)) goalVis(false);
 })();
