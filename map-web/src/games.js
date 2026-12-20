@@ -56,7 +56,7 @@ export function openGame(g, title, onDone, opts = {}) {
   $('#game').classList.remove('world'); $('#game').classList.toggle('ownback', !!g.ownBack); $('#game').classList.add('show'); sfx('ok', 0.5);
 }
 // بعض الألعاب تبلّغ عن الفوز مرة واحدة فقط (مثلاً idlib.reported)؛ نمسح العلامة لتبلّغ الخريطة من جديد
-function resetReports() { for (const k of (reg && reg.resetOnOpen) || []) { try { localStorage.removeItem(k); } catch (e) {} } }
+function resetReports() { for (const k of (reg && reg.resetOnOpen) || []) { try { localStorage.removeItem(k); } catch (e) {} } try { for (const k of Object.keys(sessionStorage)) if (k.startsWith('radaa.loadout.')) sessionStorage.removeItem(k); } catch (e) {} }
 export const isGameOpen = () => !!cur;
 
 function closeWorld() { const w = world; world = null; $('#game').classList.remove('show', 'world'); $('#game-frame').src = 'about:blank'; w && w.onClose && w.onClose(); onCloseHook(); }

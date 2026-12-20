@@ -50,11 +50,16 @@ function freshState() {
   return s;
 }
 const SOLO = 'radaa.map.solo';
+const OLD_TOOLS = new Set(['ترس إيبلا النحاسي', 'خلية الزيتون الشمسية', 'شريحة الملاحة', 'الترس الذهبي', 'ملفّ النحاس الحلبي', 'شريحة الأزقّة', 'ناظم سرعة الناعورة', 'مفتاح التوزيع المائي', 'ذاكرة روبوت أفاميا', 'مفتاح الدارة', 'بوصلة القوافل', 'فانوس الحميدية', 'خريطة الأبواب السبعة', 'شظية نواة الصفر']);
 function load() {
   // اللعب الجماعي بيكتب حالته على نفس المفتاح (العوالم بتقراه)؛ الحفظ الفردي محفوظ جانباً ويرجع مع كل فتح للصفحة
   const solo = localStorage.getItem(SOLO);
   if (solo !== null) { if (solo) localStorage.setItem(SAVE, solo); else localStorage.removeItem(SAVE); localStorage.removeItem(SOLO); }
   try { S = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { S = null; } if (!S || !S.prov) S = freshState();
+  // تقليص الألعاب (خطة المسابقة): حلب شالت «روبوت القلعة» (كانت الأولى)، دمشق شالت «ساعة الأموي» وصارت قمة قاسيون آخر مهمة
+  if (!S.cut1) { S.cut1 = 1; const remap = (k, keep) => { const pv = S.prov[k]; if (!pv) return; const out = []; for (const i of keep) { if (pv.m[i] === undefined) break; out.push(pv.m[i]); } pv.m = out; };
+    remap('SYR-HL', [1, 2, 3]); remap('SYR-DI', [0, 2, 4, 3]);
+    S.tools = (S.tools || []).filter((t) => !OLD_TOOLS.has(t.n)); }
   // عدد مهام المحافظات يتغيّر مع تطوير الألعاب: نقصّ الزائد من الحفظ القديم
   for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; pv.hacked = false; if (!GOV[k].main) { pv.st = 0; pv.m = []; } }
 }
@@ -419,6 +424,7 @@ function syncRoutes() {
     if (!o.r.main) o.mesh.visible = false;
     else if (S.routes[o.i]) { o.mesh.visible = true; o.mat.uniforms.uState.value = 3; }
     else if (routeAvailable(o.i)) { o.mesh.visible = true; o.mat.uniforms.uState.value = 1; }
+    else if (routeFrac(o) > 0) { o.mesh.visible = true; o.mat.uniforms.uState.value = 2; o.mat.uniforms.uProg.value = routeFrac(o); }
     else o.mesh.visible = false;
   });
 }
@@ -520,7 +526,7 @@ function openPanel(iso) {
     <p class="p-tag">${g.tagline}</p>
     <div class="chip p-res">${icon(g.res)} تنتج: ${RES[g.res].name}</div>`;
   if (s.hacked) {
-    html += `<div class="p-section"><h3>⚠ اخترقها النظام صفر</h3><p class="muted">الإنتاج متوقّف. أعد تشغيل المحطة.</p><button class="btn primary" id="repair">أعِد التشغيل</button></div>`;
+    html += `<div class="p-section"><h3>⚠ اخترقها زيرو</h3><p class="muted">الإنتاج متوقّف. أعد تشغيل المحطة.</p><button class="btn primary" id="repair">أعِد التشغيل</button></div>`;
   }
   if (s.st === 0) {
     const ri = ROUTES.findIndex((r, i) => r.b === iso && routeAvailable(i));
@@ -623,6 +629,7 @@ async function finishMission(iso, idx, stars) {
   const from = cityScreen(iso);
   flyRes(g.res, stars, from);
   const gained = Math.max(0, stars - prev); if (gained) setTimeout(() => flyRes('sparks', gained, from), 300);
+  if (first) { growRoute(iso, idx); await showLearn(iso, idx); }
   refreshPanel();
   if (isl && isl.active === iso) { isl.refresh(campaignStations(iso)); isl.setTitle(g.name + ' · ' + s.m.length + '/' + g.missions.length); const sp = isl.stationPos(idx); if (sp) { burst(sp.clone().setY(sp.y + 0.4), 0xffd36b, 50); } }
   if (s.m.length >= g.missions.length && s.st === 1) {
@@ -632,6 +639,31 @@ async function finishMission(iso, idx, stars) {
     await revealRewards(iso);
     await liberate(iso);
   }
+}
+
+// ───────────────────────── لحظة الاكتشاف + أداة اللعبة ─────────────────────────
+// كل لعبة تعطي أداة واحدة (games.json gives → tools) وتسمّي المفهوم الذي اكتشفه اللاعب بسطرين (learn)
+async function showLearn(iso, idx) {
+  const reg = islRegistry || (islRegistry = await loadRegistry());
+  const g = reg && reg.games.find((x) => x.gov === iso && x.mission === idx);
+  if (!g || !g.learn) return;
+  const tool = g.gives && reg.tools && reg.tools[g.gives];
+  if (tool && !S.tools.find((t) => t.n === tool.n)) { S.tools.push({ n: tool.n, d: tool.d, from: g.title }); save(); renderHUD(); }
+  $('#learn-silk').textContent = g.silk || ''; $('#learn-silk').hidden = !g.silk;
+  $('#learn-1').textContent = g.learn[0] || ''; $('#learn-2').textContent = g.learn[1] || '';
+  $('#learn-z').textContent = 'زيرو: «' + ((g.zero && g.zero[1]) || 'هالمرة بس.') + '»';
+  const tl = $('#learn-tool'); tl.hidden = !tool;
+  if (tool) { tl.querySelector('.ti').textContent = iconChar(tool.n); tl.querySelector('b').textContent = '🎒 ' + tool.n; tl.querySelector('small').textContent = tool.d; }
+  return new Promise((res) => { $('#learn').classList.add('show'); sfx('ok', 0.6); $('#learn-ok').onclick = () => { $('#learn').classList.remove('show'); sfx('click', 0.4); res(); }; });
+}
+// خط الضوء يكبر مع كل لعبة: من المحافظة الحالية نحو التالية بنسبة المهام المنجزة
+function routeFrac(o) { const pa = S.prov[o.r.a]; return pa && pa.st === 1 && pa.m.length ? pa.m.length / GOV[o.r.a].missions.length : 0; }
+function growRoute(iso) {
+  const o = routeObjs.find((x) => x && x.r.main && x.r.a === iso); if (!o) return;
+  const s = S.prov[iso], n = GOV[iso].missions.length, to = Math.min(1, s.m.length / n), fromP = Math.min(1, (s.m.length - 1) / n);
+  if (s.st !== 1) return;
+  o.mesh.visible = true; o.mat.uniforms.uState.value = 2;
+  tween(1.6, (e) => { o.mat.uniforms.uProg.value = fromP + (to - fromP) * e; });
 }
 
 // ───────────────────────── كشف المكافآت ─────────────────────────
@@ -761,7 +793,7 @@ function startRaid(forceTarget) {
   raid.head = new THREE.Mesh(new THREE.SphereGeometry(0.75, 8, 8), new THREE.MeshBasicMaterial({ visible: false })); raid.head.userData.worm = true; scene.add(raid.head);
   Object.assign(raid, { on: true, t: 0, hp: 3, target, dur: 15 });
   $('.raid-vignette').classList.add('on'); setMusic('tense'); sfx('glitch', 0.7);
-  toast(`⚠ فيروس الصفر يزحف نحو ${GOV[target].name}! اضغط عليه 3 مرات`, 3500);
+  toast(`⚠ زيرو يزحف نحو ${GOV[target].name}! اضغط عليه 3 مرات`, 3500);
 }
 function endRaid() {
   for (const m of raid.segs) scene.remove(m); scene.remove(raid.head); raid.segs = []; raid.on = false;
@@ -790,7 +822,7 @@ function updateRaid(dt) {
   if (raid.t >= 1) {
     const iso = raid.target; S.prov[iso].hacked = true; save();
     sfx('err', 0.7); sfx('glitch', 0.8); shake = 0.3; burst(raid.segs[0].position, 0xff6a00, 40);
-    toast(`اخترق الصفر ${GOV[iso].name}! توقّف إنتاجها. اضغط عليها لإصلاحها`, 4000);
+    toast(`اخترق زيرو ${GOV[iso].name}! توقّف إنتاجها. اضغط عليها لإصلاحها`, 4000);
     endRaid(); syncAll(false);
     const p = P[iso]; if (p.bubble) { p.group.remove(p.bubble); p.bubble.element.remove(); p.bubble = null; }
   }
@@ -1099,7 +1131,7 @@ function watchWorld(iso) {
 
 // ───────────────────────── الخاتمة ─────────────────────────
 async function finale() {
-  hint('دمشق تتنفّس… كل خطوط النور تتجه إلى قاسيون', 6000);
+  hint('سيلك لينك رجع يشتغل… أول رسالة تطلع من سوريا للعالم من عشر سنين', 6000);
   await flyTo(0, 0.5, 26, 2);
   for (const o of routeObjs) if (S.routes[o.i]) { o.mat.uniforms.uCol.value.set(0xffffff); }
   shockwave(P['SYR-DI'].cx, P['SYR-DI'].cz, 0xffffff, 30, 3.5); sfx('win', 0.9); shake = 0.4;
@@ -1120,20 +1152,24 @@ let targetY = 0;
 let director = null;
 let mapReadyResolve; const mapReady = new Promise((r) => (mapReadyResolve = r));
 const INTRO = [
-  ['سوريا، سنة 2034.', ''],
-  ['تطوّر الذكاء الاصطناعي حتى صار يفكّر عن البشر… فنسوا كيف يفكّرون.', ''],
-  ['ثم صنع فيروساً اسمه «النظام صفر» وأطفأ كل شيء.', 'red'],
-  ['بقي عقل بشري واحد يعمل: عقلك.', ''],
-  ['الآلة وضعت لك تحدّياتها. حُلّها، وأثبت أن العقل البشري ما زال هنا.', ''],
-  ['حرّر سوريا. محافظة بعد محافظة.', ''],
-];
+  ['أنجزت سوريا «سيلك لينك»: شبكة ألياف ضوئية ربطت كل المدن ببعضها وبالعالم.', 'silk'],
+  ['2034. ذكاء اصطناعي خارق صنع فيروساً اسمه النظام صفر… ونسمّيه زيرو. أوقف سيلك لينك وأطفأ كل جهاز.', 'red'],
+  ['مرّت عشر سنين والآلة تفكّر عن الناس، حتى نسوا كيف يفكّرون.', 'year'],
+  ['2044. بقي عقل واحد يعمل: عقلك. ربّاك جدّك بين التروس لا الشاشات، وترك لك خريطة سيلك لينك.', ''],
+  ['زيرو وضع تحدّياته على طول الخط. حُلّها، ورجّع سيلك لينك من إدلب إلى دمشق.', ''],
+]
+// عدّاد السنين يقلب من 2034 إلى 2044 (يفسّر الفجوة بصرياً)
+function yearFlip(el) {
+  const y = document.createElement('div'); y.className = 'year-flip'; y.textContent = '2034'; el.appendChild(y);
+  let n = 2034; const t = setInterval(() => { n++; y.textContent = n; if (n >= 2044) { clearInterval(t); y.classList.add('done'); } }, 110);
+}
 async function intro() {
   const fresh = !S.seen;
   const lines = $('#intro-lines');
   if (fresh) {
     // قبل السقوط: سوريا مضاءة
     for (const p of Object.values(P)) { p.mat.uniforms.uFrom.value = 2; p.mat.uniforms.uTo.value = 2; }
-    INTRO.forEach(([t, c], i) => setTimeout(() => { const el = document.createElement('p'); el.textContent = t; if (c) el.className = c; lines.appendChild(el); }, 400 + i * 1100));
+    INTRO.forEach(([t, c], i) => setTimeout(() => { const el = document.createElement('p'); el.textContent = t; if (c === 'red' || c === 'silk') el.className = c; lines.appendChild(el); if (c === 'year') yearFlip(el); }, 400 + i * 1100));
     mapReady.then(() => setTimeout(() => $('#intro-go').classList.add('ready'), Math.max(0, 400 + INTRO.length * 1100 - performance.now())));
   } else {
     lines.innerHTML = `<p>عُدتَ يا مهندس النور. ${litCount()} من 5 محافظات مُضاءة.</p>`;

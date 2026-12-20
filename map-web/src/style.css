@@ -145,6 +145,7 @@ button { font-family: inherit; color: inherit; }
 #intro-lines { min-height: 130px; margin: 14px 0 20px; font-size: clamp(17px, 2.6vw, 22px); line-height: 1.9; color: #d6dcf2; }
 #intro-lines p { margin: 0; opacity: 0; animation: lineIn .6s forwards; }
 #intro-lines p.red { color: #ff7a88; }
+#intro-lines p.silk { color: #8fffd9; }
 @keyframes lineIn { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 .loading { margin-top: 12px; color: var(--muted); font-size: 14px; }
 #intro-go { opacity: 0; pointer-events: none; transition: opacity .6s; }
@@ -371,3 +372,29 @@ body.team-on #team-hud { display: flex; position: fixed; top: calc(64px + var(--
 @keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
 @media (orientation: portrait) { .tl-card { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 12px; } .tl-side { align-items: center; width: 100%; } #tl-qr { width: min(36vh, 70vw); } .tl-actions, #tl-players { justify-content: center; } }
 @media (max-height: 460px) { .tl-card { padding: 12px; gap: 14px; } #tl-code { font-size: 24px; } .tl-side h2 { font-size: 22px; } .tl-side { gap: 8px; } }
+
+/* سنة 2034 ← 2044 في المقدمة */
+.year-flip { display: inline-block; margin-inline-start: 10px; padding: 0 10px; border-radius: 8px; background: #2a0d14; border: 1px solid #ff3b4e88; color: #ff9aa5; font-family: Lalezar, Cairo; letter-spacing: 1px; }
+.year-flip.done { background: #0e2a1c; border-color: #3dff9a88; color: #7dffc0; }
+/* لحظة الاكتشاف بعد كل لعبة */
+#learn { background: rgba(4,6,14,.82); }
+.learn-wrap { max-width: min(560px, 92vw); text-align: center; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.learn-tag { color: var(--gold); font-weight: 800; font-size: 15px; letter-spacing: .5px; }
+.learn-wrap h3 { margin: 0; font-size: clamp(18px, 3.4vw, 24px); line-height: 1.55; color: #fff; }
+.learn-wrap p { margin: 0; font-size: clamp(14px, 2.6vw, 17px); color: #b9c3e6; line-height: 1.6; }
+.learn-zero { display: flex; align-items: center; gap: 10px; background: #1a0a10; border: 1px solid #ff3b4e55; border-radius: 14px; padding: 8px 12px; color: #ffb3bb; font-size: 14px; text-align: start; }
+.zeye { flex: none; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, #fff 0 12%, #ff2a44 14% 46%, #5a0010 50% 64%, transparent 66%); box-shadow: 0 0 14px #ff2a44; animation: zpulse 1.4s ease-in-out infinite; }
+@keyframes zpulse { 50% { transform: scale(.82); box-shadow: 0 0 4px #ff2a44; } }
+.learn-tool { display: flex; align-items: center; gap: 12px; background: linear-gradient(160deg, #2b2210, #120d04); border: 1px solid var(--gold); border-radius: 14px; padding: 8px 14px; text-align: start; }
+.learn-tool .ti { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 30% 30%, #ffe9a6, #a86b10); color: #2a1600; font-family: Lalezar; font-size: 20px; }
+.learn-tool b { display: block; color: var(--gold); font-size: 15px; }
+.learn-tool small { color: #e8dcc0; font-size: 13px; }
+.learn-tool[hidden] { display: none; }
+@media (max-height: 430px) { .learn-wrap { gap: 6px; padding: 6px; } .learn-wrap h3 { font-size: 17px; } .learn-wrap p { font-size: 13px; } #learn-ok { min-height: 38px; padding: 4px 20px; font-size: 16px; } }
+#reveal-cards:has(.rcard:nth-child(4)) .rcard { width: 140px; height: 190px; }
+@media (max-height: 430px) { #reveal-cards .rcard { width: 130px; height: 170px; } #reveal-cards .rcard .front small { font-size: 12px; } }
+
+.learn-silk { display: flex; align-items: center; gap: 8px; font-size: clamp(13px, 2.4vw, 15px); color: #8fffd9; background: #06231d; border: 1px solid #3dffc455; border-radius: 12px; padding: 6px 12px; line-height: 1.5; }
+.learn-silk::before { content: ''; flex: none; width: 34px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, transparent, #66ffd0, #fff); box-shadow: 0 0 10px #66ffd0; }
+.learn-silk[hidden] { display: none; }
+@media (max-height: 430px) { .learn-silk { font-size: 12.5px; padding: 3px 10px; } .learn-tool { padding: 4px 12px; } .learn-tool .ti { width: 32px; height: 32px; font-size: 16px; } }
