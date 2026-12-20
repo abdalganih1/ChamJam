@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ردع الظلام: سرب حماة</title>
 <meta name="description" content="سرب حماة: مهمة من لعبة ردع الظلام. اكتب برنامجاً واحداً بالكتل يعمل على كل اليراعات معاً فوق شرفة حجرية تطل على نواعير العاصي: اصعد درج القلعة، أضئ فوانيس الشرفة، أطفئ حرائق البساتين وابنِ جسراً فوق العاصي. مبنية على لعبة سرب من نِزال.">
-<meta name="theme-color" content="#070a18">
+<meta name="theme-color" content="#0d0b0a">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070a18'/%3E%3Cpath d='M32 8l19 11v22L32 52 13 41V19z' fill='none' stroke='%23ffb547' stroke-width='3'/%3E%3Ccircle cx='32' cy='30' r='6' fill='%23ffb547'/%3E%3Ccircle cx='21' cy='38' r='3.5' fill='%2345e6ff'/%3E%3Ccircle cx='43' cy='38' r='3.5' fill='%2345e6ff'/%3E%3Ccircle cx='32' cy='17' r='3' fill='%23ffd58a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;800&family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
 <style>
 :root{
@@ -312,6 +312,46 @@ canvas,svg{direction:ltr}
 #rotP{display:none;position:fixed;inset:0;z-index:9999;background:#070a1c;color:#ffe0a3;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:20px;text-align:center}
 #rotP .ph{font-size:64px;transform:rotate(90deg);animation:rp 2s ease-in-out infinite}@keyframes rp{50%{transform:rotate(0deg)}}
 @media (orientation:landscape) and (max-height:520px){#rotP{display:flex}}
+
+/* ===== Hama skin: night basalt + sandstone + brass lantern + ablaq ===== */
+:root{
+  --bg:#0d0b0a; --bg2:#1a1512; --ink:#f6ead2; --mute:#c8b48e; --dim:#8a775a;
+  --amber:#e8b04f; --amber2:#ffe2a6;
+  --glass:rgba(30,24,19,.88); --glass2:rgba(26,21,17,.97); --line:rgba(232,176,79,.38); --line2:rgba(69,230,255,.35);
+  --head:'Reem Kufi','Changa','IBM Plex Sans Arabic',system-ui,sans-serif;
+  --ablaq:repeating-linear-gradient(90deg,#f1dfbd 0 14px,#1b1714 14px 28px);
+}
+body{background:radial-gradient(120% 70% at 50% 0%,#1c2240 0%,#100f18 50%,#0d0b0a 100%)}
+.gbar{background:linear-gradient(180deg,rgba(13,11,10,.92),rgba(13,11,10,0))}
+.gbar::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:4px;background:var(--ablaq);opacity:.85}
+.gtitle b{font-family:var(--head);color:var(--amber2)}
+.lvno{background:linear-gradient(180deg,#f3d08a,#b9822f)!important;color:#2a1500!important}
+.ibtn,.stp,.spd{background:linear-gradient(180deg,#3a2f25,#221b15);border:1px solid var(--line);box-shadow:0 2px 0 #0a0807,inset 0 1px 0 rgba(255,226,166,.18)}
+.ibtn .bdg{background:var(--amber)}
+.prog{background:linear-gradient(180deg,rgba(40,32,25,.95),rgba(24,19,15,.95))!important;border:1px solid var(--line)!important;position:relative;overflow:hidden}
+.prog::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--ablaq);opacity:.8}
+.phead{color:var(--mute)}
+.tip{background:rgba(24,19,15,.94)!important;border:1px solid var(--line)!important;font-size:14px}
+.go{font-family:var(--head)!important;background:linear-gradient(180deg,#ffe7b0,#e8b04f 55%,#a8701f)!important;box-shadow:0 0 0 1px #fff0cf inset,0 8px 24px rgba(232,176,79,.35),0 2px 0 #5e3a0c!important}
+.spd button.on{background:rgba(232,176,79,.22);color:var(--amber2)}
+.sheet .card{background:linear-gradient(180deg,#2a221b,#16120f)!important;border:1px solid var(--line)!important;position:relative}
+.sheet .card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--ablaq)}
+.wt{font-family:var(--head)!important;color:var(--amber2)!important}
+.btn.amber{background:linear-gradient(180deg,#ffe7b0,#e8b04f 55%,#a8701f)}
+.btn.glass{background:linear-gradient(180deg,#3a2f25,#221b15);border:1px solid var(--line)}
+.goals>*{background:rgba(24,19,15,.88)!important;border-color:var(--line)!important}
+.vtools button{background:linear-gradient(180deg,#3a2f25,#221b15)!important;border:1px solid var(--line)!important}
+#wRow:empty,#wLearn:empty,#wSub:empty,#wAgain,#wMap,#gLesson{display:none!important}
+#boot{background:radial-gradient(90% 60% at 50% 40%,#1c2240,#0d0b0a 70%)}
+.blk{box-shadow:0 2px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);color:#2a1a0a}
+.k-mv{background:linear-gradient(180deg,#f6e6c6,#d9b77e)}
+.k-act,.k-rep{background:linear-gradient(180deg,#ffe2a6,#d39a3c)}
+.k-go,.k-st{background:linear-gradient(180deg,#e7efd8,#9db27a)}
+.k-if{background:linear-gradient(180deg,#ffd0e4,#e0559a)}
+.k-while{background:linear-gradient(180deg,#d9f6f6,#5fd3d6)}
+.gtitle .lvno{margin-inline-end:8px!important;vertical-align:2px}
+@media (max-height:700px){.pbody{padding:3px 6px 4px}.pbody .blk{min-height:30px;font-size:12.5px}.pbody .blk svg{width:17px;height:17px}.phead{padding-top:6px!important;padding-bottom:2px!important}}
+.prog{max-height:42vh}
 </style>
 </head>
 <body>
@@ -1022,35 +1062,33 @@ const CHAPTERS = [
 ];
 
 const LEVELS = [
-  /* ===================== حماة المظلمة (3 مراحل متوسطة) ===================== */
-  { id: 'a1', ch: 0, name: 'درج القلعة',
-    story: 'زيرو أطفأ حماة كلها: لا ضوء ولا ناعورة تدور. خمس يراعات تنتظر أمرك أسفل درج القلعة، وما تكتبه يُنسخ إلى كل واحدة منها.',
-    goalTxt: 'اصعد بالسرب إلى بوابة القلعة',
+  { id: 'h1', ch: 0, name: 'درب القلعة',
+    story: 'كل اليراعات بتنفّذ نفس البرنامج.',
+    goalTxt: 'وصّل اليراعات للحلقات',
+    map: ['#######', '#EEEEE#', '#.....#', '#.....#', '#.....#', '#^^^^^#', '#######'],
+    goal: { k: 'exit' }, max: 40, tools: ['F', 'L', 'R'], conds: [], tgts: [],
+    sol: 'F', parT: 4, parB: 1, bad: ['L', 'R'],
+    hints: ['كتلة وحدة بتكفي.', 'تقدّم.'],
+    learn: '' },
+
+  { id: 'h2', ch: 0, name: 'درج الناعورة',
+    story: 'البرنامج بيعيد حاله لحاله.',
+    goalTxt: 'اطلع الدرج للحلقات',
     map: ['#############', '######EEEEE##', '#####......##', '####......###', '###......####', '##......#####', '#......######', '#^^^^^#######', '#############'],
     goal: { k: 'exit' }, max: 60, tools: ['F', 'L', 'R'], conds: [], tgts: [],
     sol: 'F R F L', parT: 21, parB: 4, bad: ['F', 'F R F'],
-    hints: ['كل درجة = خطوة للأمام ثم خطوة لليمين.', 'بعد أن تخطو لليمين، استدر يساراً لتعود فتنظر إلى الأمام.', 'تقدّم، يمين، تقدّم، يسار — والتكرار التلقائي يكمل الدَّرَج.'],
-    learn: 'النمط المتكرر: أربع كتل تتكرر فتصنع مساراً طويلاً.' },
+    hints: ['كل درجة: لقدّام وبعدين يمين.', 'تقدّم، يمين، تقدّم، يسار.'],
+    learn: '' },
 
-  { id: 'b1', ch: 0, name: 'باحة قصر العظم',
-    story: 'اليراعات تاهت في باحة قصر العظم، وكلٌّ تنظر إلى جهة. لا يوجد برنامج ثابت يناسبها كلها… إلا إذا جعلتها «ترى».',
-    goalTxt: 'أخرِج اليراعات الست من الباحة',
-    map: ['#########', '#.......#', '#.>...v.#', '#..#....#', '#E...<..#', '#.^...#.#', '#...v...#', '#<......#', '#########'],
-    goal: { k: 'exit' }, max: 120, tools: ['F', 'L', 'R', 'rep', 'if'], conds: ['wall'], tgts: [],
-    sol: '?wall.F{R}:{F}', parT: 28, parB: 3, bad: ['F', 'F R'],
-    hints: ['استعمل كتلة «إذا» مع حسّاس «جدار أمامي».', 'إذا كان أمامها جدار تستدير يميناً، وإلا تتقدّم.', 'تابع الحركة: كل اليراعات ستدور مع الجدران حتى تمرّ على البوّابة.'],
-    learn: 'الحسّاس يجعل البرنامج الواحد يتصرّف بحسب مكان كل روبوت: هذا سرّ ذكاء السرب.' },
-
-  { id: 'p3', ch: 0, name: 'فوانيس الشرفة',
-    story: 'آخر خطوة: عشرة فوانيس مطفأة على الشرفة. أضئها كلها فتعود حماة إلى النور. كل يراعة تقف فوق فانوس تضيئه. لكن احذر: فانوس واحد يكفيه يراعة واحدة!',
-    goalTxt: 'أضئ الفوانيس العشرة',
-    map: ['#############', '#.*.*.*.*.*.#', '#...........#', '#...........#', '#.*.*.*.*.*.#', '#...........#', '#...^^^^^...#', '#...^^^^^...#', '#############'],
-    goal: { k: 'spot' }, max: 200, tools: ['F', 'L', 'R', 'B', 'W', 'T', 'G', 'rep', 'if', 'while'], conds: ['spot', 'free', 'bot'], tgts: ['spot'],
-    sol: '?spot.U{T}:{G:spot}', seeds: [1, 2, 3, 4, 5, 6], parT: 20, parB: 3, bad: ['G:spot'],
-    hints: ['«اقترب من النجمة» يتّجه إلى أقرب نجمة لم تثبت عليها يراعة.', 'إذا وصلت اليراعة إلى نجمة فلتثبت هناك.', 'إذا نجمة تحتي: اثبت. وإلا: اقترب من النجمة.'],
-    learn: 'هكذا تُرسم عروض الطائرات المسيّرة في السماء: قاعدة بسيطة واحدة لكل طائرة.' },
-
-  ];
+  { id: 'h3', ch: 0, name: 'سور الشرفة',
+    story: '«إذا» بتخلّي كل يراعة تقرّر لحالها.',
+    goalTxt: 'لفّ عند السور ووصّل للحلقة',
+    map: ['##########', '#.......E#', '#........#', '#........#', '#^^^^....#', '##########'],
+    goal: { k: 'exit' }, max: 60, tools: ['F', 'L', 'R', 'if'], conds: ['wall'], tgts: [],
+    sol: '?wall.F{R}:{F}', parT: 14, parB: 3, bad: ['F', 'R', 'F R'],
+    hints: ['إذا في سور قدّامها: يمين.', 'إذا سور: يمين، وإلا: تقدّم.'],
+    learn: '' },
+];
 
 /* «سرب» sounds — all synthesised with WebAudio */
 const Sound = {
@@ -2056,19 +2094,17 @@ $('#gpages').addEventListener('scroll', () => { const p = $('#gpages'); const i 
 
 /* ---------------- tutorial ---------------- */
 const TUTS = {
-  a1: [
-    { el: '#stage', text: 'هذه خمس «يراعات»: روبوتات صغيرة مضيئة. <b>كل ما تكتبه يُنسخ إلى كل واحدة منها</b>.', next: 1 },
-    { el: '#pal [data-op=F]', text: 'اضغط كتلة «تقدّم» لتضيفها إلى البرنامج.', wait: 'insert' },
-    { el: '#pbody', text: 'هذا برنامج كل يراعة. لا تحتاج أن تكرّره: <b>البرنامج يعيد نفسه دائماً</b>.', next: 1 },
-    { el: '#goBtn', text: 'اضغط «شغّل السرب» وشاهد الخمس تنطلق معاً!', wait: 'run' }
+  h1: [
+    { el: '#pal [data-op=F]', text: 'اضغط «تقدّم».', wait: 'insert' },
+    { el: '#goBtn', text: 'شغّل!', wait: 'run' }
   ],
-  b1: [
-    { el: '#pal [data-op=if]', text: 'كتلة «إذا» تجعل كل يراعة <b>تقرّر بنفسها</b> حسب ما تراه. اضغطها.', wait: 'insert' },
-    { el: '#pkOk', text: 'الحسّاس المختار «جدار أمامي». اضغط «تمّ».', wait: 'pick' },
-    { el: '#pal [data-op=R]', text: 'المؤشّر الآن داخل «إذا». أضف «يمين»: إذا رأت جداراً تستدير.', wait: 'insert' },
-    { el: '.x-if>.els', text: 'اضغط على «وإلا» لتنقل المؤشّر إليها.', wait: 'cursor' },
-    { el: '#pal [data-op=F]', text: 'وأضف «تقدّم»: إن لم يكن هناك جدار تتقدّم.', wait: 'insert' },
-    { el: '#goBtn', text: 'شغّل، وراقب كيف تتصرّف كل يراعة وحدها!', wait: 'run' }
+  h3: [
+    { el: '#pal [data-op=if]', text: 'اضغط «إذا».', wait: 'insert' },
+    { el: '#pkOk', text: '«سور قدّامي» ← تمّ.', wait: 'pick' },
+    { el: '#pal [data-op=R]', text: 'أضف «يمين».', wait: 'insert' },
+    { el: '.x-if>.els', text: 'اضغط «وإلا».', wait: 'cursor' },
+    { el: '#pal [data-op=F]', text: 'أضف «تقدّم».', wait: 'insert' },
+    { el: '#goBtn', text: 'شغّل!', wait: 'run' }
   ]
 };
 const Tutor = {
@@ -2098,25 +2134,24 @@ const Tutor = {
 
 /* ---------------- game ---------------- */
 const BASE_MS = 430;
-const FAIL = { time: ['نفد الوقت', 'تابع يراعة واحدة (اضغط عليها) واقرأ كتلتها المضيئة خطوة بخطوة.'], fell: ['سقطت يراعات في الهاوية', 'حسّاس «الطريق سالك» يمنع السقوط: لا تتقدّم إلا إذا كان صحيحاً.'], burn: ['احترقت أشجار كثيرة', 'أسرع إلى النار، ولا تترك يراعات واقفة بلا عمل.'], ore: ['لم تعد البلّورات كافية', 'هل سقطت يراعات تحمل بلّورات؟']};
+const FAIL = { time: ['ما وصلوا', 'غيّر البرنامج وجرّب كمان مرة.'], fell: ['سقطت يراعات في الهاوية', 'حسّاس «الطريق سالك» يمنع السقوط: لا تتقدّم إلا إذا كان صحيحاً.'], burn: ['احترقت أشجار كثيرة', 'أسرع إلى النار، ولا تترك يراعات واقفة بلا عمل.'], ore: ['لم تعد البلّورات كافية', 'هل سقطت يراعات تحمل بلّورات؟']};
 const Game = {
   L: null, prog: [], W: null, running: false, speed: 1, next: 0, mode: 'level', follow: -1, hintI: 0, sol: false, finished: false,
   start(idx) {
     this.mode = 'level'; Arena.end(); View.fixAz = null;
     const L = this.L = LEVELS[idx]; this.idx = idx; this.hintI = 0; this.sol = !!Prog.hint[L.id];
     this.prog = SW.clean(Progs[L.id] || []);
-    $('#gTitle').innerHTML = `<i class="lvno" style="--cc:${CHAPTERS[L.ch].color}">${AR(L.ch + 1)}-${AR(L.no)}</i>${L.name}`; $('#gSub').textContent = L.goalTxt;
-    $('#gHint').classList.remove('hide'); $('#gLesson').classList.remove('hide');
+    $('#gTitle').innerHTML = `<i class="lvno">${AR(idx + 1)}/${AR(LEVELS.length)}</i>${L.name}`; $('#gSub').textContent = L.goalTxt;
+    $('#gHint').classList.remove('hide'); $('#gLesson').classList.add('hide');
     $('#gHintN').textContent = AR(L.hints.length);
-    $('#pLbl').textContent = 'برنامج كل يراعة — يتكرّر دائماً';
+    $('#pLbl').textContent = 'برنامج اليراعات';
     $('#goBtn span').textContent = 'شغّل السرب';
     UI.show('game');
     Editor.set(this.prog, L);
     this.fresh(true);
-    this.tip(L.story, 7000);
+    this.tip(L.story, 4000);
     const firstOfCh = LEVELS.find(M => M.ch === L.ch) === L;
-    if (firstOfCh && !store.get('lesson.' + L.ch)) { store.set('lesson.' + L.ch, 1); setTimeout(() => showLesson(L.ch, () => Tutor.maybe(L)), 450); }
-    else Tutor.maybe(L);
+    Tutor.maybe(L);
   },
   seed() { return this.L.rand ? (Math.random() * 1e9) | 0 : (this.L.seed || 7); },
   /* a new world at its starting state (shown while editing) */
@@ -2219,17 +2254,18 @@ const Game = {
     for (let i = 0; i < 40; i++) setTimeout(() => View.parts.burst((Math.random() - .5) * W.w, .5, (Math.random() - .5) * W.h, [COL.amber, COL.cyan, COL.vio, COL.mint][i % 4], 6, 3, 1.2), i * 25);
     setTimeout(() => this.winSheet(W, st, blocks), 1300);
     // ChamJam map: a stage (chapter) counts as done when its last level is won
-    try { const chLs = LEVELS.filter(M => M.ch === L.ch); if (window.parent !== window && chLs[chLs.length - 1] === L && (!RADAA.ch || RADAA.ch - 1 === L.ch || L.idx === LEVELS.length - 1)) { const sts = chLs.map(M => Prog.done[M.id] || 1); const avg = Math.round(sts.reduce((a, b) => a + b, 0) / sts.length); setTimeout(() => parent.postMessage({ type: 'radaa:done', stars: Math.max(1, Math.min(3, avg)), game: 'hama-swarm', governorate: 'hama', stage: L.ch + 1 }, '*'), 3200); } } catch (e) {}
+    try { const chLs = LEVELS.filter(M => M.ch === L.ch); if (window.parent !== window && chLs[chLs.length - 1] === L && (!RADAA.ch || RADAA.ch - 1 === L.ch || L.idx === LEVELS.length - 1)) { const sts = chLs.map(M => Prog.done[M.id] || 1); const avg = Math.round(sts.reduce((a, b) => a + b, 0) / sts.length); Game.doneMsg = { type: 'radaa:done', stars: Math.max(1, Math.min(3, avg)), game: 'hama-swarm', governorate: 'hama', stage: L.ch + 1 }; } } catch (e) {}
   },
   winSheet(W, st, blocks) {
     const L = this.L;
     $('#wStars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 24 24"><use href="#i-star"/></svg>`).join('');
     $$('#wStars svg').forEach((s, i) => setTimeout(() => { s.classList.add(i < st ? 'on' : 'off'); if (i < st) Sound.star(i); }, 300 + i * 260));
-    $('#wT').textContent = st === 3 ? 'سرب مثالي!' : st === 2 ? 'أحسنت!' : 'نجحت!';
-    $('#wSub').textContent = this.sol ? 'استعملت الحلّ الجاهز، فالنجمة واحدة. جرّب أن تكتب حلّك!' : (st < 3 ? (W.tick > L.parT ? 'جرّب برنامجاً ينهي المهمة في ' + AR(L.parT) + ' خطوة أو أقل.' : 'جرّب برنامجاً من ' + AR(L.parB) + ' كتل أو أقل.') : 'سريع وقصير معاً — هكذا يبرمج المحترفون.');
-    $('#wRow').innerHTML = `<span class="chip ok"><svg class="ico"><use href="#i-check"/></svg>المهمة</span><span class="chip ${W.tick <= L.parT ? 'ok' : 'no'}">الخطوات <b>${AR(W.tick)}</b> / ${AR(L.parT)}</span><span class="chip ${blocks <= L.parB ? 'ok' : 'no'}">الكتل <b>${AR(blocks)}</b> / ${AR(L.parB)}</span><span class="chip">اليراعات <b>${AR(W.total)}</b></span>`;
-    $('#wLearn').innerHTML = '<b>ماذا تعلّمت؟</b> ' + L.learn;
-    $('#wNext').classList.toggle('hide', L.idx >= LEVELS.length - 1);
+    const lastL = L.idx >= LEVELS.length - 1;
+    $('#wT').textContent = lastL ? 'رجع النور لحماة!' : (st === 3 ? 'ممتاز!' : 'أحسنت!');
+    $('#wSub').textContent = st < 3 ? (W.tick > L.parT ? 'نجمة أكتر؟ خلّيها أسرع.' : 'نجمة أكتر؟ كتل أقل.') : '';
+    $('#wRow').innerHTML = '';
+    $('#wLearn').innerHTML = '';
+    $('#wNext').innerHTML = lastL ? '<svg class="ico"><use href="#i-map"/></svg>الخريطة' : '<svg class="ico"><use href="#i-play"/></svg>التالي';
     sheet('win');
   },
   tip(t, ms) { $('#gTipT').innerHTML = t; $('#gTip').classList.remove('off'); clearTimeout(this.tipT); if (ms) this.tipT = setTimeout(() => this.tipOff(), ms); },
@@ -2482,7 +2518,8 @@ if ($('#hArena')) $('#hArena').onclick = () => { Sound.click(); Arena.open(); };
 $('#hSet').onclick = () => { Sound.click(); applySettings(); sheet('setS'); };
 $('#hStats').onclick = () => { Sound.click(); UI.stats(); };
 $('#gNext').onclick = () => { Sound.click(); Guide.next(); };
-$('#gBack').onclick = () => { Sound.click(); Game.stop(true); Tutor.hide(); const was = Game.mode; Arena.end(); Game.mode = 'level'; UI.show(was === 'arena' ? 'home' : 'map'); };
+function toMap() { if (window.parent !== window) parent.postMessage(Game.doneMsg || { type: 'radaa:back', governorate: 'hama' }, '*'); else location.href = 'https://radaa-map.pages.dev'; }
+$('#gBack').onclick = () => { Sound.click(); Game.stop(true); Tutor.hide(); toMap(); };
 $('#gLesson').onclick = () => { Sound.click(); if (Game.L && Game.mode === 'level') showLesson(Game.L.ch); };
 $('#gHint').onclick = () => Game.hint();
 $('#gUndo').onclick = () => { Sound.click(); Editor.undo(); };
@@ -2492,7 +2529,7 @@ $('#goBtn').onclick = () => { Sound.init(); Game.toggle(); };
 $('#stepBtn').onclick = () => { Sound.init(); Game.stepOnce(); };
 $('#vCam').onclick = () => { Sound.click(); View.resetCam(); };
 $('#pkOk').onclick = () => { Sound.click(); Picker.ok(); };
-$('#wNext').onclick = () => { sheet('win', false); Game.start(Math.min(LEVELS.length - 1, Game.idx + 1)); };
+$('#wNext').onclick = () => { sheet('win', false); if (Game.idx >= LEVELS.length - 1) { toMap(); return; } Game.start(Game.idx + 1); };
 $('#wAgain').onclick = () => { sheet('win', false); Game.fresh(false); Sound.click(); };
 $('#wMap').onclick = () => { sheet('win', false); UI.show('map'); };
 $('#sTut').onclick = () => { for (const k in TUTS) store.set('tut.' + k, 0); for (let i = 0; i < CHAPTERS.length; i++) store.set('lesson.' + i, 0); toast('سيظهر الدرس التعليمي من جديد ✓'); };
@@ -2530,9 +2567,9 @@ function boot() {
   let last = performance.now();
   const loop = t => { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t; Bg.frame(t); if (UI.cur === 'game') { Game.frame(t); View.frame(t, dt); } };
   requestAnimationFrame(loop);
-  UI.show('home');
+  { const nx = LEVELS.findIndex(M => !Prog.done[M.id]); Game.start(nx < 0 ? 0 : nx); }
   setTimeout(() => $('#boot').classList.add('off'), 350);
-  if (!store.get('seenGuide')) { store.set('seenGuide', 1); setTimeout(() => Guide.open(), 900); }
+  
   addEventListener('resize', () => { View.resize(); if (Tutor.steps) Tutor.show(); });
   document.addEventListener('pointerdown', () => Sound.init(), { once: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden && Sound.ctx) Sound.ctx.suspend(); else if (Sound.ctx) Sound.ctx.resume(); });
