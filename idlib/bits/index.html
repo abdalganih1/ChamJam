@@ -484,6 +484,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { loadModel, find, piece, bake } from '../glbkit.js';
 // ===== «مدينة البتّات» — logic engine (BL) =====
 // Values are integers: 1-bit pins hold 0/1, bus pins hold 0..15.
 // Simulation: Gauss-Seidel settle (deterministic, handles feedback loops like latches),
@@ -992,11 +993,13 @@ function extrudeFlat(shape, depth, bevel) {
   g.rotateX(-Math.PI / 2); g.translate(0, bevel, 0); g.computeVertexNormals(); return g;
 }
 const COLS = { c: '#faaa41', w: '#ffffff', p: '#eb7f73', o: '#ff9a3c', r: '#ff3448', y: '#ffc93a', g: '#3dff7a', def: '#ffcf4a' };
-// ===== Ebla archive hall (code-built): the circuit is a bronze-and-stone wall console =====
+// ===== Ebla archive hall: the circuit is a bronze-and-stone wall console =====
+// Walls, floor and ceiling are drawn here; the console frame, colonnade, tablet racks, jars, lanterns and conduits
+// are Blender models built by code (../models/08_ebla.gltf.json, see ../glbkit.js), fitted to each level's panel size.
 // Room-local frame: floor y=0, panel on the back wall facing +z, panel centre (0, Hall.yc, 0).
 const Hall = (function () {
   const H = { yc: 9 };
-  let g = null, niche = null;
+  let g = null;
   const lamps = [];
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function ashlar(w, h, base, joint, rows) {
@@ -1041,63 +1044,24 @@ const Hall = (function () {
     const wood = woodTex(); wood.wrapS = wood.wrapT = THREE.RepeatWrapping;
     const woodM = new THREE.MeshStandardMaterial({ map: wood, color: '#a07858', roughness: 0.75, envMapIntensity: 0.3 });
     const darkM = new THREE.MeshStandardMaterial({ color: '#2b211a', roughness: 0.9 });
-    const brass = new THREE.MeshStandardMaterial({ color: '#c08a45', metalness: 0.85, roughness: 0.35 });
     // floor, back wall, side walls, ceiling
     const fm = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), floorM); fm.rotation.x = -Math.PI / 2; fm.position.set(0, 0, 50); g.add(fm);
     box(110, 46, 2, stone(9, 4), 0, 23, -2.2);
     [-1, 1].forEach(s => { const w = box(2, 46, 110, stone(9, 4), s * 54, 23, 50); w.rotation.y = 0; });
     box(110, 2, 110, darkM, 0, 46, 50);
     for (let z = 2; z < 100; z += 9) box(108, 1.6, 1.4, woodM, 0, 44.4, z);
-    // pillars + pointed arches along both sides (an Ebla palace colonnade)
-    const pilM = stone(1, 6);
-    [-1, 1].forEach(s => {
-      for (let i = 0; i < 4; i++) {
-        const z = 8 + i * 15, x = s * 34;
-        box(3.4, 1.2, 3.4, pilM, x, 0.6, z); box(2.6, 30, 2.6, pilM, x, 15.6, z); box(3.4, 1.4, 3.4, pilM, x, 31.4, z);
-        if (i < 3) { // arch between pillars
-          const sh = new THREE.Shape(); sh.moveTo(-7.5, 0); sh.lineTo(-7.5, 2); sh.absarc(0, 2, 7.5, Math.PI, 0, true); sh.lineTo(7.5, 0); sh.lineTo(9, 0); sh.lineTo(9, 12); sh.lineTo(-9, 12); sh.lineTo(-9, 0); sh.closePath();
-          const ag = new THREE.ExtrudeGeometry(sh, { depth: 2.2, bevelEnabled: false, curveSegments: 18 }); const a = new THREE.Mesh(ag, pilM);
-          a.rotation.y = Math.PI / 2; a.position.set(x - 1.1, 32.1, z + 7.5); g.add(a);
-        }
-      }
+    // colonnade, tablet racks, jars, lanterns, conduits, carved console frame: Blender models (loaded below)
+    H._racks = []; H._jars = []; H._pipes = []; H._frame = null;
+    loadModel('08_ebla').then(m => { if (!m) return; H._m = m;
+      const col = new THREE.Group(); [-1, 1].forEach(s => { for (let i = 0; i < 3; i++) { const b = piece(m, 'Colonnade_Bay'); b.position.set(s * 34, 0, 8 + i * 15); col.add(b); } }); g.add(bake(col));
+      const rack = bake(piece(m, 'Tablet_Rack')); [-1, 1].forEach(s => { const r = rack.clone(); r.userData.s = s; g.add(r); H._racks.push(r); });
+      [[-1, 3, 0], [-1, 6.3, 1], [1, 3.5, 0.5]].forEach(([s, dz, k]) => { const j = piece(m, 'Ebla_Jar'); j.scale.setScalar(k ? 0.8 : 1); j.userData.p = [s, dz]; g.add(j); H._jars.push(j); });
+      [-1, 1].forEach(s => { const L = piece(m, 'Ebla_Lantern'); const pl = new THREE.PointLight('#ffb46a', 55, 80, 1.3); L.add(pl); L.userData.pl = pl; L.userData.s = s; g.add(L); lamps.push(L); });
+      const cd = find(m, 'Conduit'); [-1, 1].forEach(s => { const p = new THREE.Group(), k = cd.clone(true); k.position.x += 9; p.add(k); p.userData.s = s; g.add(p); H._pipes.push(p); });
+      const fr = new THREE.Group(); ['Console_Frame', 'Console_Back'].forEach(n => { const k = piece(m, n); if (n === 'Console_Back') { k.position.z = 0.3; k.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.side = THREE.DoubleSide; o.material.color.multiplyScalar(0.35); } }); } fr.add(k); }); fr.userData.ros = piece(m, 'Console_Rosette'); g.add(fr, fr.userData.ros); H._frame = fr;
+      H._plinth = piece(m, 'Console_Plinth'); H._step = piece(m, 'Console_Step'); g.add(H._plinth, H._step);
+      if (H._pw) H.fitPanel(H._pw, H._ph);
     });
-    // clay-tablet shelves (the Ebla archive): instanced tablets on wooden racks
-    const tabG = new THREE.BoxGeometry(0.5, 1.3, 0.22), tabM = new THREE.MeshStandardMaterial({ color: '#b07a4f', roughness: 0.95 });
-    const tabs = new THREE.InstancedMesh(tabG, tabM, 900); let n = 0; const mt = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
-    H._racks = [];
-    [-1, 1].forEach(s => {
-      const rack = new THREE.Group(); g.add(rack); H._racks.push(rack);
-      box(0.6, 24, 3, woodM, -5.2, 12, 0, rack); box(0.6, 24, 3, woodM, 5.2, 12, 0, rack);
-      for (let k = 0; k < 6; k++) {
-        const y = 1.5 + k * 4; box(11, 0.35, 3, woodM, 0, y, 0, rack);
-        for (let x = -4.7; x < 4.7 && n < 900; x += rnd(0.36, 0.6)) {
-          if (Math.random() < 0.12) continue;
-          e.set(rnd(-0.12, 0.12), rnd(-0.2, 0.2), rnd(-0.25, 0.25)); q.setFromEuler(e);
-          mt.compose(new THREE.Vector3(x, y + 0.82, rnd(-0.6, 0.6)), q, new THREE.Vector3(1, rnd(0.8, 1.15), 1));
-          tabs.setMatrixAt(n, mt); col.setHSL(0.07 + rnd(-0.02, 0.02), 0.45, rnd(0.32, 0.5)); tabs.setColorAt(n, col); n++;
-        }
-      }
-      rack.userData.s = s;
-    });
-    tabs.count = n; tabs.userData.racks = true; H._tabs = tabs; g.add(tabs);
-    // jars on the floor
-    const jarM = new THREE.MeshStandardMaterial({ color: '#9c5a35', roughness: 0.9 });
-    const prof = []; for (let i = 0; i <= 12; i++) { const t = i / 12; prof.push(new THREE.Vector2(0.15 + Math.sin(t * Math.PI) * 1.4 * (1 - t * 0.35) + (t > 0.9 ? 0.25 : 0), t * 4.2)); }
-    const jarG = new THREE.LatheGeometry(prof, 18);
-    H._jars = [[-1, 3, 0], [-1, 6.3, 1], [1, 3.5, 0.5]].map(([s, dz, k]) => { const j = new THREE.Mesh(jarG, jarM); j.scale.setScalar(k ? 0.8 : 1); j.userData.p = [s, dz]; g.add(j); return j; });
-    // hanging brass lanterns (warm light, like the press hall)
-    const lampG = new THREE.Group();
-    const cage = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.6, 1.8, 8, 1, true), new THREE.MeshStandardMaterial({ color: '#7a5528', metalness: 0.8, roughness: 0.4, side: THREE.DoubleSide, wireframe: true }));
-    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffc477', toneMapped: false }));
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.8, 8), brass); cap.position.y = 1.3;
-    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 12, 4), brass); chain.position.y = 7.6;
-    lampG.add(cage, glow, cap, chain);
-    [-1, 1].forEach(s => { const L = lampG.clone(); const pl = new THREE.PointLight('#ffb46a', 55, 80, 1.3); L.add(pl); L.userData.s = s; g.add(L); lamps.push(L); });
-    // conduits: two copper pipes from the panel down into the floor (the AI wired the archive)
-    H._pipes = [-1, 1].map(s => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1, 10), new THREE.MeshStandardMaterial({ color: '#8a4a26', metalness: 0.6, roughness: 0.55, envMapIntensity: 0.3 })); p.userData.s = s; g.add(p); return p; });
-    // stepped stone plinth under the panel
-    H._plinth = box(1, 1, 1, stone(4, 0.5), 0, 0, 0);
-    H._step = box(1, 1, 1, stone(4, 0.3), 0, 0, 0);
     // fill light on the console so it reads clearly
     const sp = new THREE.SpotLight('#ffe0b0', 18, 90, 0.6, 0.6, 1.1); sp.position.set(0, 26, 30); g.add(sp); g.add(sp.target); H._spot = sp;
     return g;
@@ -1105,35 +1069,23 @@ const Hall = (function () {
   // fit the architecture around a panel of size pw x ph (room units)
   H.fitPanel = function (pw, ph) {
     const yc = Math.max(ph / 2 + 4.2, 9); H.yc = yc;
-    if (niche) { g.remove(niche); niche.traverse(o => o.geometry && o.geometry.dispose()); }
-    niche = new THREE.Group(); g.add(niche);
-    // carved basalt frame + pointed arch recess around the console
+    H._pw = pw; H._ph = ph;
     const fw = pw + 3.2, fh = ph + 3.2;
-    const sh = new THREE.Shape(); sh.moveTo(-fw / 2 - 2.4, -fh / 2 - 1); sh.lineTo(fw / 2 + 2.4, -fh / 2 - 1); sh.lineTo(fw / 2 + 2.4, fh / 2 + fw * 0.42 + 2); sh.lineTo(-fw / 2 - 2.4, fh / 2 + fw * 0.42 + 2); sh.closePath();
-    const hole = new THREE.Path(); hole.moveTo(-fw / 2, -fh / 2); hole.lineTo(fw / 2, -fh / 2); hole.lineTo(fw / 2, fh / 2);
-    hole.quadraticCurveTo(fw / 2, fh / 2 + fw * 0.3, 0, fh / 2 + fw * 0.42); hole.quadraticCurveTo(-fw / 2, fh / 2 + fw * 0.3, -fw / 2, fh / 2); hole.closePath(); sh.holes.push(hole);
-    const fr = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.2, bevelSegments: 2, curveSegments: 20 }), new THREE.MeshStandardMaterial({ color: '#3b342e', roughness: 0.7, metalness: 0.1 }));
-    fr.position.set(0, yc, -1.4); niche.add(fr);
-    const back = new THREE.Mesh(new THREE.ShapeGeometry((() => { const s = new THREE.Shape(); s.moveTo(-fw / 2, -fh / 2); s.lineTo(fw / 2, -fh / 2); s.lineTo(fw / 2, fh / 2); s.quadraticCurveTo(fw / 2, fh / 2 + fw * 0.3, 0, fh / 2 + fw * 0.42); s.quadraticCurveTo(-fw / 2, fh / 2 + fw * 0.3, -fw / 2, fh / 2); s.closePath(); return s; })(), 20), new THREE.MeshStandardMaterial({ color: '#241c16', roughness: 0.95 }));
-    back.position.set(0, yc, -1.15); niche.add(back);
-    // copper rosette in the arch head
-    const ros = new THREE.Mesh(new THREE.TorusGeometry(Math.min(2.2, fw * 0.1), 0.18, 8, 32), new THREE.MeshStandardMaterial({ color: '#d4793b', metalness: 0.85, roughness: 0.3, emissive: '#d4793b', emissiveIntensity: 0.12 }));
-    ros.position.set(0, yc + fh / 2 + fw * 0.2, -0.9); niche.add(ros);
+    if (H._frame) { // the Blender frame was built around a 20 x 14 panel: stretch it to this one
+      H._frame.position.set(0, yc, -1.4); H._frame.scale.set((fw + 4.8) / 28, fh / 17.2, 1);
+      H._frame.userData.ros.position.set(0, yc + fh / 2 + fw * 0.2, -0.9);
+      H._plinth.position.set(0, 0, 0); H._plinth.scale.set((fw + 4.8) / 28, Math.max(0.1, yc - fh / 2 - 1) / 1.6, 1);
+      H._step.scale.set((fw + 8) / 31.2, 1, 1);
+    }
     // racks, jars, lamps, pipes follow the panel size
     const side = fw / 2 + 2.4 + 7.5;
     H._racks.forEach((r, i) => { r.position.set(r.userData.s * side, 0, -0.4); });
-    const mt = new THREE.Matrix4(), off = new THREE.Matrix4();
-    if (!H._tabs.userData.base) { H._tabs.userData.base = []; for (let i = 0; i < H._tabs.count; i++) { H._tabs.getMatrixAt(i, mt); H._tabs.userData.base.push(mt.clone()); } }
-    const half = H._tabs.count; H._tabs.userData.base.forEach((m, i) => { const s = i < half / 2 ? -1 : 1; off.makeTranslation(s * side, 0, -0.4); H._tabs.setMatrixAt(i, mt.multiplyMatrices(off, m)); });
-    H._tabs.instanceMatrix.needsUpdate = true;
     H._jars.forEach(j => j.position.set(j.userData.p[0] * (side + 7.5), 0, j.userData.p[1]));
     lamps.forEach(L => L.position.set(L.userData.s * (fw / 2 + 4), Math.min(yc + fh / 2 + 4, 40), 6));
-    H._pipes.forEach(p => { const x = p.userData.s * (pw / 2 - 1); p.position.set(x, (yc - ph / 2) / 2, 0.6); p.scale.y = yc - ph / 2; });
-    H._plinth.scale.set(fw + 4.8, yc - fh / 2 - 1, 3); H._plinth.position.set(0, (yc - fh / 2 - 1) / 2, -0.6);
-    H._step.scale.set(fw + 8, 0.8, 6); H._step.position.set(0, 0.4, 1.8);
+    H._pipes.forEach(p => { p.position.set(p.userData.s * (pw / 2 - 1), 0, 0); p.scale.set(-p.userData.s, (yc - ph / 2) / 4.2, 1); });
     H._spot.target.position.set(0, yc, 0);
   };
-  H.tick = function (t) { lamps.forEach((L, i) => { L.rotation.z = Math.sin(t * 0.9 + i) * 0.03; L.children[4].intensity = 55 + Math.sin(t * 7.3 + i * 2) * 1.5 + Math.sin(t * 13 + i); }); };
+  H.tick = function (t) { lamps.forEach((L, i) => { L.rotation.z = Math.sin(t * 0.9 + i) * 0.03; L.userData.pl.intensity = 55 + Math.sin(t * 7.3 + i * 2) * 1.5 + Math.sin(t * 13 + i); }); };
   return H;
 })();
 // ===== 3D circuit board =====
@@ -3245,7 +3197,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && Gam
   if (/[?&]dbg=1/.test(location.search)) Object.assign(window, { Game, BL, LEVELS, CHAPTERS, Board, City, R3, Tutor, UI, THREE });
   const m = location.hash.match(/lv=(\d+)/); if (m && /[?&]dbg=1/.test(location.search)) setTimeout(() => Game.play(+m[1] - 1), 400);
 })();
-window.Board = Board; window.Game = Game;
+window.Board = Board; window.Hall = Hall; window.Game = Game;
 </script>
 <script src="../radaa.js" data-mission="1" data-key="idlib.bits.save" data-field="done" data-n="8"></script>
 </body></html>

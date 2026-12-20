@@ -37,3 +37,17 @@ Traditional Idlib olive-press hall (stone arches, timber ceiling, basalt mill, h
 - bits/src/hall3d.js: hall, shelves, clay tablets, jars, lanterns, arch niche — all built in code with three.js (MIT). No downloaded models or textures.
 - Press windows (press/src/room3d.js): dusk sky and olive trees painted in code on a canvas.
 - world/fonts/Cairo-Variable.ttf — Cairo (Mohamed Gaber, Accademia di Belle Arti), SIL OFL 1.1 via Google Fonts; copied from the Aleppo/Damascus worlds so every Idlib game uses the same fonts as the other governorates (Cairo text + Lalezar titles).
+
+## Blender models (2026-12-20) — idlib/models/*.gltf.json
+Built entirely by Python scripts in Blender (no AI, no downloads) by the project's Blender thread: sources `blender/idlib/01..08_*.py` + `.blend` on branch `claude/project-thread-86deqs`. Procedural materials baked to JPEG textures. Converted here from `.glb` to `.gltf.json` (same mesh data, buffer embedded) so the artifact host serves them; loaded by `idlib/glbkit.js`.
+| File | Used in | Changes here |
+|---|---|---|
+| 01_mill | press hall: basin, paste, olives, shaft, rotor + 2 millstones (turn with the gear train) | placement, millstones re-parented to roll |
+| 02_press | press hall: hydraulic press, mats, pump; spare mat stack made of Press_Mat copies | placement |
+| 03_geartable | press machine after the win: gear set T08..T40 (geometry, recoloured per layer by the game), engine + flywheel, bearings, malaxer with turning paddles | placement, game colours on gears |
+| 04_hall | press hall: walls, dusk windows, arches, ceiling, beams | none |
+| 05_props | press hall: jars, sacks, crates of olives, oil tins, lanterns, decanting trough | copies, placement, scale |
+| 06_city | Idlib world: clock tower, Grand Mosque, 6 house types (instanced ~500 times) | instancing, scale; lit-window emissive map added to house walls and clock faces |
+| 07_bara | Idlib world: Al-Bara tombs, columns, arch (replaces the kit column/arch there) | placement, scale |
+| 08_ebla | Ebla hall (bits): console frame/back/rosette/plinth/step stretched to each panel, colonnade bays, tablet racks, jars, lanterns, conduits | stretch to panel size, console back darkened |
+The code-drawn versions of these parts were removed from press/src/room3d.js, bits/src/hall3d.js and index.html. Still drawn in code: outside grove and sky in the press, the board frame/posts and shafts, Ebla walls/floor/ceiling, world terrain, olive groves, lamps.

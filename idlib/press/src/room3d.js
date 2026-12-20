@@ -6,6 +6,7 @@
 // The millstones turn only while the player's gear train drives the malaxer.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { loadAll, find, part, piece, bake, shadows } from '../glbkit.js';
 
 const cv = document.getElementById('room3d');
 let R;
@@ -27,7 +28,7 @@ if (R) {
   function tex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep[0], rep[1]); t.anisotropy = 4; return t; }
   const speck = (g, w, h, n, a) => { for (let i = 0; i < n; i++) { g.fillStyle = rnd() < 0.5 ? `rgba(90,66,36,${a})` : `rgba(255,250,235,${a})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } };
 
-  // ---------- materials ----------
+  // ---------- materials (only what the code still draws: machine frame, shafts, chains) ----------
   const ashlar = (rx, ry) => tex(512, 256, (g, w, h) => {
     g.fillStyle = '#cbb894'; g.fillRect(0, 0, w, h);
     const bh = h / 4, bw = w / 4;
@@ -40,110 +41,55 @@ if (R) {
     for (let r = 0; r <= 4; r++) { g.beginPath(); g.moveTo(0, r * bh); g.lineTo(w, r * bh); g.stroke(); }
     for (let r = 0; r < 4; r++) for (let c = -1; c < 5; c++) { const x = c * bw + (r % 2) * bw / 2; g.beginPath(); g.moveTo(x, r * bh); g.lineTo(x, r * bh + bh); g.stroke(); }
   }, [rx, ry]);
-  const wallTex = ashlar(4, 3), stoneM = M(0xffffff, { map: wallTex });
-  const archM = M(0xffffff, { map: ashlar(1, 1) });
-  const flags = tex(512, 512, (g, w) => {
-    g.fillStyle = '#8a7656'; g.fillRect(0, 0, w, w);
-    const n = 4, s = w / n;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const t = 0.8 + rnd() * 0.3; g.fillStyle = `rgb(${150 * t | 0},${128 * t | 0},${96 * t | 0})`; g.fillRect(i * s + 3, j * s + 3, s - 6, s - 6); }
-    speck(g, w, w, 3000, 0.15);
-    g.fillStyle = 'rgba(60,70,20,.18)'; for (let i = 0; i < 9; i++) { g.beginPath(); g.ellipse(rnd() * w, rnd() * w, 20 + rnd() * 40, 10 + rnd() * 20, rnd() * 3, 0, 7); g.fill(); } // oil stains
-  }, [5, 6]);
-  const woodT = tex(256, 64, (g, w, h) => { g.fillStyle = '#5a3a20'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(${rnd() < 0.5 ? '30,16,6' : '140,96,56'},.35)`; g.beginPath(); const y = rnd() * h; g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 4, w * 0.6, y - 4, w, y + 2); g.stroke(); } }, [1, 1]);
+  const woodT = tex(256, 64, (g, w, h) => { g.fillStyle = '#5a3a20'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(${rnd() < 0.5 ? '30,16,6' : '140,96,56'},.35)`; g.beginPath(); const y = rnd() * h; g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 4, w * 0.6, y - 4, w, y + 2); g.stroke(); } });
   const woodM = M(0xffffff, { map: woodT, r: 0.8 });
-  const basaltT = tex(256, 256, (g, w) => { g.fillStyle = '#2e2d2c'; g.fillRect(0, 0, w, w); for (let i = 0; i < 2500; i++) { g.fillStyle = rnd() < 0.6 ? 'rgba(0,0,0,.35)' : 'rgba(150,150,150,.18)'; g.beginPath(); g.arc(rnd() * w, rnd() * w, 0.6 + rnd() * 1.6, 0, 7); g.fill(); } });
-  const basaltM = M(0xffffff, { map: basaltT, r: 0.95 });
-  const pasteM = M(0x4a5222, { r: 0.45, m: 0.05 });
   const ironM = M(0x3a3634, { m: 0.7, r: 0.5 }), steelM = M(0x8a8c90, { m: 0.8, r: 0.35 });
-  const strawM = M(0xa07c3e, { r: 1 }), strawM2 = M(0x7c5c2a, { r: 1 });
-  const clayM = M(0xb0643a, { r: 0.85 }), clayM2 = M(0x8c4a26, { r: 0.85 });
-  const sackM = M(0x9a8460, { r: 1 });
-
-  // ---------- the hall (x: -7..7, z: -10..6, h 6) ----------
   const HW = 7, ZB = -10, ZF = 6, HH = 6.2;
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2, ZF - ZB), M(0xffffff, { map: flags, r: 0.9 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, (ZB + ZF) / 2); scene.add(floor);
-  const sideW = (x) => { const m = box(0.6, HH, ZF - ZB, stoneM, x, HH / 2, (ZB + ZF) / 2); m.material = M(0xffffff, { map: ashlar(6, 3) }); };
-  sideW(-HW - 0.3); sideW(HW + 0.3);
-  box(HW * 2 + 1.2, HH, 0.6, M(0xffffff, { map: ashlar(5, 3) }), 0, HH / 2, ZB - 0.3);
-  // tall arched windows in the back wall: dusk over the olive groves of Idlib (code-painted)
-  const winT = tex(256, 512, (g, w, h) => {
-    const sk = g.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#1b2340'); sk.addColorStop(0.55, '#7a4a52'); sk.addColorStop(0.8, '#e08a4a'); sk.addColorStop(1, '#3a2a1a'); g.fillStyle = sk; g.fillRect(0, 0, w, h);
-    g.fillStyle = 'rgba(255,240,220,.8)'; for (let i = 0; i < 40; i++) g.fillRect(rnd() * w, rnd() * h * 0.45, 1.5, 1.5);
-    g.fillStyle = '#2a2a1c'; g.beginPath(); g.moveTo(0, h * 0.86); for (let x = 0; x <= w; x += 8) g.lineTo(x, h * 0.84 - Math.sin(x * 0.03) * 8); g.lineTo(w, h); g.lineTo(0, h); g.fill();
-    for (let i = 0; i < 9; i++) { const x = rnd() * w, y = h * 0.86 + rnd() * 20, r = 10 + rnd() * 14; g.fillStyle = '#1c2214'; g.fillRect(x - 2, y - 4, 4, 18); g.beginPath(); g.ellipse(x, y - 8, r, r * 0.7, 0, 0, 7); g.fill(); }
-    g.strokeStyle = '#1a120c'; g.lineWidth = 7; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); for (let y = h / 4; y < h; y += h / 4) { g.moveTo(0, y); g.lineTo(w, y); } g.stroke();
+
+  // ---------- the hall, the stone mill, the press and the props: Blender models (built by code, see ../glbkit.js) ----------
+  // Hall: limestone ashlar walls, dusk windows over the groves, pointed transverse arches, timber ceiling.
+  // Mill (البدّ): round stone basin, olive paste, two basalt millstones on a horizontal axle around a vertical shaft.
+  // Press: hydraulic ram, steel columns and crosshead, stacked straw mats (شوامي) with steel plates, hand pump.
+  let ROT = null, stones = [], GT = null; const PR = [0.62, -0.95], SR = 0.78;
+  const LANTERNS = [[-2.4, -2.8], [4.8, -6.8], [-4.8, 1.2]];
+  const models = loadAll(['04_hall', '01_mill', '02_press', '05_props', '03_geartable']).then(([hall, mill, press, props, gt]) => {
+    GT = gt;
+    if (hall) scene.add(shadows(bake(part(hall, ['Hall_*'])), false, true));
+    if (mill) {
+      const MILL = new THREE.Group(); MILL.position.set(-2.4, 0, -4.8); scene.add(MILL);
+      MILL.add(bake(part(mill, ['Mill_Basin', 'Mill_Paste', 'Olive*', 'Mill_Shaft'])));
+      ROT = find(mill, 'Mill_Rotor').clone(true); MILL.add(ROT);
+      stones = ['Mill_Stone_A', 'Mill_Stone_B'].map(n => { const s = find(ROT, n), h = new THREE.Group(); h.position.copy(s.position); s.position.set(0, 0, 0); ROT.add(h); h.add(s); return h; });
+    }
+    if (press) {
+      const P = part(press, ['Press_*', 'Pump_*']); P.position.set(2.7, 0, -6.4); scene.add(bake(P));
+      const spare = new THREE.Group(); // a spare stack of mats on the floor + one leaning on it
+      for (let i = 0; i < 9; i++) { const m = piece(press, 'Press_Mat'); m.position.set(5.6, 0.04 + i * 0.075, -3.6); m.rotateY(i * 0.7); spare.add(m); }
+      const lean = piece(press, 'Press_Mat'); lean.position.set(6.55, 0.6, -2.6); lean.rotation.set(0, 0, 1.2); spare.add(lean);
+      scene.add(bake(spare));
+    }
+    if (props) {
+      const T = { jar: part(props, ['Prop_Jar']), sack: part(props, ['Prop_Sack', 'Prop_SackNeck'], [1.3, 0, 0]),
+        crate: part(props, ['Prop_Crate', 'Prop_CrateOlive*'], [2.595, 0, 0]), tin: part(props, ['Prop_OilTin', 'Prop_OilTinCap'], [3.6, 0, 0]),
+        lantern: part(props, ['Prop_Lantern'], [4.4, 1.6, 0]), trough: part(props, ['Prop_Trough', 'Prop_TroughOil'], [6.0, 0, 0]) };
+      const deco = new THREE.Group(), put = (t, x, y, z, s = 1, ry = 0) => { const o = T[t].clone(true); o.position.set(x, y, z); o.scale.setScalar(s); o.rotation.y = ry; deco.add(o); return o; };
+      for (let i = 0; i < 8; i++) put('jar', -6 + i * 1.1 + rnd() * 0.2, 0, ZB + 0.8 + rnd() * 0.3, 0.8 + rnd() * 0.35, rnd() * 6);
+      for (let i = 0; i < 4; i++) put('jar', 5.9, 0, 1 + i * 0.9, 0.6, rnd() * 6);
+      for (let i = 0; i < 9; i++) put('sack', -6.2 + (i % 3) * 0.75, 0, 0.2 + Math.floor(i / 3) * 0.8, 1, rnd() * 3);
+      for (let i = 0; i < 4; i++) put('crate', -4.6 + i * 0.95, 0, 1.8, 1, i % 2 ? Math.PI : 0);
+      for (let i = 0; i < 6; i++) put('tin', 4.4 + (i % 3) * 0.28, Math.floor(i / 3) * 0.34, 0.6);
+      put('trough', 2.7, 0, -4.6); // decanting basin by the press, golden oil inside
+      for (const [x, z] of LANTERNS) put('lantern', x, 3.65, z);
+      put('lantern', T0.x - 2.9, 3.15, T0.z + 1.6, 0.93); // the lantern over the gear table
+      scene.add(bake(deco));
+    }
+    built = ''; dirty = true;
   });
-  const winM = new THREE.MeshBasicMaterial({ map: winT, toneMapped: false, color: 0xc8b8a8 });
-  const winShape = (() => { const s = new THREE.Shape(), ww = 0.75, wh = 2.3; s.moveTo(-ww, 0); s.lineTo(ww, 0); s.lineTo(ww, wh); s.quadraticCurveTo(ww, wh + 0.9, 0, wh + 1.15); s.quadraticCurveTo(-ww, wh + 0.9, -ww, wh); s.closePath(); return s; })();
-  const winG = new THREE.ShapeGeometry(winShape, 16); { const pos = winG.attributes.position, uv = winG.attributes.uv; for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + 0.75) / 1.5, pos.getY(i) / 3.45); }
-  for (const wx of [-4.6, -1.5, 1.6, 4.7]) { const wm = new THREE.Mesh(winG, winM); wm.position.set(wx, 1.9, ZB + 0.02); scene.add(wm); const sill = box(1.8, 0.14, 0.35, archM, wx, 1.86, ZB + 0.15); }
-  // front wall with an arched doorway
-  const front = new THREE.Shape(); front.moveTo(-HW - 0.6, 0); front.lineTo(HW + 0.6, 0); front.lineTo(HW + 0.6, HH); front.lineTo(-HW - 0.6, HH); front.lineTo(-HW - 0.6, 0);
-  const door = new THREE.Path(); door.moveTo(-1.25, 0); door.lineTo(-1.25, 2.4); door.quadraticCurveTo(-1.25, 3.5, 0, 3.75); door.quadraticCurveTo(1.25, 3.5, 1.25, 2.4); door.lineTo(1.25, 0); door.lineTo(-1.25, 0); front.holes.push(door);
-  const fg = new THREE.ExtrudeGeometry(front, { depth: 0.6, bevelEnabled: false });
-  const fwall = new THREE.Mesh(fg, M(0xffffff, { map: ashlar(0.35, 0.5) })); fwall.position.set(0, 0, ZF - 0.3); scene.add(fwall);
-  // timber ceiling: planks + beams
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2, ZF - ZB), M(0xffffff, { map: tex(256, 256, (g, w) => { g.fillStyle = '#3a2614'; g.fillRect(0, 0, w, w); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#43301a' : '#352210'; g.fillRect(i * w / 8, 0, w / 8 - 2, w); } }, [4, 6]) }));
-  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, HH, (ZB + ZF) / 2); scene.add(ceil);
-  for (let z = ZB + 1; z < ZF; z += 1.6) box(HW * 2, 0.28, 0.24, woodM, 0, HH - 0.14, z);
-  // pointed transverse arches (the classic stone ribs of old Levantine presses)
-  function arch(z) {
-    const s = new THREE.Shape(), o = HW, i = HW - 0.7, sp = 0.35;
-    s.moveTo(-o, 0); s.lineTo(-o, HH); s.lineTo(o, HH); s.lineTo(o, 0); s.lineTo(i, 0); s.lineTo(i, 2.6);
-    s.quadraticCurveTo(i, HH - 0.5, 0, HH - sp); s.quadraticCurveTo(-i, HH - 0.5, -i, 2.6); s.lineTo(-i, 0); s.lineTo(-o, 0);
-    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.7, bevelEnabled: false }), archM); m.position.set(0, 0, z - 0.35); scene.add(m);
-  }
-  arch(-6.4); arch(-1.6); arch(2.8);
 
-  // ---------- the stone mill (البدّ) ----------
-  const MILL = new THREE.Group(); MILL.position.set(-2.4, 0, -4.8); scene.add(MILL);
-  const basinProf = [[0, 0], [2.05, 0], [2.05, 0.72], [1.85, 0.78], [1.7, 0.62], [1.7, 0.5], [0.3, 0.5], [0.3, 0.62], [0, 0.62]].map(([x, y]) => new THREE.Vector2(x, y));
-  MILL.add(new THREE.Mesh(new THREE.LatheGeometry(basinProf, 48), M(0xffffff, { map: ashlar(3, 0.5) })));
-  const paste = new THREE.Mesh(new THREE.RingGeometry(0.32, 1.7, 48), pasteM); paste.rotation.x = -Math.PI / 2; paste.position.y = 0.53; MILL.add(paste);
-  for (let i = 0; i < 70; i++) { const a = rnd() * 7, r = 0.5 + rnd() * 1.1; const o = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 4), M(rnd() < 0.5 ? 0x2a3010 : 0x45501a, { r: 0.4 })); o.position.set(Math.cos(a) * r, 0.55, Math.sin(a) * r); MILL.add(o); }
-  cyl(0.16, 0.18, HH - 0.6, woodM, 0, (HH - 0.6) / 2 + 0.3, 0, 12, MILL); // vertical shaft to the ceiling beam
-  const ROT = new THREE.Group(); ROT.position.y = 0.53; MILL.add(ROT);
-  const SR = 0.78, SW = 0.42, PR = [0.62, -0.95];
-  box(2.6, 0.16, 0.16, ironM, -0.15, SR, 0, ROT); // horizontal axle through both stones
-  const stones = PR.map(px => { const st = new THREE.Mesh(new THREE.CylinderGeometry(SR, SR, SW, 36), basaltM); st.rotation.z = Math.PI / 2; const hold = new THREE.Group(); hold.position.set(px, SR, 0); hold.add(st); ROT.add(hold);
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, SW + 0.06, 12), ironM); hub.rotation.z = Math.PI / 2; hold.add(hub); return hold; });
-  cyl(0.26, 0.26, 0.2, ironM, 0, SR, 0, 16, ROT);
-
-  // ---------- hydraulic press with straw mats ----------
-  const PRS = new THREE.Group(); PRS.position.set(2.7, 0, -6.4); scene.add(PRS);
-  box(1.9, 0.5, 1.9, M(0xffffff, { map: ashlar(1, 0.3) }), 0, 0.25, 0, PRS);
-  const oilBowl = box(1.5, 0.04, 1.5, M(0x6a5a14, { r: 0.2, m: 0.2 }), 0, 0.51, 0, PRS);
-  for (const [x, z] of [[-0.75, -0.75], [0.75, -0.75], [-0.75, 0.75], [0.75, 0.75]]) cyl(0.07, 0.07, 3.4, steelM, x, 2.2, z, 12, PRS);
-  box(1.9, 0.32, 1.9, steelM, 0, 3.9, 0, PRS);
-  cyl(0.32, 0.32, 0.5, steelM, 0, 0.75, 0, 20, PRS); // ram
-  let y = 1.0;
-  for (let i = 0; i < 16; i++) { if (i % 4 === 0) { cyl(0.58, 0.58, 0.035, steelM, 0, y, 0, 28, PRS); y += 0.04; } cyl(0.55, 0.55, 0.07, i % 2 ? strawM : strawM2, 0, y + 0.035, 0, 28, PRS); y += 0.075; }
-  // a spare stack of mats on the floor + one leaning
-  for (let i = 0; i < 9; i++) cyl(0.55, 0.55, 0.07, i % 2 ? strawM : strawM2, 5.6, 0.04 + i * 0.075, -3.6, 24);
-  const lean = cyl(0.55, 0.55, 0.06, strawM, 6.55, 0.6, -2.6, 24); lean.rotation.z = 1.2;
-
-  // ---------- jars, sacks, crates, tins ----------
-  const jarProf = [[0, 0], [0.22, 0], [0.42, 0.25], [0.5, 0.6], [0.44, 0.95], [0.2, 1.12], [0.16, 1.28], [0.2, 1.32], [0, 1.32]].map(([x, yy]) => new THREE.Vector2(x, yy));
-  const jarG = new THREE.LatheGeometry(jarProf, 24);
-  for (let i = 0; i < 8; i++) { const j = new THREE.Mesh(jarG, i % 3 ? clayM : clayM2); const s = 0.8 + rnd() * 0.35; j.scale.setScalar(s); j.position.set(-6 + i * 1.1 + rnd() * 0.2, 0, ZB + 0.8 + rnd() * 0.3); scene.add(j); }
-  for (let i = 0; i < 4; i++) { const j = new THREE.Mesh(jarG, clayM); j.scale.setScalar(0.6); j.position.set(5.9, 0, 1 + i * 0.9); scene.add(j); }
-  const sackG = new THREE.SphereGeometry(0.42, 12, 10);
-  for (let i = 0; i < 9; i++) { const sk = new THREE.Mesh(sackG, sackM); sk.scale.set(1, 1.35, 0.85); sk.rotation.y = rnd() * 3; sk.position.set(-6.2 + (i % 3) * 0.75, 0.52 + Math.floor(i / 3) * 0.0, 0.2 + Math.floor(i / 3) * 0.8); scene.add(sk); cyl(0.12, 0.16, 0.18, sackM, sk.position.x, 1.08, sk.position.z, 8); }
-  const oliveCols = [0x2a3010, 0x3c4618, 0x1e220c, 0x4a3a2a];
-  for (let i = 0; i < 4; i++) { const cx = -4.6 + i * 0.95, cz = 1.8; box(0.85, 0.42, 0.6, woodM, cx, 0.21, cz);
-    for (let k = 0; k < 18; k++) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), M(oliveCols[k % 4], { r: 0.4 })); o.position.set(cx + (rnd() - 0.5) * 0.7, 0.44 + rnd() * 0.05, cz + (rnd() - 0.5) * 0.45); scene.add(o); } }
-  const tinM = M(0xc8c8c0, { m: 0.85, r: 0.3 });
-  for (let i = 0; i < 6; i++) box(0.24, 0.34, 0.24, tinM, 4.4 + (i % 3) * 0.28, 0.17 + Math.floor(i / 3) * 0.34, 0.6);
-  // decanting basin by the press: stone trough with golden oil
-  box(1.6, 0.5, 0.8, M(0xffffff, { map: ashlar(1, 0.3) }), 2.7, 0.25, -4.6); box(1.4, 0.03, 0.6, M(0xb08a1a, { r: 0.15, m: 0.3, e: 0x2a1a00 }), 2.7, 0.5, -4.6);
-
-  // ---------- lanterns (warm light) ----------
-  const glassM = M(0xffd08a, { e: 0xffa040, ei: 1.1 });
-  const lights = [];
-  for (const [x, z] of [[-2.4, -2.8], [4.8, -6.8], [-4.8, 1.2]]) {
-    const L = new THREE.PointLight(0xffb060, 9, 13, 1.6); L.position.set(x, 3.6, z); scene.add(L); lights.push(L);
+  // ---------- lanterns (warm light; the lantern bodies are Blender props) ----------
+  for (const [x, z] of LANTERNS) {
+    const L = new THREE.PointLight(0xffb060, 9, 13, 1.6); L.position.set(x, 3.6, z); scene.add(L);
     cyl(0.01, 0.01, HH - 3.9, ironM, x, (HH + 3.9) / 2, z, 4);
-    cyl(0.14, 0.14, 0.32, glassM, x, 3.65, z, 8); cyl(0.04, 0.2, 0.14, ironM, x, 3.88, z, 8); cyl(0.18, 0.12, 0.06, ironM, x, 3.47, z, 8);
   }
   scene.add(new THREE.HemisphereLight(0xffe0b0, 0x2a1c10, 0.55));
   const sun = new THREE.DirectionalLight(0xfff0d0, 1.6); sun.position.set(6, 12, 30); scene.add(sun);
@@ -179,37 +125,26 @@ if (R) {
   const key = new THREE.DirectionalLight(0xffe0b0, 2.0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.01;
   Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 12 }); key.position.set(T0.x - 2.6, 3.8, T0.z + 3.2); key.target.position.copy(T0).setY(CY0); scene.add(key, key.target);
   const tl = new THREE.PointLight(0xffb060, 6, 6, 1.5); tl.position.set(T0.x - 2.9, 3.1, T0.z + 1.6); scene.add(tl);
-  cyl(0.01, 0.01, HH - 3.35, ironM, tl.position.x, (HH + 3.35) / 2, tl.position.z, 4); cyl(0.13, 0.13, 0.3, glassM, tl.position.x, 3.15, tl.position.z, 8); cyl(0.04, 0.19, 0.13, ironM, tl.position.x, 3.37, tl.position.z, 8);
+  cyl(0.01, 0.01, HH - 3.35, ironM, tl.position.x, (HH + 3.35) / 2, tl.position.z, 4);
   const GM = { b0: new THREE.MeshStandardMaterial({ color: 0xb07c26, metalness: 0.85, roughness: 0.36, envMap: envT, envMapIntensity: 0.45 }),
     b1: new THREE.MeshStandardMaterial({ color: 0xa0522a, metalness: 0.85, roughness: 0.4, envMap: envT, envMapIntensity: 0.45 }),
     lk: new THREE.MeshStandardMaterial({ color: 0x77797d, metalness: 0.8, roughness: 0.45, envMap: envT, envMapIntensity: 0.45 }),
     red: new THREE.MeshStandardMaterial({ color: 0xc03a2a, metalness: 0.6, roughness: 0.4, envMap: envT, emissive: 0x401006 }) };
-  const ironB = new THREE.MeshStandardMaterial({ color: 0x2e2a28, metalness: 0.8, roughness: 0.5, envMap: envT, envMapIntensity: 0.5 });
-  const castRed = new THREE.MeshStandardMaterial({ color: 0x5a261a, metalness: 0.5, roughness: 0.6, envMap: envT, envMapIntensity: 0.4 });
   const bedT = tex(512, 512, (g, w) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#6a4628' : '#5c3c20'; g.fillRect(0, i * w / 8, w, w / 8); g.fillStyle = 'rgba(10,5,2,.6)'; g.fillRect(0, i * w / 8, w, 2);
     for (let k = 0; k < 10; k++) { g.strokeStyle = `rgba(${rnd() < 0.5 ? '30,16,6' : '160,110,64'},.22)`; g.beginPath(); const y = i * w / 8 + rnd() * w / 8; g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 3, w * 0.7, y - 3, w, y + 1); g.stroke(); } }
     g.fillStyle = 'rgba(40,30,8,.25)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(rnd() * w, rnd() * w, 20 + rnd() * 40, 12 + rnd() * 24, rnd() * 3, 0, 7); g.fill(); } }); // oil-darkened oak
   const bedM = new THREE.MeshStandardMaterial({ map: bedT, roughness: 0.75 });
   const shadowM = new THREE.MeshBasicMaterial({ map: tex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, w * 0.25, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(0,0,0,.6)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }), transparent: true, depthWrite: false });
-  function gearShape(T, rp) {
-    const m = 2 * rp / T, ro = rp + m, rr = rp - 1.25 * m, p = Math.PI * 2 / T, sh = new THREE.Shape();
-    for (let k = 0; k < T; k++) { const a = k * p; [[rr, a - p / 2], [rr, a - p * 0.29], [ro, a - p * 0.12], [ro, a + p * 0.12], [rr, a + p * 0.29]].forEach((q, i) => { const x = q[0] * Math.cos(q[1]), y = q[0] * Math.sin(q[1]); (k || i) ? sh.lineTo(x, y) : sh.moveTo(x, y); }); }
-    const h0 = new THREE.Path(); h0.absarc(0, 0, rr * 0.1, 0, Math.PI * 2, true); sh.holes.push(h0);
-    const holes = T >= 40 ? 6 : T >= 24 ? 5 : T >= 16 ? 4 : T >= 12 ? 3 : 0;
-    if (holes) { const hr = (rr - rp * 0.18) * 0.32, hd = rr * 0.55; for (let i = 0; i < holes; i++) { const a = i * Math.PI * 2 / holes + 0.3, h = new THREE.Path(); h.absarc(Math.cos(a) * hd, Math.sin(a) * hd, hr, 0, Math.PI * 2, true); sh.holes.push(h); } }
-    return { sh, rr };
-  }
+  // gear set from the Blender geartable (8..40 teeth, same module as the game): geometry only, the game colours it per layer
   const gcache = {};
-  function gearGeo(T) { if (gcache[T]) return gcache[T]; const rp = GE.R(T) * U, { sh, rr } = gearShape(T, rp), th = U * 0.5;
-    const g = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: true, bevelThickness: th * 0.15, bevelSize: Math.min(th * 0.15, rp * 0.03), bevelSegments: 1, curveSegments: 6 });
-    g.translate(0, 0, -th / 2); return (gcache[T] = { g, rr, th }); }
+  function gearGeo(T) { if (gcache[T]) return gcache[T]; const n = find(GT, 'Gear_T' + String(T).padStart(2, '0')); if (!n) return null;
+    const g = n.geometry.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(n.quaternion)); return (gcache[T] = { g }); }
   const W3 = (ux, uy, h = 0) => new THREE.Vector3(T0.x + (ux - BL.w / 2) * U, CY0 - (uy - BL.h / 2) * U, T0.z + h * U);
   let BL = null, built = '', sig0 = '', meshes = {}, statics = null, devs = [];
-  function boardOK(G) { const L = G && G.L; if (!window.Game || !Game.won) return false; /* play flat in 2D; the 3D machine appears only after the win */ if (!L || L.free || !L.outs.every(o => o.kind === 'mixer') || (G.S.belts && G.S.belts.length)) return false; for (const k in G.S.items) if (G.S.items[k].t !== 'g') return false; return true; }
+  function boardOK(G) { const L = G && G.L; if (!window.Game || !Game.won || !GT) return false; /* play flat in 2D; the 3D machine appears only after the win */ if (!L || L.free || !L.outs.every(o => o.kind === 'mixer') || (G.S.belts && G.S.belts.length)) return false; for (const k in G.S.items) if (G.S.items[k].t !== 'g') return false; return true; }
   const plateT = tex(512, 512, (g, w) => { g.fillStyle = '#2c2926'; g.fillRect(0, 0, w, w); for (let i = 0; i < 4000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,.25)' : 'rgba(150,130,110,.08)'; g.fillRect(rnd() * w, rnd() * w, 2, 2); }
     g.fillStyle = 'rgba(120,60,20,.08)'; for (let i = 0; i < 10; i++) { g.beginPath(); g.ellipse(rnd() * w, rnd() * w, 10 + rnd() * 50, 6 + rnd() * 30, rnd() * 3, 0, 7); g.fill(); } }); // cast iron with rust bloom
   const plateM = new THREE.MeshStandardMaterial({ map: plateT, metalness: 0.6, roughness: 0.7, envMap: envT, envMapIntensity: 0.25 });
-  const steelT = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 0.9, roughness: 0.28, envMap: envT, envMapIntensity: 0.6, side: THREE.DoubleSide });
   function buildStatic(L) {
     if (statics) BOARD.remove(statics); statics = new THREE.Group(); BOARD.add(statics); devs = [];
     for (const k in meshes) { BOARD.remove(meshes[k]); BOARD.remove(meshes[k].userData.sh); } meshes = {};
@@ -223,30 +158,17 @@ if (R) {
     box(bw + m * 2 + 0.7, Math.max(0.05, bot), 0.5, M(0xffffff, { map: ashlar(1.2, 0.4) }), c.x, Math.max(0.05, bot) / 2, T0.z + 0.05, statics).receiveShadow = true;
     // shafts: bearing boss on the plate + steel shaft toward the viewer
     L.pegs.forEach(p => { const P = W3(p.x, p.y);
-      const brg = cyl(U * 0.85, U * 0.95, U * 0.4, plateM, P.x, P.y, T0.z + U * 0.2, 16, statics); brg.rotation.x = Math.PI / 2; brg.castShadow = true;
-      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.78; const bo = cyl(U * 0.12, U * 0.12, U * 0.14, steelM, P.x + Math.cos(a) * U * 0.65, P.y + Math.sin(a) * U * 0.65, T0.z + U * 0.42, 6, statics); bo.rotation.x = Math.PI / 2; }
+      const brg = find(GT, 'Bearing').clone(true); brg.rotation.x = Math.PI / 2; brg.position.set(P.x, P.y, T0.z); statics.add(shadows(brg));
       const sh = cyl(U * 0.22, U * 0.22, U * 3.6, GM.lk, P.x, P.y, T0.z + U * 1.8, 12, statics); sh.rotation.x = Math.PI / 2; sh.castShadow = true;
-      if (p.k === 'm') { // engine: cast-iron drum with a heavy spoked flywheel behind the gear
-        const hs = cyl(U * 1.9, U * 1.9, U * 1.0, castRed, P.x, P.y, T0.z + U * 0.5, 36, statics); hs.rotation.x = Math.PI / 2; hs.castShadow = hs.receiveShadow = true;
-        for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; const fin = box(U * 0.12, U * 0.5, U * 0.9, castRed, P.x + Math.cos(a) * U * 2.0, P.y + Math.sin(a) * U * 2.0, T0.z + U * 0.5, statics); fin.rotation.z = a + Math.PI / 2; }
-        const fw = new THREE.Group(); fw.position.set(P.x, P.y, T0.z + U * 1.2); statics.add(fw);
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(U * 1.55, U * 0.16, 8, 36), ironB); rim.castShadow = true; fw.add(rim);
-        for (let i = 0; i < 6; i++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(U * 3.0, U * 0.14, U * 0.12), ironB); sp.rotation.z = i * Math.PI / 6; fw.add(sp); }
+      if (p.k === 'm') { // engine: cast-iron finned drum with a heavy spoked flywheel behind the gear (Blender)
+        const en = find(GT, 'Engine').clone(true); en.position.set(P.x, P.y, T0.z); statics.add(shadows(en)); const fw = find(en, 'Engine_Flywheel'); fw.userData.ax = 'y';
         devs.push({ peg: p.i, obj: fw });
       }
     });
     L.outs.forEach(o => { const P = W3(L.pegs[o.p].x, L.pegs[o.p].y), R1 = U * 2.3, R2 = R1 + U * 0.14, len = U * 7, z0 = T0.z + U * 3.3;
-      // malaxer: a horizontal stainless trough on the output shaft (like a real olive malaxer), paste inside, paddles turning
-      const sh = new THREE.Shape(); sh.moveTo(-R2, 0); sh.absarc(0, 0, R2, Math.PI, Math.PI * 2, false); sh.lineTo(R1, 0); sh.absarc(0, 0, R1, 0, -Math.PI, true); sh.lineTo(-R2, 0);
-      const tr = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: len, bevelEnabled: false, curveSegments: 20 }), steelT); tr.position.set(P.x, P.y + U * 0.4, z0); tr.castShadow = tr.receiveShadow = true; statics.add(tr);
-      for (const ez of [0, len]) { const cap = new THREE.Mesh(new THREE.CircleGeometry(R2, 24, Math.PI, Math.PI), steelT); cap.position.set(P.x, P.y + U * 0.4, z0 + ez); statics.add(cap); }
-      for (const lx of [-1, 1]) { const br = box(U * 0.28, U * 0.28, z0 - T0.z + len * 0.85, plateM, P.x + lx * R1 * 0.55, P.y + U * 0.4 - R2 - U * 0.14, T0.z + (z0 - T0.z + len * 0.85) / 2, statics); br.castShadow = true;
-        const st = box(U * 0.22, U * 0.22, Math.hypot(R2, len * 0.6), plateM, P.x + lx * R1 * 0.55, P.y + U * 0.4 - R2 * 0.55, z0 + len * 0.45, statics); st.rotation.x = Math.atan2(R2, len * 0.6); }
-      const pst = box(R1 * 1.86, U * 0.08, len - U * 0.1, new THREE.MeshStandardMaterial({ color: 0x4f5a22, roughness: 0.5 }), P.x, P.y - R1 * 0.25 + U * 0.4, z0 + len / 2, statics); pst.receiveShadow = true;
-      for (let i = 0; i < 22; i++) cyl(U * 0.1, U * 0.1, U * 0.05, M(rnd() < 0.5 ? 0x2c3410 : 0x5c6a24, { r: 0.4 }), P.x + (rnd() - 0.5) * R1 * 1.6, P.y - R1 * 0.25 + U * 0.46, z0 + U * 0.3 + rnd() * (len - U * 0.6), 6, statics);
-      const pad = new THREE.Group(); pad.position.set(P.x, P.y, z0); statics.add(pad);
-      const shaft = cyl(U * 0.2, U * 0.2, len + U * 0.6, GM.lk, 0, 0, len / 2, 10, pad); shaft.rotation.x = Math.PI / 2;
-      for (let i = 0; i < 5; i++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(R1 * 1.6, U * 0.32, U * 0.1), steelT); bl.position.z = U * 0.6 + i * (len - U * 1.2) / 4; bl.rotation.z = i * Math.PI / 5; bl.castShadow = true; pad.add(bl); }
+      // malaxer: a horizontal stainless trough on the output shaft (like a real olive malaxer), paste inside, paddles turning (Blender)
+      const mx = find(GT, 'Malaxer').clone(true); mx.position.set(P.x, P.y, z0 + len); statics.add(shadows(mx)); const pad = find(mx, 'Malaxer_Paddles');
+      for (const lx of [-1, 1]) { const br = box(U * 0.28, U * 0.28, z0 - T0.z + len * 0.85, plateM, P.x + lx * R1 * 0.55, P.y - R2 - U * 0.14, T0.z + (z0 - T0.z + len * 0.85) / 2, statics); br.castShadow = true; }
       devs.push({ peg: o.p, obj: pad });
     });
   }
@@ -290,17 +212,14 @@ if (R) {
     for (const kk in items) {
       const it = items[kk], layer = kk % 3, P = L.pegs[Math.floor(kk / 3)];
       let m = meshes[kk];
-      if (!m) { const gg = gearGeo(it.T); m = new THREE.Mesh(gg.g, GM.b0); m.castShadow = m.receiveShadow = true; m.userData.T = it.T; BOARD.add(m); meshes[kk] = m;
-        const boss = new THREE.Mesh(new THREE.CylinderGeometry(gg.rr * 0.28, gg.rr * 0.32, gg.th * 2.0, 24), ironB); boss.rotation.x = Math.PI / 2; boss.castShadow = true; m.add(boss);
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(gg.rr * 0.86, gg.th * 0.22, 6, 40), GM.b0); ring.position.z = gg.th * 0.55; m.add(ring); m.userData.ring = ring;
-        const key2 = new THREE.Mesh(new THREE.BoxGeometry(gg.rr * 0.14, gg.rr * 0.1, gg.th * 2.05), steelM); key2.position.x = gg.rr * 0.3; m.add(key2);
+      if (!m) { const gg = gearGeo(it.T); if (!gg) continue; m = new THREE.Mesh(gg.g, GM.b0); m.castShadow = m.receiveShadow = true; m.userData.T = it.T; BOARD.add(m); meshes[kk] = m;
         const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shadowM); const ro = GE.R(it.T) * U * 1.15 + U; sh.scale.set(ro * 2.2, ro * 2.2, 1); BOARD.add(sh); m.userData.sh = sh; }
-      let st = it.lock ? 'lk' : layer === 1 ? 'b1' : 'b0'; if (G.flash && G.flash[kk] && now < G.flash[kk]) st = 'red'; m.material = GM[st]; m.userData.ring.material = GM[st];
+      let st = it.lock ? 'lk' : layer === 1 ? 'b1' : 'b0'; if (G.flash && G.flash[kk] && now < G.flash[kk]) st = 'red'; m.material = GM[st];
       const hgt = layer === 2 ? GY - 0.6 : layer === 0 ? GY : GY + 0.6, a = (G.ang && G.ang[kk]) || 0, q = W3(P.x, P.y, hgt);
       m.position.copy(q); m.rotation.z = -a; m.userData.sh.position.set(q.x + U * 0.5, q.y - U * 0.6, T0.z + 0.002 + layer * 0.0005);
       sig += kk + it.T + st + a.toFixed(3);
     }
-    devs.forEach(d => { const a = (G.pang && G.pang[d.peg]) || 0; d.obj.rotation.z = -a; sig += a.toFixed(3); });
+    devs.forEach(d => { const a = (G.pang && G.pang[d.peg]) || 0; d.obj.rotation[d.obj.userData.ax || 'z'] = -a; sig += a.toFixed(3); });
     if (sig !== sig0) { sig0 = sig; return true; } return false;
   }
   // ---------- camera paths ----------
@@ -349,8 +268,8 @@ if (R) {
     }
     const rpm = outRpm();
     if (rpm) { // the gear train also drives the big stone mill in the hall (slowed for realism)
-      const w = rpm / 60 * Math.PI * 2 * 0.25 * dt; ang += w; ROT.rotation.y = ang;
-      stones.forEach((s, i) => { s.children[0].rotation.x -= w * Math.abs(PR[i]) / SR; });
+      const w = rpm / 60 * Math.PI * 2 * 0.25 * dt; ang += w; if (ROT) ROT.rotation.y = ang;
+      stones.forEach((s, i) => { s.rotation.x -= w * Math.abs(PR[i]) / SR; });
       dirty = true;
     }
     if (BOARD.visible && G && G.L === BL && syncBoard()) dirty = true;

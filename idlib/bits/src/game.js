@@ -841,4 +841,4 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && Gam
   if (/[?&]dbg=1/.test(location.search)) Object.assign(window, { Game, BL, LEVELS, CHAPTERS, Board, City, R3, Tutor, UI, THREE });
   const m = location.hash.match(/lv=(\d+)/); if (m && /[?&]dbg=1/.test(location.search)) setTimeout(() => Game.play(+m[1] - 1), 400);
 })();
-window.Board = Board; window.Game = Game;
+window.Board = Board; window.Hall = Hall; window.Game = Game;

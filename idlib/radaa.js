@@ -11,12 +11,6 @@
   function fromWorld() {
     try { var r = document.referrer.split(/[?#]/)[0]; if (!r) return false;
       return r === new URL('../index.html', location.href).href || r === new URL('../', location.href).href; } catch (e) { return false; } }
-  /* Opened straight from the map: the map floats its "✕ رجوع للخريطة" button over our top-left corner,
-     so push every top bar below it (the games pad their bars with --safe-t). */
-  try { if (EMB && parent === top && !fromWorld()) {
-    document.documentElement.classList.add('rd-map');
-    document.documentElement.style.setProperty('--safe-t', 'calc(env(safe-area-inset-top,0px) + 44px)');
-  } } catch (e) {}
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href="../index.html"],a[href="../"]');
     if (!a || !EMB || fromWorld()) return;
