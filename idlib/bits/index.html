@@ -67,7 +67,7 @@ canvas,svg{direction:ltr}
 .ibtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);position:relative;flex:none;transition:transform .12s;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .ibtn:active{transform:scale(.9)}
 .ibtn svg{width:21px;height:21px}
-.ibtn .badge{position:absolute;top:-5px;left:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--gd);color:#2a1a00;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px;font-family:var(--mono)}
+.ibtn .badge{position:absolute;top:-5px;left:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--gd);color:#2a1a00;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 4px;font-family:var(--mono)}
 .back{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 12px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font-family:var(--head);font-size:15px;color:var(--gd);text-decoration:none;backdrop-filter:blur(12px)}
 
 /* home */
@@ -78,7 +78,7 @@ canvas,svg{direction:ltr}
 .logo h1{font-family:var(--logo);font-weight:700;font-size:clamp(46px,13vw,84px);line-height:1.05;background:linear-gradient(180deg,#ffffff 10%,#f0e0c3 45%,#faaa41 75%,#4f68a4);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(250,170,65,.45)) drop-shadow(0 6px 0 rgba(19,25,41,.6));letter-spacing:1px}
 .logo .tag{color:var(--mute);font-size:14.5px;margin-top:2px}
 .logo .tag b{color:var(--gd);font-weight:600}
-.logo .bitrow{font-family:var(--mono);font-size:11px;letter-spacing:5px;color:rgba(250,170,65,.55);direction:ltr;margin-bottom:2px}
+.logo .bitrow{font-family:var(--mono);font-size:12px;letter-spacing:5px;color:rgba(250,170,65,.55);direction:ltr;margin-bottom:2px}
 .stats{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
 .pill{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:var(--glass);border:1px solid var(--line);font-size:13px;color:var(--mute);backdrop-filter:blur(10px)}
 .pill b{color:var(--ink);font-family:var(--mono)}
@@ -90,7 +90,7 @@ canvas,svg{direction:ltr}
 .dlab{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 9px;border-radius:14px;background:rgba(12,16,26,.72);border:1px solid rgba(255,255,255,.12);font-size:12.5px;white-space:nowrap;backdrop-filter:blur(8px);transition:opacity .3s, transform .2s;font-family:var(--head)}
 .dlab:active{transform:translate(-50%,-100%) scale(.94)}
 .dlab .dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
-.dlab small{color:var(--mute);font-family:var(--mono);font-size:11px}
+.dlab small{color:var(--mute);font-family:var(--mono);font-size:12px}
 .dlab.lock{opacity:.6}
 .dlab.lock .dot{background:#736c5f;box-shadow:none}
 
@@ -124,23 +124,23 @@ canvas,svg{direction:ltr}
 .lv .st i{font-style:normal;color:#2b3858}.lv .st i.f{color:var(--gd);text-shadow:0 0 8px rgba(255,207,74,.6)}
 .lv.cur{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset,0 0 24px color-mix(in srgb,var(--c) 30%,transparent)}
 .lv.lock{opacity:.4}
-.lv .tg{position:absolute;top:10px;left:10px;font-size:11px;color:var(--mute)}
+.lv .tg{position:absolute;top:10px;left:10px;font-size:12px;color:var(--mute)}
 .lv .new{position:absolute;top:8px;left:8px;font-size:10.5px;background:var(--c);color:#001;border-radius:8px;padding:1px 7px;font-weight:700}
 
 /* level screen */
 #play .hud{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--safe-t)) calc(12px + var(--safe-r)) 6px calc(12px + var(--safe-l));position:relative;z-index:2}
 #play .ttl{flex:1;min-width:0;text-align:center}
 #play .ttl h2{font-family:var(--head);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#play .ttl small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#play .ttl small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #play .ttl small b{color:var(--cc);font-weight:500}
 .goal{margin:0 calc(12px + var(--safe-r)) 0 calc(12px + var(--safe-l));display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 12%,transparent),rgba(18,24,39,.6));border:1px solid color-mix(in srgb,var(--cc) 30%,transparent);font-size:13.5px;line-height:1.5;text-align:right;position:relative;z-index:2}
 .goal .gi{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(0,0,0,.25);font-size:15px}
 .goal span{flex:1}
-.goal .gl{font-size:11px;color:var(--cc);flex:none;border:1px solid color-mix(in srgb,var(--cc) 40%,transparent);border-radius:8px;padding:2px 7px}
+.goal .gl{font-size:12px;color:var(--cc);flex:none;border:1px solid color-mix(in srgb,var(--cc) 40%,transparent);border-radius:8px;padding:2px 7px}
 #boardArea{flex:1;position:relative;min-height:120px}
 #labels{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
-.iol{position:absolute;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;background:rgba(10,14,23,.78);border:1px solid rgba(255,255,255,.12);font-size:11.5px;white-space:nowrap;will-change:transform;font-family:var(--head)}
-.iol .v{font-family:var(--mono);font-weight:800;font-size:11px;padding:0 5px;border-radius:6px;background:#1c273f;color:#7b8db8}
+.iol{position:absolute;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;background:rgba(10,14,23,.78);border:1px solid rgba(255,255,255,.12);font-size:12px;white-space:nowrap;will-change:transform;font-family:var(--head)}
+.iol .v{font-family:var(--mono);font-weight:800;font-size:12px;padding:0 5px;border-radius:6px;background:#1c273f;color:#7b8db8}
 .iol .v.on{background:var(--cy);color:#101623;box-shadow:0 0 10px rgba(250,170,65,.6)}
 .iol.out .v.on{background:var(--gd);color:#2a1a00;box-shadow:0 0 10px rgba(255,207,74,.6)}
 .iol.bus .v{background:#23304f;color:#f4e8d3}
@@ -158,10 +158,10 @@ canvas,svg{direction:ltr}
 .ttbtn .tdots i.q{background:#3a4766}
 .ttbtn .tl{flex:1;min-width:0;line-height:1.3}
 .ttbtn .tl b{display:block;font-family:var(--head);font-size:13.5px;font-weight:600}
-.ttbtn .tl small{color:var(--mute);font-size:11.5px}
+.ttbtn .tl small{color:var(--mute);font-size:12px}
 .ttbtn .tl b,.ttbtn .tl small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttbtn .tl small{display:block}
 @media (max-width:420px){#verify{min-width:88px}.cnt{min-width:56px;padding:0 6px}.ttbtn{padding:0 10px;gap:7px}.ttbtn .tdots{max-width:54px;gap:2px}.ttbtn .tdots i{width:7px;height:7px}.ttbtn .tl b{font-size:13px}}
-.cnt{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:64px;border-radius:15px;background:var(--glass);border:1px solid var(--line);font-size:11px;color:var(--mute);line-height:1.2;padding:0 8px}
+.cnt{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:64px;border-radius:15px;background:var(--glass);border:1px solid var(--line);font-size:12px;color:var(--mute);line-height:1.2;padding:0 8px}
 .cnt b{font-family:var(--mono);font-size:17px;color:var(--ink)}
 .cnt b.ok{color:var(--gn)} .cnt b.ov{color:var(--or)}
 #verify{min-height:46px;min-width:108px;border-radius:15px;font-size:16px}
@@ -170,8 +170,8 @@ canvas,svg{direction:ltr}
 .pt{flex:none;width:76px;height:78px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;touch-action:none;transition:transform .12s, border-color .2s}
 .pt:active{transform:scale(.94)}
 .pt svg{width:46px;height:34px}
-.pt span{font-size:11.5px;font-family:var(--head);color:var(--ink);white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis}
-.pt .cn{position:absolute;top:4px;left:5px;font-family:var(--mono);font-size:10px;color:var(--mute)}
+.pt span{font-size:12px;font-family:var(--head);color:var(--ink);white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis}
+.pt .cn{position:absolute;top:4px;left:5px;font-family:var(--mono);font-size:12px;color:var(--mute)}
 .pt.empty{opacity:.35;pointer-events:none}
 .pt.new::before{content:"جديد";position:absolute;top:-6px;right:-4px;font-size:9.5px;background:var(--pk);color:#fff;border-radius:7px;padding:0 6px;font-weight:700}
 .pal .hintp{font-size:12.5px;color:var(--mute);padding:10px 6px;line-height:1.6}
@@ -191,10 +191,10 @@ canvas,svg{direction:ltr}
 #tt.on{transform:none;opacity:1;pointer-events:auto}
 #tt .tth{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
 #tt .tth h4{font-family:var(--head);font-size:15px;flex:1}
-#tt .tth small{color:var(--mute);font-size:11.5px}
+#tt .tth small{color:var(--mute);font-size:12px}
 #tt .ttb{overflow:auto;padding:0 8px 10px;-webkit-overflow-scrolling:touch}
 table.tt{border-collapse:separate;border-spacing:0 3px;width:100%;direction:ltr;font-family:var(--mono);font-size:13px}
-table.tt th{font-family:var(--head);font-weight:500;font-size:11px;color:var(--mute);padding:2px 4px;white-space:nowrap;direction:rtl}
+table.tt th{font-family:var(--head);font-weight:500;font-size:12px;color:var(--mute);padding:2px 4px;white-space:nowrap;direction:rtl}
 table.tt th.sep,table.tt td.sep{width:10px;padding:0}
 table.tt td{text-align:center;padding:5px 2px;background:rgba(255,255,255,.035)}
 table.tt tr td:first-child{border-radius:9px 0 0 9px}
@@ -212,8 +212,8 @@ table.tt tr.no td.mk{color:var(--rd)}
 table.tt tr.run td{background:rgba(255,207,74,.13)}
 table.tt tr.pass td{background:rgba(109,255,142,.10)}
 table.tt tr.fail td{background:rgba(255,93,108,.14)}
-table.tt td.stp{color:var(--mute);font-size:11px}
-.ttnote{font-size:11.5px;color:var(--mute);padding:4px 10px 0;line-height:1.6;direction:rtl}
+table.tt td.stp{color:var(--mute);font-size:12px}
+.ttnote{font-size:12px;color:var(--mute);padding:4px 10px 0;line-height:1.6;direction:rtl}
 
 /* selection toolbar */
 #selbar{position:fixed;z-index:6;left:0;top:0;display:flex;gap:6px;padding:5px;border-radius:14px;background:rgba(15,20,32,.92);border:1px solid var(--line2);transform:translate(-50%,-100%);box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -242,18 +242,18 @@ table.tt td.stp{color:var(--mute);font-size:11px}
 .widget{margin:14px 0 4px;padding:14px;border-radius:20px;background:rgba(0,0,0,.28);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:10px}
 .widget .wrow{display:flex;align-items:center;justify-content:center;gap:12px;direction:ltr}
 .wsw{width:58px;height:58px;border-radius:16px;background:#182034;border:1px solid var(--line);font-family:var(--mono);font-weight:800;font-size:22px;color:#6f81aa;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .15s;line-height:1}
-.wsw small{font-family:var(--head);font-size:10px;font-weight:500;margin-top:3px;color:var(--mute)}
+.wsw small{font-family:var(--head);font-size:12px;font-weight:500;margin-top:3px;color:var(--mute)}
 .wsw.on{background:rgba(250,170,65,.18);border-color:var(--cy);color:var(--cy);box-shadow:0 0 18px rgba(250,170,65,.35)}
 .wsw:active{transform:scale(.92)}
 .wlamp{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2b3754,#151d2f);border:2px solid #2b3858;transition:all .2s;display:grid;place-items:center;font-family:var(--mono);font-weight:800;color:#736c5f}
 .wlamp.on{background:radial-gradient(circle at 40% 35%,#fff8d8,#ffcf4a 55%,#d9921a);border-color:#fff3cc;box-shadow:0 0 30px rgba(255,207,74,.7);color:#5a3a00}
 .wtt{border-collapse:separate;border-spacing:3px;direction:ltr;font-family:var(--mono);font-size:13px}
 .wtt td,.wtt th{width:34px;height:26px;text-align:center;border-radius:7px;background:rgba(255,255,255,.04);color:#a9a293}
-.wtt th{background:none;font-family:var(--head);font-weight:500;font-size:11px}
+.wtt th{background:none;font-family:var(--head);font-weight:500;font-size:12px}
 .wtt tr.cur td{background:rgba(250,170,65,.16);color:var(--cy)}
 .wbits{display:flex;gap:8px;direction:ltr}
 .wbit{display:flex;flex-direction:column;align-items:center;gap:4px}
-.wbit small{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.wbit small{font-family:var(--mono);font-size:12px;color:var(--mute)}
 .wnum{font-family:var(--mono);font-size:30px;font-weight:800;color:var(--gd);text-shadow:0 0 16px rgba(255,207,74,.5);min-width:70px;text-align:center}
 .wnote{font-size:12px;color:var(--mute);text-align:center;line-height:1.6}
 .stars{display:flex;justify-content:center;gap:10px;margin:8px 0 4px;direction:ltr}
@@ -289,7 +289,7 @@ table.tt td.stp{color:var(--mute);font-size:11px}
 .nb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center}
 .nb svg{width:58px;height:42px}
 .nb b{font-family:var(--head);font-size:13px;font-weight:600}
-.nb small{font-family:var(--mono);font-size:10px;color:var(--mute)}
+.nb small{font-family:var(--mono);font-size:12px;color:var(--mute)}
 .nb.lock{opacity:.35;filter:grayscale(1)}
 .nbdet{margin-top:14px;padding:14px;border-radius:18px;background:rgba(0,0,0,.25);border:1px solid var(--line2)}
 .nbdet h4{font-family:var(--head);font-size:18px;display:flex;align-items:center;gap:8px}
@@ -369,7 +369,8 @@ table.tt td.stp{color:var(--mute);font-size:11px}
   .pal{gap:6px}
   .pal .pt{flex:0 0 calc((100% - 12px) / 3);width:auto;min-width:0;height:62px;gap:0}.pal .pt svg{height:28px}
   #tt{min-height:120px}
-  table.tt{border-spacing:0 2px;font-size:11px} table.tt td{padding:1px 2px} table.tt td .b{height:17px;min-width:18px;border-radius:5px} table.tt th{padding:0 3px;font-size:10px}
+  table.tt{border-spacing:0 2px;font-size:12px} table.tt td{padding:1px 2px} table.tt td .b{height:18px;min-width:18px;border-radius:5px} table.tt th{padding:0 3px;font-size:12px}
+  #tut .bub{padding:8px 12px 6px}#tut .bub .who{margin-bottom:0}#tut .bub p{font-size:13.5px;line-height:1.55}#tut .bub .tacts{margin-top:2px}
   #play:not(.nogoal) .goal{margin-top:8px}
 }
 #nudge{position:fixed;z-index:24;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s}
@@ -812,7 +813,7 @@ const LEVELS = [
     lesson: { h: 'البتّ: ١ أو ٠', p: 'كل شيء في الحاسوب مصنوع من <b>البتّات</b>. البتّ إمّا <b class="on1">١</b> (فيه كهرباء) أو <b class="on0">٠</b> (لا كهرباء). المفتاح يرسل بتّاً، والسلك ينقله كما هو.', w: { t: 'bit' } },
     ins: [{ id: 'a', n: 'مفتاح', ic: '🔘' }], outs: [{ id: 'y', n: 'مصباح الشارع', k: 'lamp' }],
     parts: '', sol: 'y=a', f: a => [a], par: 0, hint: 'اسحب من النقطة المضيئة يمين المفتاح إلى النقطة يسار المصباح.' },
-  { id: 'night', ch: 0, n: 'مصباح الليل', goal: 'مصابيح طريق سراقب تضيء ليلاً فقط: حين لا تكون هناك شمس.',
+  { id: 'night', ch: 0, n: 'مصباح الليل', goal: 'زيرو أطفأ مبدّل سيلك لينك في سراقب… شغّل مصباحه بعقلك: يضيء ليلاً فقط، حين لا تكون هناك شمس.',
     lesson: { h: 'بوابة «ليس» NOT', p: 'أول بوابة منطقية! تقلب الإشارة: إذا دخلها ١ خرج ٠، وإذا دخلها ٠ خرج ١. جرّبها:', w: GW('NOT') },
     ins: [{ id: 's', n: 'حسّاس الشمس', ic: '☀️' }], outs: [{ id: 'y', n: 'مصباح الشارع', k: 'lamp' }],
     parts: 'NOT', sol: 'n=NOT s;y=n', f: s => [s ^ 1], par: 1, hint: 'ضع بوابة «ليس» بين الحسّاس والمصباح.', unlock: 'NOT' },
@@ -827,7 +828,7 @@ const LEVELS = [
   { id: 'fire', ch: 1, n: 'إنذار البستان', goal: 'إنذار الحريق في بستان الكرز ينطلق عند وجود دخان، إلا إذا كان وضع الصيانة مفعّلاً.',
     lesson: { h: 'نجمع البوابات', p: 'الجمل المنطقية تُترجَم مباشرة: «دخان <b>و</b> <b>ليس</b> صيانة». كل كلمة صارت بوابة!', w: null },
     ins: [{ id: 'd', n: 'الدخان', ic: '💨' }, { id: 't', n: 'وضع الصيانة', ic: '🔧' }], outs: [{ id: 'y', n: 'الإنذار', k: 'siren' }],
-    parts: 'AND OR NOT', sol: 'n=NOT t;g=AND d n;y=g', f: (d, t) => [d & (t ^ 1)], par: 2, hint: 'اعكس «وضع الصيانة» ببوابة «ليس» ثم أدخله مع الدخان في «و».' },
+    parts: 'AND NOT', sol: 'n=NOT t;g=AND d n;y=g', f: (d, t) => [d & (t ^ 1)], par: 2, hint: 'اعكس «وضع الصيانة» ببوابة «ليس» ثم أدخله مع الدخان في «و».' },
   { id: 'vault', ch: 1, n: 'خزنة الألواح', goal: 'خزنة ألواح إيبلا تحتاج المفاتيح الثلاثة معاً.',
     lesson: { h: 'سلسلة البوابات', p: 'البوابة لها مدخلان فقط، لكن خرجها يمكن أن يدخل بوابة أخرى. هكذا نبني شروطاً أطول: (أ و ب) و ج.', w: null },
     ins: [{ id: 'a', n: 'المفتاح ١', ic: '🔑' }, { id: 'b', n: 'المفتاح ٢', ic: '🔑' }, { id: 'c', n: 'المفتاح ٣', ic: '🔑' }], outs: [{ id: 'y', n: 'الخزنة', k: 'door' }],
@@ -2293,12 +2294,12 @@ function bitCell(v, w, cls) { return `<span class="b ${cls || ''} ${v ? 'on' : '
 
 // ---------- guide pages
 const GUIDE = [
-  { h: 'المدينة مظلمة!', p: 'كل مرحلة دارة كهربائية صغيرة تحلّها بالبوابات المنطقية. عندما تنجح يضيء مبنى جديد في المدينة. أكمل الأحياء الستة حتى تبني معالجاً يضيء المدينة كلها.', ill: 'city' },
+  { h: 'المدينة مظلمة!', p: 'كل مرحلة دارة كهربائية صغيرة تحلّها بالبوابات المنطقية. عندما تنجح يضيء مبنى جديد في المدينة. أكمل المراحل الثلاث حتى يعود عقل إيبلا إلى العمل.', ill: 'city' },
   { h: 'المفاتيح والمصابيح', p: 'على يسار اللوحة المفاتيح (المداخل) وعلى يمينها المصابيح (المخارج). المس المفتاح ليتبدّل بين <b class="on1">١</b> و<b class="on0">٠</b>. المفتاح البنفسجي يحمل عدداً كاملاً: المسه واختر العدد.', ill: 'io' },
   { h: 'ضع البوابات', p: 'اسحب أي بوابة من الصندوق أسفل الشاشة إلى اللوحة، أو المسها فتوضع في مكان فارغ. اسحبها لتحرّكها، والمسها لتحديدها ثم احذفها 🗑.', ill: 'place' },
   { h: 'وصّل الأسلاك', p: 'اسحب من نقطة خروج (يمين القطعة) إلى نقطة دخول (يسار قطعة أخرى). المخرج الواحد يغذّي مداخل كثيرة، لكن كل مدخل يأخذ سلكاً واحداً. اسحب طرف سلك موجود لتغييره، أو المس السلك لحذفه.', ill: 'wire' },
   { h: 'جدول الحقيقة', p: 'يعرض كل الحالات التي يجب أن تنجح فيها دارتك. النقطة الخضراء = هذا السطر يعمل الآن. المس أي سطر لتجرّب تلك الحالة على اللوحة.', ill: 'table' },
-  { h: 'تحقّق واجمع النجوم', p: 'اضغط «تحقّق» فتُختبر الدارة سطراً سطراً. ⭐⭐⭐ لمن يحلّها بأقل عدد من القطع. الاختراعات الجديدة تصير قطعاً جاهزة في صندوقك لتبني بها ما هو أكبر.', ill: 'stars' },
+  { h: 'اجمع النجوم', p: 'لا زرّ للتحقّق: لحظة تصير دارتك صحيحة تُختبر وحدها سطراً سطراً وتفوز. ⭐⭐⭐ لمن يحلّها بأقل عدد من القطع. الاختراعات الجديدة تصير قطعاً جاهزة في صندوقك لتبني بها ما هو أكبر.', ill: 'stars' },
   { h: 'حرّك الكاميرا', p: 'حرّك وكبّر وصغّر اللوحة بإصبعين (أو بعجلة الفأرة). زر ⤢ يعيد العرض، و↶ يتراجع عن آخر خطوة، و💡 يعطيك تلميحاً.', ill: 'cam' }
 ];
 function guideIll(k) {
@@ -2310,7 +2311,7 @@ function guideIll(k) {
     case 'place': return `<svg viewBox="0 0 320 170"><rect x="10" y="120" width="300" height="44" rx="12" fill="rgba(255,255,255,.05)" stroke="rgba(164,178,211,.2)"/>${g('AND', 30, 122, .8)}${g('OR', 100, 122, .8)}${g('NOT', 170, 122, .8)}<path d="M200 130Q230 70 200 40" fill="none" stroke="#ffcf4a" stroke-width="2" stroke-dasharray="5 5"/>${g('NOT', 150, 10, 1.4)}<text x="270" y="30" font-size="28">👆</text></svg>`;
     case 'wire': return `<svg viewBox="0 0 320 170">${g('IN', 10, 60, 1.2)}${g('AND', 120, 50, 1.6)}${g('OUT', 240, 62, 1.2)}${wire('M82 89C110 89 100 76 126 76', true)}<circle cx="82" cy="89" r="6" fill="#faaa41"/><circle cx="126" cy="76" r="6" fill="none" stroke="#faaa41" stroke-width="2"/><text x="96" y="120" font-size="26">👆</text><text x="160" y="160" fill="#a9a293" font-size="12" text-anchor="middle" font-family=CairoLocal>من الخروج ← إلى الدخول</text></svg>`;
     case 'table': return `<svg viewBox="0 0 320 170" font-family="JetBrains Mono" font-size="15">${[[0, 0, 0, 1], [0, 1, 1, 1], [1, 0, 1, 0], [1, 1, 1, 0]].map((r, i) => `<rect x="40" y="${18 + i * 36}" width="240" height="30" rx="8" fill="${i === 1 ? 'rgba(250,170,65,.12)' : 'rgba(255,255,255,.04)'}"/><text x="80" y="${38 + i * 36}" fill="${r[0] ? '#faaa41' : '#736c5f'}">${r[0]}</text><text x="120" y="${38 + i * 36}" fill="${r[1] ? '#faaa41' : '#736c5f'}">${r[1]}</text><text x="190" y="${38 + i * 36}" fill="${r[2] ? '#ffcf4a' : '#736c5f'}">${r[2]}</text><circle cx="250" cy="${33 + i * 36}" r="6" fill="${r[3] ? '#6dff8e' : '#ff5d6c'}"/>`).join('')}</svg>`;
-    case 'stars': return `<svg viewBox="0 0 320 170">${[0, 1, 2].map(i => `<path transform="translate(${70 + i * 70} ${i === 1 ? 30 : 50}) scale(${i === 1 ? 1.3 : 1})" d="M25 2l7 15 16 2-12 11 3 16-14-8-14 8 3-16L2 19l16-2z" fill="#ffcf4a" style="filter:drop-shadow(0 0 8px #ffcf4a)"/>`).join('')}<rect x="80" y="125" width="160" height="34" rx="12" fill="#faaa41"/><text x="160" y="148" text-anchor="middle" font-family=LalezarLocal font-size="16" fill="#101623">تحقّق ✓</text></svg>`;
+    case 'stars': return `<svg viewBox="0 0 320 170">${[0, 1, 2].map(i => `<path transform="translate(${70 + i * 70} ${i === 1 ? 30 : 50}) scale(${i === 1 ? 1.3 : 1})" d="M25 2l7 15 16 2-12 11 3 16-14-8-14 8 3-16L2 19l16-2z" fill="#ffcf4a" style="filter:drop-shadow(0 0 8px #ffcf4a)"/>`).join('')}<text x="160" y="152" text-anchor="middle" font-family=LalezarLocal font-size="22" fill="#5be37d">✓ ✓ ✓ ✓</text></svg>`;
     case 'cam': return `<svg viewBox="0 0 320 170"><rect x="60" y="30" width="200" height="110" rx="14" fill="#121928" stroke="#faaa41" stroke-opacity=".4"/><text x="120" y="100" font-size="34">🤏</text><text x="190" y="100" font-size="30">👆</text><path d="M200 112h40M232 104l8 8-8 8" stroke="#ffcf4a" stroke-width="2" fill="none"/></svg>`;
   }
   return '';
@@ -2391,16 +2392,27 @@ const Tutor = (function () {
   $('tMin').onclick = () => { SND.tap(); $('tut').classList.add('min'); $('tChip').classList.remove('hide'); };
   $('tChip').onclick = () => { SND.tap(); $('tut').classList.remove('min'); $('tChip').classList.add('hide'); };
   $('tSkip').onclick = () => { SND.tap(); LS.set('tut', 2); T.end(true); };
-  let lastPlace = '';
+  /* the guide sits over the board only, never over the truth table, the palette, the undo/delete column, the goal line or the circuit parts;
+     it slides to the free band of the board that hides the fewest things the current step points at */
+  let cur = null;
   function place(pts) {
-    const bub = $('tBub'), h = bub.offsetHeight || 140, dock = document.querySelector('#play .dock');
-    const dTop = dock && dock.offsetParent ? dock.getBoundingClientRect().top : innerHeight - 120;
-    const topY = 112 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t')) || 0);
-    const cand = [{ k: 'top', y0: topY, y1: topY + h }, { k: 'low', y0: dTop - h - 10, y1: dTop - 10 }, { k: 'mid', y0: innerHeight / 2 - h / 2, y1: innerHeight / 2 + h / 2 }];
-    let best = cand[0], bs = 1e9;
-    cand.forEach((c, i) => { let sc = i * 0.5; pts.forEach(p => { if (p && p.y > c.y0 - 40 && p.y < c.y1 + 40) sc += 10; }); if (sc < bs) { bs = sc; best = c; } });
-    if (best.k === lastPlace) return; lastPlace = best.k;
-    bub.style.bottom = 'auto'; bub.style.top = best.y0 + 'px';
+    const bub = $('tBub'), ba = $('boardArea'); if (!ba || !ba.offsetParent) return;
+    const A = ba.getBoundingClientRect(), land = innerWidth > innerHeight, br = Game.boardRect ? Game.boardRect() : { x: A.left, w: A.width };
+    const bt = document.getElementById('btools'), btR = bt && bt.offsetWidth ? bt.getBoundingClientRect().right + 6 : 8; // portrait: keep the undo/delete column free
+    const w = Math.round(Math.min(420, land ? br.w - 16 : innerWidth - 8 - btR)), cx = Math.round(land ? br.x + br.w / 2 : (btR + innerWidth - 8) / 2);
+    if (bub.style.width !== w + 'px') { bub.style.width = w + 'px'; cur = null; }
+    if (bub.style.left !== cx + 'px') { bub.style.left = cx + 'px'; cur = null; }
+    const h = bub.offsetHeight || 120, x0 = cx - w / 2, x1 = cx + w / 2, avoid = [];
+    const box = (r, k) => { if (r && r.width && r.height) avoid.push([r.left, r.top, r.right, r.bottom, k]); };
+    const el = id => { const e = document.getElementById(id); return e && e.offsetParent ? e.getBoundingClientRect() : null; };
+    box(el('tt'), 3); box(el('btools'), 3); box(el('pal'), 3); box(el('pGoal'), 2);
+    (Game.C ? Game.C.comps : []).forEach(g => { const q = Board.compScreen(g); if (q) avoid.push([q.x - 34, q.y - 34, q.x + 34, q.y + 34, 4]); });
+    pts.forEach(q => { if (q) avoid.push([q.x - 36, q.y - 36, q.x + 36, q.y + 36, 10]); });
+    const score = y => avoid.reduce((sc, r) => sc + (r[0] < x1 && r[2] > x0 && r[1] < y + h && r[3] > y ? r[4] : 0), y / innerHeight * .5);
+    const hud = document.querySelector('#play .hud'), lo = Math.max((hud && hud.offsetParent ? hud.getBoundingClientRect().bottom : A.top) + 4, 4), hi = Math.max(lo, Math.min(A.bottom, innerHeight) - h - 4);
+    let best = lo, bs = score(lo); for (let y = lo + 6; y <= hi; y += 6) { const sc = score(y); if (sc < bs) { bs = sc; best = y; } }
+    if (cur != null && score(cur) <= bs + .3) return; cur = best;
+    bub.style.bottom = 'auto'; bub.style.top = Math.round(best) + 'px';
   }
   T.frame = function (dt) {
     if (!T.on) return; t += dt;
@@ -2890,7 +2902,7 @@ const Game = {
     const star = (i, on) => `<svg viewBox="0 0 50 50" class="${i === 1 ? 'mid' : ''}"><path d="M25 3l6.6 14 15.4 2-11.3 10.6 2.9 15.2L25 37.5 11.4 44.8l2.9-15.2L3 19l15.4-2z" fill="${on ? '#ffcf4a' : '#1f2b46'}" stroke="${on ? '#fff3cc' : '#2b3858'}" stroke-width="1.5" style="${on ? 'filter:drop-shadow(0 0 10px rgba(255,207,74,.8))' : ''}"/></svg>`;
     const chDone = CH_LEVELS[L.ch].every(q => this.solved(q.i));
     const lit = firstWin ? (chDone ? `🎆 اكتمل «${ch.n}»! الحيّ كله مضاء.` : `🏙️ أضاء مبنى جديد في «${ch.n}»`) : '';
-    const inv = L.unlock && firstWin ? `<div class="inv">${partSVG(L.unlock)}<div><b>اختراع جديد: ${PNAME[L.unlock]} <span class="mono" style="font-size:11px;color:#a9a293">${L.unlock}</span></b><small>${PINFO[L.unlock]} صار قطعة جاهزة في صندوقك ودفتر الاختراعات.</small></div></div>` : '';
+    const inv = L.unlock && firstWin ? `<div class="inv">${partSVG(L.unlock)}<div><b>اختراع جديد: ${PNAME[L.unlock]} <span class="mono" style="font-size:12px;color:#a9a293">${L.unlock}</span></b><small>${PINFO[L.unlock]} صار قطعة جاهزة في صندوقك ودفتر الاختراعات.</small></div></div>` : '';
     const c = UI.modal('mResult', `<div class="kick" style="justify-content:center">${ch.ic} ${ch.n}</div><h3 style="text-align:center">${last ? 'المعالج يعمل! المدينة مضاءة 🎉' : ['', 'نجحت!', 'أحسنت!', 'مذهل! دارة مثالية'][st]}</h3>
       <div class="stars">${[0, 1, 2].map(i => star(i, i < st)).join('')}</div>
       <div class="res-row"><span class="pill">${L.prog ? '📜 تعليماتك' : '🔧 قطعك'} <b>${AR(cnt)}</b></span><span class="pill">🏆 الأفضل <b>${AR(L.par)}</b></span>${this.solShown ? '<span class="pill">💡 بالحل</span>' : ''}</div>

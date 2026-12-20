@@ -474,7 +474,7 @@ const Game = {
     const star = (i, on) => `<svg viewBox="0 0 50 50" class="${i === 1 ? 'mid' : ''}"><path d="M25 3l6.6 14 15.4 2-11.3 10.6 2.9 15.2L25 37.5 11.4 44.8l2.9-15.2L3 19l15.4-2z" fill="${on ? '#ffcf4a' : '#1f2b46'}" stroke="${on ? '#fff3cc' : '#2b3858'}" stroke-width="1.5" style="${on ? 'filter:drop-shadow(0 0 10px rgba(255,207,74,.8))' : ''}"/></svg>`;
     const chDone = CH_LEVELS[L.ch].every(q => this.solved(q.i));
     const lit = firstWin ? (chDone ? `🎆 اكتمل «${ch.n}»! الحيّ كله مضاء.` : `🏙️ أضاء مبنى جديد في «${ch.n}»`) : '';
-    const inv = L.unlock && firstWin ? `<div class="inv">${partSVG(L.unlock)}<div><b>اختراع جديد: ${PNAME[L.unlock]} <span class="mono" style="font-size:11px;color:#a9a293">${L.unlock}</span></b><small>${PINFO[L.unlock]} صار قطعة جاهزة في صندوقك ودفتر الاختراعات.</small></div></div>` : '';
+    const inv = L.unlock && firstWin ? `<div class="inv">${partSVG(L.unlock)}<div><b>اختراع جديد: ${PNAME[L.unlock]} <span class="mono" style="font-size:12px;color:#a9a293">${L.unlock}</span></b><small>${PINFO[L.unlock]} صار قطعة جاهزة في صندوقك ودفتر الاختراعات.</small></div></div>` : '';
     const c = UI.modal('mResult', `<div class="kick" style="justify-content:center">${ch.ic} ${ch.n}</div><h3 style="text-align:center">${last ? 'المعالج يعمل! المدينة مضاءة 🎉' : ['', 'نجحت!', 'أحسنت!', 'مذهل! دارة مثالية'][st]}</h3>
       <div class="stars">${[0, 1, 2].map(i => star(i, i < st)).join('')}</div>
       <div class="res-row"><span class="pill">${L.prog ? '📜 تعليماتك' : '🔧 قطعك'} <b>${AR(cnt)}</b></span><span class="pill">🏆 الأفضل <b>${AR(L.par)}</b></span>${this.solShown ? '<span class="pill">💡 بالحل</span>' : ''}</div>

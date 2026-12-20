@@ -46,16 +46,27 @@ const Tutor = (function () {
   $('tMin').onclick = () => { SND.tap(); $('tut').classList.add('min'); $('tChip').classList.remove('hide'); };
   $('tChip').onclick = () => { SND.tap(); $('tut').classList.remove('min'); $('tChip').classList.add('hide'); };
   $('tSkip').onclick = () => { SND.tap(); LS.set('tut', 2); T.end(true); };
-  let lastPlace = '';
+  /* the guide sits over the board only, never over the truth table, the palette, the undo/delete column, the goal line or the circuit parts;
+     it slides to the free band of the board that hides the fewest things the current step points at */
+  let cur = null;
   function place(pts) {
-    const bub = $('tBub'), h = bub.offsetHeight || 140, dock = document.querySelector('#play .dock');
-    const dTop = dock && dock.offsetParent ? dock.getBoundingClientRect().top : innerHeight - 120;
-    const topY = 112 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t')) || 0);
-    const cand = [{ k: 'top', y0: topY, y1: topY + h }, { k: 'low', y0: dTop - h - 10, y1: dTop - 10 }, { k: 'mid', y0: innerHeight / 2 - h / 2, y1: innerHeight / 2 + h / 2 }];
-    let best = cand[0], bs = 1e9;
-    cand.forEach((c, i) => { let sc = i * 0.5; pts.forEach(p => { if (p && p.y > c.y0 - 40 && p.y < c.y1 + 40) sc += 10; }); if (sc < bs) { bs = sc; best = c; } });
-    if (best.k === lastPlace) return; lastPlace = best.k;
-    bub.style.bottom = 'auto'; bub.style.top = best.y0 + 'px';
+    const bub = $('tBub'), ba = $('boardArea'); if (!ba || !ba.offsetParent) return;
+    const A = ba.getBoundingClientRect(), land = innerWidth > innerHeight, br = Game.boardRect ? Game.boardRect() : { x: A.left, w: A.width };
+    const bt = document.getElementById('btools'), btR = bt && bt.offsetWidth ? bt.getBoundingClientRect().right + 6 : 8; // portrait: keep the undo/delete column free
+    const w = Math.round(Math.min(420, land ? br.w - 16 : innerWidth - 8 - btR)), cx = Math.round(land ? br.x + br.w / 2 : (btR + innerWidth - 8) / 2);
+    if (bub.style.width !== w + 'px') { bub.style.width = w + 'px'; cur = null; }
+    if (bub.style.left !== cx + 'px') { bub.style.left = cx + 'px'; cur = null; }
+    const h = bub.offsetHeight || 120, x0 = cx - w / 2, x1 = cx + w / 2, avoid = [];
+    const box = (r, k) => { if (r && r.width && r.height) avoid.push([r.left, r.top, r.right, r.bottom, k]); };
+    const el = id => { const e = document.getElementById(id); return e && e.offsetParent ? e.getBoundingClientRect() : null; };
+    box(el('tt'), 3); box(el('btools'), 3); box(el('pal'), 3); box(el('pGoal'), 2);
+    (Game.C ? Game.C.comps : []).forEach(g => { const q = Board.compScreen(g); if (q) avoid.push([q.x - 34, q.y - 34, q.x + 34, q.y + 34, 4]); });
+    pts.forEach(q => { if (q) avoid.push([q.x - 36, q.y - 36, q.x + 36, q.y + 36, 10]); });
+    const score = y => avoid.reduce((sc, r) => sc + (r[0] < x1 && r[2] > x0 && r[1] < y + h && r[3] > y ? r[4] : 0), y / innerHeight * .5);
+    const hud = document.querySelector('#play .hud'), lo = Math.max((hud && hud.offsetParent ? hud.getBoundingClientRect().bottom : A.top) + 4, 4), hi = Math.max(lo, Math.min(A.bottom, innerHeight) - h - 4);
+    let best = lo, bs = score(lo); for (let y = lo + 6; y <= hi; y += 6) { const sc = score(y); if (sc < bs) { bs = sc; best = y; } }
+    if (cur != null && score(cur) <= bs + .3) return; cur = best;
+    bub.style.bottom = 'auto'; bub.style.top = Math.round(best) + 'px';
   }
   T.frame = function (dt) {
     if (!T.on) return; t += dt;
