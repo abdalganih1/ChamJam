@@ -1,0 +1,41 @@
+// screenshots of many states for visual review: node test/shots.js [w h tag]
+const { chromium } = require('playwright');
+(async () => {
+  const [,, w = '390', h = '844', tag = 'p', only] = process.argv;
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const p = await b.newPage({ viewport: { width: +w, height: +h } });
+  const errs = [];
+  p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+  p.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  await p.addInitScript(() => { try { localStorage.setItem('kitchen.seenGuide', '1'); ['seq', 'loop', 'cond', 'fn', 'par', 'bug', 'lab'].forEach(c => localStorage.setItem('kitchen.lesson.' + c, '1')); ['a1', 'b1', 'c1', 'd1', 'e1', 'e3', 'g3', 'g5'].forEach(t => localStorage.setItem('kitchen.tut.' + t, '1')); localStorage.setItem('kitchen.set', JSON.stringify({ open: true, snd: false })); } catch (e) {} });
+  await p.goto('http://localhost:8766/index.html?dbg=1');
+  await p.waitForFunction('document.getElementById("boot").classList.contains("off")', null, { timeout: 30000 });
+  await p.waitForTimeout(1500);
+  const load = (id, prog, speed) => p.evaluate(([id, prog, speed]) => {
+    const L = LV[id]; Game.open(L); Tutor.end && Tutor.end(); closeSheets();
+    const src = prog ? prog.map(KE.parse) : L.solP;
+    Game.progs.forEach((pr, r) => { pr.length = 0; (src[r] || []).forEach(n => pr.push(KE.clone(n))); });
+    Game.fns.forEach((f, i) => { f.length = 0; (L.fsolP[i] || []).forEach(n => f.push(KE.clone(n))); });
+    Ed.load(L, Game.progs, Game.fns); Game.reset(); Game.speed = speed || 1;
+  }, [id, prog, speed]);
+  const S = async (name, fn, wait) => { if (only && name !== only) return; await fn(); await p.waitForTimeout(wait || 1200); await p.screenshot({ path: 'scratch/' + tag + '-' + name + '.png' }); };
+  await S('home', () => p.evaluate(() => show('home')), 2500);
+  await S('cond', async () => { await load('c3', null, 1); await p.waitForTimeout(800); await p.evaluate(() => Game.run()); }, 5200);
+  await S('fn', async () => { await load('d2'); await p.evaluate(() => Ed.setTab('f', 0)); });
+  await S('team', async () => { await load('e3', null, 1); await p.waitForTimeout(800); await p.evaluate(() => Game.run()); }, 6000);
+  await S('three', async () => { await load('e5', null, 1); await p.waitForTimeout(800); await p.evaluate(() => Game.run()); }, 5000);
+  await S('bowl', async () => { await load('g1', null, 1); await p.waitForTimeout(800); await p.evaluate(() => Game.run()); }, 4500);
+  await S('beat', async () => { await load('g2', null, 1); await p.waitForTimeout(800); await p.evaluate(() => Game.run()); }, 3000);
+  await S('tea', async () => { await load('g4', null, 1); await p.waitForTimeout(800); await p.evaluate(() => Game.run()); }, 4000);
+  await S('fail', async () => { await load('a2', ['t.bread p t.cheese p t.tomato p t.bread p s'], 4); await p.waitForTimeout(500); await p.evaluate(() => Game.run()); }, 6000);
+  await S('win', async () => { await load('b2', null, 8); await p.waitForTimeout(500); await p.evaluate(() => Game.run()); }, 7000);
+  await S('lesson', async () => { await p.evaluate(() => { closeSheets(); Game.open(LV.c1); showLesson('cond'); }); }, 1500);
+  await S('hints', async () => { await p.evaluate(() => { closeSheets(); Game.open(LV.b3); showHints(); }); }, 1200);
+  await S('unplug', async () => { await p.evaluate(() => { Unplug.open(); }); await p.click('.act>button'); });
+  await S('referee', async () => { await p.evaluate(() => { Unplug.open(); }); await p.click('#uDraw'); await p.click('#uShow'); await p.evaluate(() => document.getElementById('uRefSec').scrollIntoView()); });
+  await S('maker', async () => { await p.evaluate(() => { Maker.open(); }); await p.click('[data-pre="1"]'); });
+  await S('maker2', async () => { await p.evaluate(() => { document.querySelector('#maker .scroll').scrollTop = 600; }); });
+  await S('guide', async () => { await p.evaluate(() => { show('home'); Guide.open(); }); }, 1500);
+  console.log(errs.length ? errs.slice(0, 10).join('\n') : 'no errors');
+  await b.close();
+})();
