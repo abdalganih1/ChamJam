@@ -199,19 +199,6 @@
    "reports": true
   },
   {
-   "gov": "SYR-HL",
-   "title": "قدود العود",
-   "skill": "إيقاع",
-   "path": "aleppo/oud/index.html",
-   "at": [
-    37.3,
-    36.05
-   ],
-   "mission": 3,
-   "mid": 7,
-   "reports": true
-  },
-  {
    "gov": "SYR-ID",
    "title": "عقل إيبلا",
    "skill": "منطق",
