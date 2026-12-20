@@ -141,7 +141,7 @@ export function startQasioun(ctx) {
     stepsUpd();
     if (S.state !== 'brief') {
       banner(['المرحلة 1 من 2', 'الدرع انكسر! المرحلة الأخيرة'][p], 'info', 2);
-      if (p === 1) zero.hit('إذا طفّيتني… مين رح يفكّر عنهم؟');
+      if (p === 1) zero.glitch(); // بلا فقاعات كلام وقت اللعب
     }
   }
 
@@ -169,7 +169,6 @@ export function startQasioun(ctx) {
     h('div', { class: 'qm-keys' },
       h('button', { class: 'qm-k', onclick: () => morseIn('.') }, '•'),
       h('button', { class: 'qm-k', onclick: () => morseIn('-') }, '—')));
-  ui.append(morseUI);
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
   function stepsUpd() { $('steps').innerHTML = ''; PHASES.forEach((P, i) => $('steps').append(h('i', { class: i < S.phase ? 'done' : i === S.phase ? 'cur' : '' }, P.tool))); }
@@ -198,7 +197,7 @@ export function startQasioun(ctx) {
   function banner(t, kind, dur = 1.8) { const b = $('banner'); b.textContent = t; b.className = 'banner ' + (kind || ''); bannerT = dur; }
 
   S.state = 'brief'; startPhase(0);
-  $('goBtn').addEventListener('click', () => { $('startBox').classList.add('hidden'); S.state = 'play'; setMusic('tense'); sfx('field', 0.6); banner('المرحلة 1 من 2', 'info', 2); zero.say('ضو؟ أنا اللي بطفي الضو.'); });
+  $('goBtn').addEventListener('click', () => { $('startBox').classList.add('hidden'); S.state = 'play'; setMusic('tense'); sfx('field', 0.6); banner('المرحلة 1 من 2', 'info', 2); });
 
   // سحب المرايا
   let drag = null;
@@ -325,12 +324,13 @@ export function startQasioun(ctx) {
         morseUI.classList.add('hidden'); ui.querySelector('.goal-chip').classList.add('hidden'); S.phase = 3; stepsUpd();
         zero.hit('شو… هاد… التفكير؟');
         banner('❄ انطفت نواة زيرو! سيلك لينك رجع يضوي', 'good', 999); setMusic('calm');
-        E.camTo([60, 160, 40], [0, 10, -120], 6).then(() => setTimeout(() => complete(1 + (S.city >= 50 ? 1 : 0) + (S.retries ? 0 : 1), 'انطفأت نواة زيرو، ورجع ضوء سيلك لينك يسري في كل سوريا.'), 1200));
+        E.camTo([60, 160, 40], [0, 10, -120], 6).then(() => setTimeout(() => { $('banner').classList.add('hidden'); complete(1 + (S.city >= 50 ? 1 : 0) + (S.retries ? 0 : 1), 'انطفأت نواة زيرو، ورجع ضوء سيلك لينك يسري في كل سوريا.'); }, 1200));
       }
     }
     if (S.city <= 0) { zero.say('دمشق إلي.'); S.state = 'lost'; S.retries++; S.city = 0; retry.classList.remove('hidden'); banner('انطفأت دمشق! أعد الجولة', 'bad', 999); sfx('err'); }
     $('city').style.width = Math.max(0, S.city) + '%'; $('hp').style.width = Math.max(0, S.hp) + '%';
     const ac = $('ang');
+    ui.querySelector('.goal-chip').style.visibility = S.angleInfo != null ? 'hidden' : '';
     if (S.angleInfo != null) { ac.classList.remove('hidden'); ac.textContent = `سقوط ${S.angleInfo}° = انعكاس ${S.angleInfo}°`; } else ac.classList.add('hidden');
   }
   E.on(step);
@@ -339,8 +339,8 @@ export function startQasioun(ctx) {
   function setCam(kind, dur = 2) {
     const portrait = innerWidth < innerHeight;
     if (kind === 'mirror') { const mid = to3(400, 260); return E.camTo([mid.x - 6, mid.y + 6, planeZ + (portrait ? 300 : 150)], [mid.x - 6, mid.y + 4, planeZ], dur); }
-    const c = core.position, y = portrait ? -4 : -2;
-    return E.camTo([c.x, c.y + y, c.z + (portrait ? 62 : 40)], [c.x, c.y + y, c.z], dur);
+    const c = core.position, y = portrait ? -4 : 3, d = portrait ? 62 : innerHeight < 400 ? 52 : 44;
+    return E.camTo([c.x, c.y + y, c.z + d], [c.x, c.y + y, c.z], dur);
   }
   camReady = true; setCam(S.P.kind, 3.5);
   const onOrient = () => { if (S.state !== 'final') setCam(S.P.kind, 1); };

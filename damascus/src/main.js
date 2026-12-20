@@ -132,10 +132,16 @@ function hub() {
   $('mapBtn').classList.add('hidden');
   layer.innerHTML = '';
   const [cp, cl] = hubCamera();
-  E.camTo(cp, cl, 2.5);
+  const nx = ST.MISSIONS.find(m => !ST.isDone(m.id) && ST.isOpen(m.id));
+  if (nx) {
+    const p = SPOTS[nx.id](), v = new THREE.Vector3(...cp).sub(new THREE.Vector3(...cl)).multiplyScalar(0.45);
+    E.camTo(p.clone().add(v).toArray(), p.toArray(), 1.6).then(() => E.camTo(cp, cl, 1.4));
+  } else E.camTo(cp, cl, 2.5);
+  // المهمة التالية: تلمع وعليها سهم، والكاميرا تقترب منها ثم تعرض الكل
+  const nextId = (ST.MISSIONS.find(m => !ST.isDone(m.id) && ST.isOpen(m.id)) || {}).id;
   const pins = ST.MISSIONS.map((m, i) => {
     const st = ST.isDone(m.id) ? 'done' : ST.isOpen(m.id) ? 'open' : 'locked';
-    const pin = h('button', { class: 'pin ' + st, onclick: () => st === 'locked' ? toast(`🔒 ${m.place} مقفل. المهام بالترتيب: ابدأ بالعلامة الحمراء.`) : openMission(m.id) },
+    const pin = h('button', { class: 'pin ' + st + (m.id === nextId ? ' next' : ''), onclick: () => st === 'locked' ? toast(`🔒 ${m.place} مقفل. المهام بالترتيب: ابدأ بالعلامة الحمراء.`) : openMission(m.id) },
       h('span', { class: 'pin-dot' }, st === 'done' ? '✓' : st === 'locked' ? '🔒' : String(i + 1)),
       h('span', { class: 'pin-lbl' }, m.place, ST.state.stars[m.id] ? h('em', {}, ' ' + '★'.repeat(ST.state.stars[m.id])) : null));
     layer.append(pin); return [pin, SPOTS[m.id]()];
@@ -158,7 +164,7 @@ function stopMission() {
 
 function openMission(id) {
   stopMission(); layer.innerHTML = ''; sfx('click');
-  $('mapBtn').classList.remove('hidden');
+  if (!EMBED) $('mapBtn').classList.remove('hidden'); // داخل خريطة سوريا يكفي ↩ سوريا
   const m = ST.MISSIONS.find(x => x.id === id);
   const hud = h('div', { class: 'mission-layer' });
   layer.append(hud);
@@ -172,7 +178,7 @@ function openMission(id) {
         h('div', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
         h('p', { class: 'win-text' }, text),
         first ? h('div', { class: 'reward' }, h('small', {}, '🎁 مكافأة جديدة'), h('b', {}, r.name), h('span', {}, '«' + r.desc + '»')) : null,
-        h('button', { class: 'cta', onclick: () => deepLink && EMBED ? backToMap() : hub() }, deepLink && EMBED ? 'ارجع إلى خريطة سوريا' : ST.allDone() ? 'شاهد دمشق' : 'إلى خريطة دمشق'));
+        h('button', { class: 'cta green', onclick: () => deepLink && EMBED ? backToMap() : hub() }, deepLink && EMBED ? 'ارجع إلى خريطة سوريا' : ST.allDone() ? 'شاهد دمشق' : 'إلى خريطة دمشق'));
       // تكامل مع خريطة اللعبة الأساسية: نبلغ الصفحة الأم بانتهاء المهمة
       notifyDone(id, stars);
       hud.append(h('div', { class: 'center-start' }, box));

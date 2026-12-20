@@ -9,7 +9,7 @@ import { h } from './ui.js';
 import { zero, abilityBar } from './radaa.js';
 import * as TX from './textures.js';
 
-const DT_REC = 0.1, SPEED = 6.5, PAD_R = 3.6, BODY_R = 1.4, REWIND_T = 1.4;
+const DT_REC = 0.1, SPEED = 13, FF = 16, PAD_R = 6, BODY_R = 1.4, REWIND_T = 1.4;
 // أربع مراحل: كل مرحلة تضيف شيئاً واحداً فقط
 const LEVELS = [
   { gates: ['sharqi', 'jabiya'], T: 15, drones: [], shields: [] },
@@ -158,9 +158,8 @@ export function startGates(ctx) {
   // ---------- الواجهة ----------
   const ui = h('div', { class: 'hud gt-hud' },
     h('div', { class: 'hud-top' },
-      h('div', { class: 'gt-round', id: 'round' }, ''),
-      h('div', { class: 'gt-clock', html: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="ck-bg"/><circle cx="50" cy="50" r="44" class="ck-fg" id="ckFg"/></svg><b id="time">15</b>' }),
-      h('div', { class: 'gt-dots', id: 'dots' })),
+      h('div', { class: 'gt-meta' }, h('div', { class: 'gt-round', id: 'round' }, ''), h('div', { class: 'gt-dots', id: 'dots' })),
+      h('div', { class: 'gt-clock', html: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="ck-bg"/><circle cx="50" cy="50" r="44" class="ck-fg" id="ckFg"/></svg><b id="time">15</b>' })),
     h('div', { class: 'gt-rewind hidden', id: 'rewind' }, '⏪'),
     h('div', { class: 'banner hidden', id: 'banner' }),
     h('div', { class: 'gt-bottom' }, h('button', { class: 'gt-undo hidden', id: 'undo' }, '↶')),
@@ -255,8 +254,7 @@ export function startGates(ctx) {
     S.round = 0;
     const intro = [null, '⚡ درون زيرو! ابعد عنه', '🟦 درع! نسخة على اللوحة الزرقا بتفتحه', 'السبعة كلهم!'];
     if (intro[LV]) banner(intro[LV], LV === 1 ? 'bad' : '', 3);
-    if (LV === 1) zero.hit('سبعة أبواب. وكل حركة بتعملها، أنا بحفظها.');
-    if (LV === 3) zero.hit('نسختك صارت تشتغل لحالها؟ هيك بلّشت أنا كمان.');
+    if (LV === 1 || LV === 3) zero.glitch(); // بلا فقاعات كلام وقت اللعب
     readyRound();
   }
   function readyRound() {
@@ -278,7 +276,8 @@ export function startGates(ctx) {
     ui.querySelector('.gt-clock').classList.toggle('low', left < 4 && S.phase === 'run');
   }
   function endRound() {
-    S.phase = 'eval'; targetMark.visible = false; hand.visible = false; handEl.style.display = 'none';
+    S.phase = 'eval'; S.tEnd = S.t; targetMark.visible = false; hand.visible = false; handEl.style.display = 'none';
+    S.ff = false; $('rewind').classList.add('hidden');
     const gi = gateAt(S.pos.x, S.pos.y);
     const ok = gi >= 0 && !claimed().includes(gi);
     // لحظة الحقيقة: الأبواب المشغولة الآن تطلق شعاعاً
@@ -299,7 +298,7 @@ export function startGates(ctx) {
   function rewind(gi) {
     S.phase = 'rewind'; S.rw = 0; S.rwGate = gi;
     beams.forEach(b => b.material.opacity = 0);
-    $('rewind').classList.remove('hidden'); E.renderer.domElement.style.filter = 'sepia(.7) hue-rotate(-15deg) contrast(1.15)';
+    $('rewind').textContent = '⏪'; $('rewind').classList.remove('hidden'); E.renderer.domElement.style.filter = 'sepia(.7) hue-rotate(-15deg) contrast(1.15)';
     sfx('field', 0.5, 1.6);
   }
   function rewindDone() {
@@ -308,6 +307,8 @@ export function startGates(ctx) {
     if (gi >= 0) {
       while (S.rec.length < (cfg.T / DT_REC + 1) * 2) S.rec.push(S.rec[S.rec.length - 2], S.rec[S.rec.length - 1]);
       const c = { path: Float32Array.from(S.rec), gate: gi, body: mkBody(0xf6d27a, 0.75) };
+      // لحظة وصول النسخة لبابها (بعدها تبقى واقفة)
+      { const gp = gatePos(GATES[gi], 0.9); let k = c.path.length / 2 - 1; while (k > 0 && Math.hypot(c.path[k * 2] - gp.x, c.path[k * 2 + 1] - gp.y) < PAD_R) k--; c.arrive = (k + 1) * DT_REC; }
       const pts = []; for (let i = 0; i < c.path.length; i += 4) pts.push(new THREE.Vector3(c.path[i], 0.95, c.path[i + 1]));
       c.line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xf6d27a, transparent: true, opacity: 0.45 }));
       model.add(c.line); clones.push(c);
@@ -355,7 +356,13 @@ export function startGates(ctx) {
     if (S.phase !== 'run') return;
     const p = E.rayPlane(e, plane); if (!p) return;
     const l = model.worldToLocal(p.clone());
-    S.target = new THREE.Vector2(l.x, l.z); targetMark.position.set(l.x, 0.8, l.z); targetMark.visible = true;
+    // اللمسة قرب باب (≤ 44px على الشاشة) تلتقط الباب نفسه
+    { const r = canvas.getBoundingClientRect(); let best = null;
+      active.forEach(i => { const gp = gatePos(GATES[i], 0.9), w = model.localToWorld(new THREE.Vector3(gp.x, 0.9, gp.y)).project(E.camera);
+        const d = Math.hypot(r.left + (w.x + 1) / 2 * r.width - e.clientX, r.top + (1 - w.y) / 2 * r.height - e.clientY);
+        if (d < 44 && (!best || d < best.d)) best = { d, gp }; });
+      if (best) { l.x = best.gp.x; l.z = best.gp.y; } }
+    S.target = new THREE.Vector2(l.x, l.z); targetMark.position.set(l.x, 0.8, l.z); targetMark.visible = true; S.ff = false;
     if (!S.tapped) { S.tapped = true; hand.visible = false; handEl.style.display = 'none'; }
   }
   const canvas = E.renderer.domElement;
@@ -370,7 +377,7 @@ export function startGates(ctx) {
   function step(dt, time) {
     if (S.phase === 'rewind') {
       S.rw += dt; const k = Math.min(1, S.rw / REWIND_T);
-      S.t = cfg.T * (1 - k * k * (3 - 2 * k));
+      S.t = (S.tEnd ?? cfg.T) * (1 - k * k * (3 - 2 * k));
       const [x, z] = recPos(S.t); S.pos.set(x, z); clockUpd();
       if (k >= 1) { S.t = 0; rewindDone(); }
     }
@@ -387,7 +394,16 @@ export function startGates(ctx) {
     });
     clones.forEach(c => { const [x, z] = clonePos(c, t); c.body.position.set(x, 0.6, z); });
     if (S.phase === 'run') {
-      S.t = Math.min(cfg.T, S.t + dt);
+      // وصلت لباب فاضي ووقفت: الجولة تخلص فوراً. إذا في نسخة لسا ماشية لبابها نسرّع الزمن ×16 لحد ما توصل
+      const still = !S.target || S.target.distanceTo(S.pos) < 0.3;
+      const onFree = gateAt(S.pos.x, S.pos.y);
+      const arrived = still && S.stun <= 0 && onFree >= 0 && !claimed().includes(onFree);
+      if (arrived) {
+        const need = clones.reduce((m, c) => Math.max(m, c.arrive || 0), 0);
+        if (S.t >= need) { while (S.rec.length / 2 <= S.t / DT_REC + 1e-6) S.rec.push(S.pos.x, S.pos.y); endRound(); return; }
+        if (!S.ff) { S.ff = true; $('rewind').textContent = '⏩'; $('rewind').classList.remove('hidden'); }
+      } else if (S.ff) { S.ff = false; $('rewind').classList.add('hidden'); }
+      S.t = Math.min(cfg.T, S.t + dt * (S.ff ? FF : 1));
       if (S.inv > 0) S.inv -= dt;
       if (S.stun > 0) S.stun -= dt;
       else if (S.target) {
@@ -435,7 +451,7 @@ export function startGates(ctx) {
     model.rotation.y = P ? Math.PI / 2 : 0;
     const c = ORIGIN;
     if (P) E.camTo([c.x, c.y + 150, c.z + 64], [c.x, c.y, c.z + 6], 1.2);
-    else E.camTo([c.x, c.y + 70, c.z + 66], [c.x, c.y, c.z + 6], 1.2);
+    else { const asp = (E.dom.clientWidth || innerWidth) / (E.dom.clientHeight || innerHeight), k = Math.max(1, 2.05 / asp); E.camTo([c.x, c.y + 70 * k, c.z + 6 + 60 * k], [c.x, c.y, c.z + 6], 1.2); }
   }
   E.setFollow(null); E.camera.position.copy(ORIGIN).add(new THREE.Vector3(0, 200, 200));
   layoutCam();
@@ -446,6 +462,7 @@ export function startGates(ctx) {
   return {
     hint() {
       if (S.phase !== 'run' && S.phase !== 'ready') return null;
+      if (S.phase === 'run' && (S.ff || S.stun > 0 || (S.target && S.target.distanceTo(S.pos) > 0.3))) return null;
       const free = active.filter(i => !claimed().includes(i)); if (!free.length) return null;
       const gp = free.map(i => gatePos(GATES[i], 0.9)).sort((a, b) => a.distanceTo(S.pos) - b.distanceTo(S.pos))[0];
       hand.position.set(gp.x, 6, gp.y); hand.visible = true; handEl.style.display = '';

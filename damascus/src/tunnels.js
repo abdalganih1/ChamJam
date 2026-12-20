@@ -172,14 +172,15 @@ export function startTunnels(ctx) {
     C.mouths.forEach(mo => { mo.tag.className = 'tn-tag pick'; });
     S.phase = 'pick'; hudUpd();
     say(S.j === 0 ? `المرحلة ${S.st + 1}: ${n} أنفاق` : 'اختر نفقاً');
-    if (S.j === 0) { AB.recharge('fireflies'); AB.recharge('lie_detector'); if (S.st > 0) zero.hit(S.st === 1 ? 'ست أنفاق هالمرة. حظك؟ أنا بكره الحظ.' : 'عشرة. خلّينا نشوف عقلك البشري.'); }
+    if (S.j === 0) { AB.recharge('fireflies'); AB.recharge('lie_detector'); if (S.st > 0) zero.glitch(); }
     AB.refresh();
   }
   function onPick(e) {
     if (S.phase !== 'pick') return;
-    const hit = E.pick(e, C.mouths.flatMap(mo => [mo.hole, mo.m.children[0]]));
+    // القوس كله قابل للمس (مش بس الفتحة)
+    const hit = E.pick(e, C.mouths.map(mo => mo.m), true);
     if (!hit) return;
-    const mo = C.mouths.find(x => x.hole === hit.object || x.m.children[0] === hit.object || x.m === hit.object.parent);
+    const mo = C.mouths.find(x => { let o = hit.object; while (o) { if (o === x.m) return true; o = o.parent; } return false; });
     if (mo) choose(mo.i);
   }
   async function choose(i) {
@@ -277,7 +278,8 @@ export function startTunnels(ctx) {
     E.on(grow);
     await wait(3200); if (!alive) return;
     const stars = S.left >= 4 ? 3 : S.left >= 2 ? 2 : 1;
-    complete(stars, 'ألياف سيلك لينك عبرت قلب قاسيون ووصلت أبراج البث.');
+    const pc = a => a[1] ? Math.round(a[0] / a[1] * 100) + '%' : '—';
+    complete(stars, `ألياف سيلك لينك عبرت قلب قاسيون. ربحت لما بقيت ${pc(S.stay)} ولما غيّرت ${pc(S.swap)}: التغيير أذكى!`);
   }
   const outside = [];
 

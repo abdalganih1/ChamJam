@@ -14,63 +14,64 @@ export const zero = {
 };
 
 const fake = (new URLSearchParams(location.search).get('tools') || '').split(',').filter(Boolean);
+export const TOOL = {
+  fireflies:     { n: 'يراعات العاصي', i: '✨', full: 'يراعات العاصي' },
+  lie_detector:  { n: 'كاشف الكذب', i: '🔍', full: 'كاشف الكذب' },
+  citadel_stone: { n: 'حجر القلعة', i: '🪨', full: 'حجر القلعة' },
+  silent_step:   { n: 'الخطوة الصامتة', i: '👣', full: 'خطوة السلورة الصامتة' },
+  logic_ctrl:    { n: 'المتحكّم المنطقي', i: '🤖', full: 'المتحكّم المنطقي' },
+  souk_algo:     { n: 'خوارزمية السوق', i: '🧭', full: 'خوارزمية السوق' },
+  jacquard_card: { n: 'بطاقة الجاكار', i: '🎴', full: 'بطاقة الجاكار المثقّبة' }
+};
+// المستخدم (2026-12-20): لا شاشة اختيار أدوات. كل أداة يملكها اللاعب (من حفظ الخريطة) تعمل وحدها.
+function owned(id) {
+  try {
+    const S = JSON.parse(localStorage.getItem('radaa.map.v1')) || {};
+    const names = (S.tools || []).map(t => t.n);
+    return !!(TOOL[id] && names.includes(TOOL[id].full));
+  } catch (e) { return false; }
+}
 export function has(id) {
-  if (fake.includes(id)) return true;
+  if (fake.includes(id) || owned(id)) return true;
   try { return !!(window.RADAA_TOOLS && window.RADAA_TOOLS.has(id)); } catch (e) { return false; }
 }
 export function toolsReady() {
   try { return (window.RADAA_TOOLS && window.RADAA_TOOLS.ready) || Promise.resolve([]); } catch (e) { return Promise.resolve([]); }
 }
 
-export const TOOL = {
-  jacquard_card: { n: 'بطاقة الجاكار', i: '🎴' },
-  logic_ctrl:    { n: 'المتحكّم المنطقي', i: '🤖' },
-  fireflies:     { n: 'يراعات العاصي', i: '✨' },
-  lie_detector:  { n: 'كاشف الكذب', i: '🔍' },
-  citadel_stone: { n: 'حجر القلعة', i: '🪨' },
-  silent_step:   { n: 'الخطوة الصامتة', i: '👣' },
-  souk_algo:     { n: 'خوارزمية السوق', i: '🧭' }
-};
-
-// شريط أزرار القدرات: زر لكل أداة مختارة تنفع هنا (الأداة التي لا تنفع لا تظهر ولا تفعل شيئاً)
-// spec = { id: { charges, use() → true إذا نجح الاستخدام, passive } }
+// شارات الأدوات: صغيرة وغير قابلة للضغط، والأداة تُستخدم تلقائياً لحظة تصير مفيدة
+// spec = { id: { charges, ready() → هل اللحظة مناسبة, use() → false إذا لم تنجح, passive } }
 export function abilityBar(parent, spec) {
   const bar = h('div', { class: 'ab-bar' });
   const btns = {};
   parent.append(bar);
-  function build() {
-    for (const id in spec) {
-      if (!has(id) || btns[id]) continue;
-      const s = spec[id], t = TOOL[id];
-      s.left = s.charges ?? 1;
-      const cnt = h('em', {}, '');
-      const b = h('button', { class: 'ab' + (s.passive ? ' passive' : ''), title: t.n },
-        h('i', {}, t.i), h('b', {}, t.n), cnt);
-      b.onclick = () => {
-        if (s.passive || s.left <= 0) return;
-        if (s.use() !== false) { s.left--; b.classList.add('fire'); setTimeout(() => b.classList.remove('fire'), 500); refresh(); }
-      };
-      btns[id] = { b, cnt, s };
-    }
-    Object.values(btns).forEach(x => bar.append(x.b));
-    refresh();
+  for (const id in spec) {
+    if (!has(id)) continue;
+    const s = spec[id], t = TOOL[id];
+    s.left = s.charges ?? 1;
+    const b = h('div', { class: 'ab', title: t.n }, h('i', {}, t.i));
+    bar.append(b); btns[id] = { b, s };
   }
+  let busy = false;
   function refresh() {
+    if (busy) return; busy = true;
     for (const id in btns) {
-      const { b, cnt, s } = btns[id];
-      cnt.textContent = s.passive ? (s.left > 0 ? '✓' : '') : '×' + s.left;
+      const { b, s } = btns[id];
+      if (!s.passive && s.left > 0 && (!s.ready || s.ready())) {
+        let ok = false; try { ok = s.use() !== false; } catch (e) {}
+        if (ok) { s.left--; b.classList.add('fire'); setTimeout(() => b.classList.remove('fire'), 700); }
+      }
       b.classList.toggle('empty', s.left <= 0);
-      b.classList.toggle('off', !!(s.ready && !s.ready()));
     }
+    busy = false;
   }
-  toolsReady().then(build);
-  if (fake.length) build();
+  const iv = setInterval(refresh, 300);
   return {
     refresh,
-    recharge(id, n) { if (btns[id]) { btns[id].s.left = n ?? (spec[id].charges ?? 1); refresh(); } else if (spec[id]) spec[id].left = n ?? (spec[id].charges ?? 1); },
+    recharge(id, n) { if (btns[id]) { btns[id].s.left = n ?? (spec[id].charges ?? 1); btns[id].b.classList.toggle('empty', btns[id].s.left <= 0); } },
     left: id => (btns[id] ? btns[id].s.left : 0),
-    flash(id) { if (btns[id]) { btns[id].b.classList.add('fire'); setTimeout(() => btns[id].b.classList.remove('fire'), 600); } },
-    remove() { bar.remove(); }
+    flash(id) { if (btns[id]) { btns[id].b.classList.add('fire'); setTimeout(() => btns[id].b.classList.remove('fire'), 700); } },
+    remove() { clearInterval(iv); bar.remove(); }
   };
 }
 
