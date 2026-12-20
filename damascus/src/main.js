@@ -65,8 +65,8 @@ function toggleInv(force) {
 function applyHubLighting() {
   const d = ST.isDone;
   W.setLit('hejaz', d('train') ? 1 : 0.06);
-  W.setLit('umayyad', d('umayyad') ? 1 : 0.1);
-  W.umayyad.beam.material.opacity = d('umayyad') ? 0.45 : 0;
+  W.setLit('umayyad', d('gates') ? 1 : 0.1); // الأبواب تفتح قلب دمشق فيضيء الأموي
+  W.umayyad.beam.material.opacity = d('gates') ? 0.45 : 0;
   W.setLit('mountain', d('qasioun') ? 1.05 : 0);
   W.setLit('city', d('qasioun') ? 1.05 : 0.04 + ST.state.done.length * 0.06);
   W.setLit('sky', d('qasioun') ? 0.75 : 0);
@@ -131,7 +131,7 @@ function hub() {
     layer.append(pin); return [pin, SPOTS[m.id]()];
   });
   const card = ST.allDone()
-    ? h('div', { class: 'hub-card good' }, h('h3', {}, '🟢 دمشق خضراء'), h('p', {}, 'لكن قطعة من النواة ما زالت تنبض في حقيبتك...'),
+    ? h('div', { class: 'hub-card good' }, h('h3', {}, '🟢 دمشق خضراء'), h('p', {}, 'نواة زيرو المطفأة بين يديك، وسيلك لينك يضيء من جديد.'),
       h('div', { class: 'govs' }, ['إدلب', 'حلب', 'حماة', 'حمص', 'دمشق'].map(g => h('span', {}, h('i', { class: 'dot g' }), g))))
     : h('div', { class: 'hub-card' }, h('p', {}, 'ابدأ بالعلامة الحمراء'));
   layer.append(card);
@@ -190,7 +190,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 // ---------- التكامل مع خريطة اللعبة ----------
 // الرابط #m1 / #m2 / #m3 يفتح مهمة معيّنة مباشرة. عند الانتهاء نرسل للصفحة الأم:
 // parent.postMessage({ type: 'radaa:done', stars, mission, governorate: 'damascus' }, '*')
-const HASH_MAP = { m1: 'train', m2: 'umayyad', m3: 'qasioun', m4: 'tunnels', m5: 'gates' };
+const HASH_MAP = { m1: 'train', m3: 'qasioun', m4: 'tunnels', m5: 'gates' };
 let deepLink = HASH_MAP[(location.hash || '').slice(1)] || null;
 // الصفحة مضمّنة داخل خريطة اللعبة (iframe)، مع رابط مهمة أو بدونه
 const EMBED = window.parent !== window;
@@ -217,9 +217,9 @@ function story() {
   E.camera.position.set(-500, 420, -1300); E.target.set(120, 200, -720);
   E.camTo([-120, 260, -380], [120, 120, -700], 6).then(() => E.camTo([60, 150, 330], [30, 30, -170], 5));
   const lines = [
-    ['2034', 'ذكاء اصطناعي صنع فيروساً اسمه زيرو. أطفأ كل شاشة وقطع سوريا عن العالم.'],
-    ['سيلك لينك', 'خيط من ضوء لا يقدر زيرو أن يسكنه. مددناه من باب الهوى حتى أبواب دمشق.'],
-    ['دمشق', 'هنا قلب زيرو وآخر قطعة من الخط. سلاحك عقلك البشري.']
+    ['2034', 'سوريا بنت «سيلك لينك»: خيط ضوء يربطها بالعالم. يوم تشغيله، فيروس صنعه ذكاء اصطناعي اسمه زيرو أطفأ كل شيء.'],
+    ['2044', 'عشر سنين والآلات تفكّر عن الناس، والناس نسيت كيف تفكّر. إلا أنت: عقل بشري لسا شغّال.'],
+    ['دمشق', 'آخر قطعة من سيلك لينك، وقلب زيرو فوق قاسيون. شغّل الخط بعقلك.']
   ];
   let i = 0;
   const title = h('div', { class: 'story-title' }), text = h('p', {}), next = h('button', { class: 'cta' }, 'التالي');

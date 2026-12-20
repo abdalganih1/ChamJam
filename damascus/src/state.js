@@ -6,19 +6,19 @@ export const REWARDS = {
   circkey: { name: 'مفتاح الدارة', from: 'حمص', desc: 'يكشف الطريق الذي يحمل أثقل حِمل.' },
   navchip: { name: 'شريحة الملاحة', from: 'إدلب', desc: 'من يحملها لا يضل في الأرض المفتوحة.' },
   olive:   { name: 'خلية الزيتون الشمسية', from: 'إدلب', desc: 'تختزن ما تعطيه الشمس لمن يحتاجه.' },
-  whistle: { name: 'مفتاح التلغراف النحاسي', from: 'دمشق', desc: 'يتكلّم حين يصمت كل شيء.' },
+  whistle: { name: 'مفتاح التلغراف', from: 'دمشق', desc: 'نقطة وشرطة… تكفيان لقول كل شيء.' },
   falcon:  { name: 'نجمة الفسيفساء الذهبية', from: 'دمشق', desc: 'تعرف متى يحين الوقت، ولا تضيّع الطريق.' },
-  spool:   { name: 'بكرة الضوء', from: 'دمشق', desc: 'تعرف أن الباب الثاني أكرم من الأول.' },
-  ring7:   { name: 'خاتم الأبواب السبعة', from: 'دمشق', desc: 'يجعل الواحد سبعة، إن عرف متى يمشي.' },
-  core:    { name: 'قطعة من نواة زيرو', from: 'دمشق', desc: 'قلب الظلام بين يديك.' }
+  spool:   { name: 'بكرة الضوء', from: 'دمشق', desc: 'خيط من زجاج لا يقطعه زيرو.' },
+  ring7:   { name: 'خاتم الأبواب السبعة', from: 'دمشق', desc: 'سبعة أبواب… ومفتاح واحد.' },
+  core:    { name: 'نواة زيرو المطفأة', from: 'دمشق', desc: 'باردة. ساكنة. انتهى كل شيء… أو بدأ.' }
 };
 
+// خطة المسابقة (موافقة المستخدم 2026-12-20): حُذفت مهمة الأموي من العالم (الملف باقٍ)، وقمة قاسيون صارت المواجهة الأخيرة
 export const MISSIONS = [
   { id: 'train',   title: 'تلغراف الحجاز',   place: 'تلغراف الحجاز',   reward: 'whistle' },
-  { id: 'umayyad', title: 'نجمة الفسيفساء الضوئية', place: 'نجمة الأموي', reward: 'falcon' },
-  { id: 'tunnels', title: 'أنفاق قاسيون',         place: 'أنفاق قاسيون',  reward: 'spool' },
-  { id: 'qasioun', title: 'قلب الظلام على قاسيون', place: 'قمة قاسيون',    reward: 'core' },
-  { id: 'gates',   title: 'أبواب دمشق السبعة',     place: 'الأبواب السبعة', reward: 'ring7' }
+  { id: 'tunnels', title: 'أنفاق قاسيون',     place: 'أنفاق قاسيون',    reward: 'spool' },
+  { id: 'gates',   title: 'الأبواب السبعة',   place: 'الأبواب السبعة',  reward: 'ring7' },
+  { id: 'qasioun', title: 'قمة قاسيون',       place: 'قمة قاسيون',      reward: 'core' }
 ];
 
 const fresh = () => ({ done: [], inventory: ['noria', 'circkey', 'navchip', 'olive'], stars: {}, seenStory: false });
