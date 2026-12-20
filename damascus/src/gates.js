@@ -8,7 +8,14 @@ import { sfx, setMusic } from './audio.js';
 import { h } from './ui.js';
 import * as TX from './textures.js';
 
-const ROUND_T = 30, DT_REC = 0.1, SPEED = 6.2, PAD_R = 3.2, BODY_R = 1.2;
+const DT_REC = 0.1, SPEED = 6.5, PAD_R = 3.6, BODY_R = 1.4, REWIND_T = 1.4;
+// أربع مراحل: كل مرحلة تضيف شيئاً واحداً فقط
+const LEVELS = [
+  { gates: ['sharqi', 'jabiya'], T: 15, drones: [], shields: [] },
+  { gates: ['sharqi', 'faradis', 'saghir'], T: 18, drones: [0], shields: [] },
+  { gates: ['sharqi', 'touma', 'faradis', 'jabiya', 'saghir'], T: 24, drones: [0, 1], shields: ['touma'] },
+  { gates: ['sharqi', 'touma', 'salam', 'faradis', 'jabiya', 'saghir', 'kisan'], T: 30, drones: [0, 1, 2], shields: ['touma', 'kisan'] }
+];
 const A = 60, B = 34;                       // نصفا قطر السور البيضوي (شرق-غرب، شمال-جنوب)
 const ORIGIN = new THREE.Vector3(-3000, -600, 3000); // المجسم معزول بعيداً عن المدينة
 // الأبواب بترتيبها الحقيقي حول السور (الزاوية: 0 = الشرق، 90 = الشمال)
@@ -94,7 +101,7 @@ export function startGates(ctx) {
   add(model, new THREE.BoxGeometry(A * 1.8, 0.05, 1.6), new THREE.MeshStandardMaterial({ color: 0x6b5a40, emissive: 0xffb060, emissiveIntensity: 0.15 }), 0, 0.65, 4);
 
   // الأبواب: برج + قوس + لوحة طاقة + اسم + شعاع
-  const padM = [], beams = [], shields = {}, labels = [];
+  const padM = [], beams = [], shields = {}, labels = [], arrows = [], pads = [];
   GATES.forEach((g, i) => {
     const gp = gatePos(g, 1), pp = gatePos(g, 0.9);
     const ang = -Math.atan2(-Math.sin(g.a * Math.PI / 180) * B, Math.cos(g.a * Math.PI / 180) * A);
@@ -106,6 +113,8 @@ export function startGates(ctx) {
     add(model, new THREE.CylinderGeometry(PAD_R, PAD_R, 0.3, 28), m, pp.x, 0.75, pp.y);
     const beam = add(model, new THREE.CylinderGeometry(1.2, 1.2, 60, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0x9fffc8, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }), pp.x, 30, pp.y);
     beams.push(beam);
+    const arrow = add(model, new THREE.ConeGeometry(2.8, 5.5, 4), new THREE.MeshBasicMaterial({ color: 0xffd76a }), pp.x, 11, pp.y); arrow.rotation.x = Math.PI; arrows.push(arrow);
+    pads.push(model.children[model.children.length - 3]);
     const el = h('div', { class: 'gt-gate' }, g.name); const lo = new CSS2DObject(el); lo.position.set(gp.x * 1.12, 7, gp.y * 1.15); model.add(lo); labels.push({ el, lo });
     if (g.shield != null) {
       const sm = new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
@@ -122,7 +131,7 @@ export function startGates(ctx) {
     const c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(p.x, 0.9, p.z), mid, new THREE.Vector3(gp.x, 0.9, gp.y));
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(40)), new THREE.LineDashedMaterial({ color: 0x4aa3ff, dashSize: 1.2, gapSize: 0.8, transparent: true, opacity: 0.8 }));
     line.computeLineDistances(); model.add(line);
-    return m;
+    return { m, mesh: model.children[model.children.length - 2], line, opens: p.opens };
   });
   // درونات زيرو
   const droneM = new THREE.MeshStandardMaterial({ color: 0x220000, emissive: 0xff2a1a, emissiveIntensity: 1.6, flatShading: true });
@@ -133,7 +142,7 @@ export function startGates(ctx) {
     const m = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.8, transparent: op < 1, opacity: op });
     add(g, new THREE.CylinderGeometry(0.7, 0.9, 2.2, 12), m, 0, 1.7, 0); add(g, new THREE.SphereGeometry(0.65, 12, 10), m, 0, 3.3, 0);
     add(g, new THREE.TorusGeometry(1.3, 0.12, 6, 24), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op }), 0, 0.75, 0).rotation.x = Math.PI / 2;
-    g.scale.setScalar(1.5); model.add(g); return g;
+    g.scale.setScalar(2.8); model.add(g); return g;
   };
   const me = mkBody(0x7dd3ff, 1);
   const lamp = new THREE.PointLight(0x9fd3ff, 25, 16, 1.8); lamp.position.y = 5; me.add(lamp);
@@ -141,169 +150,228 @@ export function startGates(ctx) {
   targetMark.rotation.x = -Math.PI / 2; targetMark.visible = false;
   const fillL = new THREE.PointLight(0xffd8a0, 260, 220, 1.1); fillL.position.set(0, 60, 30); model.add(fillL);
 
+  // يد تلمّح لأول حركة
+  const handEl = h('div', {}, h('span', { class: 'gt-hand' }, '👆')); const hand = new CSS2DObject(handEl); hand.visible = false; model.add(hand);
+  const chime = (k) => sfx('ok', 0.5, 1 + k * 0.12);
+
   // ---------- الواجهة ----------
   const ui = h('div', { class: 'hud gt-hud' },
     h('div', { class: 'hud-top' },
       h('div', { class: 'gt-round', id: 'round' }, ''),
-      h('div', { class: 'gt-time', id: 'time' }, '30'),
+      h('div', { class: 'gt-clock', html: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="ck-bg"/><circle cx="50" cy="50" r="44" class="ck-fg" id="ckFg"/></svg><b id="time">15</b>' }),
       h('div', { class: 'gt-dots', id: 'dots' })),
+    h('div', { class: 'gt-rewind hidden', id: 'rewind' }, '⏪'),
     h('div', { class: 'banner hidden', id: 'banner' }),
-    h('div', { class: 'gt-bottom' },
-      h('button', { class: 'gt-undo', id: 'undo' }, '↶ امسح آخر نسخة'),
-      h('div', { class: 'gt-hint', id: 'hint' }, '')),
+    h('div', { class: 'gt-bottom' }, h('button', { class: 'gt-undo hidden', id: 'undo' }, '↶')),
     h('div', { class: 'center-start', id: 'startBox' },
       h('div', { class: 'brief' },
         h('h2', {}, 'أبواب دمشق السبعة'),
-        h('p', {}, 'لازم تشتغل الأبواب السبعة بنفس اللحظة، وأنت وحدك. كل جولة 30 ثانية، وبالجولة الجاية نسخة منك بتعيد اللي عملته.'),
-        h('div', { class: 'chips' }, h('span', {}, '👆 اضغط لتمشي'), h('span', {}, '🚪 باب جديد كل جولة'), h('span', {}, '🟦 لوحة تفتح باباً محمياً')),
-        h('button', { class: 'cta', id: 'goBtn' }, '▶ ابدأ'))));
+        h('p', {}, 'كل الأبواب لازم تضوي بنفس الثانية... وأنت وحدك!'),
+        h('div', { class: 'chips' }, h('span', {}, '👆 اضغط لتمشي'), h('span', {}, '⏪ الزمن يرجع'), h('span', {}, '👥 نسختك تساعدك')),
+        h('button', { class: 'cta', id: 'goBtn' }, '▶ يلا'))));
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
   function banner(text, cls = '', dur = 1.6) { const b = $('banner'); b.className = 'banner ' + cls; b.textContent = text; clearTimeout(banner.t); banner.t = setTimeout(() => b.classList.add('hidden'), dur * 1000); }
 
   // ---------- الحالة ----------
-  const clones = [];           // {path: Float32Array [x,z,...], gate, body, line}
-  let S = { round: 0, t: 0, phase: 'ready', pos: START.clone(), target: null, rec: [], recT: 0, fails: 0, stun: 0 };
+  let LV = 0, cfg = LEVELS[0], active = [];          // active = فهارس أبواب المرحلة
+  const clones = [];
+  const S = { round: 0, t: 0, phase: 'ready', pos: START.clone(), target: null, rec: [], fails: 0, stun: 0, rw: 0, tapped: false };
   const claimed = () => clones.map(c => c.gate);
+  const gidx = id => GATES.findIndex(g => g.id === id);
   function clonePos(c, t) {
-    const n = c.path.length / 2, f = Math.min(n - 1, t / DT_REC), i = Math.floor(f), k = f - i, j = Math.min(n - 1, i + 1);
+    const n = c.path.length / 2, f = Math.max(0, Math.min(n - 1, t / DT_REC)), i = Math.floor(f), k = f - i, j = Math.min(n - 1, i + 1);
     return [c.path[i * 2] + (c.path[j * 2] - c.path[i * 2]) * k, c.path[i * 2 + 1] + (c.path[j * 2 + 1] - c.path[i * 2 + 1]) * k];
   }
+  const recPos = t => clonePos({ path: S.rec }, t);
   function dotsUpd() {
     const d = $('dots'); d.innerHTML = '';
-    GATES.forEach((g, i) => d.append(h('i', { class: claimed().includes(i) ? 'on' : '', title: g.name })));
-    $('round').textContent = `الجولة ${S.round + 1}/7`;
+    active.forEach(i => d.append(h('i', { class: claimed().includes(i) ? 'on' : '' })));
+    $('round').textContent = `${LV + 1}/4`;
     $('undo').classList.toggle('hidden', !clones.length || S.phase !== 'ready');
   }
-  function gateAt(x, z) { return GATES.findIndex(g => gatePos(g, 0.9).distanceTo(new THREE.Vector2(x, z)) < PAD_R); }
-  function bodiesAt(t) { const b = clones.map(c => clonePos(c, t)); if (S.phase === 'run') b.push([S.pos.x, S.pos.y]); return b; }
+  function gateAt(x, z) { return active.find(i => gatePos(GATES[i], 0.9).distanceTo(new THREE.Vector2(x, z)) < PAD_R) ?? -1; }
+  function bodiesAt(t) { const b = clones.map(c => clonePos(c, t)); if (S.phase === 'run' || S.phase === 'rewind') b.push([S.pos.x, S.pos.y]); return b; }
 
+  function setupLevel() {
+    cfg = LEVELS[LV]; active = cfg.gates.map(gidx);
+    clones.splice(0).forEach(c => { model.remove(c.body); model.remove(c.line); });
+    GATES.forEach((g, i) => {
+      const on = active.includes(i);
+      pads[i].visible = on; arrows[i].visible = on; beams[i].material.opacity = 0;
+      padM[i].emissive.set(0xffc04a); padM[i].emissiveIntensity = 0.3;
+      labels[i].lo.visible = on; labels[i].el.style.display = on ? '' : 'none';
+      if (shields[g.id]) { const sOn = cfg.shields.includes(g.id); shields[g.id].mesh.visible = sOn; shields[g.id].active = sOn; }
+    });
+    plateM.forEach(p => { const on = cfg.shields.includes(p.opens); p.mesh.visible = on; p.line.visible = on; p.active = on; });
+    drones.forEach((d, i) => { d.visible = cfg.drones.includes(i); });
+    S.round = 0;
+    const intro = [null, '⚡ درون زيرو! ابعد عنه', '🟦 درع! نسخة على اللوحة الزرقا بتفتحه', 'السبعة كلهم!'];
+    if (intro[LV]) banner(intro[LV], LV === 1 ? 'bad' : '', 3);
+    readyRound();
+  }
   function readyRound() {
-    S.phase = 'ready'; S.t = 0; S.pos.copy(START); S.target = null; S.rec = []; S.stun = 0; S.beeped = false; targetMark.visible = false;
-    $('time').textContent = '30'; $('time').classList.remove('low');
-    dotsUpd();
-    const hints = ['اضغط على المجسم لتمشي، ووصل لأي باب قبل الصفر',
-      'نسختك رح تعيد مشوارك. روح على باب تاني',
-      'باب توما وكيسان محميين: نسخة على اللوحة الزرقا بتفتحهم'];
-    $('hint').textContent = hints[Math.min(S.round, 2)];
-    const box = h('div', { class: 'center-start gt-ready' }, h('button', { class: 'cta', onclick: () => { box.remove(); go(); } }, `▶ الجولة ${S.round + 1}`));
+    S.phase = 'ready'; S.t = 0; S.pos.copy(START); S.target = null; S.rec = []; S.stun = 0; targetMark.visible = false; S.beeped = false;
+    clockUpd(); dotsUpd();
+    arrows.forEach((a, i) => { a.visible = active.includes(i) && !claimed().includes(i); });
+    // تلميح اليد في أول جولة من أول مرحلة
+    if (LV === 0 && S.round === 0 && !S.tapped) { const gp = gatePos(GATES[active[0]], 0.9); hand.position.set(gp.x, 6, gp.y); hand.visible = true; handEl.style.display = ''; }
+    const box = h('div', { class: 'center-start gt-ready' }, h('button', { class: 'cta', onclick: () => { box.remove(); go(); } }, S.round === 0 ? '▶ ابدأ' : `▶ جولة ${S.round + 1}`));
     ui.append(box);
   }
-  function go() { S.phase = 'run'; sfx('click'); banner('⏱', '', 0.4); }
+  function go() { S.phase = 'run'; sfx('click'); $('undo').classList.add('hidden'); }
+  function clockUpd() {
+    const left = Math.max(0, cfg.T - S.t);
+    $('time').textContent = Math.ceil(left);
+    $('ckFg').style.strokeDashoffset = 276 * (1 - left / cfg.T);
+    ui.querySelector('.gt-clock').classList.toggle('low', left < 4 && S.phase === 'run');
+  }
   function endRound() {
-    S.phase = 'eval';
+    S.phase = 'eval'; targetMark.visible = false; hand.visible = false; handEl.style.display = 'none';
     const gi = gateAt(S.pos.x, S.pos.y);
-    targetMark.visible = false;
-    if (gi >= 0 && !claimed().includes(gi)) {
-      // نحفظ المشوار كنسخة جديدة
-      while (S.rec.length < (ROUND_T / DT_REC + 1) * 2) S.rec.push(S.pos.x, S.pos.y);
-      const c = { path: Float32Array.from(S.rec), gate: gi, body: mkBody(0xf6d27a, 0.55) };
-      const pts = []; for (let i = 0; i < c.path.length; i += 6) pts.push(new THREE.Vector3(c.path[i], 0.9, c.path[i + 1]));
-      c.line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xf6d27a, transparent: true, opacity: 0.35 }));
-      model.add(c.line);
-      clones.push(c);
-      padM[gi].emissive.set(0x2ecc71); padM[gi].emissiveIntensity = 1.2;
-      sfx('ok'); S.round++;
-      if (S.round >= 7) return finale();
-      banner(`✓ ${GATES[gi].name} · نسخة جديدة`, 'good', 1.6);
-      setTimeout(readyRound, 1500);
+    const ok = gi >= 0 && !claimed().includes(gi);
+    // لحظة الحقيقة: الأبواب المشغولة الآن تطلق شعاعاً
+    const occupied = new Set(clones.map(c => c.gate)); if (ok) occupied.add(gi);
+    [...occupied].forEach((i, k) => { beams[i].material.opacity = 0.6; setTimeout(() => chime(k), k * 120); });
+    const all = active.every(i => occupied.has(i));
+    if (ok && all) return levelWin();
+    if (ok) {
+      banner(`✓ ${GATES[gi].name}`, 'good', 1.2);
+      setTimeout(() => rewind(gi), 1100);
     } else {
       S.fails++; sfx('err', 0.5); E.shake(0.4);
-      banner(gi >= 0 ? 'هاد الباب إلو نسخة! اختار باب تاني' : 'ما وصلت لباب جديد. جرّب مرة تانية', 'bad', 2);
-      setTimeout(readyRound, 1800);
+      banner(gi >= 0 ? 'هاد الباب إلو نسخة!' : 'ما وصلت لباب!', 'bad', 1.3);
+      setTimeout(() => rewind(-1), 1200);
     }
+  }
+  // ⏪ ترجيع الزمن: كل شيء يمشي للوراء حتى البداية، ثم تولد نسخة ذهبية من مشوارك
+  function rewind(gi) {
+    S.phase = 'rewind'; S.rw = 0; S.rwGate = gi;
+    beams.forEach(b => b.material.opacity = 0);
+    $('rewind').classList.remove('hidden'); E.renderer.domElement.style.filter = 'sepia(.7) hue-rotate(-15deg) contrast(1.15)';
+    sfx('field', 0.5, 1.6);
+  }
+  function rewindDone() {
+    $('rewind').classList.add('hidden'); E.renderer.domElement.style.filter = '';
+    const gi = S.rwGate;
+    if (gi >= 0) {
+      while (S.rec.length < (cfg.T / DT_REC + 1) * 2) S.rec.push(S.rec[S.rec.length - 2], S.rec[S.rec.length - 1]);
+      const c = { path: Float32Array.from(S.rec), gate: gi, body: mkBody(0xf6d27a, 0.75) };
+      const pts = []; for (let i = 0; i < c.path.length; i += 4) pts.push(new THREE.Vector3(c.path[i], 0.95, c.path[i + 1]));
+      c.line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xf6d27a, transparent: true, opacity: 0.45 }));
+      model.add(c.line); clones.push(c);
+      padM[gi].emissive.set(0x2ecc71); padM[gi].emissiveIntensity = 1.2;
+      S.round++; sfx('ok', 0.6, 0.8);
+      if (S.round === 1 && LV === 0) banner('👥 هاي نسختك! رح تعيد مشوارك', 'good', 2.6);
+      else banner('👥 +1', 'good', 0.9);
+    }
+    readyRound();
   }
   function undo() {
     if (S.phase !== 'ready' || !clones.length) return;
     const c = clones.pop(); model.remove(c.body); model.remove(c.line);
-    padM[c.gate].emissive.set(0xffc04a); padM[c.gate].emissiveIntensity = 0.15;
+    padM[c.gate].emissive.set(0xffc04a); padM[c.gate].emissiveIntensity = 0.3;
     S.round--; sfx('drop'); ui.querySelectorAll('.gt-ready').forEach(e => e.remove()); readyRound();
   }
+  // 💥 كل الأبواب في اللحظة نفسها
+  function levelWin() {
+    S.phase = 'burst'; sfx('win'); E.shake(0.8);
+    active.forEach(i => { beams[i].material.opacity = 0.85; padM[i].emissive.set(0x9fffc8); padM[i].emissiveIntensity = 3; });
+    burst.visible = true; burst.scale.setScalar(1); burstM.opacity = 0.9; S.burstK = 0;
+    banner(LV < 3 ? `✨ ${active.length} أبواب بنفس الثانية!` : '✨ الأبواب السبعة اشتغلت!', 'good', 2.4);
+    setTimeout(() => {
+      burst.visible = false;
+      if (LV < LEVELS.length - 1) { LV++; setupLevel(); }
+      else finale();
+    }, 2600);
+  }
   function finale() {
-    S.phase = 'done'; setMusic('calm'); sfx('win');
-    $('hint').textContent = ''; $('undo').classList.add('hidden');
-    banner('الأبواب السبعة اشتغلت بنفس اللحظة!', 'good', 3);
-    let k = 0;
-    const tick = dt => { k = Math.min(1, k + dt * 0.5); beams.forEach(b => b.material.opacity = 0.55 * k); padM.forEach(m => m.emissiveIntensity = 1.2 + k * 2); if (k >= 1) E.off(tick); };
-    E.on(tick);
+    S.phase = 'done'; setMusic('calm');
+    active.forEach(i => beams[i].material.opacity = 0.6);
     const c = ORIGIN.clone();
-    E.camTo([c.x + 30, c.y + 120, c.z + 140], [c.x, c.y + 20, c.z], 3.5).then(() => {
-      const stars = S.fails <= 2 ? 3 : S.fails <= 5 ? 2 : 1;
-      complete(stars, 'سبع نسخ منك فعّلت الأبواب السبعة، واكتمل سيلك لينك حول دمشق القديمة.');
+    E.camTo([c.x + 30, c.y + 120, c.z + 140], [c.x, c.y + 20, c.z], 3).then(() => {
+      const stars = S.fails <= 2 ? 3 : S.fails <= 6 ? 2 : 1;
+      complete(stars, 'سبع نسخ منك فعّلت الأبواب السبعة بنفس الثانية، واكتمل سيلك لينك حول دمشق القديمة.');
     });
   }
+  // حلقة الانفجار الضوئي
+  const burstM = new THREE.MeshBasicMaterial({ color: 0xbfffe0, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+  const burst = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 96), burstM); burst.rotation.x = -Math.PI / 2; burst.position.y = 2; burst.visible = false; model.add(burst);
 
   // ---------- الإدخال ----------
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(ORIGIN.y + 0.8));
   function setTarget(e) {
-    if (S.phase !== 'run' && S.phase !== 'ready') return;
+    if (S.phase !== 'run') return;
     const p = E.rayPlane(e, plane); if (!p) return;
     const l = model.worldToLocal(p.clone());
     S.target = new THREE.Vector2(l.x, l.z); targetMark.position.set(l.x, 0.8, l.z); targetMark.visible = true;
+    if (!S.tapped) { S.tapped = true; hand.visible = false; handEl.style.display = 'none'; }
   }
   const canvas = E.renderer.domElement;
   let dragging = false;
   const pd = e => { dragging = true; setTarget(e); }, pm = e => { if (dragging) setTarget(e); }, pu = () => { dragging = false; };
   canvas.addEventListener('pointerdown', pd); canvas.addEventListener('pointermove', pm); window.addEventListener('pointerup', pu);
   $('undo').onclick = undo;
-  $('goBtn').onclick = () => { $('startBox').remove(); sfx('click'); setMusic('tense'); readyRound(); };
+  $('goBtn').onclick = () => { $('startBox').remove(); sfx('click'); setMusic('tense'); setupLevel(); };
 
   // ---------- الحلقة ----------
   const inEllipse = (x, z, k) => (x / (A * k)) ** 2 + (z / (B * k)) ** 2 <= 1;
   function step(dt, time) {
+    if (S.phase === 'rewind') {
+      S.rw += dt; const k = Math.min(1, S.rw / REWIND_T);
+      S.t = cfg.T * (1 - k * k * (3 - 2 * k));
+      const [x, z] = recPos(S.t); S.pos.set(x, z); clockUpd();
+      if (k >= 1) { S.t = 0; rewindDone(); }
+    }
     const t = S.t;
-    // الدرونات
     drones.forEach((d, i) => { const [x, z] = DRONES[i](t); d.position.set(x, 3 + Math.sin(time * 3 + i) * 0.4, z); d.rotation.y += dt * 2; });
-    // اللوحات والدروع
     const bodies = bodiesAt(t);
-    PLATES.forEach((p, i) => {
-      const on = bodies.some(([x, z]) => Math.abs(x - p.x) < 2.6 && Math.abs(z - p.z) < 2.6);
-      plateM[i].emissiveIntensity = on ? 2.2 : 0.4;
+    plateM.forEach((p, i) => {
+      if (!p.active) return;
+      const P = PLATES[i];
+      const on = bodies.some(([x, z]) => Math.abs(x - P.x) < 2.8 && Math.abs(z - P.z) < 2.8);
+      p.m.emissiveIntensity = on ? 2.4 : 0.5 + Math.sin(time * 4) * 0.3;
       const sh = shields[p.opens]; sh.open = on;
-      sh.mat.opacity += ((on ? 0.04 : 0.28) - sh.mat.opacity) * Math.min(1, dt * 8);
+      sh.mat.opacity += ((on ? 0.04 : 0.3) - sh.mat.opacity) * Math.min(1, dt * 8);
     });
-    // النسخ
     clones.forEach(c => { const [x, z] = clonePos(c, t); c.body.position.set(x, 0.6, z); });
     if (S.phase === 'run') {
-      S.t = Math.min(ROUND_T, S.t + dt);
-      // حركة اللاعب
+      S.t = Math.min(cfg.T, S.t + dt);
       if (S.stun > 0) S.stun -= dt;
       else if (S.target) {
         const d = S.target.clone().sub(S.pos), L = d.length();
         if (L > 0.05) {
           const np = S.pos.clone().add(d.multiplyScalar(Math.min(1, SPEED * dt / L)));
           if (!inEllipse(np.x, np.y, 0.95)) { const a = Math.atan2(np.y / B, np.x / A); np.set(Math.cos(a) * A * 0.95, Math.sin(a) * B * 0.95); }
-          // الدرع يمنع الدخول من الخارج فقط
           for (const id in shields) {
-            const sh = shields[id]; if (sh.open) continue;
+            const sh = shields[id]; if (!sh.active || sh.open) continue;
             const d0 = S.pos.distanceTo(sh.pos), d1 = np.distanceTo(sh.pos);
             if (d0 >= SHIELD_R && d1 < SHIELD_R) { np.copy(sh.pos.clone().add(np.clone().sub(sh.pos).setLength(SHIELD_R))); if (!S.zapT || time - S.zapT > 1) { sfx('zap', 0.3, 0.6); S.zapT = time; } }
           }
           S.pos.copy(np);
         }
       }
-      // اصطدام بدرون
-      for (const d of drones) {
+      for (const [i, d] of drones.entries()) {
+        if (!d.visible) continue;
         if (Math.hypot(d.position.x - S.pos.x, d.position.z - S.pos.y) < 2.2 + BODY_R && S.stun <= 0) {
-          // صدمة: يرتد اللاعب بعيداً عن الدرون ويتجمد ثانية
           const away = new THREE.Vector2(S.pos.x - d.position.x, S.pos.y - d.position.z); if (away.lengthSq() < 0.01) away.set(1, 0);
           S.pos.add(away.setLength(6)); if (!inEllipse(S.pos.x, S.pos.y, 0.95)) S.pos.multiplyScalar(0.9);
-          S.stun = 1.0;
-          sfx('glitch', 0.6); E.shake(0.5); banner('⚡ زيرو صعقك!', 'bad', 0.9);
+          S.stun = 1.0; sfx('glitch', 0.6); E.shake(0.5); banner('⚡', 'bad', 0.6);
         }
       }
-      // تسجيل
       while (S.rec.length / 2 <= S.t / DT_REC + 1e-6) S.rec.push(S.pos.x, S.pos.y);
-      const left = ROUND_T - S.t;
-      if (S.falcon && left < 6 && !S.beeped) { S.beeped = true; sfx('ok', 0.6, 1.5); banner('⭐ 6 ثوانٍ!', '', 1); }
-      $('time').textContent = Math.ceil(left); $('time').classList.toggle('low', left < 6);
-      if (S.t >= ROUND_T) endRound();
+      const left = cfg.T - S.t;
+      if (S.falcon && left < 6 && !S.beeped) { S.beeped = true; sfx('ok', 0.6, 1.5); }
+      if (left < 3.5 && Math.ceil(left) !== S.lastTick) { S.lastTick = Math.ceil(left); sfx('click', 0.7, 1.4); }
+      clockUpd();
+      if (S.t >= cfg.T) endRound();
     }
     me.position.set(S.pos.x, 0.6, S.pos.y);
     me.visible = S.phase !== 'done';
     targetMark.rotation.z += dt;
-    // لوحات الأبواب: التي يقف عليها أحد الآن تتوهج
-    GATES.forEach((g, i) => { if (!claimed().includes(i)) padM[i].emissiveIntensity = bodies.some(([x, z]) => gatePos(g, 0.9).distanceTo(new THREE.Vector2(x, z)) < PAD_R) ? 0.8 : 0.15; });
+    arrows.forEach((a, i) => { if (a.visible) a.position.y = 11 + Math.sin(time * 4 + i) * 1.2; });
+    if (burst.visible) { S.burstK += dt; burst.scale.setScalar(1 + S.burstK * 70); burstM.opacity = Math.max(0, 0.9 - S.burstK * 0.45); }
+    if (S.phase === 'run' || S.phase === 'ready') active.forEach(i => { if (!claimed().includes(i)) padM[i].emissiveIntensity = bodies.some(([x, z]) => gatePos(GATES[i], 0.9).distanceTo(new THREE.Vector2(x, z)) < PAD_R) ? 1.2 : 0.3 + Math.sin(time * 3) * 0.15; });
   }
   E.on(step);
 
@@ -312,14 +380,14 @@ export function startGates(ctx) {
     const P = portrait();
     model.rotation.y = P ? Math.PI / 2 : 0;
     const c = ORIGIN;
-    if (P) E.camTo([c.x, c.y + 172, c.z + 66], [c.x, c.y, c.z + 6], 1.2);
-    else E.camTo([c.x, c.y + 78, c.z + 70], [c.x, c.y, c.z + 4], 1.2);
+    if (P) E.camTo([c.x, c.y + 150, c.z + 64], [c.x, c.y, c.z + 6], 1.2);
+    else E.camTo([c.x, c.y + 70, c.z + 66], [c.x, c.y, c.z + 6], 1.2);
   }
   E.setFollow(null); E.camera.position.copy(ORIGIN).add(new THREE.Vector3(0, 200, 200));
   layoutCam();
   const onOrient = () => { if (S.phase !== 'done') layoutCam(); };
   window.addEventListener('radaa:orient', onOrient);
-  window.__mission = { S: () => S, clones, GATES, PLATES, gatePos, setTargetLocal: (x, z) => { S.target = new THREE.Vector2(x, z); }, go: () => { ui.querySelectorAll('.gt-ready').forEach(e => e.remove()); go(); } };
+  window.__mission = { S: () => S, LV: () => LV, active: () => active, clones, GATES, PLATES, gatePos, setTargetLocal: (x, z) => { S.target = new THREE.Vector2(x, z); S.tapped = true; }, go: () => { ui.querySelectorAll('.gt-ready').forEach(e => e.remove()); go(); } };
 
   return {
     onReward(id) {
@@ -329,7 +397,8 @@ export function startGates(ctx) {
     stop() {
       E.off(step); window.removeEventListener('radaa:orient', onOrient);
       canvas.removeEventListener('pointerdown', pd); canvas.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu);
-      labels.forEach(l => l.el.remove()); E.scene.remove(root);
+      canvas.style.filter = '';
+      labels.forEach(l => l.el.remove()); handEl.remove(); E.scene.remove(root);
       W.hemi.intensity = saved.hemi; W.moonL.intensity = saved.moon; E.scene.fog.density = saved.fog;
       setMusic('calm');
     }

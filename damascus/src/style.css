@@ -239,3 +239,13 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 @media (max-height: 560px) {
   .gt-time { font-size: 28px; } .gt-ready { padding-bottom: 70px !important; } .gt-hint { font-size: 12px; } .gt-gate { font-size: 10px; }
 }
+
+.gt-clock { position: relative; width: 64px; height: 64px; flex: none; }
+.gt-clock svg { width: 64px; height: 64px; transform: rotate(-90deg); }
+.gt-clock .ck-bg { fill: rgba(0,0,0,.55); stroke: rgba(255,255,255,.12); stroke-width: 8; }
+.gt-clock .ck-fg { fill: none; stroke: var(--brass2); stroke-width: 8; stroke-dasharray: 276; stroke-dashoffset: 0; stroke-linecap: round; }
+.gt-clock b { position: absolute; inset: 0; display: grid; place-items: center; font-family: LalezarLocal, Lalezar, sans-serif; font-weight: 400; font-size: 26px; color: #fff; }
+.gt-clock.low .ck-fg { stroke: var(--red); } .gt-clock.low b { color: var(--red); animation: pulse 0.5s infinite; }
+.gt-rewind { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 96px; text-shadow: 0 0 30px rgba(255,200,120,.8); animation: rise .3s ease; }
+.gt-hand { display: inline-block; font-size: 44px; animation: tapHint 1s infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); }
+@keyframes tapHint { 0%,100% { transform: translateY(0); } 50% { transform: translateY(10px) scale(.9); } }
