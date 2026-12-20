@@ -49,7 +49,7 @@ function freshState() {
 function load() {
   try { S = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { S = null; } if (!S || !S.prov) S = freshState();
   // عدد مهام المحافظات يتغيّر مع تطوير الألعاب: نقصّ الزائد من الحفظ القديم
-  for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; }
+  for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; if (!GOV[k].main) { pv.st = 0; pv.m = []; pv.hacked = false; } }
 }
 function save() { localStorage.setItem(SAVE, JSON.stringify(S)); }
 load();
@@ -405,10 +405,12 @@ function buildRoutes() {
     routeObjs[i] = { r, i, mesh: m, mat, curve };
   });
 }
-function routeAvailable(i) { const r = ROUTES[i]; return !S.routes[i] && S.prov[r.a].st === 2 && S.prov[r.b].st === 0; }
+// الحملة الآن: إدلب ← حلب ← حماة ← حمص ← دمشق فقط (بلا فروع)
+function routeAvailable(i) { const r = ROUTES[i]; return r.main && !S.routes[i] && S.prov[r.a].st === 2 && S.prov[r.b].st === 0; }
 function syncRoutes() {
   routeObjs.forEach((o) => {
-    if (S.routes[o.i]) { o.mesh.visible = true; o.mat.uniforms.uState.value = 3; }
+    if (!o.r.main) o.mesh.visible = false;
+    else if (S.routes[o.i]) { o.mesh.visible = true; o.mat.uniforms.uState.value = 3; }
     else if (routeAvailable(o.i)) { o.mesh.visible = true; o.mat.uniforms.uState.value = 1; }
     else o.mesh.visible = false;
   });
@@ -426,6 +428,7 @@ function syncProv(p, instant = true) {
   for (const b of p.borders) { b.material.color.set(av ? 0xb08a3a : STC[s.st]); b.material.linewidth = s.st === 0 ? (av ? 2 : 1.4) : 2.6; }
   const cls = s.hacked ? 'hacked' : s.st === 2 ? 'green' : s.st === 1 ? 'red' : av ? 'avail' : 'dark';
   p.el.className = 'plabel ' + cls + (p.g.main ? ' main' : '');
+  if (!DIRECTOR) { p.label.visible = !!p.g.main; p.ring.visible = p.core.visible = !!p.g.main; }
   const stIcon = s.hacked ? '⚠' : s.st === 2 ? '✓' : s.st === 1 ? '!' : av ? '+' : '🔒';
   p.el.querySelector('.st').textContent = stIcon;
   p.ring.material.color.set(s.st === 2 ? 0x7dffc0 : s.st === 1 ? 0xff6b7a : av ? 0xffd36b : 0x3a2a55);
@@ -439,7 +442,7 @@ function syncAll(instant = true) {
   syncRoutes(); syncMotes(); renderHUD();
   groundMat.uniforms.uLit.value = litCount() / 14;
 }
-const litCount = () => Object.values(S.prov).filter((x) => x.st === 2).length;
+const litCount = () => Object.entries(S.prov).filter(([k, x]) => x.st === 2 && GOV[k].main).length;
 
 // انتقال بصري شعاعي من نقطة
 function transition(iso, to, cx, cz, dur = 1.6) {
@@ -659,7 +662,7 @@ async function liberate(iso) {
     const r = ROUTES[nextMain];
     hint(`اسحب خط النور من ${GOV[r.a].name} إلى ${GOV[r.b].name} ✦ التكلفة: ${Object.entries(r.cost).map(([k, v]) => v + ' ' + RES[k].name).join(' + ')}`);
     showDragHand(r.a, r.b);
-  } else hint('أحسنت! اختر فرعاً جديداً أو أعد المهام لجمع الخامات', 5000);
+  } else hint('أحسنت! أعد المهام لتجمع خامات أكثر', 5000);
 }
 
 let handEl = null;
@@ -870,6 +873,7 @@ window.addEventListener('pointerup', (e) => {
 });
 function onProvince(iso) {
   const p = P[iso]; const s = S.prov[iso];
+  if (!p.g.main) return;
   if (s.hacked) { openPanel(iso); flyTo(p.cx - 1.2, p.cz, 11, 1.1); hideHint(); }
   else if (s.st === 1 || s.st === 2) { hideHint(); enterIsland(iso); }
   else if (availTarget(iso)) { openPanel(iso); }
@@ -959,7 +963,7 @@ async function finale() {
   await flyTo(0, 0.5, 26, 2);
   for (const o of routeObjs) if (S.routes[o.i]) { o.mat.uniforms.uCol.value.set(0xffffff); }
   shockwave(P['SYR-DI'].cx, P['SYR-DI'].cz, 0xffffff, 30, 3.5); sfx('win', 0.9); shake = 0.4;
-  toast('العقل البشري هزم النظام صفر! بقيت الفروع المظلمة… أكمل تحرير سوريا', 6000);
+  toast('العقل البشري هزم النظام صفر! تحرّرت المدن الخمس', 6000);
 }
 
 // ───────────────────────── المقدمة: سقوط النور ─────────────────────────
@@ -1096,7 +1100,7 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
     if (motes) { const at = motes.geometry.attributes.aState; motes.userData.own.forEach((iso, i) => { at.array[i] = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'].includes(iso) ? 2 : 0; }); at.needsUpdate = true; }
     document.addEventListener('pointerdown', () => initAudio().catch(() => {}), { once: true });
   }
-  if (!DIRECTOR) isl = createIsland({ setTargetY: (y) => { targetY = y; }, scene, P, TOP, DEPTH, flyTo, sfx, controls, tween, easeOut, loadGLB, fitHeight, barBottom: true, backLabel: '↩ الخريطة', barExtra: routeBtn, onBack: () => leaveIsland() });
+  if (!DIRECTOR) isl = createIsland({ setTargetY: (y) => { targetY = y; }, scene, P, TOP, DEPTH, flyTo, sfx, controls, tween, easeOut, loadGLB, fitHeight, barBottom: true, backLabel: '↩ الخريطة', barExtra: routeBtn, camera, onBack: () => leaveIsland(), canEnter: (iso) => started && !anyOverlay() && !S.prov[iso].hacked && (S.prov[iso].st === 1 || S.prov[iso].st === 2), onZoomIn: (iso) => { hideHint(); return enterIsland(iso); } });
   if (!DIRECTOR) {
     const ready = Object.keys(S.prov).find((k) => S.prov[k].st === 1 && S.prov[k].m.length >= GOV[k].missions.length);
     if (ready) { const tryGo = () => { if (!started || anyOverlay()) return setTimeout(tryGo, 700); setTimeout(async () => { await revealRewards(ready); await liberate(ready); }, 1500); }; tryGo(); }

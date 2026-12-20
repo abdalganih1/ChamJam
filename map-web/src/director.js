@@ -11,7 +11,7 @@ export function createDirector(ctx) {
   let reg = { games: [], stamp: {} }; let cur = null; const pins = [];
   const camp = document.createElement('a'); camp.className = 'btn small'; camp.href = '#'; camp.id = 'dir-campaign'; camp.textContent = '🎮 الحملة';
   camp.onclick = (e) => { e.preventDefault(); location.hash = ''; location.reload(); };
-  const isl = createIsland({ ...ctx, barExtra: camp, onBack: () => overview() });
+  const isl = createIsland({ ...ctx, barExtra: camp, onBack: () => overview(), canEnter: (iso) => FIVE.includes(iso), onZoomIn: (iso) => focus(iso) });
   const DONE_KEY = 'radaa.dir.done'; let doneMap = {}; try { doneMap = JSON.parse(localStorage.getItem(DONE_KEY) || '{}'); } catch (e) {}
 
   function paint() {

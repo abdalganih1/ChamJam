@@ -155,5 +155,21 @@ export function createIsland(ctx) {
     for (const r of dio.pulse) { const s = 1 + 0.18 * Math.sin(now * 5); r.scale.set(s, s, s); }
     if (dio.spark) dio.spark.spark.position.copy(dio.spark.curve.getPoint((now * 0.12) % 1));
   }
+  // إيماءات: تصغير بإصبعين داخل المحافظة = رجوع لسوريا، تكبير على محافظة من الخريطة = دخولها
+  let gest = null, busy = false; const ray = new THREE.Raycaster(); const center = new THREE.Vector2(0, 0);
+  controls.addEventListener('start', () => { if (!gest || gest.until) gest = { d0: gest && gest.until && performance.now() < gest.until ? gest.d0 : controls.getDistance() }; });
+  controls.addEventListener('end', () => { if (gest) gest.until = performance.now() + 600; });
+  controls.addEventListener('change', () => {
+    if (!gest || busy || (gest.until && performance.now() > gest.until)) return;
+    const d = controls.getDistance();
+    if (dio) {
+      if (dio.view && d > dio.view.dist * 1.45 && ctx.onBack) { busy = true; gest = null; Promise.resolve(ctx.onBack()).finally(() => { busy = false; }); }
+    } else if (ctx.onZoomIn && ctx.camera && d < 8.5 && d < gest.d0 - 0.4) {
+      ray.setFromCamera(center, ctx.camera);
+      const h = ray.intersectObjects(Object.values(P).map((p) => p.mesh))[0];
+      const iso = h && Object.values(P).find((p) => p.mesh === h.object)?.iso;
+      if (iso && (!ctx.canEnter || ctx.canEnter(iso))) { busy = true; gest = null; Promise.resolve(ctx.onZoomIn(iso)).finally(() => { busy = false; }); }
+    }
+  });
   return { enter, exit, refresh, tick, stationPos, setTitle, setVisible, bar, get active() { return dio ? dio.iso : null; }, LIFT };
 }
