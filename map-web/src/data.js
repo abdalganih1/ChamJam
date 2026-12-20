@@ -29,7 +29,7 @@ export const SKILL = {
 export const GOV = {
   'SYR-ID': {
     name: 'إدلب', city: [36.63, 35.93], res: 'olive', main: 1,
-    tagline: 'مدن ميتة ومعاصر صامتة… والزيت هو أول نور.',
+    tagline: 'هون بيبدأ سيلك لينك عند باب الهوى… وزيرو قاطعه.',
     landmark: [
       { f: 'tree_fat.glb', h: 0.55, dx: 0, dz: 0 },
       { f: 'tree_fat.glb', h: 0.42, dx: 0.35, dz: 0.2, ry: 1 },
@@ -47,7 +47,7 @@ export const GOV = {
   },
   'SYR-HL': {
     name: 'حلب', city: [37.16, 36.2], res: 'copper', main: 2,
-    tagline: 'مدينة الصناعة توقفت دقّة دقّة… ابدأ من القلعة.',
+    tagline: 'مركز سيلك لينك في حلب… وزيرو محاصره.',
     landmark: [{ kind: 'citadel' }],
     missions: [
       { t: 'حصار العقول', s: 'logic' },
@@ -62,7 +62,7 @@ export const GOV = {
   },
   'SYR-HM': {
     name: 'حماة', city: [36.75, 35.13], res: 'water', main: 3,
-    tagline: 'النواعير ما زالت تئنّ… فقط تحتاج من يُصغي.',
+    tagline: 'كابل سيلك لينك مقطوع فوق العاصي… والنواعير بتعرف الطريق.',
     landmark: [{ f: 'wooden_wheel_noria.glb', h: 0.8, dx: 0, dz: 0, spin: true, ry: 1.57 },
       { f: 'wooden_wheel_noria.glb', h: 0.55, dx: 0.45, dz: 0.15, spin: true, ry: 1.57 }],
     missions: [
@@ -76,7 +76,7 @@ export const GOV = {
   },
   'SYR-HI': {
     name: 'حمص', city: [36.72, 34.73], res: 'fuel', main: 4,
-    tagline: 'قلب الشبكة: كل القطارات والطاقة تمرّ من هنا.',
+    tagline: 'قلب الشبكة: كابل سيلك لينك بيمشي مع السكة، والطاقة من هون.',
     landmark: [{ f: 'stone_tower_homs.glb', h: 0.85, dx: 0, dz: 0 },
       { f: 'tree_palm.glb', h: 0.6, dx: 1.6, dz: 0.4, at: [38.27, 34.55] },
       { f: 'roman_arch.glb', h: 0.45, dx: 0, dz: 0, at: [38.27, 34.56], ry: 0.4 }],
@@ -91,7 +91,7 @@ export const GOV = {
   },
   'SYR-DI': {
     name: 'دمشق', city: [36.29, 33.51], res: 'silk', main: 5,
-    tagline: 'هنا قلب زيرو… آخر وأصعب تحدّيات الآلة.',
+    tagline: 'آخر قطعة من سيلك لينك… وقلب زيرو على قاسيون.',
     landmark: [{ f: 'damascus_scimitar.glb', h: 0.9, dx: 0, dz: 0, sword: true }],
     missions: [
       { t: 'تلغراف الحجاز', s: 'logic' },

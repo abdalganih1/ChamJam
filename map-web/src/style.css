@@ -145,6 +145,7 @@ button { font-family: inherit; color: inherit; }
 #intro-lines { min-height: 130px; margin: 14px 0 20px; font-size: clamp(17px, 2.6vw, 22px); line-height: 1.9; color: #d6dcf2; }
 #intro-lines p { margin: 0; opacity: 0; animation: lineIn .6s forwards; }
 #intro-lines p.red { color: #ff7a88; }
+#intro-lines p.silk { color: #8fffd9; }
 @keyframes lineIn { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 .loading { margin-top: 12px; color: var(--muted); font-size: 14px; }
 #intro-go { opacity: 0; pointer-events: none; transition: opacity .6s; }
@@ -392,3 +393,8 @@ body.team-on #team-hud { display: flex; position: fixed; top: calc(64px + var(--
 @media (max-height: 430px) { .learn-wrap { gap: 6px; padding: 6px; } .learn-wrap h3 { font-size: 17px; } .learn-wrap p { font-size: 13px; } #learn-ok { min-height: 38px; padding: 4px 20px; font-size: 16px; } }
 #reveal-cards:has(.rcard:nth-child(4)) .rcard { width: 140px; height: 190px; }
 @media (max-height: 430px) { #reveal-cards .rcard { width: 130px; height: 170px; } #reveal-cards .rcard .front small { font-size: 12px; } }
+
+.learn-silk { display: flex; align-items: center; gap: 8px; font-size: clamp(13px, 2.4vw, 15px); color: #8fffd9; background: #06231d; border: 1px solid #3dffc455; border-radius: 12px; padding: 6px 12px; line-height: 1.5; }
+.learn-silk::before { content: ''; flex: none; width: 34px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, transparent, #66ffd0, #fff); box-shadow: 0 0 10px #66ffd0; }
+.learn-silk[hidden] { display: none; }
+@media (max-height: 430px) { .learn-silk { font-size: 12.5px; padding: 3px 10px; } .learn-tool { padding: 4px 12px; } .learn-tool .ti { width: 32px; height: 32px; font-size: 16px; } }

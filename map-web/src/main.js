@@ -649,6 +649,7 @@ async function showLearn(iso, idx) {
   if (!g || !g.learn) return;
   const tool = g.gives && reg.tools && reg.tools[g.gives];
   if (tool && !S.tools.find((t) => t.n === tool.n)) { S.tools.push({ n: tool.n, d: tool.d, from: g.title }); save(); renderHUD(); }
+  $('#learn-silk').textContent = g.silk || ''; $('#learn-silk').hidden = !g.silk;
   $('#learn-1').textContent = g.learn[0] || ''; $('#learn-2').textContent = g.learn[1] || '';
   $('#learn-z').textContent = 'زيرو: «' + ((g.zero && g.zero[1]) || 'هالمرة بس.') + '»';
   const tl = $('#learn-tool'); tl.hidden = !tool;
@@ -1130,7 +1131,7 @@ function watchWorld(iso) {
 
 // ───────────────────────── الخاتمة ─────────────────────────
 async function finale() {
-  hint('دمشق تتنفّس… كل خطوط النور تتجه إلى قاسيون', 6000);
+  hint('سيلك لينك رجع يشتغل… أول رسالة تطلع من سوريا للعالم من عشر سنين', 6000);
   await flyTo(0, 0.5, 26, 2);
   for (const o of routeObjs) if (S.routes[o.i]) { o.mat.uniforms.uCol.value.set(0xffffff); }
   shockwave(P['SYR-DI'].cx, P['SYR-DI'].cz, 0xffffff, 30, 3.5); sfx('win', 0.9); shake = 0.4;
@@ -1151,13 +1152,12 @@ let targetY = 0;
 let director = null;
 let mapReadyResolve; const mapReady = new Promise((r) => (mapReadyResolve = r));
 const INTRO = [
-  ['سوريا، 2034. ذكاء اصطناعي خارق صنع فيروساً اسمه النظام صفر… ونسمّيه زيرو.', 'red'],
-  ['انطفأ كل جهاز، وصارت الآلة تفكّر عن الناس.', ''],
-  ['مرّت عشر سنين. نسي الناس كيف يفكّرون.', 'year'],
-  ['2044. بقي عقل واحد يعمل: عقلك. ربّاك جدّك بين التروس لا الشاشات.', ''],
-  ['ترك لك خريطة خطّ من ضوء لا يدخله زيرو.', ''],
-  ['زيرو وضع تحدّياته في طريقك. حُلّها، وأضِئ سوريا من إدلب إلى دمشق.', ''],
-];
+  ['أنجزت سوريا «سيلك لينك»: شبكة ألياف ضوئية ربطت كل المدن ببعضها وبالعالم.', 'silk'],
+  ['2034. ذكاء اصطناعي خارق صنع فيروساً اسمه النظام صفر… ونسمّيه زيرو. أوقف سيلك لينك وأطفأ كل جهاز.', 'red'],
+  ['مرّت عشر سنين والآلة تفكّر عن الناس، حتى نسوا كيف يفكّرون.', 'year'],
+  ['2044. بقي عقل واحد يعمل: عقلك. ربّاك جدّك بين التروس لا الشاشات، وترك لك خريطة سيلك لينك.', ''],
+  ['زيرو وضع تحدّياته على طول الخط. حُلّها، ورجّع سيلك لينك من إدلب إلى دمشق.', ''],
+]
 // عدّاد السنين يقلب من 2034 إلى 2044 (يفسّر الفجوة بصرياً)
 function yearFlip(el) {
   const y = document.createElement('div'); y.className = 'year-flip'; y.textContent = '2034'; el.appendChild(y);
@@ -1169,7 +1169,7 @@ async function intro() {
   if (fresh) {
     // قبل السقوط: سوريا مضاءة
     for (const p of Object.values(P)) { p.mat.uniforms.uFrom.value = 2; p.mat.uniforms.uTo.value = 2; }
-    INTRO.forEach(([t, c], i) => setTimeout(() => { const el = document.createElement('p'); el.textContent = t; if (c === 'red') el.className = c; lines.appendChild(el); if (c === 'year') yearFlip(el); }, 400 + i * 1100));
+    INTRO.forEach(([t, c], i) => setTimeout(() => { const el = document.createElement('p'); el.textContent = t; if (c === 'red' || c === 'silk') el.className = c; lines.appendChild(el); if (c === 'year') yearFlip(el); }, 400 + i * 1100));
     mapReady.then(() => setTimeout(() => $('#intro-go').classList.add('ready'), Math.max(0, 400 + INTRO.length * 1100 - performance.now())));
   } else {
     lines.innerHTML = `<p>عُدتَ يا مهندس النور. ${litCount()} من 5 محافظات مُضاءة.</p>`;
