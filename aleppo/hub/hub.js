@@ -12,11 +12,11 @@ const siegeStars = +(localStorage.getItem('siege.stars') || 0);
 const textileStars = +(localStorage.getItem('aleppo.loom.stars') || 0);
 // تقدّم الخريطة الموحدة أولاً (نفس الأصل): m.length = عدد المهام المخلّصة بالترتيب، m[i] = نجومها. بلا حفظ للخريطة نرجع لحفظ حلب.
 const MAPM = (() => { try { const m = JSON.parse(localStorage.getItem('radaa.map.v1') || 'null'); const a = m && m.prov && m.prov['SYR-HL'] && m.prov['SYR-HL'].m; return Array.isArray(a) ? a : null; } catch (e) { return null; } })();
-const starsOf = n => MAPM ? (n - 1 < MAPM.length ? Math.max(1, +MAPM[n - 1] || 0) : 0) : localStars(n);
+const starsOf = n => { const d = ORDER.indexOf(n); return MAPM ? (d >= 0 && d < MAPM.length ? Math.max(1, +MAPM[d] || 0) : 0) : localStars(n); };
 const localStars = n => n === 5 ? siegeStars : n === 6 ? textileStars : cleared.has(n - 1) ? (n === 4 ? (S.stars || 3) : 3) : 0;
 
 // الأماكن (إحداثيات العالم؛ أرض المدينة على ارتفاع −8 وساحة القلعة على 0)
-const PLACES = [
+const ALL_PLACES = [
   { n: 1, name: 'ساعة باب الفرج', icon: '🕰️', color: '#e8c27a', pos: [-30, -8, 18], make: clockTower, top: 15, cam: { dist: 24, pitch: .42, yaw: -.35 } },
   { n: 2, name: 'ليلة البيمارستان', icon: '🎶', color: '#7ffcf0', pos: [31, -8, 16], make: bimaristan, top: 6, cam: { dist: 20, pitch: .62, yaw: .45 } },
   { n: 3, name: 'مأدبة حلب الكبرى', icon: '🍲', color: '#ffb36a', pos: [27, -8, -24], make: feastKhan, top: 6, cam: { dist: 20, pitch: .6, yaw: .9 } },
@@ -24,13 +24,17 @@ const PLACES = [
   { n: 6, name: 'نول الصور', icon: '🧵', color: '#f2b632', pos: [-30, -8, -22], make: silkKhan, top: 6, cam: { dist: 20, pitch: .55, yaw: -.8 } },
   { n: 5, name: 'حصار العقول', icon: '⚔️', color: '#ff7a6a', pos: [0, 0, -1], top: 5, cam: { dist: 30, pitch: .78, yaw: 0 } }
 ];
+/* المستخدم (2026-12-20): الساعة والبيمارستان والمأدبة انشالت من العالم (الملفات باقية). الباقي مرقّم من جديد 1..3 */
+const OFF = [1, 2, 3], ORDER = [4, 5, 6];
+const PLACES = ALL_PLACES.filter(p => !OFF.includes(p.n)); PLACES.forEach(p => p.d = ORDER.indexOf(p.n) + 1);
+const dOf = n => ORDER.indexOf(n) + 1;
 const view = new View($('#cv'), { lim: { x: 60, z: 55, dist: 130 }, clear: PLACES.filter(p => p.make).map(p => ({ x: p.pos[0], z: p.pos[2], r: 6 })) });
 window.__hub = { view };
 view.grid.visible = false; view.hero.visible = true;
 const marks = [];
 for (const p of PLACES) {
   if (p.make) { const g = p.make(); g.position.set(...p.pos); g.lookAt(0, p.pos[1], 0); view.scene.add(g); p.obj = g; }
-  const m = marker(p.n, p.icon, p.color, starsOf(p.n)); m.position.set(p.pos[0], p.pos[1] + p.top, p.pos[2]); view.scene.add(m); p.mark = m; marks.push(m.userData.sp);
+  const m = marker(p.d, p.icon, p.color, starsOf(p.n)); m.position.set(p.pos[0], p.pos[1] + p.top, p.pos[2]); view.scene.add(m); p.mark = m; marks.push(m.userData.sp);
   m.userData.ring.position.y = -p.top + .08;
 }
 const done = PLACES.filter(p => starsOf(p.n) > 0).length;
@@ -52,7 +56,7 @@ function fitCam() {
   const place = () => { const y = Math.sin(pitch) * c.dist, hz = Math.cos(pitch) * c.dist; cam.position.set(c.tx + Math.sin(yaw) * hz, y + c.ty + .8, c.tz + Math.cos(yaw) * hz); cam.lookAt(c.tx, c.ty, c.tz); cam.updateMatrixWorld(); };
   const bb = () => { place(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; pts.forEach(p => { const q = p.clone().project(cam); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }); return { x0, x1, y0, y1 }; };
   const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-  for (c.dist = 40; c.dist < 400; c.dist += 4) {
+  for (c.dist = 75; c.dist < 400; c.dist += 4) {
     for (let k = 0; k < 6; k++) { // توسيط العلامات في المساحة المتاحة
       const b = bb(), halfH = Math.tan(cam.fov * Math.PI / 360) * c.dist, halfW = halfH * cam.aspect;
       const dx = (b.x0 + b.x1) / 2, dy = (b.y0 + b.y1) / 2 - (yTop + yBot) / 2;
@@ -93,12 +97,12 @@ view.scene.fog.near = 90; view.scene.fog.far = 360;
 let pins = [], leaving = false;
 // ترتيب إجباري: 1 ← 2 ← … ← 6. العلامة التالية حمراء والباقي مقفل (‎?all للتجربة فقط)
 const ALL = !/[?&]order\b/.test(location.search); /* للتجربة الآن: كل العلامات مفتوحة (‎?order يرجّع الترتيب الإجباري) */
-const nextN = () => { for (let n = 1; n <= 6; n++) if (!starsOf(n)) return n; return 0; };
+const nextN = () => { for (const n of ORDER) if (!starsOf(n)) return n; return 0; };
 function hub() {
   layer.innerHTML = ''; overview();
   pins = PLACES.map(p => {
     const s = starsOf(p.n), st = s ? 'done' : (p.n === nextN() || ALL) ? 'open' : 'locked';
-    const pin = h('button', 'pin ' + st, `<span class="pin-dot">${s ? '✓' : st === 'locked' ? '🔒' : p.n}</span><span class="pin-lbl">${p.name}${s ? ' <em>' + '★'.repeat(s) + '</em>' : ''}</span>`);
+    const pin = h('button', 'pin ' + st, `<span class="pin-dot">${s ? '✓' : st === 'locked' ? '🔒' : p.d}</span><span class="pin-lbl">${p.name}${s ? ' <em>' + '★'.repeat(s) + '</em>' : ''}</span>`);
     pin.onclick = () => { if (st !== 'locked') return enter(p); sfx('click'); const nx = pins[PLACES.findIndex(q => q.n === nextN())]; if (nx) { nx[0].classList.remove('nudge'); void nx[0].offsetWidth; nx[0].classList.add('nudge'); } }; layer.append(pin); return [pin, pinPt(p)];
   });
   layer.append(allDone ? h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p>') : h('div', 'hub-card', '<p>اختر أي علامة حمراء وابدأ</p>'));

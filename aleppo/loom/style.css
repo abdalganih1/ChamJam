@@ -48,3 +48,16 @@ button { font: inherit; color: var(--ink); border: 0; background: none; padding:
 .cmp canvas { width: 96px; display: block; image-rendering: pixelated; border-radius: 6px; border: 2px solid rgba(217,164,65,.5); }
 .cmp small { display: block; font-weight: 800; opacity: .85; margin-top: 2px; }
 @media (max-height: 500px) { .cmp canvas { width: 70px; } #tgt2 { width: 84px; margin: 2px auto; } }
+/* وضع المبرمج: شبكة 0/1 */
+#prog { position: absolute; pointer-events: auto; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; padding: 10px;
+  background: linear-gradient(160deg, rgba(18,30,62,.95), rgba(8,12,28,.96)); border: 2px solid var(--brass); border-radius: 18px; box-shadow: 0 10px 30px #0009;
+  right: max(8px, env(safe-area-inset-right)); top: calc(max(8px, env(safe-area-inset-top)) + var(--h) + 8px); bottom: max(8px, env(safe-area-inset-bottom)); width: min(42vw, 420px); }
+.pgrid { --cell: min(calc((min(42vw, 420px) - 40px) / 7), calc((100dvh - var(--h) - 120px) / var(--r))); display: grid; grid-template-columns: repeat(7, var(--cell)); gap: 3px; direction: ltr; background: #e8dcc0; padding: 6px; border-radius: 10px; }
+.pgrid button { width: var(--cell); height: var(--cell); border-radius: 8px; background: #d9c9a4; color: #6b5432; font-weight: 900; font-size: calc(var(--cell) * .45); display: grid; place-items: center; touch-action: manipulation; }
+.pgrid button.on { background: radial-gradient(circle, #1a1208 0 34%, #ffd76a 36% 46%, #d9c9a4 48%); color: #ffd76a; text-shadow: 0 0 6px #000; }
+#run { font-size: 20px; padding: 8px 22px; }
+@media (orientation: portrait) { #prog { left: max(8px, env(safe-area-inset-left)); width: auto; top: auto; height: 56dvh; }
+  .pgrid { --cell: min(calc((100vw - 60px) / 7), calc((56dvh - 110px) / var(--r))); } }
+body.prog #tgtBox { right: auto; left: max(8px, env(safe-area-inset-left)); }
+body.prog #tgt { width: clamp(80px, 17vmin, 140px); }
+@media (orientation: portrait) { body.prog #tgtBox { left: auto; right: max(8px, env(safe-area-inset-right)); } }

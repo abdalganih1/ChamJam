@@ -231,22 +231,28 @@ function parse(L) { // الصف 0 = أسفل الصورة (يُنسج أولاً
   return L.img.slice().reverse().map(line => [...line].map(c => c === '#' ? 1 : c === 'z' ? 2 : 0));
 }
 const LEAD = 4.2;
-function rowZ(r) { return CZ - (r + LEAD) * RS + t * Lv.v * RS; }
+let vmul = 1, progMode = false, grid = [];
+function rowZ(r) { return CZ - (r + LEAD) * RS + t * Lv.v * vmul * RS; }
+/* أصفار مطبوعة على البطاقة: الثقب = 1 والفراغ = 0 */
+function digitTex(cells) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64; const g = cv.getContext('2d'); g.fillStyle = 'rgba(60,40,20,.55)'; g.font = '900 40px CairoLocal, Cairo, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const W = 512, cw = W * S / (N * S + .6); cells.forEach((c, k) => { if (c) return; g.fillText('0', W / 2 + (k - (N - 1) / 2) * cw, 34); }); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const digGeo = new THREE.PlaneGeometry(N * S + .6, RS * .96);
 function loadLevel(i) {
-  LV = i; Lv = LEVELS[i]; const data = parse(Lv); strip.clear(); cloth.clear(); rows = []; woven = []; t = 0; running = false; ended = false; combo = 0; best = 0; hits = 0; wrong = 0; bugs = 0; total = 0;
+  LV = i; Lv = LEVELS[i]; const data = parse(Lv); progMode = !!Lv.prog; vmul = progMode ? 1.7 : 1; $('#prog').hidden = true; document.body.classList.remove('prog'); strip.clear(); cloth.clear(); rows = []; woven = []; t = 0; running = false; ended = false; combo = 0; best = 0; hits = 0; wrong = 0; bugs = 0; total = 0;
   data.forEach((cells, r) => {
     const g = new THREE.Group(); strip.add(g);
     const seg = new THREE.Mesh(segGeo, M2.card); seg.rotation.x = -Math.PI / 2; seg.receiveShadow = true; g.add(seg);
-    const holes = cells.map((c, k) => { if (!c) return null; if (c === 1) total++;
+    if (!progMode) { const dg = new THREE.Mesh(digGeo, new THREE.MeshBasicMaterial({ map: digitTex(cells), transparent: true, depthWrite: false })); dg.rotation.x = -Math.PI / 2; dg.position.y = .008; g.add(dg); }
+    const holes = cells.map((c, k) => { if (!c) return null; if (c === 1) total++; if (progMode) return null;
       const ring = new THREE.Mesh(ringGeo, M2.ring); ring.rotation.x = -Math.PI / 2; ring.position.set(laneX(k), .012, 0); g.add(ring);
       const h = new THREE.Mesh(holeGeo, c === 2 ? M2.bug : M2.hole); h.rotation.x = -Math.PI / 2; h.position.set(laneX(k), .015, 0); g.add(h); return h; });
     rows.push({ cells, g, holes, punched: cells.map(() => false), stain: cells.map(() => false), done: false });
   });
   $('#lvN').textContent = (i + 1) + '/' + LEVELS.length; drawTarget(); updateHUD(); placeStrip();
   card(`<h2>${Lv.name}</h2><canvas id="tgt2" width="140" height="${Math.round(140 / 7 * Lv.img.length)}"></canvas>
-    <div class="chips">${i === 0 ? '<span class="chip">👆 اكبس كل ثقب قبل ما يوصل للمشط</span>' : ''}${Lv.zero ? '<span class="chip">🔴 لا تكبس الثقوب الحمرا</span>' : ''}</div><button class="cta" id="go">يلا</button>`);
+    <div class="chips">${progMode ? '<span class="chip">✍️ إنت المبرمج: اكتب البطاقة بنفسك</span>' : ''}${i === 0 ? '<span class="chip">👆 اكبس كل ثقب قبل ما يوصل للمشط</span><span class="chip">🕳️ = 1 · ▢ = 0</span>' : ''}${Lv.zero ? '<span class="chip">🔴 لا تكبس الثقوب الحمرا</span>' : ''}</div><button class="cta" id="go">يلا</button>`);
   paintImg($('#tgt2'), Lv.img.map(l => [...l].map(c => c === '#' ? 1 : c === 'z' ? 2 : 0)), Lv.color, true);
-  $('#go').onclick = () => { audio(); hideCover(); countdown(); };
+  $('#go').onclick = () => { audio(); hideCover(); if (progMode) openProg(); else countdown(); };
 }
 function countdown() { let n = 3; const tick = () => { if (n === 0) { toast('🧵 انسج!', 'good'); tone(587, .3, 'triangle', .15); running = true; return; } toast(String(n), 'info'); tone(392, .12, 'triangle', .12); n--; setTimeout(tick, 600); }; tick(); }
 function placeStrip() { rows.forEach((R, r) => { const z = rowZ(r); R.g.position.set(0, .02, z); R.g.visible = !R.done && z > BACK - .5 && z < CZ + .6; }); }
@@ -385,5 +391,22 @@ layout();
 loadLevel(Math.min(LEVELS.length - 1, save.stars.filter(Boolean).length));
 cam.position.copy(camGoal.pos).add(new THREE.Vector3(0, 6, 6)); camLook.copy(camGoal.look);
 $('#loading').hidden = true; requestAnimationFrame(frame); window.ready = true;
-window.__loom = { tap: tapLane, load: loadLevel, start: () => { hideCover(); running = true; }, st: () => ({ t, hits, wrong, bugs, total, ended, rows: rows.length }), rowZ: r => rowZ(r), rowsData: () => rows.map(R => R.cells), adv: s => { for (let i = 0; i < s * 60 && running; i++) { t += 1 / 60; rows.forEach((R, r) => { if (!R.done && rowZ(r) >= CZ) weaveRow(R, r); }); if (rows.every(R => R.done) && !ended) finish(); } } };
+
+// ================= وضع المبرمج: اللاعب يثقب البطاقة بنفسه، والنول ينفّذ حرفياً =================
+function openProg() {
+  const H = rows.length; grid = rows.map(() => Array(N).fill(0));
+  const el = $('#prog'); el.hidden = false; document.body.classList.add('prog');
+  el.innerHTML = `<div class="pgrid" style="--r:${H}">${rows.slice().reverse().map((R, ri) => { const r = H - 1 - ri; return R.cells.map((c, k) => `<button data-r="${r}" data-k="${k}">0</button>`).join(''); }).join('')}</div><button class="cta" id="run">▶ شغّل النول</button>`;
+  el.querySelectorAll('.pgrid button').forEach(b => b.onpointerdown = e => { e.preventDefault(); audio(); const r = +b.dataset.r, k = +b.dataset.k; grid[r][k] ^= 1; b.textContent = grid[r][k]; b.classList.toggle('on', !!grid[r][k]); if (grid[r][k]) tone(HIJAZ[k], .2, 'triangle', .12); else tone(200, .06, 'square', .04); });
+  $('#run').onclick = () => { SFX.click(); runProg(); };
+}
+function runProg() {
+  $('#prog').hidden = true; document.body.classList.remove('prog');
+  rows.forEach((R, r) => { R.cells.forEach((c, k) => { if (!grid[r][k]) return;
+    const ring = new THREE.Mesh(ringGeo, M2.ring); ring.rotation.x = -Math.PI / 2; ring.position.set(laneX(k), .012, 0); R.g.add(ring);
+    const h = new THREE.Mesh(holeGeo, M2.punched); h.rotation.x = -Math.PI / 2; h.position.set(laneX(k), .015, 0); R.g.add(h); R.holes[k] = h;
+    R.punched[k] = true; if (c === 1) hits++; else { wrong++; R.stain[k] = true; } }); });
+  toast('⚙️ النول عم ينفّذ برنامجك', 'info'); running = true; updateHUD();
+}
+window.__loom = { prog: () => grid, setGrid: g => { grid = g; }, runProg, openProg,  tap: tapLane, load: loadLevel, start: () => { hideCover(); running = true; }, st: () => ({ t, hits, wrong, bugs, total, ended, rows: rows.length }), rowZ: r => rowZ(r), rowsData: () => rows.map(R => R.cells), adv: s => { for (let i = 0; i < s * 60 && running; i++) { t += 1 / 60; rows.forEach((R, r) => { if (!R.done && rowZ(r) >= CZ) weaveRow(R, r); }); if (rows.every(R => R.done) && !ended) finish(); } } };
 setInterval(async () => { try { const r = await fetch('../siege/version.txt?' + Date.now(), { cache: 'no-store' }); const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && !running) location.reload(); } catch (e) { } }, 60000);
