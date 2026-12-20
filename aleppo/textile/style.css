@@ -1,0 +1,48 @@
+@font-face { font-family: LalezarLocal; src: url('../hub/fonts/Lalezar-Regular.ttf'); font-display: swap; }
+@font-face { font-family: CairoLocal; src: url('../hub/fonts/Cairo-Variable.ttf'); font-weight: 200 1000; font-display: swap; }
+:root { --navy: rgba(10,18,40,.84); --brass: #d9a441; --brass2: #f6d27a; --ink: #f3ecdf; --h: clamp(40px, 7vmin, 54px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #120b08; color: var(--ink); font-family: CairoLocal, Cairo, Tahoma, sans-serif; touch-action: none; overscroll-behavior: none; }
+#cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui button { pointer-events: auto; cursor: pointer; font-family: inherit; }
+[hidden] { display: none !important; }
+button { font: inherit; color: var(--ink); border: 0; background: none; padding: 0; }
+.plate { pointer-events: auto; height: var(--h); display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 14px; background: linear-gradient(180deg, rgba(16,28,58,.92), rgba(8,14,32,.92)); border: 2px solid var(--brass); box-shadow: 0 4px 14px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,220,140,.25); font-weight: 900; font-size: calc(var(--h) * .42); }
+.top { position: absolute; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+#tapes { justify-self: end; grid-column: 3; grid-row: 1; } #moves { justify-self: start; grid-column: 1; grid-row: 1; } .badge { grid-row: 1; }
+.badge { grid-column: 2; font-family: LalezarLocal, Lalezar, sans-serif; font-weight: 400; font-size: calc(var(--h) * .55); color: #fff; }
+.badge span { color: #e8a43a; font-size: .6em; }
+#tapes i { display: inline-block; width: calc(var(--h) * .55); height: calc(var(--h) * .55); border-radius: 50%; background: radial-gradient(circle, #6b5a3a 22%, #f4efe4 24%, #d9d2c2 60%, #a69c88 62%); box-shadow: 0 2px 4px #0008; }
+#tapes i.used { opacity: .22; }
+#moves b { color: var(--brass2); }
+.bl, .br { position: absolute; bottom: max(10px, env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: flex-end; }
+.bl { left: max(10px, env(safe-area-inset-left)); } .br { right: max(10px, env(safe-area-inset-right)); }
+.rb { width: var(--h); height: var(--h); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #213a70, #0b1630); border: 2px solid var(--brass); box-shadow: 0 4px 12px #0009; font-size: calc(var(--h) * .45); display: grid; place-items: center; }
+.rb.big { width: calc(var(--h) * 1.45); height: calc(var(--h) * 1.45); font-size: calc(var(--h) * .7); }
+.power.ready { background: radial-gradient(circle at 35% 30%, #4cff9a, #0f8a46); animation: glow 1s infinite alternate; }
+@keyframes glow { to { box-shadow: 0 0 26px #4cff9a, 0 4px 12px #0009; } }
+#bell.ring { animation: ring .25s infinite alternate; background: radial-gradient(circle at 35% 30%, #ffcf5a, #b5761a); }
+@keyframes ring { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+#toast { position: absolute; top: calc(var(--h) + 24px); left: 50%; transform: translateX(-50%); padding: 8px 18px; border-radius: 14px; background: rgba(120,18,18,.92); border: 2px solid #ff8a6a; font-weight: 900; font-size: 18px; white-space: nowrap; animation: pop .25s; }
+#toast.good { background: rgba(14,90,50,.92); border-color: #5ff2a0; }
+#toast.info { background: var(--navy); border-color: var(--brass); }
+@keyframes pop { from { transform: translateX(-50%) scale(.6); opacity: 0; } }
+#cover { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.45); pointer-events: auto; padding: 10px; }
+.card { max-width: min(560px, 94vw); max-height: calc(100dvh - 20px); overflow: hidden; background: linear-gradient(160deg, rgba(18,30,62,.96), rgba(8,12,28,.97)); border: 2px solid var(--brass); border-radius: 18px; padding: 16px 18px; text-align: center; box-shadow: 0 12px 40px #000a; animation: pop2 .35s; }
+@keyframes pop2 { from { transform: scale(.8); opacity: 0; } }
+.card h2 { font-family: LalezarLocal, Lalezar, sans-serif; font-weight: 400; color: var(--brass2); font-size: 32px; margin: 0 0 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0 12px; }
+.chip { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(217,164,65,.5); font-weight: 800; font-size: 15px; }
+.chip i { width: 34px; height: 12px; border-radius: 6px; display: inline-block; box-shadow: 0 0 6px currentColor; }
+.cta { background: linear-gradient(#e7b54e, #b9822a); color: #1b1206; font-weight: 900; font-size: 19px; padding: 10px 28px; border-radius: 14px; box-shadow: 0 4px 0 #6d4a14, 0 8px 20px #0007; margin: 4px; }
+.cta.alt { background: linear-gradient(#2a3f72, #15254a); color: var(--ink); box-shadow: 0 4px 0 #0a1428; }
+.stars { font-size: 40px; color: var(--brass2); letter-spacing: 6px; text-shadow: 0 0 14px #ffc85a99; }
+.reward { border: 1px dashed var(--brass); border-radius: 12px; padding: 8px; margin: 8px 0; background: rgba(217,164,65,.1); }
+.reward b { color: var(--brass2); font-size: 18px; display: block; }
+.lvgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+.lvgrid button { height: 56px; border-radius: 12px; background: #13234a; border: 2px solid var(--brass); font-family: LalezarLocal, Lalezar, sans-serif; font-size: 24px; }
+.lvgrid button small { display: block; font-size: 12px; color: var(--brass2); font-family: CairoLocal, sans-serif; line-height: 1; }
+#loading { position: fixed; inset: 0; display: grid; place-items: center; background: #120b08; z-index: 9; }
+.spin { width: 44px; height: 44px; border-radius: 50%; border: 4px solid #d9a44144; border-top-color: var(--brass2); animation: sp 1s linear infinite; } @keyframes sp { to { transform: rotate(360deg); } }
+@media (max-height: 500px) { .card { padding: 8px 14px; } .card h2 { font-size: 24px; margin: 0; } .chips { margin: 4px 0 6px; gap: 5px; } .chip { padding: 3px 8px; font-size: 13px; } .cta { font-size: 16px; padding: 6px 20px; } .stars { font-size: 28px; } .lvgrid button { height: 44px; font-size: 20px; } }

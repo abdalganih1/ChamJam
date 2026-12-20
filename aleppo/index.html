@@ -7,8 +7,8 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>ردع الظلام: عالم حلب</title>
 <script>
-// روابط الخريطة الموحدة: #m1..#m4 مهمات حلب، #m5 حصار العقول (تُفتح مباشرة دون المرور بالعالم)
-(function () { var m = (location.hash.match(/^#m([1-5])$/) || [])[1]; if (!m) return; sessionStorage.removeItem('aleppo.fromWorld'); location.replace(m === '5' ? 'siege/index.html' : 'missions.html#m' + m); })();
+// روابط الخريطة الموحدة: #m1..#m4 مهمات حلب، #m5 حصار العقول، #m6 خربطها يا خياط (تُفتح مباشرة دون المرور بالعالم)
+(function () { var m = (location.hash.match(/^#m([1-6])$/) || [])[1]; if (!m) return; sessionStorage.removeItem('aleppo.fromWorld'); location.replace(m === '5' ? 'siege/index.html' : m === '6' ? 'textile/index.html' : 'missions.html#m' + m); })();
 </script>
 <link rel="stylesheet" href="hub/hub.css">
 <script type="importmap">{"imports":{"three":"./siege/vendor/three.module.min.js","three/addons/":"./siege/vendor/addons/"}}</script>

@@ -93,6 +93,33 @@ export function feastKhan() {
 }
 
 // علامة المهمة: حلقة مضيئة ورقم ونجوم (رسومات ثلاثية الأبعاد تبقى ملتصقة بالمكان)
+// خان الحرير: واجهة أبلق وبوابة مدبّبة كبيرة، قبة، وأقمشة حرير ملوّنة معلّقة في الصحن ونول خشبي
+export function silkKhan() {
+  const M = stoneMats(), g = new THREE.Group();
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(7, .2, 6), std({ color: '#b39a78', roughness: .95 })); floor.position.y = .1; g.add(floor);
+  const front = new THREE.Mesh(new THREE.BoxGeometry(7, 3.4, .6), M.ablaq); front.position.set(0, 1.7, 2.7); g.add(front);
+  const gate = archHole(1.3, 2.5, .62, M.dark); gate.position.set(0, .2, 2.4); g.add(gate);
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.9, .7), M.stone); frame.position.set(0, 1.95, 2.72); g.add(frame);
+  const gate2 = archHole(1.3, 2.5, .72, M.dark); gate2.position.set(0, .2, 2.36); g.add(gate2);
+  for (const s2 of [-1, 1]) { const side = new THREE.Mesh(new THREE.BoxGeometry(.6, 3, 6), M.stone); side.position.set(s2 * 3.2, 1.5, 0); g.add(side); }
+  const back = new THREE.Mesh(new THREE.BoxGeometry(7, 3, .6), M.ablaq); back.position.set(0, 1.5, -2.7); g.add(back);
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, .7, 20), M.stone); drum.position.set(0, 3.4, -1.6); g.add(drum);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1.1, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: '#d8c4a0', roughness: .8 })); dome.position.set(0, 3.75, -1.6); g.add(dome);
+  const fin = new THREE.Mesh(new THREE.ConeGeometry(.08, .6, 8), M.brass); fin.position.set(0, 5.1, -1.6); g.add(fin);
+  // أقمشة حرير معلّقة على حبال في الصحن
+  const cols = ['#c2185b', '#f9a825', '#00897b', '#7b1fa2', '#d84315', '#3949ab'];
+  const cloths = [];
+  cols.forEach((c, k) => { const cl = new THREE.Mesh(new THREE.PlaneGeometry(.8, 1.5, 1, 6), std({ color: c, roughness: .6, side: THREE.DoubleSide, emissive: c, emissiveIntensity: .15 })); cl.position.set(-2.2 + (k % 3) * 2.2 + (k > 2 ? 1.1 : 0), 2.1, k > 2 ? -.6 : .9); g.add(cl); cloths.push(cl); });
+  for (const z of [.9, -.6]) { const rope = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 6, 6), std({ color: '#e8d8b0' })); rope.rotation.z = Math.PI / 2; rope.position.set(0, 2.85, z); g.add(rope); }
+  // نول صغير في الصحن
+  const wood = std({ color: '#7a4a24', roughness: .8 });
+  for (const x of [-.7, .7]) for (const z of [-1.9, -1.1]) { const p2 = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.1, .12), wood); p2.position.set(x, .75, z); g.add(p2); }
+  const warp = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .8), std({ color: '#0f7a5e', roughness: .8, side: THREE.DoubleSide })); warp.rotation.x = -Math.PI / 2 + .3; warp.position.set(0, 1.0, -1.5); g.add(warp);
+  const l = lantern(1.1); l.position.set(0, 3.2, 3.1); g.add(l);
+  g.userData.tick = t => cloths.forEach((c, k) => { c.rotation.y = Math.sin(t * 1.4 + k) * .25; c.rotation.x = Math.sin(t * 1.1 + k * 2) * .08; });
+  return g;
+}
+
 export function marker(n, icon, color, stars) {
   const g = new THREE.Group();
   const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
