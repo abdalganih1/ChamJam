@@ -57,5 +57,6 @@ The code-drawn versions of these parts were removed from press/src/room3d.js, bi
 
 ## أثبت إنك إنسان (human/index.html)
 - Every picture (Zero's eye, gears, gates, robots, olives, lever, wires, warped word) is inline SVG written in code. No images, no AI-generated assets.
+- Background: the Ebla archive hall from «عقل إيبلا» (human/hall.js is generated from bits/src/hall3d.js, using the code-built Blender models in models/08_ebla.gltf.json).
 - Sounds are Web Audio oscillators generated in code.
 - Fonts: Cairo and Lalezar (SIL OFL), the same local copies used across idlib/.
