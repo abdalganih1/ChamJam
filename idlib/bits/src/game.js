@@ -63,7 +63,7 @@ const Game = {
     const r = $('boardArea').getBoundingClientRect(), tt = $('tt');
     let h = r.height;
     if (tt.classList.contains('on') && getComputedStyle(tt).position === 'absolute') h = Math.max(140, r.height - tt.offsetHeight - 6);
-    const bt = $('btools'), tw = bt && bt.offsetWidth ? bt.offsetLeft + bt.offsetWidth + 6 : 0; // keep the tool column clear
+    const bt = $('btools'), tw = bt && bt.offsetWidth ? bt.offsetLeft + bt.offsetWidth + 34 : 0; // keep the tool column clear, plus room for the input labels that stick out left of the board
     return { x: r.left + tw, y: r.top, w: r.width - tw, h };
   },
   ttShow(on) {
@@ -469,6 +469,7 @@ const Game = {
     setTimeout(() => this.result(st, cnt, firstWin), 1100);
   },
   result(st, cnt, firstWin) {
+    if (Tutor.on) Tutor.end(); // the guide never sits on top of the win card
     const L = this.L, ch = CHAPTERS[L.ch], last = L.i === LEVELS.length - 1;
     const star = (i, on) => `<svg viewBox="0 0 50 50" class="${i === 1 ? 'mid' : ''}"><path d="M25 3l6.6 14 15.4 2-11.3 10.6 2.9 15.2L25 37.5 11.4 44.8l2.9-15.2L3 19l15.4-2z" fill="${on ? '#ffcf4a' : '#1f2b46'}" stroke="${on ? '#fff3cc' : '#2b3858'}" stroke-width="1.5" style="${on ? 'filter:drop-shadow(0 0 10px rgba(255,207,74,.8))' : ''}"/></svg>`;
     const chDone = CH_LEVELS[L.ch].every(q => this.solved(q.i));

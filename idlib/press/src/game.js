@@ -33,16 +33,16 @@ var Game = {
   L: null, S: null, hist: [], sel: null, layer: 0, tool: null, run: false, spd: 1, wm: 0, thM: 0, ang: {}, pang: {}, prpm: {},
   lift: [], ltime: [], hold: [], okPrev: [], done: false, flash: {}, valid: null, pick: null, beltFrom: null, ghosts: [], hintsUsed: 0, st: null, won: false, lastJam: false,
   load: function (L) {
+    if (Tutor.on) { Tutor.on = false; $('#tut').classList.add('hide'); }
     this.L = GE.prep(L); this.S = GE.fresh(L); this.hist = []; this.sel = null; this.layer = 0; this.tool = null; this.ghosts = []; this.hintsUsed = 0; this.won = false;
     this.ang = {}; this.thM = 0; this.wm = 0; this.pick = null; this.beltFrom = null; this.setRun(false, true);
     $('#gTitle').textContent = L.free ? L.name : toAr(L.id) + ' — ' + L.name;
     $('#gSub').textContent = L.free ? 'جرّب بلا حدود' : CH[L.ch].name;
     $('#gLesson').classList.toggle('hide', !!L.free); $('#gHint').classList.toggle('hide', !!L.free);
     $('#gHintN').textContent = toAr(3);
-    this.tip(L.brief);
+    this.tip(L.brief, true);
     show('game'); Draw.resize(L); this.buildTray(); this.buildGoals(); this.changed(true); this.idle = 0;
     if (!L.free && L.id === 1 && !store.get('tut')) setTimeout(function () { Tutor.start(); }, 500);
-    else if (!L.free && !store.get('les.' + L.ch) && CH[L.ch]) setTimeout(function () { UI.lesson(L.ch); store.set('les.' + L.ch, 1); }, 350);
   },
   tip: function (t, stay) { $('#gTipT').innerHTML = t; $('#gTip').classList.remove('off'); clearTimeout(this._tipT); if (!stay) this._tipT = setTimeout(function () { $('#gTip').classList.add('off'); }, 5000); },
   snap: function () { this.hist.push(GE.clone(this.S)); if (this.hist.length > 80) this.hist.shift(); },
@@ -357,7 +357,7 @@ var Game = {
       self.okPrev[i] = ok; all = all && ok;
       var el = $('#gl' + i); if (el) { el.classList.toggle('ok', ok); el.classList.toggle('bad', !!bad && !ok); el.style.setProperty('--m', m); $('#gv' + i).innerHTML = val; }
     });
-    if (all && !this.won && this.run && !L.free) { this.won = true; setTimeout(function () { self.win(); }, window.ROOM3D_OK ? 4300 : 700); }
+    if (all && !this.won && this.run && !L.free) { this.won = true; setTimeout(function () { self.win(); }, window.ROOM3D_OK ? 1500 : 600); }
     if (!L.free && !this.won) { this.idle = (this.idle || 0) + dt; if (this.idle > 5) this.nudge(); else Nudge.hide(); } else Nudge.hide();
     Draw.frame({ L: L, S: S, ang: ang, pang: this.pang, prpm: this.prpm, run: this.run, flash: this.flash, valid: this.valid, sel: this.sel, pick: this.pick, beltFrom: this.beltFrom, ghosts: this.ghosts, lift: this.lift, stall: stall, dt: dt });
   },
@@ -400,8 +400,7 @@ var Tutor = {
   step: -1, on: false,
   steps: [
     { at: function () { return $('#tray .tb[data-g="16"]'); }, say: 'هذا صندوق القطع. اختر <b>ترس ١٦ سنّاً</b>.', wait: 'tray' },
-    { at: function () { return Tutor.peg(0); }, say: 'المس محور <b>المحرّك</b> لتركّب الترس عليه. الدائرة الخضراء تعني أن الترس يتّسع هنا.', wait: 'place' },
-    { at: function () { return Tutor.peg(1); }, say: 'والآن المس محور <b>العجّانة</b>. حين يتعشّق الترسان تدور فوراً.', wait: 'place' }
+    { at: function () { return Tutor.peg(0); }, say: 'المس محور <b>المحرّك</b> لتركّب الترس عليه. الدائرة الخضراء تعني أن الترس يتّسع هنا.', wait: 'place' }
   ],
   peg: function (i) { var P = Game.L.pegs[i]; return Draw.scr(Draw.X(P.x), Draw.Y(P.y)); },
   start: function () { this.on = true; this.step = -1; $('#tut').classList.remove('hide'); this.next(); },
@@ -417,7 +416,7 @@ var Tutor = {
   },
   event: function (type, a) {
     if (!this.on) return; var s = this.steps[this.step];
-    if (s.wait === type) { if (type === 'place' && this.step === 1 && a !== 0) return; if (type === 'place' && this.step === 2 && a !== 1) return; this.next(); }
+    if (s.wait === type) { this.next(); }
   },
   end: function () { this.on = false; $('#tut').classList.add('hide'); store.set('tut', 1); }
 };
