@@ -130,7 +130,7 @@ export function robot(cls, team) {
   // حلقة الفريق
   const ring = new THREE.Mesh(new THREE.RingGeometry(.3, .34, 32), new THREE.MeshBasicMaterial({ color: PAL[team].accent, transparent: true, opacity: .55, toneMapped: false, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = .02; g.add(ring); parts.ring = ring;
-  g.scale.setScalar(1.25);
+  g.scale.setScalar(1.45);
   g.userData.parts = parts; g.userData.cls = cls; g.userData.team = team;
   return g;
 }

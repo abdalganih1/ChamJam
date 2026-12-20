@@ -335,7 +335,8 @@ export function step(st) {
     st.devs.forEach((d, k) => { if (before[k] !== d.pw && DEV[d.k].pow > 0) emit(st, { e: d.pw ? 'pwon' : 'pwoff', d: d.id }); });
   }
   // برامج القواعد (الأتمتة الدفاعية)
-  for (const team of [0, 1]) { const ctx = ctxFor(st, team); runProgram(st.plans[team].base || [], st.brains[team], { kind: 'base' }, ctx); }
+  st.baseAgent = st.baseAgent || [{ kind: 'base', active: [] }, { kind: 'base', active: [] }];
+  for (const team of [0, 1]) { const ctx = ctxFor(st, team); runProgram(st.plans[team].base || [], st.brains[team], st.baseAgent[team], ctx); }
   // الروبوتات: الدماغ ثم الحركة
   for (const u of st.units) {
     if (u.dead) continue;

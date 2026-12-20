@@ -104,7 +104,7 @@ export class View {
     // بالطول: ندير الكاميرا ربع دورة فتصبح قاعدة اللاعب في الأسفل والطول على امتداد الشاشة
     const P = this.portrait, fit = P ? 1.12 : 1, Y = P ? -Math.PI / 2 : 0;
     if (kind === 'overview') Object.assign(this.camT, P ? { tx: .5, tz: 0, dist: 34, pitch: .8, yaw: Y } : { tx: 0, tz: .6, dist: 27, pitch: .64, yaw: 0 });
-    if (kind === 'own') Object.assign(this.camT, P ? { tx: cx(4.5), tz: 0, dist: 21, pitch: .86, yaw: Y } : { tx: cx(4), tz: .5, dist: 17, pitch: .86, yaw: 0 });
+    if (kind === 'own') Object.assign(this.camT, P ? { tx: cx(5), tz: 0, dist: 26, pitch: .9, yaw: Y } : { tx: cx(4.5), tz: .8, dist: 21, pitch: .9, yaw: 0 });
     if (kind === 'enemy') Object.assign(this.camT, P ? { tx: cx(W - 5), tz: 0, dist: 21, pitch: .86, yaw: Y } : { tx: cx(W - 5), tz: .5, dist: 17, pitch: .86, yaw: 0 });
     if (kind === 'close' && p) Object.assign(this.camT, { tx: p.x, tz: p.z, dist: 10, pitch: .72 });
     if (kind === 'cinema') Object.assign(this.camT, { tx: -2, tz: 4, dist: 36 * fit, pitch: .5, yaw: Y - .3 });

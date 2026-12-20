@@ -50,7 +50,7 @@ export const DEV = {
 };
 export const DEV_KEYS = ['wall', 'electric', 'magnet', 'detect', 'gate', 'gen', 'trap', 'decoy', 'cable'];
 // النواة نفسها تحمي نفسها بقوس كهربائي (طاقة داخلية لا تحسب من الشبكة)
-export const CORE_DEF = { rng: 2.4, cd: 6, dmg: 15, chain: 3 };
+export const CORE_DEF = { rng: 2.6, cd: 5, dmg: 22, chain: 3 };
 export const BASE_GEN = { x: 4, z: 4 }; // مولّد مجاني لكل طرف (ينعكس للطرف الآخر)
 
 // الروبوتات — ميزانية جيش منفصلة

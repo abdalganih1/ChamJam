@@ -87,23 +87,24 @@ export function aiPlan(team, level, seed = 7) {
   } else {
     // جدران تقود المهاجم إلى «ممر قتل» أمام النواة
     const wallLine = core.x + dir * 3;
-    let walls = L === 'commander' ? 3 : 2; const rows = [1, 2, 3, 4, 5, 9, 10, 11, 12, 13].sort(() => R() - .5);
+    let walls = L === 'engineer' ? 2 : 1; const rows = [1, 2, 3, 4, 5, 9, 10, 11, 12, 13].sort(() => R() - .5);
     for (const z of rows) { if (walls <= 0) break; if (tryAdd(team, devs, 'wall', wallLine, z)) walls--; }
     heat = predictedTraffic(team, devs);
-    const t1 = placeTower(team, devs, 'electric', heat, R);
-    if (L === 'commander' || L === 'engineer') {
+    // برجان كهربائيان يطوّقان النواة من الشمال والجنوب: لا مدخل بلا تغطية
+    for (const sz of [-2, 2]) { const ok = tryAdd(team, devs, 'electric', core.x, core.z + sz) || tryAdd(team, devs, 'electric', core.x + dir * 1, core.z + sz) || tryAdd(team, devs, 'electric', core.x + dir * 2, core.z + sz); if (ok) connect(team, devs, devs[devs.length - 1]); }
+    if (L === 'engineer') {
       // مولد احتياطي موصول (لا نقطة فشل وحيدة)
       const spot = cells(team).filter(c => free(devs, c.x, c.z) && Math.abs(c.x - core.x) <= 2 && Math.abs(c.z - core.z) >= 2 && heat[idx(c.x, c.z)] === 0).sort(() => R() - .5)[0];
       if (spot && tryAdd(team, devs, 'gen', spot.x, spot.z)) connect(team, devs, devs[devs.length - 1]);
     }
     heat = predictedTraffic(team, devs);
-    placeTower(team, devs, 'electric', heat, R);
+    if (L === 'engineer') placeTower(team, devs, 'electric', heat, R);
     if (L !== 'deceiver') placeTower(team, devs, 'magnet', heat, R);
-    // برج كشف يغطي مخرج النفق
-    placeTower(team, devs, 'detect', heat, R, c => (Math.abs(c.z - 12) < 2 ? 4 : 0));
+    // برج كشف يغطي مخرج النفق (القائد يؤجله حتى يكمل فخاخه)
+    if (L !== 'commander') placeTower(team, devs, 'detect', heat, R, c => (Math.abs(c.z - 12) < 2 ? 4 : 0));
     // فخاخ على أكثر الخلايا عبوراً (القائد يضعها حيث يجذب المغناطيس)
     const hot = cells(team).filter(c => free(devs, c.x, c.z) && heat[idx(c.x, c.z)] > 0).sort((a, b) => heat[idx(b.x, b.z)] - heat[idx(a.x, a.z)]);
-    let traps = L === 'commander' ? 3 : L === 'deceiver' ? 3 : 1;
+    let traps = L === 'commander' ? 2 : L === 'deceiver' ? 3 : 1;
     for (const c of hot) { if (traps <= 0) break; if (Math.abs(c.x - core.x) < 2 && Math.abs(c.z - core.z) < 2) continue; if (tryAdd(team, devs, 'trap', c.x, c.z)) traps--; }
     if (L === 'deceiver' || L === 'commander') {
       // نواة خدّاعة في جيب شمالي ببوابة: الفخ المثالي على طريقة الخصم
