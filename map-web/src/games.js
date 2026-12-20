@@ -53,7 +53,7 @@ export function openGame(g, title, onDone, opts = {}) {
   cur.timer = setInterval(check, 1500);
   $('#game-title').textContent = title; $('#game-new').href = url; $('#game-frame').src = url;
   $('#game-manual').hidden = !!(g.track || g.reports);
-  $('#game').classList.remove('world'); $('#game').classList.add('show'); sfx('ok', 0.5);
+  $('#game').classList.remove('world'); $('#game').classList.toggle('ownback', !!g.ownBack); $('#game').classList.add('show'); sfx('ok', 0.5);
 }
 // بعض الألعاب تبلّغ عن الفوز مرة واحدة فقط (مثلاً idlib.reported)؛ نمسح العلامة لتبلّغ الخريطة من جديد
 function resetReports() { for (const k of (reg && reg.resetOnOpen) || []) { try { localStorage.removeItem(k); } catch (e) {} } }
