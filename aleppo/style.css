@@ -137,3 +137,18 @@ button{font:inherit;color:inherit}
 .reward small{display:block;color:var(--mute)}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* مشهد 2.5D */
+.scene3d{position:relative;border-radius:16px;overflow:hidden;background:#0d0b10;aspect-ratio:4/3.3;max-height:62vh;width:100%}
+.scene3d canvas{display:block;width:100%;height:100%}
+.speech{position:absolute;inset-inline:12px;bottom:12px;background:#101521e6;border:1px solid #e9dcc144;border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px;text-align:center;opacity:0;transform:translateY(8px);transition:.3s}
+.speech.on{opacity:1;transform:none}
+.speech.good{border-color:var(--green);color:#bff5d6}
+.speech.bad{border-color:var(--red);color:#ffd0cb}
+.steps{display:flex;gap:6px;margin:4px 0 10px}
+.steps i{flex:1;height:6px;border-radius:4px;background:#ffffff1c}
+.steps i.done{background:var(--green)}
+.steps i.cur{background:var(--copper)}
+.slot.fixed{border-style:solid;border-color:#ffffff22;color:var(--mute);cursor:default}
+.chip{position:relative}
+.chip small{display:block;font-size:10px;font-weight:600;opacity:.7;margin-top:-2px}

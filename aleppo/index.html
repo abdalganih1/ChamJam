@@ -46,14 +46,14 @@
     <h2>ساعة باب الفرج</h2>
     <div class="timer"><span>ثقل الرقّاص</span><i><b id="m1Weight"></b></i></div>
   </header>
+  <div class="steps" id="m1Steps"></div>
+  <div class="scene3d"><canvas id="m1Cv"></canvas><div class="speech" id="m1Say"></div></div>
   <p class="brief" id="m1Brief"></p>
-  <canvas id="m1Cv" class="stage"></canvas>
-  <div class="readout">النسبة الحالية: <b id="m1Ratio">؟</b> &nbsp;·&nbsp; المطلوب: <b id="m1Target">12</b></div>
   <div id="m1Slots" class="slots"></div>
   <div id="m1Inv" class="chips"></div>
-  <div class="row"><button class="btn" id="m1Run">شغّل الآلية</button><button class="btn ghost" id="m1Clear">فكّ التروس</button></div>
-  <details class="learn"><summary>كيف تعمل نسبة التروس؟</summary>
-    <p>عندما يدير ترسٌ ترساً آخر، تكون نسبة السرعة = أسنان الترس المقود ÷ أسنان الترس القائد. الترسان على المحور نفسه يدوران معاً. في قطار التروس المركّب تُضرب نسب الأزواج: النسبة الكلية = (ب ÷ أ) × (د ÷ ج). وكلما تباطأ الدوران زاد العزم بالنسبة نفسها، ولهذا يستطيع عقرب الساعات الثقيل أن يتحرك.</p>
+  <div class="row"><button class="btn" id="m1Run">شغّل الساعة</button><button class="btn ghost" id="m1Clear">فكّ التروس</button></div>
+  <details class="learn"><summary>كيف تعمل التروس؟</summary>
+    <p>إذا أدار ترسٌ صغير ترساً أكبر منه بثلاث مرات، يدور الكبير أبطأ بثلاث مرات. النسبة = أسنان الترس الكبير ÷ أسنان الصغير. وإذا ركّبت زوجين متتاليين تُضرب النسبتان: 3 × 4 = 12. وكلما أبطأ الترس زادت قوته (العزم)، ولهذا يستطيع عقرب الساعة الثقيل أن يتحرك.</p>
   </details>
 </section>
 
@@ -113,6 +113,7 @@
   </div>
 </div>
 
+<script src="vendor/three.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/m1-clock.js"></script>
 <script src="js/m2-bimaristan.js"></script>
