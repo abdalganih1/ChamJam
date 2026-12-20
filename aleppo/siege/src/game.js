@@ -274,7 +274,7 @@ function startRun(i) {
   $('#capBars .t0').hidden = att !== 0; $('#capBars .t1').hidden = att !== 1;
   view.focus(att === 1 ? 'own' : 'overview'); view.heroBase = att === 1 ? 'observe' : 'command'; view.pose(att === 1 ? 'surprise' : 'command', 2);
   AU.music('siege'); AU.sfx('phase'); banner(att === 1 ? 'زيرو يهاجم حصنك!' : 'أسقط رايتهم!', att === 1 ? 'red' : 'tq');
-  G.acc = 0; G.killLog = []; G.aim = null; G.speed = 1; $('#bSpeed').textContent = '1×';
+  G.acc = 0; G.killLog = []; G.aim = null; G.speed = 1; $('#bSpeed').textContent = '1×'; $('#bSpeed').classList.remove('fast');
   siegeBar();
 }
 function finishRun() {
@@ -288,20 +288,29 @@ function finishRun() {
 }
 function findBlock(list, id) { for (const b of list) { if (b.id === id) return b; for (const s of ['then', 'else', 'body']) if (b[s]) { const r = findBlock(b[s], id); if (r) return r; } } return null; }
 const ACT_ICON = { redirect: '🔀', trap: '💥', gate: '🚪', decoy: '🎭', repair: '🔧', power: '⚡', rule: '📝', reinf: '➕' };
-const ACT_SHORT = { redirect: 'وجّه', trap: 'فخ', gate: 'بوابة', decoy: 'خدعة', repair: 'أصلح', power: 'طاقة', rule: 'قاعدة', reinf: 'تعزيز' };
+const ACT_SHORT = { redirect: 'وجّه فرقة', trap: 'فجّر فخ', gate: 'سكّر بوابة', decoy: 'شغّل خدعة', repair: 'صلّح الكابل', power: 'طاقة لجهاز', rule: 'قاعدة', reinf: 'تعزيزات' };
+const TOOL_SHORT = { glove: 'افتح بواباتهم', swarm: 'سرب يصلّح ويكشف', analyzer: 'اكشف الإشارات' };
+// متى بيفيد كل زر؟ إذا صار وقته، بيضوي الزر لحاله لحتى يفهم اللاعب لشو هو
+function needs() { const st = G.st, n = new Set(); if (!st) return n; const mine = st.devs.filter(d => d.team === 0);
+  if (mine.some(d => (d.k === 'cable' && d.cut) || (d.k === 'gen' && d.hp > 0 && d.hp < d.mx))) { n.add('repair'); n.add('tool:swarm'); }
+  const foes = st.units.filter(u => u.team !== 0 && !u.dead), near = (d, r) => foes.some(u => Math.hypot(u.x - d.x, u.z - d.z) <= r);
+  if (mine.some(d => d.k === 'trap' && d.hp > 0 && near(d, 1.6))) n.add('trap'); if (mine.some(d => d.k === 'gate' && near(d, 2.2))) n.add('gate');
+  if (G.run && G.run.att === 0 && st.units.some(u => u.team === 0 && !u.dead && u.held)) n.add('reinf');
+  return n; }
 function siegeBar() {
   const st = G.st, cmd = st.cmd[0];
   $('#cmdPips').innerHTML = Array.from({ length: CMD_MAX }, (_, i) => `<i class="${i < Math.floor(cmd) ? 'on' : ''}"></i>`).join('');
   const has = k => G.plan.devs.some(d => d.k === k);
   const DEF = ['gate', 'trap', 'decoy', 'repair', 'power'], ATK = ['redirect', 'reinf'];
   const acts = Object.keys(ACTS).filter(k => (G.run.att === 1 ? DEF : ATK).includes(k)).filter(k => !(k === 'trap' && !has('trap')) && !(k === 'gate' && !has('gate')) && !(k === 'decoy' && !has('decoy')));
-  $('#acts').innerHTML = acts.map(k => `<button class="act${ACTS[k].cost > cmd ? ' off' : ''}${G.aim === k ? ' on' : ''}" data-k="${k}"><b class="c">${ACTS[k].cost}</b><div class="em">${ACT_ICON[k]}</div><span>${ACT_SHORT[k]}</span></button>`).join('')
-    + st.tools[0].filter(t => (G.run.att === 0 || t.k === 'swarm') && (t.k !== 'analyzer' || t.left > 0)).map(t => `<button class="act tool${t.left ? '' : ' off'}${G.aim === 'tool:' + t.k ? ' on' : ''}" data-t="${t.k}"><b class="c">${t.left}</b><div class="em">${TOOL_ICON[t.k]}</div><span>${TOOLS[t.k].n.split(' ')[0]}</span></button>`).join('');
+  const N0 = needs();
+  $('#acts').innerHTML = acts.map(k => `<button class="act${ACTS[k].cost > cmd ? ' off' : ''}${G.aim === k ? ' on' : ''}${N0.has(k) && ACTS[k].cost <= cmd ? ' need' : ''}" data-k="${k}"><b class="c">${'⚡'.repeat(ACTS[k].cost)}</b><div class="em">${ACT_ICON[k]}</div><span>${ACT_SHORT[k]}</span></button>`).join('')
+    + st.tools[0].filter(t => (G.run.att === 0 || t.k === 'swarm') && (t.k !== 'analyzer' || t.left > 0)).map(t => `<button class="act tool${t.left ? '' : ' off'}${G.aim === 'tool:' + t.k ? ' on' : ''}" ${N0.has('tool:' + t.k) && t.left ? ' need' : ''}" data-t="${t.k}"><b class="c u">×${t.left}</b><div class="em">${TOOL_ICON[t.k]}</div><span>${TOOL_SHORT[t.k] || TOOLS[t.k].n.split(' ')[0]}</span></button>`).join('');
   $$('#acts .act').forEach(b => b.onclick = () => b.dataset.t ? toolPress(b.dataset.t) : actPress(b.dataset.k));
   $('#bLaunch').hidden = G.run.att !== 0; $('#bLaunch').classList.toggle('wait', !st.units.some(u => u.team === 0 && u.held && !u.dead));
   G.barKey = barKey();
 }
-const barKey = () => G.st ? Math.floor(G.st.cmd[0]) + '|' + G.aim + '|' + G.st.tools[0].map(t => t.left).join() + '|' + G.st.units.some(u => u.team === 0 && u.held && !u.dead) : '';
+const barKey = () => G.st ? [...needs()].join() + '|' + Math.floor(G.st.cmd[0]) + '|' + G.aim + '|' + G.st.tools[0].map(t => t.left).join() + '|' + G.st.units.some(u => u.team === 0 && u.held && !u.dead) : '';
 function actPress(k) {
   const st = G.st; if (st.cmd[0] < ACTS[k].cost) { toast('طاقة القيادة لا تكفي', 'bad'); AU.sfx('bad'); return; }
   hidePick();
@@ -350,7 +359,7 @@ function closeRule() {
   }
   siegeBar();
 }
-$('#bSpeed').onclick = () => { G.speed = G.speed === 1 ? 2 : 1; $('#bSpeed').textContent = G.speed + '×'; AU.sfx('click'); };
+$('#bSpeed').onclick = () => { const L = [1, 2, 4, 8, 16]; G.speed = L[(L.indexOf(G.speed) + 1) % L.length] || 1; $('#bSpeed').textContent = G.speed + '×'; $('#bSpeed').classList.toggle('fast', G.speed > 2); AU.sfx('click'); };
 $('#bLaunch').onclick = () => { if (G.phase !== 'siege') return; const n = doLaunch(); if (n) { AU.sfx('launch'); toast(`🚀 ${n}`, 'good'); view.pose('command', 1.5); } siegeBar(); };
 
 function aimAt(cell) {
@@ -680,6 +689,7 @@ idleHint(() => {
   if (visible($('#end')) && !$('#end').hidden) return firstVisible('#end .cta');
   if (G.phase === 'setup') return $('#setup').hidden ? null : $('#bStart');
   if (G.phase === 'build') return (G.plan.devs || []).length < 2 ? firstVisible('#buildBar button') : (visible($('#bConfirm')) ? $('#bConfirm') : null);
+  if (G.phase === 'siege') return firstVisible('#acts .act.need');
   if (G.phase === 'program') return planCount() ? (visible($('#bConfirm')) ? $('#bConfirm') : null) : firstVisible('#unitRow button');
   return null;
 });

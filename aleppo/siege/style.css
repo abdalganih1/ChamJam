@@ -175,3 +175,11 @@ h1{margin:0;font-size:clamp(20px,4.5vmin,34px);color:var(--brass2);text-shadow:0
 .unit.off{opacity:.35}
 .gold{min-width:56px;display:grid;place-items:center;border-radius:10px;background:var(--navy2);font-weight:800;color:var(--brass2);text-align:center;font-size:.9em;line-height:1.2}.gold small{display:block;color:#9ab;font-size:.75em}
 @media (orientation:portrait){#planPanel{left:6px;right:6px;width:auto;transform:none;margin:0;bottom:calc(max(8px,env(safe-area-inset-bottom)) + var(--ib)*1.45 + 10px)}}
+.act{width:clamp(50px,9.5vmin,74px)}
+.act span{white-space:normal;line-height:1.1;font-size:.62em;min-height:2.2em;display:flex;align-items:center;text-align:center}
+.act .c{font-size:9px;letter-spacing:-2px;padding:0 5px 0 3px}
+.act .c.u{background:#ffe08a;letter-spacing:0}
+.act.need{animation:actNeed .9s ease-in-out infinite;border-color:#5fff9a}
+@keyframes actNeed{0%,100%{box-shadow:0 0 0 0 #5fff9a88;transform:translateY(0)}50%{box-shadow:0 0 16px 4px #5fff9acc;transform:translateY(-3px)}}
+#cmdPips::before{content:'⚡';font-size:12px;line-height:6px;margin-right:2px}
+#bSpeed.fast{color:#ffd76a;border-color:#ffd76a;box-shadow:0 0 10px #ffd76a88}
