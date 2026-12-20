@@ -43,7 +43,7 @@ const Board = (function () {
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = '800 54px JetBrains Mono, monospace'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14;
       g.fillText(txt, w / 2, sub ? 42 : h / 2 + 2);
-      if (sub) { g.shadowBlur = 0; g.font = '600 30px Reem Kufi, Tajawal, sans-serif'; g.fillStyle = 'rgba(250,244,235,.85)'; g.direction = 'rtl'; g.fillText(sub, w / 2, 90); }
+      if (sub) { g.shadowBlur = 0; g.font = '600 30px LalezarLocal, CairoLocal, sans-serif'; g.fillStyle = 'rgba(250,244,235,.85)'; g.direction = 'rtl'; g.fillText(sub, w / 2, 90); }
     });
   }
   function flatLabel(tex, w, h, y) {
@@ -356,7 +356,7 @@ const Board = (function () {
       c.shadowColor = col; c.shadowBlur = 12;
       txt(short, cw / 2, ch / 2 - (port ? 0 : 14), '800 ' + (short.length > 3 ? 30 : 38) + 'px JetBrains Mono, monospace', col);
       c.shadowBlur = 0; c.direction = 'rtl';
-      if (!port) txt(PNAME[g.t] || '', cw / 2, ch / 2 + 24, '600 20px Reem Kufi, sans-serif', 'rgba(250,244,235,.8)');
+      if (!port) txt(PNAME[g.t] || '', cw / 2, ch / 2 + 24, '600 20px LalezarLocal, sans-serif', 'rgba(250,244,235,.8)');
       c.direction = 'ltr';
       const ni = p.ins.length, no = p.outs.length;
       p.ins.forEach(([n, bw], i) => txt(n, port ? 22 : 12, (i + 0.5) * ch / ni, '700 18px JetBrains Mono, monospace', bw > 1 ? '#f1e1c6' : 'rgba(240,224,195,.9)', port ? 'center' : 'left'));

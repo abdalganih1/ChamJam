@@ -145,7 +145,7 @@ const Game = {
     $('tt').classList.remove('on'); Board.setRect(this.boardRect()); Board.fit(true);
     if (L.sandbox) return;
     const first = !this.save.seen[L.id];
-    if (first || !this.solved(L.i)) setTimeout(() => this.lesson(true), 250);
+    if (!this.solved(L.i) && (L.i === 0 || L.unlock)) setTimeout(() => this.lesson(true), 250); // fewer popups: lesson only when a new gate appears
     this.save.seen[L.id] = 1; this.persist();
   },
   labLevel() {
@@ -203,7 +203,7 @@ const Game = {
   // ---------- circuit edits
   snapshot() { if (this.L && this.L.prog) { this.hist.push(JSON.stringify(this.prog)); return; } this.hist.push(JSON.stringify(this.C.comps.map(g => ({ ...g })))); if (this.hist.length > 60) this.hist.shift(); },
   undo() {
-    if (this.running) return; const s = this.hist.pop(); if (!s) { UI.toast('لا شيء للتراجع'); return; }
+    if (this.running) return; const s = this.hist.pop(); if (!s) { SND.bad(); return; }
     if (this.L.prog) { const pr = JSON.parse(s); pr.forEach((w, i) => this.prog[i] = w); SND.cut(); this.progChanged(); return; }
     const comps = JSON.parse(s); this.C.comps = comps; BL.relink(this.C);
     SND.cut(); this.changed();
@@ -648,7 +648,7 @@ function endPtr(e) {
     if (!md.moved) {
       if (g.t === 'IN') { tapIn(g); if (Game.L.sandbox) showSel(g); }
       else if (g.t === 'OUT' && !Game.L.sandbox) { /* nothing */ }
-      else if (g.lock) { SND.tap(); UI.toast(PNAME[g.t] + ': ' + PINFO[g.t], '', 2600); }
+      else if (g.lock) { SND.tap(); }
       else { SND.tap(); if (selComp && selComp.id === g.id) hideSel(); else showSel(g); }
     } else { Game.changed(); SND.place(); }
   } else if (mode === 'pan') {
@@ -735,7 +735,7 @@ $('ttX').onclick = () => { SND.tap(); Game.ttShow(false); };
   $('boardArea').appendChild(box);
   $('bUndo').onclick = () => Game.undo();
   $('bFit').onclick = () => { SND.tap(); Board.resetView(); };
-  $('bClr').onclick = () => { if (!Game.L) return; Game.clearBoard(); UI.toast('🧹 انشال كل شي حطيته — ↶ للتراجع', '', 1800); };
+  $('bClr').onclick = () => { if (!Game.L) return; Game.clearBoard(); };
   $('bGoal').onclick = () => { SND.tap(); goalVis(true); };
   if (LS.get('goalHide', false)) goalVis(false);
 })();

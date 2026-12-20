@@ -15,18 +15,20 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308121f'/%3E%3Ccircle cx='26' cy='34' r='15' fill='none' stroke='%23f2b544' stroke-width='7' stroke-dasharray='5 4'/%3E%3Ccircle cx='26' cy='34' r='5' fill='%23f2b544'/%3E%3Ccircle cx='46' cy='18' r='9' fill='none' stroke='%234fd6c8' stroke-width='6' stroke-dasharray='4 3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&family=Tajawal:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
+@font-face{font-family:CairoLocal;src:url('../world/fonts/Cairo-Variable.ttf');font-weight:200 1000;font-display:swap}@font-face{font-family:LalezarLocal;src:url('../world/fonts/Lalezar-Regular.ttf');font-display:swap}
+
 :root{
   --bg:#101521; --bg2:#1a2133; --ink:#f3ecdf; --mute:#a9a293; --dim:#736c5f;
   --brass:#d4793b; --brass2:#f0c69a; --copper:#e9824a; --teal:#34c27a; --teal2:#c9f2da; --rose:#e2483c; --vio:#a98bff; --sky:#5aa8ff; --mint:#34c27a;
   --glass:rgba(26,33,51,.8); --glass2:rgba(26,33,51,.95); --line:rgba(212,121,59,.16); --line2:rgba(52,194,122,.3);
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
-  --head:'Reem Kufi','Tajawal',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --head:LalezarLocal,CairoLocal,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:CairoLocal,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hide{display:none!important}
 .mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
@@ -240,7 +242,7 @@ canvas,svg{direction:ltr}
 .banner .t{font-family:var(--head);font-weight:800;font-size:40px;line-height:1.2;color:var(--brass);text-shadow:0 0 30px rgba(212,121,59,.6)}
 .banner .s{font-size:14px;color:var(--mute)}
 
-@media (min-width:900px) and (min-aspect-ratio:6/5){
+@media (min-width:900px) and (min-aspect-ratio:6/5), (orientation:landscape) and (min-aspect-ratio:3/2){
   #game{grid-template-columns:1fr 400px;grid-template-rows:auto 1fr;grid-template-areas:"bar side" "stage side"}
   .side{grid-area:side;display:flex;flex-direction:column;gap:12px;margin:calc(12px + var(--safe-t)) 12px 12px 0;padding:14px;min-height:0;border-radius:22px;background:linear-gradient(180deg,rgba(26,33,51,.85),rgba(16,21,33,.85));border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
   .side .goals{flex-direction:column;overflow:visible;padding:0 0 12px;border-bottom:1px solid var(--line)}
@@ -252,7 +254,17 @@ canvas,svg{direction:ltr}
   .side .trayw{flex:1;overflow-y:auto}
   .info{inset:auto 14px 14px 14px;max-width:520px}
 }
-@media (max-width:899px),(max-aspect-ratio:6/5){ .side{display:contents} }
+@media (max-width:899px) and (max-aspect-ratio:3/2),(max-aspect-ratio:6/5){ .side{display:contents} }
+@media (orientation:landscape) and (min-aspect-ratio:3/2) and (max-height:620px){
+  #game{grid-template-columns:1fr 290px}
+  .side{margin:calc(6px + var(--safe-t)) calc(6px + var(--safe-r)) 6px 0;padding:8px;gap:6px;border-radius:16px}
+  .side .goals{padding:0 0 6px}.side .gl{padding:5px 8px 6px 8px}
+  .side .tb{width:62px;height:64px}.side .tb canvas{width:34px;height:34px}
+  .side .trayw::before{display:none}
+  .go{min-height:42px;font-size:15px;white-space:nowrap;padding:0 10px}.spd button{height:38px}.mot{height:40px}
+  .gbar{padding-top:calc(4px + var(--safe-t))}.gbar .ibtn{width:38px;height:38px}
+  #gTip{display:none}
+}
 @media (max-height:700px) and (max-width:899px){ .tb{height:64px;width:58px}.tb canvas{width:36px;height:36px} .go{min-height:44px}.spd button{height:42px}.mot{height:44px} }
 /* performance on phones: no live blur behind panels (very costly over an animated canvas) */
 *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

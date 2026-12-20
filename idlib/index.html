@@ -6,11 +6,13 @@
 <title>ردع الظلام: إدلب</title>
 <meta name="claude:search" content="عالم إدلب ثلاثي الأبعاد في لعبة ردع الظلام التعليمية. تطير الكاميرا فوق إدلب ليلاً بين خمسة أماكن: معصرة الزيتون، بساتين إدلب، أطلال البارة، بوابة إيبلا، وعقل إيبلا الرقمي، ولكل مكان لعبة STEM بأسلوب ألعاب نزال. الأماكن تضيء كلما حللت مراحلها.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+
 <style>
-:root{--line:rgba(140,190,255,.16);--ink:#eaf2ff;--mute:#9db0c9;--gold:#f2b544;--gold2:#ffe1a0;--olive:#9bc53d;--red:#ff4d4d;--head:"Reem Kufi",Tajawal,sans-serif}
+@font-face{font-family:CairoLocal;src:url('world/fonts/Cairo-Variable.ttf');font-weight:200 1000;font-display:swap}@font-face{font-family:LalezarLocal;src:url('world/fonts/Lalezar-Regular.ttf');font-display:swap}
+
+:root{--line:rgba(140,190,255,.16);--ink:#eaf2ff;--mute:#9db0c9;--gold:#f2b544;--gold2:#ffe1a0;--olive:#9bc53d;--red:#ff4d4d;--head:LalezarLocal,CairoLocal,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#03060c;color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:#03060c;color:var(--ink);font:16px/1.55 CairoLocal,system-ui,sans-serif;overflow:hidden}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -62,7 +64,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .go,.nav{min-height:46px;border-radius:14px}.nav{width:46px}.go{font-size:16px}}
 @media (orientation:portrait) and (max-height:640px){.title h1{font-size:40px}.title p{display:none}.story{font-size:14px;margin:8px 0 10px}.dots{display:none}}
 /* Damascus-style entry */
-@font-face{font-family:LalezarLocal;src:url('world/fonts/Lalezar-Regular.ttf');font-display:swap}
+
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-12px -14px 0;padding:calc(10px + env(safe-area-inset-top)) 12px 18px;background:linear-gradient(rgba(0,0,0,.65),transparent);pointer-events:none}
 .brand{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .brand b{font-family:LalezarLocal,var(--head);font-size:26px;color:#f6d27a;text-shadow:0 2px 10px rgba(0,0,0,.6);margin-inline-end:10px;font-weight:400}
@@ -73,6 +75,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #syriaBtn{font-size:14px;font-weight:800}
 .pin{position:fixed;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;width:130px;margin-left:-65px;background:none;padding:0;transition:opacity .4s;pointer-events:auto}
 .pin-dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:LalezarLocal,var(--head);font-size:22px;border:3px solid #fff;background:var(--red);color:#fff;animation:pulse 1.4s infinite}
+.pin.locked .pin-dot{background:#333;border-color:#777;animation:none;font-size:18px}.pin.locked .pin-lbl{opacity:.6}.pin.shake{animation:shk .35s}@keyframes shk{25%{margin-left:-71px}75%{margin-left:-59px}}
 .pin.done .pin-dot{background:#2ecc71;box-shadow:0 0 18px #2ecc71;animation:none}
 .pin-lbl{background:rgba(0,0,0,.72);padding:3px 10px;border-radius:10px;font-weight:800;font-size:15px;white-space:nowrap}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,75,62,.7)}70%{box-shadow:0 0 0 22px rgba(255,75,62,0)}100%{box-shadow:0 0 0 0 rgba(255,75,62,0)}}
@@ -88,6 +91,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cta:active{transform:translateY(3px);box-shadow:0 1px 0 #6d4a14}
 .hidden{display:none!important}
 @media (orientation:landscape) and (max-height:560px){.topbar{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:8px}.brand b{font-size:20px}.story-card{padding:10px 16px}.story-title{font-size:30px}.story-card p{font-size:15px;margin:4px 0 8px;line-height:1.5}.pin-dot{width:36px;height:36px;font-size:18px}.pin-lbl{font-size:13px}.hub-card{width:min(420px,60vw);padding:8px 12px}}
+@media (orientation:landscape) and (max-height:560px){.ov{padding:10px}.ov h1{font-size:30px;margin:2px 0}.ov p{font-size:14px;margin:4px auto}.rw{grid-template-columns:repeat(3,1fr);gap:8px;max-width:760px;margin-top:8px}.rw div{padding:8px}.rw b{font-size:15px}.rw p{font-size:12.5px}.ov .go{min-height:44px;margin-top:10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -101,7 +105,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="tbb"><button id="bagBtn" aria-label="الحقيبة">🎒</button><button id="sndBtn" aria-label="الصوت">🔊</button><button id="syriaBtn" class="hidden">↩ سوريا</button></div></div>
   <div class="sp2"></div>
   <div class="story-card hidden" id="story"><div class="story-title" id="sT"></div><p id="sP"></p><button class="cta" id="sNext">التالي</button><button class="skip" id="sSkip">تخطَّ</button></div>
-  <div class="hub-card hidden" id="hub"><p>اختر أي علامة حمراء وابدأ</p></div>
+  <div class="hub-card hidden" id="hub"><p>اضغط العلامة الحمراء وابدأ</p></div>
 </div>
 <div id="labels"></div>
 
@@ -126,11 +130,11 @@ const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } 
 /* ---------- missions (order = mission index used by the Syria map) ---------- */
 const M = [
   { id: 'press', name: 'معصرة الزيتون', sub: 'تروس ونسب سرعة', n: 3, key: 'idlib.press.prog', f: p => { const d = p.done || {}, o = {}; [1, 2, 3].forEach(i => { if (d[i]) o[i] = d[i]; }); return o; },
-    story: 'System Zero أطفأ المعصرة القديمة. عشّق التروس لتعود العجّانة للدوران ويدور المولّد.', pos: [-6, 0, 4] },
+    story: 'النظام صفر أطفأ المعصرة القديمة. عشّق التروس لتعود العجّانة للدوران ويدور المولّد.', pos: [-6, 0, 4] },
   { id: 'bits', name: 'عقل إيبلا', sub: 'بوابات منطقية', n: 8, key: 'idlib.bits.save', f: p => p.done || {},
     story: 'المولّد يدور، لكن عقل أرشيف إيبلا صامت. ابنه من البوابات المنطقية لتضيء سراقب وأريحا.', pos: [6, 0, -3] }
 ];
-const REW = [['ترس إيبلا النحاسي', 'أسنانه لا تعرف التعب، صُنع لآلة ستتوقف في منتصف الطريق.'], ['خلية الزيتون الشمسية', 'تحفظ نور الشمس لمن يحتاج دفعة طاقة حين تنقطع الشبكة.'], ['شريحة ملاحة الروبوت', 'تحفظ طرقاً قديمة بين الأزقة، وتعرف كيف يدور الماء.']];
+const REW = [['ترس إيبلا النحاسي', 'قديم جداً… لكنه يعرف كيف يعيد الوقت إلى مكانه.'], ['خلية الزيتون الشمسية', 'تشرب الضوء نهاراً، وتنتظر قلباً يحتاجها.'], ['شريحة الملاحة', 'تحفظ طريقاً ما. لا أحد يذكر إلى أين.']]; // same text as the Syria map (map-web/src/data.js)
 const state = () => M.map(m => { const v = Object.values(m.f(LS.get(m.key))).filter(x => x > 0); const done = Math.min(v.length, m.n); return { done, full: done >= m.n, stars: v.reduce((a, b) => a + b, 0), avg: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0 }; });
 
 /* ---------- renderer & scene ---------- */
@@ -320,8 +324,8 @@ function hubAim() { // fit every pin (and the places under them) in the free par
   const sh = up.multiplyScalar((have - want) * hh); camT.pos.add(sh); camT.look.add(sh);
 }
 const STORY = [
-  ['2034', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.', () => { camT.pos.set(14, 9, -2); camT.look.set(CLOCK[0], 5, CLOCK[1]); }],
-  ['System Zero', 'ذكاء اصطناعي أطفأ الأجهزة والعقول. عقلك البشري هو آخر عقل ما زال يعمل.', () => { const [x, , z] = M[0].pos; camT.pos.set(x + 7, 6, z + 9); camT.look.set(x, 1.5, z); }],
+  ['٢٠٣٤', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.', () => { camT.pos.set(14, 9, -2); camT.look.set(CLOCK[0], 5, CLOCK[1]); }],
+  ['النظام صفر', 'ذكاء اصطناعي خارق أطلق فيروساً أطفأ الأجهزة وعطّل تفكير البشر. عقلك هو آخر عقل بشري ما زال يعمل.', () => { const [x, , z] = M[0].pos; camT.pos.set(x + 7, 6, z + 9); camT.look.set(x, 1.5, z); }],
   ['إدلب', 'أرض الزيتون والمدن المنسية. أول طريق النور: المعصرة، ثم عقل إيبلا.', () => { camT.pos.set(-8, 16, 30); camT.look.set(-2, 1, -6); }]
 ];
 let si = 0;
@@ -334,14 +338,15 @@ function hub() { mode = 'hub'; $('#story').classList.add('hidden'); $('#hub').cl
 
 $('#labels').innerHTML = M.map((m, i) => `<button class="pin" data-i="${i}"><span class="pin-dot">${i + 1}</span><span class="pin-lbl">${m.name}</span></button>`).join('');
 const pins = [...document.querySelectorAll('.pin')];
-pins.forEach(l => l.onclick = () => enter(+l.dataset.i));
+pins.forEach(l => l.onclick = () => { const i = +l.dataset.i; if (locked(i)) { l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); tone(200, .12); return; } enter(i); });
+function locked(i) { return i > 0 && !S[i - 1].full; }
 function enter(i) { sel = i; tone(780, .12); try { localStorage.setItem('idlib.sel', sel); } catch (e) {} location.href = M[i].id + '/index.html'; }
 function ui() {
   S = state(); const all = S.every(x => x.full), nd = S.filter(x => x.full).length;
   $('#gCnt').textContent = nd + '/' + M.length; $('#gDot').classList.toggle('g', all);
-  pins.forEach((l, i) => { l.classList.toggle('done', S[i].full); l.querySelector('.pin-dot').textContent = S[i].full ? '✓' : (i + 1); });
+  pins.forEach((l, i) => { l.classList.toggle('done', S[i].full); l.classList.toggle('locked', locked(i)); l.querySelector('.pin-dot').textContent = S[i].full ? '✓' : locked(i) ? '🔒' : (i + 1); });
   const h = $('#hub'); h.classList.toggle('good', all);
-  h.innerHTML = all ? '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة على خريطة سوريا</p>' : '<p>اختر أي علامة حمراء وابدأ</p>';
+  h.innerHTML = all ? '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة على خريطة سوريا</p>' : '<p>اضغط العلامة الحمراء وابدأ</p>';
 }
 $('#sndBtn').onclick = () => { mute = !mute; $('#sndBtn').textContent = mute ? '🔇' : '🔊'; if (!mute) tone(660, .1); };
 $('#bagBtn').onclick = () => { const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>أنهِ مهام إدلب لتحصل على مكافآتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
@@ -352,7 +357,7 @@ cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
 cv.addEventListener('pointerup', e => { if (mode !== 'hub' || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) { down = null; return; } down = null;
   ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, cam);
   const hits = ray.intersectObjects(P.filter(Boolean).map(p => p.g), true); if (!hits.length) return;
-  let o = hits[0].object; while (o && !P.some(p => p && p.g === o)) o = o.parent; const i = P.findIndex(p => p && p.g === o); if (i >= 0) enter(i); });
+  let o = hits[0].object; while (o && !P.some(p => p && p.g === o)) o = o.parent; const i = P.findIndex(p => p && p.g === o); if (i >= 0 && !locked(i)) enter(i); });
 
 /* ---------- light up from progress ---------- */
 const fogLit = new THREE.Color('#1a2440'), fogDark = new THREE.Color('#0a1020');

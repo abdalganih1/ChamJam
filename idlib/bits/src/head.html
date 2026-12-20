@@ -15,19 +15,21 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1330'/%3E%3Cpath d='M13 17h15a15 15 0 0 1 0 30H13z' fill='none' stroke='%233cf0ff' stroke-width='4.5'/%3E%3Cpath d='M43 32h9' stroke='%233cf0ff' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='32' r='4' fill='%23fff'/%3E%3Crect x='17' y='30' width='4.5' height='12' rx='1' fill='%23ffcf4a'/%3E%3Crect x='24' y='23' width='4.5' height='19' rx='1' fill='%23ffcf4a'/%3E%3Crect x='31' y='33' width='4.5' height='9' rx='1' fill='%23ff5fc8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
+@font-face{font-family:CairoLocal;src:url('../world/fonts/Cairo-Variable.ttf');font-weight:200 1000;font-display:swap}@font-face{font-family:LalezarLocal;src:url('../world/fonts/Lalezar-Regular.ttf');font-display:swap}
+
 :root{
   --bg:#101521; --bg2:#1a2133; --ink:#f3ecdf; --mute:#a9a293; --dim:#736c5f;
   --cy:#faaa41; --cy2:#f0e0c3; --vi:#d4793b; --pk:#e2483c; --gd:#ffcf4a; --gn:#34c27a; --rd:#e2483c; --or:#d4793b;
   --glass:rgba(18,24,39,.78); --glass2:rgba(20,28,45,.95); --line:rgba(233,220,193,.14); --line2:rgba(250,170,65,.35);
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px); --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
-  --head:'Tajawal',system-ui,sans-serif; --logo:'Reem Kufi','Tajawal',sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --head:CairoLocal,system-ui,sans-serif; --logo:LalezarLocal,CairoLocal,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
   --cc:#faad48; --cc2:#c57d1e;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:CairoLocal,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hide{display:none!important}
 .mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
@@ -60,7 +62,7 @@ canvas,svg{direction:ltr}
 .btn.cy::after,.btn.gd::after,.btn.pk::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);transform:translateX(-120%);animation:sheen 3.8s ease-in-out infinite}
 @keyframes sheen{60%,100%{transform:translateX(120%)}}
 .btn.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.btn small{display:block;font-size:12px;font-weight:500;opacity:.75;font-family:'Tajawal',sans-serif}
+.btn small{display:block;font-size:12px;font-weight:500;opacity:.75;font-family:CairoLocal,sans-serif}
 .btn .bcol{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
 .ibtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);position:relative;flex:none;transition:transform .12s;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .ibtn:active{transform:scale(.9)}
@@ -324,7 +326,7 @@ table.tt td.stp{color:var(--mute);font-size:11px}
 @keyframes ring{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.5);opacity:0}}
 
 /* wide layout */
-@media (min-width:900px) and (min-aspect-ratio:4/3){
+@media (min-width:900px) and (min-aspect-ratio:4/3), (orientation:landscape) and (min-aspect-ratio:3/2){
   #play{display:grid;grid-template-columns:1fr 380px;grid-template-rows:auto auto 1fr;}
   #play .hud{grid-column:1/3}
   #play .goal{grid-column:1}
@@ -335,6 +337,17 @@ table.tt td.stp{color:var(--mute);font-size:11px}
   .dock{padding:0}
   .pal{flex-wrap:wrap;overflow:visible}
   .ttbtn{display:none}
+}
+@media (orientation:landscape) and (min-aspect-ratio:3/2) and (max-height:620px){
+  #play{grid-template-columns:1fr 290px}
+  #play .hud{padding-top:calc(4px + var(--safe-t));padding-bottom:2px}
+  #play .ibtn{width:38px;height:38px}
+  #tt .ttb{font-size:12px}
+  #home .logo h1{font-size:40px}
+  #home .tag,#home .bitrow,#home #bHow{display:none}
+  #home .stats{margin-top:4px}
+  #home .bottom{gap:6px}
+  #home .btn{min-height:44px}
 }
 @media (max-height:620px) and (orientation:landscape){
   .goal{display:none}

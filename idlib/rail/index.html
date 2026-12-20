@@ -6,40 +6,42 @@
 <title>السكة المجنونة — إدلب</title>
 <meta name="theme-color" content="#1a1020">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <style>
+@font-face{font-family:CairoLocal;src:url('../world/fonts/Cairo-Variable.ttf');font-weight:200 1000;font-display:swap}@font-face{font-family:LalezarLocal;src:url('../world/fonts/Lalezar-Regular.ttf');font-display:swap}
+
 :root{--gold:#d4793b;--gold2:#f0c69a;--ink:#f3ecdf;--mute:#a9a293;--line:rgba(255,255,255,.16);--ok:#9bdc4d;--bad:#ff5a4d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#101521;color:var(--ink);font-family:'Tajawal',system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#101521;color:var(--ink);font-family:CairoLocal,system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .top{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:8px;z-index:3;pointer-events:none}
 .top>*{pointer-events:auto}
 .sp{flex:1}
-.ib{height:42px;min-width:42px;padding:0 12px;border-radius:14px;background:rgba(16,21,33,.78);border:1px solid var(--line);color:var(--ink);font:700 14px Tajawal;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;backdrop-filter:blur(6px);cursor:pointer}
-.pill{font:800 16px 'Reem Kufi';gap:6px}
+.ib{height:42px;min-width:42px;padding:0 12px;border-radius:14px;background:rgba(16,21,33,.78);border:1px solid var(--line);color:var(--ink);font:700 14px CairoLocal;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;backdrop-filter:blur(6px);cursor:pointer}
+.pill{font:800 16px LalezarLocal;gap:6px}
 .hud{position:fixed;top:calc(60px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3;pointer-events:none}
 .stock{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:rgba(16,21,33,.78);border:1px solid var(--line)}
 .stock .bar{width:110px;height:10px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
 .stock .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c9853a,#ffd98a);transition:width .1s}
 .stock.low .bar i{background:#ff5a4d}
-.speed{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(16,21,33,.78);border:1px solid var(--line);font:800 15px 'Reem Kufi';min-width:84px;justify-content:center}
-.brake{position:fixed;left:calc(16px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;width:84px;height:84px;border-radius:50%;border:3px solid rgba(255,90,77,.65);background:radial-gradient(circle at 40% 35%,#ff8a7a,#b3261e);color:#fff;font:800 15px 'Reem Kufi';box-shadow:0 10px 30px rgba(179,38,30,.45);touch-action:none;cursor:pointer;display:grid;place-items:center}
+.speed{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(16,21,33,.78);border:1px solid var(--line);font:800 15px LalezarLocal;min-width:84px;justify-content:center}
+.brake{position:fixed;left:calc(16px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;width:84px;height:84px;border-radius:50%;border:3px solid rgba(255,90,77,.65);background:radial-gradient(circle at 40% 35%,#ff8a7a,#b3261e);color:#fff;font:800 15px LalezarLocal;box-shadow:0 10px 30px rgba(179,38,30,.45);touch-action:none;cursor:pointer;display:grid;place-items:center}
 .brake.down{transform:scale(.92);filter:brightness(1.25)}
 .brake svg{width:34px;height:34px}
-.toast{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:5;font:800 26px 'Reem Kufi';color:var(--gold2);text-shadow:0 4px 24px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:all .25s;text-align:center;width:90%}
+.toast{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:5;font:800 26px LalezarLocal;color:var(--gold2);text-shadow:0 4px 24px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:all .25s;text-align:center;width:90%}
 .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .sheet{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,6,16,.7);backdrop-filter:blur(6px);z-index:6;padding:22px}
 .sheet.on{display:grid}
 .card{width:min(360px,100%);text-align:center;background:linear-gradient(180deg,#2a1d38,#140d1e);border:1px solid var(--line);border-radius:26px;padding:22px 18px}
-.card h2{font-family:'Reem Kufi';font-size:28px;margin:2px 0 4px}
+.card h2{font-family:LalezarLocal;font-size:28px;margin:2px 0 4px}
 .card .em{font-size:54px;line-height:1.1}
 .stars{font-size:40px;letter-spacing:6px;color:#4a3d5a;margin:4px 0}.stars .on{color:var(--gold);text-shadow:0 0 14px rgba(242,181,68,.6)}
 .card p{color:var(--mute);margin:4px 0 12px;font-size:16px}
-.btn{display:block;width:100%;min-height:54px;border:0;border-radius:18px;background:#d4793b;color:#1b0f06;font:800 18px Tajawal;cursor:pointer;margin-top:8px}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:18px;background:#d4793b;color:#1b0f06;font:800 18px CairoLocal;cursor:pointer;margin-top:8px}
 .btn.g{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line)}
 .lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.lvls button{min-height:58px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:800 20px 'Reem Kufi';cursor:pointer}
+.lvls button{min-height:58px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:800 20px LalezarLocal;cursor:pointer}
 .lvls button small{display:block;font-size:11px;color:var(--gold)}
 .hand{position:fixed;z-index:4;width:56px;height:56px;pointer-events:none;display:none;filter:drop-shadow(0 4px 8px #000)}
 .hand.on{display:block}

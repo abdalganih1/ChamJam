@@ -15,19 +15,21 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1330'/%3E%3Cpath d='M13 17h15a15 15 0 0 1 0 30H13z' fill='none' stroke='%233cf0ff' stroke-width='4.5'/%3E%3Cpath d='M43 32h9' stroke='%233cf0ff' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='32' r='4' fill='%23fff'/%3E%3Crect x='17' y='30' width='4.5' height='12' rx='1' fill='%23ffcf4a'/%3E%3Crect x='24' y='23' width='4.5' height='19' rx='1' fill='%23ffcf4a'/%3E%3Crect x='31' y='33' width='4.5' height='9' rx='1' fill='%23ff5fc8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
+@font-face{font-family:CairoLocal;src:url('../world/fonts/Cairo-Variable.ttf');font-weight:200 1000;font-display:swap}@font-face{font-family:LalezarLocal;src:url('../world/fonts/Lalezar-Regular.ttf');font-display:swap}
+
 :root{
   --bg:#101521; --bg2:#1a2133; --ink:#f3ecdf; --mute:#a9a293; --dim:#736c5f;
   --cy:#faaa41; --cy2:#f0e0c3; --vi:#d4793b; --pk:#e2483c; --gd:#ffcf4a; --gn:#34c27a; --rd:#e2483c; --or:#d4793b;
   --glass:rgba(18,24,39,.78); --glass2:rgba(20,28,45,.95); --line:rgba(233,220,193,.14); --line2:rgba(250,170,65,.35);
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px); --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
-  --head:'Tajawal',system-ui,sans-serif; --logo:'Reem Kufi','Tajawal',sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --head:CairoLocal,system-ui,sans-serif; --logo:LalezarLocal,CairoLocal,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
   --cc:#faad48; --cc2:#c57d1e;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:CairoLocal,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hide{display:none!important}
 .mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
@@ -60,7 +62,7 @@ canvas,svg{direction:ltr}
 .btn.cy::after,.btn.gd::after,.btn.pk::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);transform:translateX(-120%);animation:sheen 3.8s ease-in-out infinite}
 @keyframes sheen{60%,100%{transform:translateX(120%)}}
 .btn.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.btn small{display:block;font-size:12px;font-weight:500;opacity:.75;font-family:'Tajawal',sans-serif}
+.btn small{display:block;font-size:12px;font-weight:500;opacity:.75;font-family:CairoLocal,sans-serif}
 .btn .bcol{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
 .ibtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);position:relative;flex:none;transition:transform .12s;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .ibtn:active{transform:scale(.9)}
@@ -324,7 +326,7 @@ table.tt td.stp{color:var(--mute);font-size:11px}
 @keyframes ring{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.5);opacity:0}}
 
 /* wide layout */
-@media (min-width:900px) and (min-aspect-ratio:4/3){
+@media (min-width:900px) and (min-aspect-ratio:4/3), (orientation:landscape) and (min-aspect-ratio:3/2){
   #play{display:grid;grid-template-columns:1fr 380px;grid-template-rows:auto auto 1fr;}
   #play .hud{grid-column:1/3}
   #play .goal{grid-column:1}
@@ -335,6 +337,17 @@ table.tt td.stp{color:var(--mute);font-size:11px}
   .dock{padding:0}
   .pal{flex-wrap:wrap;overflow:visible}
   .ttbtn{display:none}
+}
+@media (orientation:landscape) and (min-aspect-ratio:3/2) and (max-height:620px){
+  #play{grid-template-columns:1fr 290px}
+  #play .hud{padding-top:calc(4px + var(--safe-t));padding-bottom:2px}
+  #play .ibtn{width:38px;height:38px}
+  #tt .ttb{font-size:12px}
+  #home .logo h1{font-size:40px}
+  #home .tag,#home .bitrow,#home #bHow{display:none}
+  #home .stats{margin-top:4px}
+  #home .bottom{gap:6px}
+  #home .btn{min-height:44px}
 }
 @media (max-height:620px) and (orientation:landscape){
   .goal{display:none}
@@ -1168,7 +1181,7 @@ const Board = (function () {
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = '800 54px JetBrains Mono, monospace'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14;
       g.fillText(txt, w / 2, sub ? 42 : h / 2 + 2);
-      if (sub) { g.shadowBlur = 0; g.font = '600 30px Reem Kufi, Tajawal, sans-serif'; g.fillStyle = 'rgba(250,244,235,.85)'; g.direction = 'rtl'; g.fillText(sub, w / 2, 90); }
+      if (sub) { g.shadowBlur = 0; g.font = '600 30px LalezarLocal, CairoLocal, sans-serif'; g.fillStyle = 'rgba(250,244,235,.85)'; g.direction = 'rtl'; g.fillText(sub, w / 2, 90); }
     });
   }
   function flatLabel(tex, w, h, y) {
@@ -1481,7 +1494,7 @@ const Board = (function () {
       c.shadowColor = col; c.shadowBlur = 12;
       txt(short, cw / 2, ch / 2 - (port ? 0 : 14), '800 ' + (short.length > 3 ? 30 : 38) + 'px JetBrains Mono, monospace', col);
       c.shadowBlur = 0; c.direction = 'rtl';
-      if (!port) txt(PNAME[g.t] || '', cw / 2, ch / 2 + 24, '600 20px Reem Kufi, sans-serif', 'rgba(250,244,235,.8)');
+      if (!port) txt(PNAME[g.t] || '', cw / 2, ch / 2 + 24, '600 20px LalezarLocal, sans-serif', 'rgba(250,244,235,.8)');
       c.direction = 'ltr';
       const ni = p.ins.length, no = p.outs.length;
       p.ins.forEach(([n, bw], i) => txt(n, port ? 22 : 12, (i + 0.5) * ch / ni, '700 18px JetBrains Mono, monospace', bw > 1 ? '#f1e1c6' : 'rgba(240,224,195,.9)', port ? 'center' : 'left'));
@@ -2205,7 +2218,7 @@ const UI = {
   toastT: 0,
   toast(msg, kind, ms) {
     const t = $('toast'); t.textContent = msg; t.className = 'on ' + (kind || '');
-    clearTimeout(this.toastT); this.toastT = setTimeout(() => t.className = '', ms || 2400);
+    clearTimeout(this.toastT); this.toastT = setTimeout(() => t.className = '', Math.min(ms || 1800, 2200));
   },
   open(id) { $(id).classList.add('on'); },
   close(id) { $(id).classList.remove('on'); },
@@ -2308,11 +2321,11 @@ function guideIll(k) {
   const wire = (d, on) => `<path d="${d}" fill="none" stroke="${on ? '#faaa41' : '#2b3858'}" stroke-width="3" stroke-linecap="round" ${on ? 'style="filter:drop-shadow(0 0 4px #faaa41)"' : ''}/>`;
   switch (k) {
     case 'city': return `<svg viewBox="0 0 320 170">${[[40, 80, 30, '#2b3b5f'], [80, 50, 60, '#ffcf4a'], [125, 70, 40, '#2b3b5f'], [160, 30, 80, '#faaa41'], [205, 60, 50, '#eb7f73'], [245, 85, 25, '#2b3b5f']].map(([x, y, h, c]) => `<rect x="${x}" y="${y}" width="32" height="${h + 40}" rx="3" fill="#1a243a" stroke="${c}" stroke-width="1.5"/>${c !== '#2b3b5f' ? [0, 1, 2, 3].map(i => `<rect x="${x + 6 + (i % 2) * 12}" y="${y + 8 + Math.floor(i / 2) * 14}" width="7" height="8" fill="${c}"/>`).join('') : ''}`).join('')}<ellipse cx="160" cy="152" rx="140" ry="10" fill="#faaa41" opacity=".15"/><circle cx="270" cy="30" r="14" fill="none" stroke="#faaa41" stroke-width="3"/></svg>`;
-    case 'io': return `<svg viewBox="0 0 320 170">${g('IN', 20, 40, 1.4)}${g('IN', 20, 100, 1.4)}${g('OUT', 210, 70, 1.6)}<text x="55" y="38" fill="#faaa41" font-size="13" text-anchor="middle" font-family="Tajawal">مفتاح = ١</text><text x="55" y="168" fill="#a9a293" font-size="13" text-anchor="middle" font-family="Tajawal">مفتاح = ٠</text><text x="265" y="160" fill="#ffcf4a" font-size="13" text-anchor="middle" font-family="Tajawal">مصباح</text></svg>`;
+    case 'io': return `<svg viewBox="0 0 320 170">${g('IN', 20, 40, 1.4)}${g('IN', 20, 100, 1.4)}${g('OUT', 210, 70, 1.6)}<text x="55" y="38" fill="#faaa41" font-size="13" text-anchor="middle" font-family=CairoLocal>مفتاح = ١</text><text x="55" y="168" fill="#a9a293" font-size="13" text-anchor="middle" font-family=CairoLocal>مفتاح = ٠</text><text x="265" y="160" fill="#ffcf4a" font-size="13" text-anchor="middle" font-family=CairoLocal>مصباح</text></svg>`;
     case 'place': return `<svg viewBox="0 0 320 170"><rect x="10" y="120" width="300" height="44" rx="12" fill="rgba(255,255,255,.05)" stroke="rgba(164,178,211,.2)"/>${g('AND', 30, 122, .8)}${g('OR', 100, 122, .8)}${g('NOT', 170, 122, .8)}<path d="M200 130Q230 70 200 40" fill="none" stroke="#ffcf4a" stroke-width="2" stroke-dasharray="5 5"/>${g('NOT', 150, 10, 1.4)}<text x="270" y="30" font-size="28">👆</text></svg>`;
-    case 'wire': return `<svg viewBox="0 0 320 170">${g('IN', 10, 60, 1.2)}${g('AND', 120, 50, 1.6)}${g('OUT', 240, 62, 1.2)}${wire('M82 89C110 89 100 76 126 76', true)}<circle cx="82" cy="89" r="6" fill="#faaa41"/><circle cx="126" cy="76" r="6" fill="none" stroke="#faaa41" stroke-width="2"/><text x="96" y="120" font-size="26">👆</text><text x="160" y="160" fill="#a9a293" font-size="12" text-anchor="middle" font-family="Tajawal">من الخروج ← إلى الدخول</text></svg>`;
+    case 'wire': return `<svg viewBox="0 0 320 170">${g('IN', 10, 60, 1.2)}${g('AND', 120, 50, 1.6)}${g('OUT', 240, 62, 1.2)}${wire('M82 89C110 89 100 76 126 76', true)}<circle cx="82" cy="89" r="6" fill="#faaa41"/><circle cx="126" cy="76" r="6" fill="none" stroke="#faaa41" stroke-width="2"/><text x="96" y="120" font-size="26">👆</text><text x="160" y="160" fill="#a9a293" font-size="12" text-anchor="middle" font-family=CairoLocal>من الخروج ← إلى الدخول</text></svg>`;
     case 'table': return `<svg viewBox="0 0 320 170" font-family="JetBrains Mono" font-size="15">${[[0, 0, 0, 1], [0, 1, 1, 1], [1, 0, 1, 0], [1, 1, 1, 0]].map((r, i) => `<rect x="40" y="${18 + i * 36}" width="240" height="30" rx="8" fill="${i === 1 ? 'rgba(250,170,65,.12)' : 'rgba(255,255,255,.04)'}"/><text x="80" y="${38 + i * 36}" fill="${r[0] ? '#faaa41' : '#736c5f'}">${r[0]}</text><text x="120" y="${38 + i * 36}" fill="${r[1] ? '#faaa41' : '#736c5f'}">${r[1]}</text><text x="190" y="${38 + i * 36}" fill="${r[2] ? '#ffcf4a' : '#736c5f'}">${r[2]}</text><circle cx="250" cy="${33 + i * 36}" r="6" fill="${r[3] ? '#6dff8e' : '#ff5d6c'}"/>`).join('')}</svg>`;
-    case 'stars': return `<svg viewBox="0 0 320 170">${[0, 1, 2].map(i => `<path transform="translate(${70 + i * 70} ${i === 1 ? 30 : 50}) scale(${i === 1 ? 1.3 : 1})" d="M25 2l7 15 16 2-12 11 3 16-14-8-14 8 3-16L2 19l16-2z" fill="#ffcf4a" style="filter:drop-shadow(0 0 8px #ffcf4a)"/>`).join('')}<rect x="80" y="125" width="160" height="34" rx="12" fill="#faaa41"/><text x="160" y="148" text-anchor="middle" font-family="Reem Kufi" font-size="16" fill="#101623">تحقّق ✓</text></svg>`;
+    case 'stars': return `<svg viewBox="0 0 320 170">${[0, 1, 2].map(i => `<path transform="translate(${70 + i * 70} ${i === 1 ? 30 : 50}) scale(${i === 1 ? 1.3 : 1})" d="M25 2l7 15 16 2-12 11 3 16-14-8-14 8 3-16L2 19l16-2z" fill="#ffcf4a" style="filter:drop-shadow(0 0 8px #ffcf4a)"/>`).join('')}<rect x="80" y="125" width="160" height="34" rx="12" fill="#faaa41"/><text x="160" y="148" text-anchor="middle" font-family=LalezarLocal font-size="16" fill="#101623">تحقّق ✓</text></svg>`;
     case 'cam': return `<svg viewBox="0 0 320 170"><rect x="60" y="30" width="200" height="110" rx="14" fill="#121928" stroke="#faaa41" stroke-opacity=".4"/><text x="120" y="100" font-size="34">🤏</text><text x="190" y="100" font-size="30">👆</text><path d="M200 112h40M232 104l8 8-8 8" stroke="#ffcf4a" stroke-width="2" fill="none"/></svg>`;
   }
   return '';
@@ -2359,7 +2372,7 @@ const Tutor = (function () {
     if (!T.on) return; const s = steps[k]; if (!s || s.wait !== ev) return;
     if (s.cond && !s.cond(d)) return;
     k++;
-    if (k >= steps.length) { const was = steps; T.end(); if (was === S2) setTimeout(() => UI.toast('🎓 انتهى الدرس! المس أي قطعة لتحديدها وحذفها، واسحب طرف أي سلك لتغييره.', 'good', 5200), 2600); return; }
+    if (k >= steps.length) { const was = steps; T.end();  return; }
     setTimeout(show, 350);
   };
   $('tNext').onclick = () => { SND.tap(); k++; show(); };
@@ -2536,7 +2549,7 @@ const Game = {
     $('tt').classList.remove('on'); Board.setRect(this.boardRect()); Board.fit(true);
     if (L.sandbox) return;
     const first = !this.save.seen[L.id];
-    if (first || !this.solved(L.i)) setTimeout(() => this.lesson(true), 250);
+    if (!this.solved(L.i) && (L.i === 0 || L.unlock)) setTimeout(() => this.lesson(true), 250); // fewer popups: lesson only when a new gate appears
     this.save.seen[L.id] = 1; this.persist();
   },
   labLevel() {
@@ -2594,7 +2607,7 @@ const Game = {
   // ---------- circuit edits
   snapshot() { if (this.L && this.L.prog) { this.hist.push(JSON.stringify(this.prog)); return; } this.hist.push(JSON.stringify(this.C.comps.map(g => ({ ...g })))); if (this.hist.length > 60) this.hist.shift(); },
   undo() {
-    if (this.running) return; const s = this.hist.pop(); if (!s) { UI.toast('لا شيء للتراجع'); return; }
+    if (this.running) return; const s = this.hist.pop(); if (!s) { SND.bad(); return; }
     if (this.L.prog) { const pr = JSON.parse(s); pr.forEach((w, i) => this.prog[i] = w); SND.cut(); this.progChanged(); return; }
     const comps = JSON.parse(s); this.C.comps = comps; BL.relink(this.C);
     SND.cut(); this.changed();
@@ -3039,7 +3052,7 @@ function endPtr(e) {
     if (!md.moved) {
       if (g.t === 'IN') { tapIn(g); if (Game.L.sandbox) showSel(g); }
       else if (g.t === 'OUT' && !Game.L.sandbox) { /* nothing */ }
-      else if (g.lock) { SND.tap(); UI.toast(PNAME[g.t] + ': ' + PINFO[g.t], '', 2600); }
+      else if (g.lock) { SND.tap(); }
       else { SND.tap(); if (selComp && selComp.id === g.id) hideSel(); else showSel(g); }
     } else { Game.changed(); SND.place(); }
   } else if (mode === 'pan') {
@@ -3126,7 +3139,7 @@ $('ttX').onclick = () => { SND.tap(); Game.ttShow(false); };
   $('boardArea').appendChild(box);
   $('bUndo').onclick = () => Game.undo();
   $('bFit').onclick = () => { SND.tap(); Board.resetView(); };
-  $('bClr').onclick = () => { if (!Game.L) return; Game.clearBoard(); UI.toast('🧹 انشال كل شي حطيته — ↶ للتراجع', '', 1800); };
+  $('bClr').onclick = () => { if (!Game.L) return; Game.clearBoard(); };
   $('bGoal').onclick = () => { SND.tap(); goalVis(true); };
   if (LS.get('goalHide', false)) goalVis(false);
 })();

@@ -15,18 +15,20 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308121f'/%3E%3Ccircle cx='26' cy='34' r='15' fill='none' stroke='%23f2b544' stroke-width='7' stroke-dasharray='5 4'/%3E%3Ccircle cx='26' cy='34' r='5' fill='%23f2b544'/%3E%3Ccircle cx='46' cy='18' r='9' fill='none' stroke='%234fd6c8' stroke-width='6' stroke-dasharray='4 3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&family=Tajawal:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
+@font-face{font-family:CairoLocal;src:url('../world/fonts/Cairo-Variable.ttf');font-weight:200 1000;font-display:swap}@font-face{font-family:LalezarLocal;src:url('../world/fonts/Lalezar-Regular.ttf');font-display:swap}
+
 :root{
   --bg:#101521; --bg2:#1a2133; --ink:#f3ecdf; --mute:#a9a293; --dim:#736c5f;
   --brass:#d4793b; --brass2:#f0c69a; --copper:#e9824a; --teal:#34c27a; --teal2:#c9f2da; --rose:#e2483c; --vio:#a98bff; --sky:#5aa8ff; --mint:#34c27a;
   --glass:rgba(26,33,51,.8); --glass2:rgba(26,33,51,.95); --line:rgba(212,121,59,.16); --line2:rgba(52,194,122,.3);
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
-  --head:'Reem Kufi','Tajawal',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  --head:LalezarLocal,CairoLocal,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:CairoLocal,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hide{display:none!important}
 .mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
@@ -240,7 +242,7 @@ canvas,svg{direction:ltr}
 .banner .t{font-family:var(--head);font-weight:800;font-size:40px;line-height:1.2;color:var(--brass);text-shadow:0 0 30px rgba(212,121,59,.6)}
 .banner .s{font-size:14px;color:var(--mute)}
 
-@media (min-width:900px) and (min-aspect-ratio:6/5){
+@media (min-width:900px) and (min-aspect-ratio:6/5), (orientation:landscape) and (min-aspect-ratio:3/2){
   #game{grid-template-columns:1fr 400px;grid-template-rows:auto 1fr;grid-template-areas:"bar side" "stage side"}
   .side{grid-area:side;display:flex;flex-direction:column;gap:12px;margin:calc(12px + var(--safe-t)) 12px 12px 0;padding:14px;min-height:0;border-radius:22px;background:linear-gradient(180deg,rgba(26,33,51,.85),rgba(16,21,33,.85));border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
   .side .goals{flex-direction:column;overflow:visible;padding:0 0 12px;border-bottom:1px solid var(--line)}
@@ -252,7 +254,17 @@ canvas,svg{direction:ltr}
   .side .trayw{flex:1;overflow-y:auto}
   .info{inset:auto 14px 14px 14px;max-width:520px}
 }
-@media (max-width:899px),(max-aspect-ratio:6/5){ .side{display:contents} }
+@media (max-width:899px) and (max-aspect-ratio:3/2),(max-aspect-ratio:6/5){ .side{display:contents} }
+@media (orientation:landscape) and (min-aspect-ratio:3/2) and (max-height:620px){
+  #game{grid-template-columns:1fr 290px}
+  .side{margin:calc(6px + var(--safe-t)) calc(6px + var(--safe-r)) 6px 0;padding:8px;gap:6px;border-radius:16px}
+  .side .goals{padding:0 0 6px}.side .gl{padding:5px 8px 6px 8px}
+  .side .tb{width:62px;height:64px}.side .tb canvas{width:34px;height:34px}
+  .side .trayw::before{display:none}
+  .go{min-height:42px;font-size:15px;white-space:nowrap;padding:0 10px}.spd button{height:38px}.mot{height:40px}
+  .gbar{padding-top:calc(4px + var(--safe-t))}.gbar .ibtn{width:38px;height:38px}
+  #gTip{display:none}
+}
 @media (max-height:700px) and (max-width:899px){ .tb{height:64px;width:58px}.tb canvas{width:36px;height:36px} .go{min-height:44px}.spd button{height:42px}.mot{height:44px} }
 /* performance on phones: no live blur behind panels (very costly over an animated canvas) */
 *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -327,7 +339,7 @@ canvas,svg{direction:ltr}
     <div class="hero">
       <svg class="logo" id="logo" viewBox="0 0 220 150"></svg>
       <div class="brand" style="font-size:clamp(44px,13vw,72px)">معصرة إدلب</div>
-      <div class="tag">System Zero أطفأ الشرائح… <b>لكن التروس لا تنطفئ</b></div>
+      <div class="tag">النظام صفر أطفأ الشرائح… <b>لكن التروس لا تنطفئ</b></div>
       <div class="progline">
         <span class="chip">المراحل <b id="hSolved">٠</b> / ٣</span>
         <span class="chip"><svg class="ico"><use href="#i-star"/></svg><b id="hStars">0</b></span>
@@ -606,7 +618,7 @@ var GE = (function () {
 var CHAPTERS = [
   { id: 'press', name: 'معصرة الزيتون', sub: 'أعد الحياة لمعصرة إدلب القديمة', color: '#9bc53d', icon: 'c-mesh',
     lesson: [
-      'System Zero أطفأ كل شيء رقمي، لكن <b>التروس لا تحتاج إلى شرائح</b>. معصرة الزيتون القديمة في إدلب تنتظر من يعيد تركيب آلاتها.',
+      'النظام صفر أطفأ كل شيء رقمي، لكن <b>التروس لا تحتاج إلى شرائح</b>. معصرة الزيتون القديمة في إدلب تنتظر من يعيد تركيب آلاتها.',
       'الترسان المتعشّقان يدوران <b>باتجاهين متعاكسين</b>. ترس ثالث بينهما يعيد الاتجاه كما كان.',
       '<b>السرعة = أسنان القائد ÷ أسنان المقود</b>. من الصغير إلى الكبير تبطؤ الحركة وتزداد قوتها (العزم).',
       'العجن البطيء يحفظ نكهة الزيت، والرفع الثقيل يحتاج عزماً كبيراً. كل آلة في المعصرة تريد نسبتها الخاصة.'
@@ -617,7 +629,7 @@ var LEVELS = [
   { id: 1, ch: 'press', name: 'أول دوران', w: 12, h: 18, pegs: [[6, 5, 'm'], [6, 13, 'o']],
     motor: { rpm: 60, tq: 50 }, inv: { 16: 2 },
     outs: [{ p: 1, kind: 'mixer', goal: { min: 1 } }],
-    brief: 'عجّانة الزيتون متوقفة منذ System Zero. ركّب ترساً على المحرّك وآخر على العجّانة حتى يتعشّقا، ثم شغّل. يمكنك أن <b>تسحب</b> الترس من الصندوق وتفلته على المحور.',
+    brief: 'عجّانة الزيتون متوقفة منذ أطفأها النظام صفر. ركّب ترساً على المحرّك وآخر على العجّانة حتى يتعشّقا، ثم شغّل. يمكنك أن <b>تسحب</b> الترس من الصندوق وتفلته على المحور.',
     learn: 'عادت العجّانة للدوران! لاحظ أنها تدور عكس اتجاه المحرّك: الترسان المتعشّقان يتعاكسان دائماً.' },
   { id: 2, ch: 'press', name: 'الاتجاه الصحيح', w: 18, h: 14, pegs: [[5, 6, 'm'], [13, 6, 'o'], [9, 9]],
     motor: { rpm: 60, tq: 50 }, inv: { 8: 2, 12: 1, 16: 2 },
@@ -937,7 +949,7 @@ var Draw = {
     if (hi) { c.beginPath(); c.arc(X, Y, r + 4 + Math.sin(performance.now() / 180) * 2, 0, Math.PI * 2); c.strokeStyle = hi; c.lineWidth = 2.2; c.stroke(); }
   },
   label: function (c, x, y, t, col) {
-    c.font = '600 ' + Math.max(10, Math.min(13, this.s * 0.6)) + 'px "Tajawal",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '600 ' + Math.max(10, Math.min(13, this.s * 0.6)) + 'px CairoLocal,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     var w = c.measureText(t).width + 12, h = Math.max(16, Math.min(20, this.s * 0.9));
     rr(c, x - w / 2, y - h / 2, w, h, h / 2); c.fillStyle = 'rgba(26,18,10,.85)'; c.fill(); c.strokeStyle = col; c.lineWidth = 1; c.stroke();
     c.fillStyle = col; c.fillText(t, x, y + 0.5);
@@ -1134,7 +1146,7 @@ var WHY = {
   overlap: 'البكرتان متداخلتان، لا مكان بينهما.'
 };
 
-var Toast = { t: 0, show: function (msg, bad, ms) { var el = $('#toast'); el.innerHTML = msg; el.classList.toggle('bad', !!bad); el.classList.add('on'); clearTimeout(this.t); this.t = setTimeout(function () { el.classList.remove('on'); }, ms || 2600); } };
+var Toast = { t: 0, show: function (msg, bad, ms) { ms = Math.min(ms || 1800, 2200); var el = $('#toast'); el.innerHTML = msg; el.classList.toggle('bad', !!bad); el.classList.add('on'); clearTimeout(this.t); this.t = setTimeout(function () { el.classList.remove('on'); }, ms || 2600); } };
 function banner(k, t, s) { $('#bnK').textContent = k; $('#bnT').textContent = t; $('#bnS').textContent = s || ''; var b = $('#banner'); b.classList.add('on'); setTimeout(function () { b.classList.remove('on'); }, 1500); }
 function show(id) { $$('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); }); UI.cur = id; if (id === 'home') UI.home(); if (id === 'map') UI.map(); }
 function sheet(id, on) { $('#' + id).classList.toggle('on', on !== false); }
@@ -1155,7 +1167,7 @@ var Game = {
     if (!L.free && L.id === 1 && !store.get('tut')) setTimeout(function () { Tutor.start(); }, 500);
     else if (!L.free && !store.get('les.' + L.ch) && CH[L.ch]) setTimeout(function () { UI.lesson(L.ch); store.set('les.' + L.ch, 1); }, 350);
   },
-  tip: function (t) { $('#gTipT').innerHTML = t; $('#gTip').classList.remove('off'); },
+  tip: function (t, stay) { $('#gTipT').innerHTML = t; $('#gTip').classList.remove('off'); clearTimeout(this._tipT); if (!stay) this._tipT = setTimeout(function () { $('#gTip').classList.add('off'); }, 5000); },
   snap: function () { this.hist.push(GE.clone(this.S)); if (this.hist.length > 80) this.hist.shift(); },
   /* everything that depends on the machine layout */
   changed: function (quiet) {
@@ -1304,7 +1316,7 @@ var Game = {
     }
     if (h.item) { this.pickItem(h.item.k); return; }
     if (h.belt >= 0) { this.pickBelt(h.belt); return; }
-    if (h.peg != null && h.pegD < 1.2) { var o = L.outs.filter(function (o) { return o.p === h.peg; })[0]; Toast.show(L.pegs[h.peg].k === 'm' ? 'محور <b>المحرّك</b>: ' + toAr(L.motor.rpm) + ' دورة/دقيقة بلا حمل · عزم أقصى ' + toAr(L.motor.tq) + ' ن·سم. اختر ترساً من الصندوق ثم المسه.' : o ? 'محور <b>' + DEVN[o.kind] + '</b>: ' + this.goalText(o) : 'محور فارغ. اختر قطعة من الصندوق بالأسفل ثم المسه.'); return; }
+    if (h.peg != null && h.pegD < 1.2) { var o = L.outs.filter(function (o) { return o.p === h.peg; })[0]; (function(){})(L.pegs[h.peg].k === 'm' ? 'محور <b>المحرّك</b>: ' + toAr(L.motor.rpm) + ' دورة/دقيقة بلا حمل · عزم أقصى ' + toAr(L.motor.tq) + ' ن·سم. اختر ترساً من الصندوق ثم المسه.' : o ? 'محور <b>' + DEVN[o.kind] + '</b>: ' + this.goalText(o) : 'محور فارغ. اختر قطعة من الصندوق بالأسفل ثم المسه.'); return; }
     this.pick = null; this.updInfo();
   },
   explain: function (p, why) {
@@ -1381,11 +1393,11 @@ var Game = {
   reset: function () { if (!GE.countItems(this.S)) return; this.snap(); var S0 = GE.fresh(this.L); if (this.L.free) { this.L.pegs = this.L.pegs.slice(0, 3); } this.S = S0; this.pick = null; Sound.remove(); this.changed(); },
   hint: function () {
     var L = this.L, sol = SOLS[L.id]; if (!sol || L.free) return;
-    if (this.hintsUsed >= 3) { this.tip(this.solText()); return; }
+    if (this.hintsUsed >= 3) { this.tip(this.solText(), true); return; }
     this.hintsUsed++; Prog.hints++; saveProg(); $('#gHintN').textContent = toAr(3 - this.hintsUsed); Sound.hint();
     var n = sol.it.length, show = Math.max(1, Math.ceil(n * this.hintsUsed / 3)); this.ghosts = sol.it.slice(0, show);
     var t = this.hintsUsed === 1 ? this.ratioHint() : this.hintsUsed === 2 ? 'الأطياف الذهبية تُريك نصف الحلّ. ركّب التروس في الأماكن المضيئة.' : this.solText();
-    this.tip(t);
+    this.tip(t, true);
   },
   ratioHint: function () {
     var L = this.L, o = L.outs[L.outs.length - 1], g = o.goal, m = L.motor.rpm, t = 'ابدأ بالترس المضيء على محور المحرّك. ';
@@ -1550,7 +1562,7 @@ var UI = {
     s += grid;
     function G(cx, cy, T, rp, ph, f) { return '<path d="' + gearSvg(cx, cy, T, rp, ph || 0) + '" fill="url(#' + (f || 'aB') + ')" stroke="#3a2204" stroke-width="1.5"/><circle cx="' + cx + '" cy="' + cy + '" r="' + Math.max(4, rp * 0.18) + '" fill="#081320"/>'; }
     function arc(cx, cy, r, cw) { var a0 = -2.2, a1 = -0.9; if (!cw) { var t = a0; a0 = a1; a1 = t; } return '<path d="M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cy + r * Math.sin(a0)).toFixed(1) + 'A' + r + ' ' + r + ' 0 0 ' + (cw ? 1 : 0) + ' ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cy + r * Math.sin(a1)).toFixed(1) + '" fill="none" stroke="#4fd6c8" stroke-width="3" marker-end="url(#ah)"/>'; }
-    function T(x, y, t, c) { return '<text x="' + x + '" y="' + y + '" fill="' + (c || '#f0c69a') + '" font-family="Tajawal" font-size="13" font-weight="600" text-anchor="middle">' + t + '</text>'; }
+    function T(x, y, t, c) { return '<text x="' + x + '" y="' + y + '" fill="' + (c || '#f0c69a') + '" font-family=CairoLocal font-size="13" font-weight="600" text-anchor="middle">' + t + '</text>'; }
     if (id === 'mesh') { s += G(120, 95, 16, 48, 0) + G(120 + 48 + 30, 95, 10, 30, GE.meshAngle(0, 16, 10, 0), 'aT') + arc(120, 95, 62, true) + arc(198, 95, 42, false) + T(120, 165, 'مع العقارب') + T(198, 160, 'عكسها', '#b9fff6') + T(300, 60, 'المسافة =', '#93a6ba') + T(300, 80, 'نصف قطر + نصف قطر', '#93a6ba'); }
     else if (id === 'ratio') { s += G(110, 92, 16, 52, 0) + G(110 + 52 + 26, 92, 8, 26, GE.meshAngle(0, 16, 8, 0), 'aT') + T(110, 20, '١٦ سنّاً · دورة واحدة') + T(190, 140, '٨ أسنان · دورتان', '#b9fff6') + T(300, 92, '١٦ ÷ ٨ = ×٢', '#4fd6c8'); }
     else if (id === 'torque') { s += G(70, 70, 8, 24, 0, 'aT') + G(70 + 24 + 72, 70, 24, 72, GE.meshAngle(0, 8, 24, 0)) + '<path d="M232 70V130" stroke="#d8c79a" stroke-width="2.5"/><rect x="214" y="128" width="36" height="32" rx="4" fill="#a8622a" stroke="#3a2008" stroke-width="2"/>' + T(70, 120, 'سريع ضعيف', '#b9fff6') + T(300, 40, 'بطيء ×٣ عزم') + T(300, 60, 'يرفع الثقل', '#93a6ba'); }
@@ -1669,7 +1681,7 @@ var BG = {
     var g = $('#dragG'); g.classList.remove('on'); var lc = Draw.loc(x, y), inside = lc.x >= 0 && lc.x <= Draw.W && lc.y >= 0 && lc.y <= Draw.H;
     var S = Game.S, it = Drag.it, prevSel = Game.sel;
     if (Drag.src === 'board') {
-      if (!inside) { Sound.remove(); Game.pick = null; Game.changed(); Toast.show('أعدت الترس إلى الصندوق'); }
+      if (!inside) { Sound.remove(); Game.pick = null; Game.changed(); }
       else { var n0 = Object.keys(S.items).length; Game.sel = it; Game.updValid(); Game.tap(lc.x, lc.y);
         if (Object.keys(S.items).length === n0) { S.items[Drag.k] = it; } Game.sel = null; Game.changed(); }
     } else if (inside) { Game.sel = it; Game.updValid(); Game.tap(lc.x, lc.y); Game.sel = null; Game.updValid(); Game.updTray(); }

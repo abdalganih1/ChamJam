@@ -18,7 +18,7 @@ var WHY = {
   overlap: 'البكرتان متداخلتان، لا مكان بينهما.'
 };
 
-var Toast = { t: 0, show: function (msg, bad, ms) { var el = $('#toast'); el.innerHTML = msg; el.classList.toggle('bad', !!bad); el.classList.add('on'); clearTimeout(this.t); this.t = setTimeout(function () { el.classList.remove('on'); }, ms || 2600); } };
+var Toast = { t: 0, show: function (msg, bad, ms) { ms = Math.min(ms || 1800, 2200); var el = $('#toast'); el.innerHTML = msg; el.classList.toggle('bad', !!bad); el.classList.add('on'); clearTimeout(this.t); this.t = setTimeout(function () { el.classList.remove('on'); }, ms || 2600); } };
 function banner(k, t, s) { $('#bnK').textContent = k; $('#bnT').textContent = t; $('#bnS').textContent = s || ''; var b = $('#banner'); b.classList.add('on'); setTimeout(function () { b.classList.remove('on'); }, 1500); }
 function show(id) { $$('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); }); UI.cur = id; if (id === 'home') UI.home(); if (id === 'map') UI.map(); }
 function sheet(id, on) { $('#' + id).classList.toggle('on', on !== false); }
@@ -39,7 +39,7 @@ var Game = {
     if (!L.free && L.id === 1 && !store.get('tut')) setTimeout(function () { Tutor.start(); }, 500);
     else if (!L.free && !store.get('les.' + L.ch) && CH[L.ch]) setTimeout(function () { UI.lesson(L.ch); store.set('les.' + L.ch, 1); }, 350);
   },
-  tip: function (t) { $('#gTipT').innerHTML = t; $('#gTip').classList.remove('off'); },
+  tip: function (t, stay) { $('#gTipT').innerHTML = t; $('#gTip').classList.remove('off'); clearTimeout(this._tipT); if (!stay) this._tipT = setTimeout(function () { $('#gTip').classList.add('off'); }, 5000); },
   snap: function () { this.hist.push(GE.clone(this.S)); if (this.hist.length > 80) this.hist.shift(); },
   /* everything that depends on the machine layout */
   changed: function (quiet) {
@@ -188,7 +188,7 @@ var Game = {
     }
     if (h.item) { this.pickItem(h.item.k); return; }
     if (h.belt >= 0) { this.pickBelt(h.belt); return; }
-    if (h.peg != null && h.pegD < 1.2) { var o = L.outs.filter(function (o) { return o.p === h.peg; })[0]; Toast.show(L.pegs[h.peg].k === 'm' ? 'محور <b>المحرّك</b>: ' + toAr(L.motor.rpm) + ' دورة/دقيقة بلا حمل · عزم أقصى ' + toAr(L.motor.tq) + ' ن·سم. اختر ترساً من الصندوق ثم المسه.' : o ? 'محور <b>' + DEVN[o.kind] + '</b>: ' + this.goalText(o) : 'محور فارغ. اختر قطعة من الصندوق بالأسفل ثم المسه.'); return; }
+    if (h.peg != null && h.pegD < 1.2) { var o = L.outs.filter(function (o) { return o.p === h.peg; })[0]; (function(){})(L.pegs[h.peg].k === 'm' ? 'محور <b>المحرّك</b>: ' + toAr(L.motor.rpm) + ' دورة/دقيقة بلا حمل · عزم أقصى ' + toAr(L.motor.tq) + ' ن·سم. اختر ترساً من الصندوق ثم المسه.' : o ? 'محور <b>' + DEVN[o.kind] + '</b>: ' + this.goalText(o) : 'محور فارغ. اختر قطعة من الصندوق بالأسفل ثم المسه.'); return; }
     this.pick = null; this.updInfo();
   },
   explain: function (p, why) {
@@ -265,11 +265,11 @@ var Game = {
   reset: function () { if (!GE.countItems(this.S)) return; this.snap(); var S0 = GE.fresh(this.L); if (this.L.free) { this.L.pegs = this.L.pegs.slice(0, 3); } this.S = S0; this.pick = null; Sound.remove(); this.changed(); },
   hint: function () {
     var L = this.L, sol = SOLS[L.id]; if (!sol || L.free) return;
-    if (this.hintsUsed >= 3) { this.tip(this.solText()); return; }
+    if (this.hintsUsed >= 3) { this.tip(this.solText(), true); return; }
     this.hintsUsed++; Prog.hints++; saveProg(); $('#gHintN').textContent = toAr(3 - this.hintsUsed); Sound.hint();
     var n = sol.it.length, show = Math.max(1, Math.ceil(n * this.hintsUsed / 3)); this.ghosts = sol.it.slice(0, show);
     var t = this.hintsUsed === 1 ? this.ratioHint() : this.hintsUsed === 2 ? 'الأطياف الذهبية تُريك نصف الحلّ. ركّب التروس في الأماكن المضيئة.' : this.solText();
-    this.tip(t);
+    this.tip(t, true);
   },
   ratioHint: function () {
     var L = this.L, o = L.outs[L.outs.length - 1], g = o.goal, m = L.motor.rpm, t = 'ابدأ بالترس المضيء على محور المحرّك. ';
@@ -434,7 +434,7 @@ var UI = {
     s += grid;
     function G(cx, cy, T, rp, ph, f) { return '<path d="' + gearSvg(cx, cy, T, rp, ph || 0) + '" fill="url(#' + (f || 'aB') + ')" stroke="#3a2204" stroke-width="1.5"/><circle cx="' + cx + '" cy="' + cy + '" r="' + Math.max(4, rp * 0.18) + '" fill="#081320"/>'; }
     function arc(cx, cy, r, cw) { var a0 = -2.2, a1 = -0.9; if (!cw) { var t = a0; a0 = a1; a1 = t; } return '<path d="M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cy + r * Math.sin(a0)).toFixed(1) + 'A' + r + ' ' + r + ' 0 0 ' + (cw ? 1 : 0) + ' ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cy + r * Math.sin(a1)).toFixed(1) + '" fill="none" stroke="#4fd6c8" stroke-width="3" marker-end="url(#ah)"/>'; }
-    function T(x, y, t, c) { return '<text x="' + x + '" y="' + y + '" fill="' + (c || '#f0c69a') + '" font-family="Tajawal" font-size="13" font-weight="600" text-anchor="middle">' + t + '</text>'; }
+    function T(x, y, t, c) { return '<text x="' + x + '" y="' + y + '" fill="' + (c || '#f0c69a') + '" font-family=CairoLocal font-size="13" font-weight="600" text-anchor="middle">' + t + '</text>'; }
     if (id === 'mesh') { s += G(120, 95, 16, 48, 0) + G(120 + 48 + 30, 95, 10, 30, GE.meshAngle(0, 16, 10, 0), 'aT') + arc(120, 95, 62, true) + arc(198, 95, 42, false) + T(120, 165, 'مع العقارب') + T(198, 160, 'عكسها', '#b9fff6') + T(300, 60, 'المسافة =', '#93a6ba') + T(300, 80, 'نصف قطر + نصف قطر', '#93a6ba'); }
     else if (id === 'ratio') { s += G(110, 92, 16, 52, 0) + G(110 + 52 + 26, 92, 8, 26, GE.meshAngle(0, 16, 8, 0), 'aT') + T(110, 20, '١٦ سنّاً · دورة واحدة') + T(190, 140, '٨ أسنان · دورتان', '#b9fff6') + T(300, 92, '١٦ ÷ ٨ = ×٢', '#4fd6c8'); }
     else if (id === 'torque') { s += G(70, 70, 8, 24, 0, 'aT') + G(70 + 24 + 72, 70, 24, 72, GE.meshAngle(0, 8, 24, 0)) + '<path d="M232 70V130" stroke="#d8c79a" stroke-width="2.5"/><rect x="214" y="128" width="36" height="32" rx="4" fill="#a8622a" stroke="#3a2008" stroke-width="2"/>' + T(70, 120, 'سريع ضعيف', '#b9fff6') + T(300, 40, 'بطيء ×٣ عزم') + T(300, 60, 'يرفع الثقل', '#93a6ba'); }
@@ -553,7 +553,7 @@ var BG = {
     var g = $('#dragG'); g.classList.remove('on'); var lc = Draw.loc(x, y), inside = lc.x >= 0 && lc.x <= Draw.W && lc.y >= 0 && lc.y <= Draw.H;
     var S = Game.S, it = Drag.it, prevSel = Game.sel;
     if (Drag.src === 'board') {
-      if (!inside) { Sound.remove(); Game.pick = null; Game.changed(); Toast.show('أعدت الترس إلى الصندوق'); }
+      if (!inside) { Sound.remove(); Game.pick = null; Game.changed(); }
       else { var n0 = Object.keys(S.items).length; Game.sel = it; Game.updValid(); Game.tap(lc.x, lc.y);
         if (Object.keys(S.items).length === n0) { S.items[Drag.k] = it; } Game.sel = null; Game.changed(); }
     } else if (inside) { Game.sel = it; Game.updValid(); Game.tap(lc.x, lc.y); Game.sel = null; Game.updValid(); Game.updTray(); }

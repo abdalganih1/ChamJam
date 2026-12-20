@@ -36,3 +36,4 @@ Traditional Idlib olive-press hall (stone arches, timber ceiling, basalt mill, h
 ## Ebla archive hall (bits, 2026-12-20)
 - bits/src/hall3d.js: hall, shelves, clay tablets, jars, lanterns, arch niche — all built in code with three.js (MIT). No downloaded models or textures.
 - Press windows (press/src/room3d.js): dusk sky and olive trees painted in code on a canvas.
+- world/fonts/Cairo-Variable.ttf — Cairo (Mohamed Gaber, Accademia di Belle Arti), SIL OFL 1.1 via Google Fonts; copied from the Aleppo/Damascus worlds so every Idlib game uses the same fonts as the other governorates (Cairo text + Lalezar titles).

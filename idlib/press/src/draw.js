@@ -215,7 +215,7 @@ var Draw = {
     if (hi) { c.beginPath(); c.arc(X, Y, r + 4 + Math.sin(performance.now() / 180) * 2, 0, Math.PI * 2); c.strokeStyle = hi; c.lineWidth = 2.2; c.stroke(); }
   },
   label: function (c, x, y, t, col) {
-    c.font = '600 ' + Math.max(10, Math.min(13, this.s * 0.6)) + 'px "Tajawal",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '600 ' + Math.max(10, Math.min(13, this.s * 0.6)) + 'px CairoLocal,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     var w = c.measureText(t).width + 12, h = Math.max(16, Math.min(20, this.s * 0.9));
     rr(c, x - w / 2, y - h / 2, w, h, h / 2); c.fillStyle = 'rgba(26,18,10,.85)'; c.fill(); c.strokeStyle = col; c.lineWidth = 1; c.stroke();
     c.fillStyle = col; c.fillText(t, x, y + 0.5);

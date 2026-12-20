@@ -28,13 +28,12 @@
   setInterval(check, 1500); addEventListener('load', check);
 
   /* ---- phone screens: never scroll ----
-     1) short landscape (phone on its side): ask to rotate to portrait.
+     1) landscape is allowed (user asked: never force portrait).
      2) any panel that would need scrolling is shrunk (CSS zoom) until it fits. */
   var css = document.createElement('style');
   css.textContent = '#rdRot{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#050a14;color:#f4ead2;font:600 17px/1.5 Tajawal,Cairo,system-ui,sans-serif;text-align:center}' +
     '#rdRot svg{width:84px;height:84px;animation:rdR 2.2s ease-in-out infinite}@keyframes rdR{0%,25%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}' +
-    '@media (orientation:landscape) and (max-height:520px){#rdRot{display:flex}}' +
-    'html,body{overscroll-behavior:none}';
+        'html,body{overscroll-behavior:none}';
   document.head.appendChild(css);
   function addRot() {
     if (document.getElementById('rdRot')) return;
@@ -50,7 +49,6 @@
     scanned = Date.now();
   }
   function fitAll() {
-    if (matchMedia('(orientation:landscape) and (max-height:520px)').matches) return;
     if (Date.now() - scanned > 1500) scan();
     var de = document.scrollingElement; if (de && de.scrollHeight > innerHeight + 1) { document.documentElement.style.overflow = 'hidden'; }
     for (var i = 0; i < CAND.length; i++) {
@@ -65,7 +63,7 @@
     }
   }
   var t, t2; function soon() { clearTimeout(t); clearTimeout(t2); t = setTimeout(fitAll, 60); t2 = setTimeout(fitAll, 450); }
-  function boot() { addRot(); fitAll(); new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] }); }
+  function boot() { fitAll(); new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] }); }
   addEventListener('resize', soon); addEventListener('orientationchange', soon);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

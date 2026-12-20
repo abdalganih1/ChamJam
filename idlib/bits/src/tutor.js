@@ -40,7 +40,7 @@ const Tutor = (function () {
     if (!T.on) return; const s = steps[k]; if (!s || s.wait !== ev) return;
     if (s.cond && !s.cond(d)) return;
     k++;
-    if (k >= steps.length) { const was = steps; T.end(); if (was === S2) setTimeout(() => UI.toast('🎓 انتهى الدرس! المس أي قطعة لتحديدها وحذفها، واسحب طرف أي سلك لتغييره.', 'good', 5200), 2600); return; }
+    if (k >= steps.length) { const was = steps; T.end();  return; }
     setTimeout(show, 350);
   };
   $('tNext').onclick = () => { SND.tap(); k++; show(); };
