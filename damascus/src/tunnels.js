@@ -1,6 +1,6 @@
 // المهمة: أنفاق قاسيون (مسألة مونتي هول داخل الجبل)
 // آخر قطعة من ألياف سيلك لينك تمرّ في قلب قاسيون إلى أبراج البث. عند كل مفرق عدة أنفاق،
-// نفق واحد فقط نافذ. يختار اللاعب نفقاً، فيسدّ Zero (وهو يعرف الجواب) كل الأنفاق المسدودة إلا واحداً،
+// نفق واحد فقط نافذ. يختار اللاعب نفقاً، فيسدّ زيرو (وهو يعرف الجواب) كل الأنفاق المسدودة إلا واحداً،
 // ثم يسأل: تبقى على نفقك أم تغيّر؟ التغيير يربح باحتمال (n-1)/n.
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -65,7 +65,7 @@ export function startTunnels(ctx) {
       // ضوء الفجر في آخر النفق (يظهر للنفق النافذ عند الكشف)
       const glowM = new THREE.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: 0 });
       const glow = new THREE.Mesh(new THREE.ShapeGeometry(archShape(4.5, 6, 4.5)), glowM); glow.position.z = -0.2; m.add(glow);
-      // صخور السدّ (تسقط عندما يسدّ Zero النفق)
+      // صخور السدّ (تسقط عندما يسدّ زيرو النفق)
       const seal = new THREE.Group(); seal.visible = false; m.add(seal);
       for (let k = 0; k < 9; k++) { const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6 + Math.random() * 1.2, 0), sealM); rk.position.set(-3.5 + (k % 3) * 3.5 + Math.random(), 1.5 + Math.floor(k / 3) * 3, 0.5); rk.userData.y = rk.position.y; seal.add(rk); }
       // رقم + علامة فوق الفتحة
@@ -114,8 +114,8 @@ export function startTunnels(ctx) {
     h('div', { class: 'center-start', id: 'startBox' },
       h('div', { class: 'brief' },
         h('h2', {}, 'أنفاق قاسيون'),
-        h('p', {}, 'آخر قطعة من سيلك لينك تمرّ في قلب الجبل إلى أبراج البث. نفق واحد نافذ عند كل مفرق، وZero يعرف أيّها.'),
-        h('div', { class: 'chips' }, h('span', {}, '👆 اختر نفقاً'), h('span', {}, '🪨 Zero يسدّ الباقي'), h('span', {}, '🤔 تبقى أم تغيّر؟')),
+        h('p', {}, 'آخر قطعة من سيلك لينك تمرّ في قلب الجبل إلى أبراج البث. نفق واحد نافذ عند كل مفرق، وزيرو يعرف أيّها.'),
+        h('div', { class: 'chips' }, h('span', {}, '👆 اختر نفقاً'), h('span', {}, '🪨 زيرو يسدّ الباقي'), h('span', {}, '🤔 تبقى أم تغيّر؟')),
         h('button', { class: 'cta', id: 'goBtn' }, '▶ ابدأ'))));
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
@@ -168,7 +168,7 @@ export function startTunnels(ctx) {
     const others = C.mouths.map(m => m.i).filter(k => k !== mine);
     other = mine === prize ? others[rnd(others.length)] : prize;
     const seal = others.filter(k => k !== other).sort(() => Math.random() - 0.5);
-    say('😏 Zero: خليني ساعدك...');
+    say('😏 زيرو: خليني ساعدك...');
     for (const k of seal) { await wait(STAGES[S.st].n > 5 ? 170 : 420); if (!alive) return; sealMouth(k); }
     await wait(350); if (!alive) return;
     C.mouths[other].tag.className = 'tn-tag other';

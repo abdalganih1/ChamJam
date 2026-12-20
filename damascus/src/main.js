@@ -7,13 +7,14 @@ import * as ST from './state.js';
 import { initAudio, sfx, toggleMute } from './audio.js';
 import { startTelegraph } from './telegraph.js';
 import { startTunnels } from './tunnels.js';
+import { startGates } from './gates.js';
 import { startUmayyad } from './umayyad.js';
 import { startQasioun } from './qasioun.js';
 
 const E = createEngine(document.getElementById('game'));
 const W = buildWorld(E);
 const UI = document.getElementById('ui');
-const START = { train: startTelegraph, tunnels: startTunnels, umayyad: startUmayyad, qasioun: startQasioun };
+const START = { train: startTelegraph, tunnels: startTunnels, gates: startGates, umayyad: startUmayyad, qasioun: startQasioun };
 let mission = null, hubTick = null;
 
 // ---------- شريط علوي ----------
@@ -34,7 +35,7 @@ document.addEventListener('pointerdown', () => initAudio(), { once: true });
 
 function status() {
   const all = ST.allDone();
-  $('status').innerHTML = `<i class="dot ${all ? 'g' : 'r'}"></i>دمشق · ${ST.state.done.length}/3`;
+  $('status').innerHTML = `<i class="dot ${all ? 'g' : 'r'}"></i>دمشق · ${ST.MISSIONS.filter(m => ST.isDone(m.id)).length}/${ST.MISSIONS.length}`;
 }
 
 // ---------- الحقيبة ----------
@@ -72,7 +73,7 @@ function applyHubLighting() {
 }
 
 // ---------- الخريطة (هب) ----------
-const SPOTS = { train: () => W.hejaz.group.position.clone().add(new THREE.Vector3(0, 30, 0)), umayyad: () => new THREE.Vector3(0, 66, -60), qasioun: () => W.towerTop.clone().add(new THREE.Vector3(0, 5, 0)), tunnels: () => { const T = W.towerTop, x = T.x - 70, z = T.z + 150; return new THREE.Vector3(x, W.H(x, z) + 8, z); } };
+const SPOTS = { train: () => W.hejaz.group.position.clone().add(new THREE.Vector3(0, 30, 0)), umayyad: () => new THREE.Vector3(0, 66, -60), qasioun: () => W.towerTop.clone().add(new THREE.Vector3(0, 5, 0)), gates: () => new THREE.Vector3(-175, 22, 45), tunnels: () => { const T = W.towerTop, x = T.x - 360, z = T.z + 260; return new THREE.Vector3(x, W.H(x, z) + 8, z); } };
 
 // نختار مسافة الكاميرا بحيث تقع العلامات الثلاث داخل الشاشة مهما كان حجمها أو اتجاهها
 function hubCamera() {
@@ -83,7 +84,7 @@ function hubCamera() {
   const dirs = portrait ? [[15, 260, 760]] : [[40, 120, 500], [260, 170, 420], [420, 190, 300]];
   const cam = camera.clone(); cam.aspect = w / hh; cam.fov = portrait ? 68 : w / hh > 1.9 ? 58 : 50; cam.updateProjectionMatrix();
   // المساحة المتاحة بين الشريط العلوي وبطاقة الأسفل (بإحداثيات NDC من -1 إلى 1)
-  const yTop = 1 - 2 * (80 / hh), yBot = -1 + 2 * (110 / hh), xMax = 1 - 2 * (72 / w);
+  const yTop = 1 - 2 * (80 / hh), yBot = -1 + 2 * (140 / hh), xMax = 1 - 2 * (72 / w);
   const bbox = () => { cam.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, behind = false;
     pts.forEach(p => { const q = p.clone().project(cam); if (q.z > 1) behind = true; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
     return { x0, x1, y0, y1, behind }; };
@@ -116,6 +117,7 @@ function hubCamera() {
 
 function hub() {
   if (updatePending) { location.reload(); return; }
+  ST.syncFromMap();
   stopMission(); status(); applyHubLighting();
   $('mapBtn').classList.add('hidden');
   layer.innerHTML = '';
@@ -131,7 +133,7 @@ function hub() {
   const card = ST.allDone()
     ? h('div', { class: 'hub-card good' }, h('h3', {}, '🟢 دمشق خضراء'), h('p', {}, 'لكن قطعة من النواة ما زالت تنبض في حقيبتك...'),
       h('div', { class: 'govs' }, ['إدلب', 'حلب', 'حماة', 'حمص', 'دمشق'].map(g => h('span', {}, h('i', { class: 'dot g' }), g))))
-    : h('div', { class: 'hub-card' }, h('p', {}, 'اختر أي علامة حمراء وابدأ'));
+    : h('div', { class: 'hub-card' }, h('p', {}, 'ابدأ بالعلامة الحمراء'));
   layer.append(card);
   hubTick = () => pins.forEach(([el, p]) => { const s = E.project(p); el.style.transform = `translate(${s.x}px, ${s.y}px)`; el.style.display = s.behind ? 'none' : ''; });
   E.on(hubTick);
@@ -188,7 +190,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 // ---------- التكامل مع خريطة اللعبة ----------
 // الرابط #m1 / #m2 / #m3 يفتح مهمة معيّنة مباشرة. عند الانتهاء نرسل للصفحة الأم:
 // parent.postMessage({ type: 'radaa:done', stars, mission, governorate: 'damascus' }, '*')
-const HASH_MAP = { m1: 'train', m2: 'umayyad', m3: 'qasioun', m4: 'tunnels' };
+const HASH_MAP = { m1: 'train', m2: 'umayyad', m3: 'qasioun', m4: 'tunnels', m5: 'gates' };
 let deepLink = HASH_MAP[(location.hash || '').slice(1)] || null;
 // الصفحة مضمّنة داخل خريطة اللعبة (iframe)، مع رابط مهمة أو بدونه
 const EMBED = window.parent !== window;
@@ -215,15 +217,15 @@ function story() {
   E.camera.position.set(-500, 420, -1300); E.target.set(120, 200, -720);
   E.camTo([-120, 260, -380], [120, 120, -700], 6).then(() => E.camTo([60, 150, 330], [30, 30, -170], 5));
   const lines = [
-    ['2034', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.'],
-    ['System Zero', 'عطل غامض أطفأ المحافظات، وكل الآثار تقود إلى دمشق.'],
-    ['دمشق', 'قلب الظلام. سلاحك ما بناه الأجداد: القطار والساعة والنور.']
+    ['2034', 'ذكاء اصطناعي صنع فيروساً اسمه زيرو. أطفأ كل شاشة وقطع سوريا عن العالم.'],
+    ['سيلك لينك', 'خيط من ضوء لا يقدر زيرو أن يسكنه. مددناه من باب الهوى حتى أبواب دمشق.'],
+    ['دمشق', 'هنا قلب زيرو وآخر قطعة من الخط. سلاحك عقلك البشري.']
   ];
   let i = 0;
   const title = h('div', { class: 'story-title' }), text = h('p', {}), next = h('button', { class: 'cta' }, 'التالي');
   const card = h('div', { class: 'story-card' }, title, text, next, h('button', { class: 'skip', onclick: go }, 'تخطَّ'));
   layer.append(card);
-  function show() { title.textContent = lines[i][0]; text.textContent = lines[i][1]; next.textContent = i < lines.length - 1 ? 'التالي' : 'ادخل دمشق'; card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); }
+  function show() { title.textContent = lines[i][0]; text.textContent = lines[i][1]; next.textContent = i < lines.length - 1 ? 'التالي' : 'شغّل عقلك'; card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); }
   function go() { ST.state.seenStory = true; ST.save(); hub(); }
   next.onclick = () => { sfx('click'); if (++i >= lines.length) go(); else show(); };
   show();
@@ -232,6 +234,7 @@ function story() {
 status();
 if (deepLink) { ST.state.seenStory = true; applyHubLighting(); openMission(deepLink); }
 else ST.state.seenStory ? hub() : story();
+window.addEventListener('storage', e => { if (e.key === 'radaa.map.v1' && !mission && hubTick && ST.syncFromMap()) hub(); });
 window.addEventListener('radaa:orient', () => { if (!mission && hubTick) hub(); });
 window.addEventListener('hashchange', () => { const m = HASH_MAP[location.hash.slice(1)]; if (m) { deepLink = m; openMission(m); } });
 // زر إعادة البدء المخفي في الحقيبة

@@ -1,5 +1,5 @@
 // المهمة 1: تلغراف الحجاز
-// System Zero أسكت كل جهاز رقمي في 2034، لكن تلغراف المحطة النحاسي (1908) لا يعرف شيئاً عن الرقميات.
+// زيرو أسكت كل جهاز رقمي في 2034، لكن تلغراف المحطة النحاسي (1908) لا يعرف شيئاً عن الرقميات.
 // اللاعب يرسل ويستقبل بشيفرة مورس العربية: ضغطة قصيرة = نقطة، ضغطة طويلة = خط.
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -11,7 +11,7 @@ const MORSE = { 'ا': '.-', 'ب': '-...', 'ت': '-', 'ج': '.---', 'ح': '....',
 const DASH_T = 0.22;                     // أطول من هذا = خط
 const WORD1 = 'نور', WORD2 = 'سلام';
 const POOL3 = ['ت', 'ا', 'ن', 'ي', 'م', 'ط', 'د', 'ر', 'س', 'ك'];
-const WAVE3 = 7;                          // عدد نبضات Zero في الجولة الثالثة
+const WAVE3 = 7;                          // عدد نبضات زيرو في الجولة الثالثة
 
 const DESK = new THREE.Vector3(200, 1.2, 141);
 const POLE_Z = 164, POLE_X0 = 186, POLE_STEP = 34, POLES = 13;
@@ -81,7 +81,7 @@ function buildScene() {
   const far = tops[tops.length - 1].clone().add(new THREE.Vector3(-14, 2, 0));
   const beaconM = new THREE.MeshBasicMaterial({ color: 0x553322 });
   const beacon = add(g, new THREE.SphereGeometry(1.6, 18, 12), beaconM, far.x, far.y, far.z);
-  // طائرة Zero (تظهر في الجولة الثالثة)
+  // طائرة زيرو (تظهر في الجولة الثالثة)
   const zero = new THREE.Group(); zero.position.copy(far).add(new THREE.Vector3(6, 6, 0)); zero.visible = false; g.add(zero);
   const zM = new THREE.MeshStandardMaterial({ color: 0x220000, emissive: 0xff2a1a, emissiveIntensity: 1.6, flatShading: true });
   add(zero, new THREE.OctahedronGeometry(2.4, 0), zM, 0, 0, 0);
@@ -124,8 +124,8 @@ export function startTelegraph(ctx) {
     h('div', { class: 'center-start', id: 'startBox' },
       h('div', { class: 'brief' },
         h('h2', {}, 'تلغراف الحجاز'),
-        h('p', {}, 'System Zero أسكت كل جهاز رقمي. بقي تلغراف المحطة النحاسي من 1908. كلّم المحطات بالنقطة والخط.'),
-        h('div', { class: 'chips' }, h('span', {}, '👆 قصيرة = ●'), h('span', {}, '✊ طويلة = ▬'), h('span', {}, '🔴 أوقف نبضات Zero')),
+        h('p', {}, 'زيرو أسكت كل جهاز رقمي. بقي تلغراف المحطة النحاسي من 1908. كلّم المحطات بالنقطة والخط.'),
+        h('div', { class: 'chips' }, h('span', {}, '👆 قصيرة = ●'), h('span', {}, '✊ طويلة = ▬'), h('span', {}, '🔴 أوقف نبضات زيرو')),
         h('button', { class: 'cta', id: 'goBtn' }, '▶ ابدأ'))));
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
@@ -144,7 +144,7 @@ export function startTelegraph(ctx) {
   function setEntry() { const e = $('entry'); e.innerHTML = ''; e.append(...pills(S.entry)); }
 
   // ---------- الجولات ----------
-  const ROUNDS = ['1/3 · أرسل «نور» إلى درعا', '2/3 · اسمع رسالة عمّان وكرّرها', '3/3 · أوقف نبضات Zero الحمراء'];
+  const ROUNDS = ['1/3 · أرسل «نور» إلى درعا', '2/3 · اسمع رسالة عمّان وكرّرها', '3/3 · أوقف نبضات زيرو الحمراء'];
   function startRound(r) {
     S.round = r; S.letter = 0; S.entry = ''; setEntry();
     $('round').textContent = ROUNDS[r];
@@ -154,7 +154,7 @@ export function startTelegraph(ctx) {
     if (r === 2) {
       $('word').innerHTML = ''; S.hearts = 3; S.killed = 0; S.spawned = 0; S.spawnT = 1.5;
       T.zero.visible = true; setMusic('tense'); sfx('glitch', 0.6);
-      banner('Zero يرسل فيروسات على السلك! أرسل شيفرتها قبل أن تصل', 'bad', 2.6);
+      banner('زيرو يرسل فيروسات على السلك! أرسل شيفرتها قبل أن تصل', 'bad', 2.6);
     }
     updateProg();
   }
@@ -293,7 +293,7 @@ export function startTelegraph(ctx) {
       if (S.play.t >= S.play.end) { tone(false); S.play = null; S.state = 'run'; showWord(WORD2, S.letter + 1); }
     }
 
-    // الجولة الثالثة: نبضات Zero تزحف نحو المحطة
+    // الجولة الثالثة: نبضات زيرو تزحف نحو المحطة
     if (S.round === 2 && S.state === 'run') {
       S.spawnT -= dt;
       const alive = pulses.filter(p => p.kind === 'zero' && !p.dead).length;
@@ -366,9 +366,9 @@ export function startTelegraph(ctx) {
   return {
     onReward(id) {
       if (id === 'noria') {
-        if (S.slow < 1) return { ok: true, text: 'المخطط يبطّئ نبضات Zero أصلاً.' };
+        if (S.slow < 1) return { ok: true, text: 'المخطط يبطّئ نبضات زيرو أصلاً.' };
         S.slow = 0.65; pulses.forEach(p => { if (p.kind === 'zero') p.speed *= 0.65; });
-        return { ok: true, text: 'مخطط الناعورة يبطّئ نبضات Zero على السلك.' };
+        return { ok: true, text: 'مخطط الناعورة يبطّئ نبضات زيرو على السلك.' };
       }
       return null;
     },

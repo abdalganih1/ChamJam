@@ -221,3 +221,21 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
   .tn-choice { bottom: 10px; } .tn-choice .cta { min-width: 110px; }
   .tn-tag b { font-size: 16px; }
 }
+
+/* الأبواب السبعة */
+.gt-round { font-weight: 900; font-size: 15px; background: rgba(0,0,0,.55); padding: 4px 10px; border-radius: 10px; }
+.gt-time { font-family: LalezarLocal, Lalezar, sans-serif; font-size: 40px; line-height: 1; text-shadow: 0 2px 10px #000; color: var(--brass2); }
+.gt-time.low { color: var(--red); }
+.gt-dots { display: flex; gap: 5px; background: rgba(0,0,0,.55); padding: 6px 8px; border-radius: 10px; }
+.gt-dots i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.18); }
+.gt-dots i.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.gt-bottom { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); inset-inline: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.gt-hint { background: rgba(0,0,0,.6); padding: 5px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; text-align: center; max-width: 94vw; }
+.gt-hint:empty { display: none; }
+.gt-undo { font-size: 14px; pointer-events: auto; }
+.gt-ready { background: none !important; place-items: end center !important; padding-bottom: 110px !important; pointer-events: none !important; }
+.gt-ready .cta { pointer-events: auto; }
+.gt-gate { background: rgba(6,12,26,.75); border: 1px solid rgba(217,164,65,.6); border-radius: 8px; padding: 1px 7px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+@media (max-height: 560px) {
+  .gt-time { font-size: 28px; } .gt-ready { padding-bottom: 70px !important; } .gt-hint { font-size: 12px; } .gt-gate { font-size: 10px; }
+}

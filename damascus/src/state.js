@@ -9,24 +9,36 @@ export const REWARDS = {
   whistle: { name: 'مفتاح التلغراف النحاسي', from: 'دمشق', desc: 'يتكلّم حين يصمت كل شيء.' },
   falcon:  { name: 'صقر الساعة النحاسي', from: 'دمشق', desc: 'يعرف متى يحين الوقت، ولا يخطئ الكأس.' },
   spool:   { name: 'بكرة الضوء', from: 'دمشق', desc: 'تعرف أن الباب الثاني أكرم من الأول.' },
-  core:    { name: 'قطعة من نواة System Zero', from: 'دمشق', desc: 'قلب الظلام بين يديك.' }
+  ring7:   { name: 'خاتم الأبواب السبعة', from: 'دمشق', desc: 'يجعل الواحد سبعة، إن عرف متى يمشي.' },
+  core:    { name: 'قطعة من نواة زيرو', from: 'دمشق', desc: 'قلب الظلام بين يديك.' }
 };
 
 export const MISSIONS = [
   { id: 'train',   title: 'تلغراف الحجاز',   place: 'محطة الحجاز',   reward: 'whistle' },
   { id: 'umayyad', title: 'سر ساعة الجامع الأموي', place: 'الجامع الأموي', reward: 'falcon' },
   { id: 'tunnels', title: 'أنفاق قاسيون',         place: 'أنفاق قاسيون',  reward: 'spool' },
-  { id: 'qasioun', title: 'قلب الظلام على قاسيون', place: 'جبل قاسيون',    reward: 'core' }
+  { id: 'qasioun', title: 'قلب الظلام على قاسيون', place: 'جبل قاسيون',    reward: 'core' },
+  { id: 'gates',   title: 'أبواب دمشق السبعة',     place: 'الأبواب السبعة', reward: 'ring7' }
 ];
 
 const fresh = () => ({ done: [], inventory: ['noria', 'circkey', 'navchip', 'olive'], stars: {}, seenStory: false });
 function load() { try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return fresh(); } }
 export const state = load();
+// التقدّم المسجّل في خريطة سوريا (نفس الأصل): radaa.map.v1 → prov['SYR-DI'].m = نجوم المهام المنجزة بالترتيب
+export function syncFromMap() {
+  try {
+    const M = JSON.parse(localStorage.getItem('radaa.map.v1'));
+    const m = M && M.prov && M.prov['SYR-DI'] && M.prov['SYR-DI'].m;
+    if (!Array.isArray(m)) return false;
+    m.forEach((st, i) => { const ms = MISSIONS[i]; if (!ms) return; if (!state.done.includes(ms.id)) state.done.push(ms.id); if (!state.inventory.includes(ms.reward)) state.inventory.push(ms.reward); state.stars[ms.id] = Math.max(state.stars[ms.id] || 0, +st || 1); });
+    save(); return true;
+  } catch (e) { return false; }
+}
+syncFromMap();
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 export function reset() { Object.assign(state, fresh()); save(); }
 export const isDone = id => state.done.includes(id);
-// حالياً كل المراحل مفتوحة ويختار اللاعب الترتيب (قرار صاحب المشروع 2026-12-20)
-export const FREE_ORDER = true;
+export const FREE_ORDER = false; // تقرير التدقيق 2026-12-20: المهام بالترتيب
 export function isOpen(id) { if (FREE_ORDER) return true; const i = MISSIONS.findIndex(m => m.id === id); return MISSIONS.slice(0, i).every(m => isDone(m.id)); }
 export const allDone = () => MISSIONS.every(m => isDone(m.id));
 export function complete(id, stars) {
