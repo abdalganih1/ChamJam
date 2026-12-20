@@ -105,10 +105,17 @@ function hub() {
   layer.innerHTML = ''; overview();
   pins = PLACES.map(p => {
     const s = starsOf(p.n), st = s ? 'done' : (p.n === nextN() || ALL) ? 'open' : 'locked';
-    const pin = h('button', 'pin ' + st, `<span class="pin-dot">${s ? '✓' : st === 'locked' ? '🔒' : p.d}</span><span class="pin-lbl">${p.name}${s ? ' <em>' + '★'.repeat(s) + '</em>' : ''}</span>`);
+    const pin = h('button', 'pin ' + st + (p.n === nextN() ? ' cur' : ''), `<span class="pin-dot">${s ? '✓' : st === 'locked' ? '🔒' : p.d}</span><span class="pin-lbl">${p.name}${s ? ' <em>' + '★'.repeat(s) + '</em>' : ''}</span>`);
     pin.onclick = () => { if (st !== 'locked') return enter(p); sfx('click'); const nx = pins[PLACES.findIndex(q => q.n === nextN())]; if (nx) { nx[0].classList.remove('nudge'); void nx[0].offsetWidth; nx[0].classList.add('nudge'); } }; layer.append(pin); return [pin, pinPt(p)];
   });
-  layer.append(allDone ? h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p>') : h('div', 'hub-card', '<p>اختر أي علامة حمراء وابدأ</p>'));
+  focusNext();
+  layer.append(allDone ? h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p>') : h('div', 'hub-card', '<p>اكبس ع العلامة اللي عم تلمع ☀️</p>'));
+}
+// بعد نظرة عامة قصيرة، الكاميرا بتنزلق للعلامة الجاية وبتقرّب عليها (مثل عالم حماة)
+let focusT = 0;
+function focusNext() {
+  clearTimeout(focusT); const p = PLACES.find(q => q.n === nextN()); if (!p) return;
+  focusT = setTimeout(() => { if (leaving) return; const c = view.camT, k = .8; Object.assign(c, { tx: c.tx + (p.pos[0] - c.tx) * k, tz: c.tz + (p.pos[2] - c.tz) * k, ty: c.ty + (p.pos[1] + p.top * .3 - c.ty) * k, dist: c.dist * .72 }); }, 900);
 }
 function enter(p) {
   if (leaving) return; leaving = true; initAudio(); sfx('phase');
@@ -170,7 +177,7 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 let dragging = false; view.canvas.addEventListener('pointerdown', () => dragging = true); addEventListener('pointerup', () => dragging = false);
-let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const P = view.portrait; view.resize(); if (pins.length && !leaving) overview(); }, 120); });
+let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const P = view.portrait; view.resize(); if (pins.length && !leaving) { overview(); focusNext(); } }, 120); });
 if (localStorage.getItem('aleppo.seenStory')) { hub(); view.camS = { ...view.camT, dist: view.camT.dist * 1.6, pitch: 1.1 }; } else story();
 $('#loading').hidden = true;
 window.__hub.hub = hub;

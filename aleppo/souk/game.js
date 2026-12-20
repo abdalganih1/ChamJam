@@ -129,7 +129,7 @@ function loadLevel(i) {
   opt = Lv.algo === 'tour' ? tour(G, S0, shops, false) : dijkstra(G, S0, goal);
   tokMe = token(M.me, S0, .2); tokBot = token(M.bot, S0, -.2); tokBot.visible = false;
   $('#lvN').textContent = (i + 1) + '/' + LEVELS.length; hud(); fitCamera(); layoutBtns();
-  card(`<h2>${Lv.name}</h2><div class="chips">${i === 0 ? '<span class="chip">✍️ ارسم طريقك بإصبعك من 🧼 للدكانة 🛍️</span><span class="chip">🤖 الروبوت رح يدوّر بخوارزمية</span>' : ''}${G.some(r => r.includes('c')) ? '<span class="chip">👥 الزحمة أبطأ 4 مرات</span>' : ''}${shops.length ? '<span class="chip">🏪 مرّ على الدكاكين الأربعة بأي ترتيب</span>' : ''}</div><div class="vs"><span class="me">🧠 إنت</span><b>ضد</b><span class="bot">🤖 ${ALGO_NAME[Lv.algo]}</span></div><button class="cta" id="go">يلا</button>`);
+  card(`<h2>${Lv.name}</h2>${i === 0 ? '<div class="story">روبوت زيرو بيسابقك ع زواريب السوق لحتى يوصل قبلك لكابل سيلك لينك</div>' : ''}<div class="chips">${i === 0 ? '<span class="chip">✍️ ارسم طريقك بإصبعك من 🧼 للدكانة 🛍️</span><span class="chip">🤖 الروبوت رح يدوّر بخوارزمية</span>' : ''}${G.some(r => r.includes('c')) ? '<span class="chip">👥 الزحمة أبطأ 4 مرات</span>' : ''}${shops.length ? '<span class="chip">🏪 مرّ على الدكاكين الأربعة بأي ترتيب</span>' : ''}</div><div class="vs"><span class="me">🧠 إنت</span><b>ضد</b><span class="bot">🤖 ${ALGO_NAME[Lv.algo]}</span></div><button class="cta" id="go">يلا</button>`);
   $('#go').onclick = () => { audio(); SFX.click(); hideCover(); toast('✍️ ارسم من 🧼', 'info'); };
 }
 function token(mat, [x, y], off) { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.SphereGeometry(.2, 18, 14), mat); b.position.y = .3; b.castShadow = true; g.add(b); const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, color: mat.color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .7 })); glow.scale.setScalar(1.1); glow.position.y = .3; g.add(glow); g.position.set(cx(x) + off, 0, cz(y) + off); g.userData.off = off; scene.add(g); scene.children.filter(c => c.userData.tok === mat).forEach(c => scene.remove(c)); g.userData.tok = mat; return g; }
@@ -150,10 +150,10 @@ canvas.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return
 const endP = e => { ptrs.delete(e.pointerId); if (orbit && (orbit.two ? ptrs.size < 2 : e.pointerId === orbit.id)) orbit = null; };
 canvas.addEventListener('pointerup', endP); canvas.addEventListener('pointercancel', endP);
 $('#view').onclick = () => { SFX.click(); ORB.yaw = 0; ORB.pitch = 1.45; fitCamera(); };
-canvas.addEventListener('pointerdown', e => { audio(); if (ptrs.size >= 2) return; if (phase !== 'draw' || !$('#cover').hidden) return orbitStart(e); const c = cellAt(e); if (!c) return orbitStart(e);
+canvas.addEventListener('pointerdown', e => { audio(); if (ptrs.size >= 2) return; if (!$('#cover').hidden) return; if (phase !== 'draw') return orbitStart(e); const c = cellAt(e); if (!c) return;
   const idx = me.findIndex(p => p[0] === c[0] && p[1] === c[1]);
   if (idx >= 0) { me = me.slice(0, idx + 1); drawing = true; canvas.setPointerCapture(e.pointerId); drawMe(); return; }
-  const l = me[me.length - 1]; if (Math.abs(l[0] - c[0]) + Math.abs(l[1] - c[1]) <= 3) { drawing = true; canvas.setPointerCapture(e.pointerId); extend(c); } else orbitStart(e); });
+  const l = me[me.length - 1]; if (Math.abs(l[0] - c[0]) + Math.abs(l[1] - c[1]) <= 3) { drawing = true; canvas.setPointerCapture(e.pointerId); extend(c); } });
 canvas.addEventListener('pointermove', e => { if (!drawing || orbit) return; const c = cellAt(e); if (c) extend(c); });
 const stop = () => { const was = drawing; drawing = false; if (was && phase === 'draw' && done()) { clearTimeout(window.__ar); window.__ar = setTimeout(() => { if (phase === 'draw' && done() && !drawing) race(); }, 450); } }; canvas.addEventListener('pointerup', stop); canvas.addEventListener('pointercancel', stop);
 function extend(c) {
@@ -194,10 +194,10 @@ function finish() {
     <p class="lesson">${Lv.lesson}</p>
     <div class="chips"><span class="chip">${Lv.fact}</span>${smart ? `<span class="chip">⭐ A* كان لقى ${pathCost(G, smart.path)} وفحص ${smart.order.length} بس</span>` : ''}${st < 3 ? `<span class="chip">🎯 الأقصر: ${oc}</span>` : ''}</div>
     ${st && last ? '<div class="reward"><small>🎁 مكافأة</small><b>خوارزمية السوق</b><span>«تعرف أقصر طريق… إذا عرفتَ إلى أين.»</span></div>' : ''}
-    <div class="btns"><button class="cta alt" id="again">↺ مرة تانية</button>${st ? (last ? '<button class="cta" id="map">الخريطة</button>' : '<button class="cta" id="next">التالي</button>') : '<button class="cta" id="show">👀 وريني الأقصر</button>'}</div>`);
+    <div class="btns"><button class="cta alt" id="again">↺ مرة تانية</button>${st ? (last ? '<button class="cta next" id="map">الخريطة</button>' : '<button class="cta next" id="next">التالي</button>') : '<button class="cta" id="show">👀 وريني الأقصر</button>'}</div>`);
     $('#again').onclick = () => { SFX.click(); loadLevel(LV); hideCover(); };
     if ($('#next')) $('#next').onclick = () => { SFX.click(); loadLevel(LV + 1); };
-    if ($('#map')) $('#map').onclick = () => goBack();
+    if ($('#map')) $('#map').onclick = () => goBack(true);
     if ($('#show')) $('#show').onclick = () => { SFX.click(); hideCover(); ribbon(botG, opt.path, new THREE.MeshBasicMaterial({ color: '#5fff9a', transparent: true, opacity: .8 }), .12, .14); phase = 'draw'; me = [S0]; drawMe(); toast('🟩 هاد الأقصر. جرّب ترسمه', 'good'); };
   }, 700);
 }
@@ -209,7 +209,7 @@ const ORB = { yaw: 0, pitch: 1.45 };
 function fitCamera() {
   const w = innerWidth, h = innerHeight; cam.aspect = w / h; cam.fov = PORTRAIT ? 46 : 36; cam.updateProjectionMatrix();
   const pts = [[-W / 2, -H / 2], [W / 2, -H / 2], [-W / 2, H / 2], [W / 2, H / 2]].map(([x, z]) => new THREE.Vector3(x, 0, z)).concat([new THREE.Vector3(0, 1.6, -H / 2)]);
-  const top = 66, bot = 76, yTop = 1 - 2 * top / h, yBot = -1 + 2 * bot / h, xm = 1 - 2 * 8 / w, dir = new THREE.Vector3(Math.sin(ORB.yaw) * Math.cos(ORB.pitch), Math.sin(ORB.pitch), Math.cos(ORB.yaw) * Math.cos(ORB.pitch)), look = new THREE.Vector3(), c = cam.clone();
+  const shortL = !PORTRAIT && h < 500, top = shortL ? 52 : 66, bot = shortL ? 10 : 76, yTop = 1 - 2 * top / h, yBot = -1 + 2 * bot / h, xm = 1 - 2 * 8 / w, dir = new THREE.Vector3(Math.sin(ORB.yaw) * Math.cos(ORB.pitch), Math.sin(ORB.pitch), Math.cos(ORB.yaw) * Math.cos(ORB.pitch)), look = new THREE.Vector3(), c = cam.clone();
   for (let d = 8; d < 90; d += .25) { c.position.copy(look).addScaledVector(dir, d); c.lookAt(look); c.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
     pts.forEach(p => { const q = p.clone().project(c); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
     if (x1 - x0 <= 2 * xm && y1 - y0 <= yTop - yBot) { const halfH = Math.tan(c.fov * Math.PI / 360) * d, dy = (y0 + y1) / 2 - (yTop + yBot) / 2, upv = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1).multiplyScalar(dy * halfH); camGoal = { pos: c.position.clone().add(upv), look: look.clone().add(upv) }; return; } }
@@ -233,12 +233,12 @@ idleHint(() => {
   if (!$('#cover').hidden) return firstVisible('#card .cta:not(.alt)') || firstVisible('#card .cta');
   if (phase !== 'draw' || !opt) return null;
   const onOpt = me.every((p, i) => opt.path[i] && opt.path[i][0] === p[0] && opt.path[i][1] === p[1]);
-  if (!onOpt) return $('#clear');
+  if (!onOpt) { if (shops.length) return $('#clear'); const end = me[me.length - 1], r = dijkstra(G, end, goal), n2 = r && r.path && r.path[1]; if (!n2) return $('#clear'); return () => { hintM.position.set(cx(n2[0]), .12, cz(n2[1])); hintT = 0; }; }
   const n = opt.path[me.length]; if (!n) return null;
   return () => { hintM.position.set(cx(n[0]), .12, cz(n[1])); hintT = 0; };
 });
 function notifyDone() { const tot = Math.max(1, Math.round(save.stars.reduce((a, b) => a + (b || 0), 0) / LEVELS.length)); localStorage.setItem('aleppo.souk.stars', String(tot)); if (EMBED) try { parent.postMessage({ type: 'radaa:done', stars: tot, game: 'aleppo', mission: 8, governorate: 'aleppo' }, '*'); } catch (e) { } }
-function goBack() { if (sessionStorage.getItem('aleppo.fromWorld') || !EMBED) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
+function goBack(final) { if (!(final && EMBED) && (sessionStorage.getItem('aleppo.fromWorld') || !EMBED)) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
 
 // ================= الإطار =================
 const FLOOD_T = 2.2, col = new THREE.Color(), m4 = new THREE.Matrix4();

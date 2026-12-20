@@ -265,12 +265,12 @@ function loadLevel(i) {
   });
   planZero(); slowT = 0; gearUsed = false; gearUI();
   $('#lvN').textContent = (i + 1) + '/' + LEVELS.length; drawTarget(); updateHUD(); placeStrip();
-  card(`<h2>${Lv.name}</h2><canvas id="tgt2" width="140" height="${Math.round(140 / 7 * Lv.img.length)}"></canvas>
+  card(`<h2>${Lv.name}</h2>${i === 0 ? '<div class="story">زيرو خرّب نول الحرير اللي بينسج ألياف سيلك لينك: رجّع الصورة بإيدك</div>' : ''}<canvas id="tgt2" width="140" height="${Math.round(140 / 7 * Lv.img.length)}"></canvas>
     <div class="chips">${progMode ? '<span class="chip">✍️ إنت المبرمج: اكتب البطاقة بنفسك</span>' : ''}${i === 0 ? '<span class="chip">👆 اكبس كل ثقب قبل ما يوصل للمشط</span><span class="chip">🕳️ = 1 · ▢ = 0</span>' : ''}${Lv.bits && progMode ? `<span class="chip">🎨 اختار لون وارسم: كل لون رقمه بتّين</span>${legendHTML()}` : ''}${Lv.bits && !progMode ? `<span class="chip">٢ بطاقة لكل سطر: خانة «2» + خانة «1» = اللون</span>${legendHTML()}` : ''}${Lv.zt ? '<span class="chip">✂️ خيط زيرو الأحمر؟ اكبسه لتقطعه</span>' : ''}</div><button class="cta" id="go">يلا</button>`);
   paintImg($('#tgt2'), imgGrid(Lv), Lv.color, true);
   $('#go').onclick = () => { audio(); hideCover(); if (progMode) openProg(); else countdown(); };
 }
-function countdown() { let n = 3; const tick = () => { if (n === 0) { toast('🧵 انسج!', 'good'); tone(587, .3, 'triangle', .15); running = true; return; } toast(String(n), 'info'); tone(392, .12, 'triangle', .12); n--; setTimeout(tick, 600); }; tick(); }
+function countdown() { if (Lv.zt && window.RADAA_ZERO && !progMode) { zSaid = 1; RADAA_ZERO.say(['خيطي الأحمر أسرع من إيدك.', 'خيط غلط واحد… والصورة كلها بتخرب.'][LV % 2], 2200); } let n = 3; const tick = () => { if (n === 0) { $('#toast').hidden = true; tone(587, .3, 'triangle', .15); running = true; return; } toast(String(n), 'info'); tone(392, .12, 'triangle', .12); n--; setTimeout(tick, 600); }; tick(); }
 function placeStrip() { rows.forEach((R, r) => { const z = rowZ(r); R.g.position.set(0, .02, z); R.g.visible = !R.done && z > BACK - .5 && z < CZ + .6; }); }
 
 // ================= الإدخال: كبسة على الحارة =================
@@ -279,7 +279,11 @@ canvas.addEventListener('pointerdown', e => {
   audio(); if (!running || ended) return;
   ndc.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ndc, cam);
   const p = new THREE.Vector3(); if (!ray.ray.intersectPlane(plane, p)) return;
-  const k = Math.round(p.x / S + (N - 1) / 2); if (k < 0 || k >= N || Math.abs(p.x - laneX(k)) > S * .6) return;
+  // الحارات أعمدة بطول الشاشة كلها: أقرب حارة بالأفقي (مكان الكبسة العمودي ما بيهم)
+  const sx = k => new THREE.Vector3(laneX(k), 0, CZ - 1.5 * RS).project(cam).x;
+  const px = e.clientX / innerWidth * 2 - 1, xs = Array.from({ length: N }, (_, k) => sx(k)), sp = Math.abs(xs[1] - xs[0]);
+  let k = 0; xs.forEach((x, i) => { if (Math.abs(x - px) < Math.abs(xs[k] - px)) k = i; });
+  if (Math.abs(xs[k] - px) > sp * .9) return;
   tapLane(k);
 });
 addEventListener('keydown', e => { const k = '1234567'.indexOf(e.key); if (k >= 0 && running) tapLane(k); });
@@ -353,9 +357,9 @@ const camLook = new THREE.Vector3();
 function fitCamera() {
   const w = innerWidth, h = innerHeight; cam.aspect = w / h; cam.fov = h > w ? 50 : 38; cam.updateProjectionMatrix();
   const hw = N * S / 2 + .9, pts = [[-hw, BACK + 1.5], [hw, BACK + 1.5], [-hw, FRONT + 1], [hw, FRONT + 1]].map(([x, z]) => new THREE.Vector3(x, 0, z));
-  if (!PORTRAIT) pts.push(new THREE.Vector3(hw + 4, 3.4, 0));
-  const top = 70, bot = 70, yTop = 1 - 2 * top / h, yBot = -1 + 2 * bot / h, xm = 1 - 2 * 10 / w;
-  const dir = new THREE.Vector3(0, PORTRAIT ? 1.5 : 1.15, 1).normalize(), look = new THREE.Vector3(PORTRAIT ? 0 : 1.6, 0, (BACK + FRONT) / 2 + .8), c = cam.clone();
+  const shortL = !PORTRAIT && h < 520; if (!PORTRAIT && !shortL) pts.push(new THREE.Vector3(hw + 4, 3.4, 0));
+  const top = shortL ? 50 : 70, bot = shortL ? 8 : 70, yTop = 1 - 2 * top / h, yBot = -1 + 2 * bot / h, xm = 1 - 2 * 10 / w;
+  const dir = new THREE.Vector3(0, PORTRAIT ? 1.5 : 1.15, 1).normalize(), look = new THREE.Vector3(PORTRAIT || shortL ? 0 : 1.6, 0, (BACK + FRONT) / 2 + .8), c = cam.clone();
   for (let d = 6; d < 80; d += .25) { c.position.copy(look).addScaledVector(dir, d); c.lookAt(look); c.updateMatrixWorld();
     let x0 = 9, x1 = -9, y0 = 9, y1 = -9; pts.forEach(p => { const q = p.clone().project(c); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
     if (x1 - x0 <= 2 * xm && y1 - y0 <= yTop - yBot) { const halfH = Math.tan(c.fov * Math.PI / 360) * d, dy = (y0 + y1) / 2 - (yTop + yBot) / 2; const lk = look.clone(); lk.z -= dy * halfH / Math.max(.3, dir.y) * .9; camGoal = { pos: lk.clone().addScaledVector(dir, d), look: lk }; return; } }
@@ -381,11 +385,11 @@ function finish() {
     <div class="cmp"><div><canvas id="cA" width="120" height="${Math.round(120 / N * mine.length)}"></canvas><small>المطلوب</small></div><div><canvas id="cB" width="120" height="${Math.round(120 / N * mine.length)}"></canvas><small>قماشك</small></div></div>
     ${st ? `<div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>` : ''}<div class="chips"><span class="chip">🎯 ${Math.round(acc * 100)}%</span>${best >= 3 ? `<span class="chip">🔥 ×${best}</span>` : ''}<span class="chip">${Lv.fact}</span></div>
     ${st && last ? '<div class="reward"><small>🎁 مكافأة</small><b>بطاقة الجاكار المثقّبة</b><span>«ثقوبها تحفظ ما يتكرّر.»</span></div>' : ''}
-    <div class="btns"><button class="cta alt" id="again">↺ مرة تانية</button>${st ? (last ? '<button class="cta" id="map">الخريطة</button>' : '<button class="cta" id="next">التالي</button>') : ''}</div>`);
+    <div class="btns"><button class="cta alt" id="again">↺ مرة تانية</button>${st ? (last ? '<button class="cta next" id="map">الخريطة</button>' : '<button class="cta next" id="next">التالي</button>') : ''}</div>`);
     paintImg($('#cA'), imgGrid(Lv), Lv.color, true); paintImg($('#cB'), mine, Lv.color, false);
     $('#again').onclick = () => { SFX.click(); loadLevel(LV); hideCover(); if (progMode) openProg(); else countdown(); };
     if ($('#next')) $('#next').onclick = () => { SFX.click(); loadLevel(LV + 1); };
-    if ($('#map')) $('#map').onclick = () => goBack();
+    if ($('#map')) $('#map').onclick = () => goBack(true);
   }, 900);
 }
 function levelMenu() { if (running) return; card(`<h2>بطاقات النول</h2><div class="lvgrid">${LEVELS.map((l, i) => `<button data-i="${i}">${i + 1}<small>${'★'.repeat(save.stars[i] || 0) || '·'}</small></button>`).join('')}</div><button class="cta alt" id="close">✕</button>`); $('#card').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { SFX.click(); loadLevel(+b.dataset.i); }); $('#close').onclick = () => { SFX.click(); hideCover(); }; }
@@ -393,7 +397,7 @@ $('#lvl').onclick = () => { audio(); SFX.click(); levelMenu(); };
 $('#back').onclick = () => goBack();
 $('#snd').onclick = () => { audio(); soundOn = !soundOn; $('#snd').textContent = soundOn ? '🔊' : '🔇'; };
 function notifyDone() { const tot = Math.max(1, Math.round(save.stars.reduce((a, b) => a + (b || 0), 0) / LEVELS.length)); localStorage.setItem('aleppo.loom.stars', String(tot)); if (EMBED) try { parent.postMessage({ type: 'radaa:done', stars: tot, game: 'aleppo', mission: 6, governorate: 'aleppo' }, '*'); } catch (e) { } }
-function goBack() { if (sessionStorage.getItem('aleppo.fromWorld') || !EMBED) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
+function goBack(final) { if (!(final && EMBED) && (sessionStorage.getItem('aleppo.fromWorld') || !EMBED)) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
 
 // ================= الحلقة =================
 let last = performance.now(), T = 0;
@@ -455,7 +459,7 @@ function zeroTick(dt) {
       R.zm.push({ k, strand, head });
     });
     noise(.25, .2, 900, 0, 4); tone(90, .3, 'sawtooth', .06, 0, .5);
-    if (Z()) { Z().glitch(); if (!zSaid++) Z().say(['خيطي الأحمر أسرع من إيدك.', 'خيط غلط واحد… والصورة كلها بتخرب.'][LV % 2], 2600); }
+    if (Z()) Z().glitch();
   });
   rows.forEach(R => { if (!R.zshow || R.done) return; R.zt += dt; const k2 = Math.min(1, R.zt / .45);
     R.zm.forEach(m => { const u = m.strand.userData; if (R.cut[m.k]) return; m.strand.scale.x = u.len * k2; m.strand.position.x = u.x0 + (u.x1 - u.x0) * k2 / 2; m.head.position.x = u.x0 + (u.x1 - u.x0) * k2; m.head.scale.setScalar(1 + Math.sin(T * 14) * .15); }); });
@@ -493,7 +497,7 @@ function openProg() {
   if (Lv.bits) return openProgColor();
   const H = rows.length; grid = rows.map(() => Array(N).fill(0));
   const el = $('#prog'); el.hidden = false; document.body.classList.add('prog');
-  el.innerHTML = `<div class="pgrid" style="--r:${H}">${rows.slice().reverse().map((R, ri) => { const r = H - 1 - ri; return R.cells.map((c, k) => `<button data-r="${r}" data-k="${k}">0</button>`).join(''); }).join('')}</div><button class="cta" id="run">▶ شغّل النول</button>`;
+  el.innerHTML = `<div class="pgrid" style="--r:${H}">${rows.slice().reverse().map((R, ri) => { const r = H - 1 - ri; return R.cells.map((c, k) => `<button data-r="${r}" data-k="${k}" class="${c === 1 ? 'ghost' : ''}">0</button>`).join(''); }).join('')}</div><button class="cta" id="run">▶ شغّل النول</button>`;
   el.querySelectorAll('.pgrid button').forEach(b => b.onpointerdown = e => { e.preventDefault(); audio(); const r = +b.dataset.r, k = +b.dataset.k; grid[r][k] ^= 1; b.textContent = grid[r][k]; autoRun(); b.classList.toggle('on', !!grid[r][k]); if (grid[r][k]) tone(HIJAZ[k], .2, 'triangle', .12); else tone(200, .06, 'square', .04); });
   $('#run').onclick = () => { SFX.click(); runProg(); };
 }
@@ -514,7 +518,7 @@ let brush = 3;
 function openProgColor() {
   const P = rows.length / 2; grid = Array.from({ length: P }, () => Array(N).fill(0));
   const el = $('#prog'); el.hidden = false; document.body.classList.add('prog');
-  const cells = []; for (let pi = P - 1; pi >= 0; pi--) for (let k = 0; k < N; k++) cells.push(`<button data-p="${pi}" data-k="${k}">00</button>`);
+  const cells = []; for (let pi = P - 1; pi >= 0; pi--) for (let k = 0; k < N; k++) { const tv = picRows(Lv).slice().reverse()[pi][k]; cells.push(`<button data-p="${pi}" data-k="${k}" class="${tv ? 'ghost' : ''}" style="--g:${PAL[tv]}">00</button>`); }
   el.innerHTML = `<div class="brushes">${PAL.map((c, v) => `<button data-v="${v}" style="--c:${v ? c : '#d9c9a4'}">${bitsOf(v)}</button>`).join('')}</div><div class="pgrid color" style="--r:${P}">${cells.join('')}</div><button class="cta" id="run">▶ شغّل النول</button>`;
   const setBrush = v => { brush = v; el.querySelectorAll('.brushes button').forEach(b => b.classList.toggle('on', +b.dataset.v === v)); };
   setBrush(brush);

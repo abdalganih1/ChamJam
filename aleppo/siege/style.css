@@ -12,7 +12,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .elabel{position:absolute;left:0;top:0;color:#dff;font-size:11px;background:#0a1830cc;border:1px solid #5ff2e055;border-radius:6px;padding:1px 5px;white-space:nowrap;transform:translate(-50%,-100%)}
 .elabel.prog{color:#ffe7a8;border-color:#c9a05288}
 /* الشريط العلوي */
-#hud{position:fixed;top:max(6px,env(safe-area-inset-top));left:6px;right:6px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5;direction:ltr}
+#hud{position:fixed;top:max(6px,env(safe-area-inset-top));left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5;direction:ltr}
 #hud>*{pointer-events:auto}
 .tl{display:flex;gap:10px;padding:5px 10px;align-items:center}
 .stat{display:flex;gap:4px;align-items:center;font-weight:700;font-variant-numeric:tabular-nums}.stat b{color:var(--brass2)}
@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #timer.low{color:var(--red);animation:pulse .5s infinite alternate}
 .tr{display:flex;gap:5px}
 #engTag{position:fixed;top:calc(var(--ib) + 16px);left:50%;transform:translateX(-50%);padding:3px 10px;font-size:.85em;color:var(--tq);z-index:5}
-#capBars{position:fixed;top:calc(var(--ib) + 14px);left:8px;display:flex;flex-direction:column;gap:4px;z-index:5;direction:ltr}
+#capBars{position:fixed;top:calc(var(--ib) + 14px);left:max(8px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:4px;z-index:5;direction:ltr}
 .cap{width:clamp(90px,18vw,150px);height:12px;background:#0009;border:1px solid #c9a05266;border-radius:7px;position:relative;overflow:hidden}
 .cap i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#1fb5a8,var(--tq));transition:width .2s}.cap.t1 i{background:linear-gradient(90deg,#a3201a,var(--red))}
 .cap span{position:absolute;left:-1px;top:-3px;font-size:12px}
@@ -183,3 +183,12 @@ h1{margin:0;font-size:clamp(20px,4.5vmin,34px);color:var(--brass2);text-shadow:0
 @keyframes actNeed{0%,100%{box-shadow:0 0 0 0 #5fff9a88;transform:translateY(0)}50%{box-shadow:0 0 16px 4px #5fff9acc;transform:translateY(-3px)}}
 #cmdPips::before{content:'⚡';font-size:12px;line-height:6px;margin-right:2px}
 #bSpeed.fast{color:#ffd76a;border-color:#ffd76a;box-shadow:0 0 10px #ffd76a88}
+/* مراجعة الواجهة: أزرار ونصوص أكبر، أسماء الوحدات، زر الخريطة الأخضر */
+:root{--ib:clamp(40px,6.4vmin,50px)}
+.act span{font-size:11px!important}
+.unit .un{font-size:11px;line-height:1.1;color:#eef3ff;white-space:nowrap;overflow:hidden;max-width:100%}
+.unit img{width:clamp(28px,6vmin,48px);height:clamp(28px,6vmin,48px)}
+.estats{font-size:13px}
+.ch small{display:block!important;font-size:12px}
+.endbtns .sec{font-size:13px;padding:6px 10px}
+@media (orientation:landscape) and (max-height:500px){#planPanel{width:min(calc(100vw - var(--ib)*1.45 - 40px),640px)}.lane .q{min-height:calc(var(--ib)*.6)}.lane .q i{width:calc(var(--ib)*.6);height:calc(var(--ib)*.6)}}

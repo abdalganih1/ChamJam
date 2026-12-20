@@ -47,6 +47,7 @@ function setupScreen() {
 $('#bStart').onclick = () => { if (G.tools.length !== 2) { toast('اختر أداتين', 'bad'); AU.sfx('bad'); return; } AU.initAudio(); startMatch(); };
 
 function startMatch() {
+  G.speed = 1;
   G.seed = (Math.random() * 1e6) | 0;
   G.plan = defaultPlan(0); G.plan.programs = {}; G.plan.army = []; G.plan.base = []; G.plan.lane = {}; G.plan.heldCls = {};
   for (const k of BOT_KEYS) G.plan.programs[k] = JSON.parse(JSON.stringify(DEFAULT_PROGRAMS[k]));
@@ -171,7 +172,7 @@ function planCount() { return G.lanes.N.length + G.lanes.M.length + G.lanes.S.le
 function planUI() {
   const left = ARMY_BUDGET - planCostNow();
   $('#laneRow').innerHTML = ['N', 'M', 'S'].map(L => `<button class="lane${G.lane === L ? ' on' : ''}" data-l="${L}" style="--lc:${LANE_COL[L]}"><b>${LANE_ICON[L]} ${LANE_N[L]}</b><div class="q">${G.lanes[L].map((k, i) => `<i data-i="${i}">${G.icons['r_' + k] ? `<img src="${G.icons['r_' + k]}">` : CLS_ICON[k]}</i>`).join('') || '<em>—</em>'}</div></button>`).join('');
-  $('#unitRow').innerHTML = BOT_KEYS.map(k => `<button class="unit${BOT[k].cost > left || planCount() >= ARMY_MAX ? ' off' : ''}" data-k="${k}" title="${BOT[k].n}">${img('r_' + k, CLS_ICON[k])}<span>${BOT[k].cost}</span></button>`).join('') + `<div class="gold">💰 ${left}<small>${planCount()}/${ARMY_MAX}</small></div>`;
+  $('#unitRow').innerHTML = BOT_KEYS.map(k => `<button class="unit${BOT[k].cost > left || planCount() >= ARMY_MAX ? ' off' : ''}" data-k="${k}" title="${BOT[k].n}">${img('r_' + k, CLS_ICON[k])}<b class="un">${CLS_N[k] || BOT[k].n}</b><span>💰${BOT[k].cost}</span></button>`).join('') + `<div class="gold">💰 ${left}<small>${planCount()}/${ARMY_MAX}</small></div>`;
   $$('#laneRow .lane').forEach(b => b.onclick = e => { const i = e.target.closest('i'); const L = b.dataset.l; if (i) { G.lanes[L].splice(+i.dataset.i, 1); AU.sfx('remove'); } else { G.lane = L; AU.sfx('click'); } drawRoads(); planUI(); });
   $$('#unitRow .unit').forEach(b => b.onclick = () => addUnit(b.dataset.k));
 }
@@ -274,7 +275,7 @@ function startRun(i) {
   $('#capBars .t0').hidden = att !== 0; $('#capBars .t1').hidden = att !== 1;
   view.focus(att === 1 ? 'own' : 'overview'); view.heroBase = att === 1 ? 'observe' : 'command'; view.pose(att === 1 ? 'surprise' : 'command', 2);
   AU.music('siege'); AU.sfx('phase'); banner(att === 1 ? 'زيرو يهاجم حصنك!' : 'أسقط رايتهم!', att === 1 ? 'red' : 'tq');
-  G.acc = 0; G.killLog = []; G.aim = null; G.speed = 1; $('#bSpeed').textContent = '1×'; $('#bSpeed').classList.remove('fast');
+  G.acc = 0; G.killLog = []; G.aim = null; G.speed = G.speed || 1; $('#bSpeed').textContent = G.speed + '×'; $('#bSpeed').classList.toggle('fast', G.speed > 2);
   siegeBar();
 }
 function finishRun() {
@@ -464,12 +465,12 @@ function endMatch() {
     emeraldCore(); view.nightT = 1; G.cityTarget = 1; view.focus('victory'); view.heroBase = 'celebrate'; view.pose('celebrate', 6);
     for (let k = 0; k < 6; k++) setTimeout(() => view.fx.ring({ x: cx(CORE[1].x), z: cz(CORE[1].z) }, '#2fe0a0', 3 + k * 2, 1.4), k * 260);
     try { const best = +(localStorage.getItem('siege.stars') || 0); localStorage.setItem('siege.stars', Math.max(best, stars)); localStorage.setItem('aleppo.chip.strategy', '1'); } catch (e) { }
-    if (EMBED) parent.postMessage({ type: 'radaa:done', stars, game: 'aleppo', mission: 5, governorate: 'aleppo' }, '*');
   } else { view.heroBase = 'frustrated'; view.pose('frustrated', 4); view.focus('overview'); }
   const why = win ? (mine.t != null && theirs.t != null ? 'أسقطتَ رايتهم أسرع منهم' : mine.t != null ? 'أسقطتَ رايتهم وصمد حصنك' : 'صمد الحصنان، لكنك اقتربت من رايتهم أكثر')
     : b === 1 ? (mine.t != null && theirs.t != null ? 'أسقطوا رايتك أسرع منك' : theirs.t != null ? 'أسقطوا رايتك وصمد حصنهم' : 'صمد الحصنان، لكنهم اقتربوا من رايتك أكثر') : 'حصاران متكافئان تماماً!';
   const card = (h, r, w) => `<div class="rc${w ? ' win' : ''}"><small>${h}</small><b>${r.t != null ? Math.round(r.t) + 'ث' : Math.round(r.dmg * 100) + '٪'}</b><small>${r.t != null ? 'سقطت الراية' : 'صمد الحصن'}</small></div>`;
   setTimeout(() => {
+    if (win && EMBED) parent.postMessage({ type: 'radaa:done', stars, game: 'aleppo', mission: 5, governorate: 'aleppo' }, '*');
     $('#endTitle').textContent = win ? 'تم تحرير نواة قلعة حلب' : b === 1 ? 'هزيمة… جرّب خطة أخرى' : 'تعادل!';
     $('#endWhy').textContent = why;
     $('#endRes').innerHTML = card('⚔ حصارك', mine, win) + card('🛡 حصار ' + AI_LEVELS[G.level].n, theirs, b === 1);
@@ -490,7 +491,8 @@ function emeraldCore() {
   const L = view.cores[1].children.find(o => o.isPointLight); if (L) L.color.set('#2fe0a0');
 }
 $('#bAgain').onclick = () => { $('#end').hidden = true; $('#replayBar').hidden = true; $('#setup').hidden = false; $('#hud').hidden = true; showOnly([]); G.phase = 'setup'; view.nightT = 0; G.cityTarget = 0; G.flagFall = [0, 0]; resetCores(); AU.music('calm'); setupScreen(); view.focus('cinema'); };
-$('#bMap').onclick = $('#bExit').onclick = () => { if (sessionStorage.getItem('aleppo.fromWorld') === '1' || !EMBED) location.href = '../index.html'; else parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); };
+const backMap = final => { if (!(final && EMBED) && (sessionStorage.getItem('aleppo.fromWorld') === '1' || !EMBED)) location.href = '../index.html'; else parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); };
+$('#bMap').onclick = () => backMap(true); $('#bExit').onclick = () => backMap(false);
 // إعادة العرض: من لقطات المحاكاة المسجّلة
 $('#bReplay').onclick = () => openReplay(1); $('#bReplay0').onclick = () => openReplay(0);
 function openReplay(i) { const R0 = G.runs[i]; G.run = R0; G.st = R0.st; G.stats = R0.stats; G.log = R0.log; G.planAtStart = R0.plans[0]; view.st = G.st; view.syncDevices(G.st.devs, G.st.know[0]); const st = G.st; if (!st || !st.rec.length) return; $('#end').hidden = true; $('#replayBar').hidden = false; G.replay = { i: 0, play: true, acc: 0 }; $('#rSeek').max = st.rec.length - 1; $('#rPlay').textContent = '⏸'; replayMarks(); view.focus('overview'); toast('🔍 اضغط على روبوت لترى قراره', '', 2600); }
@@ -686,9 +688,9 @@ setInterval(async () => {
 document.querySelectorAll('.screen .card').forEach(c => fitCard(c));
 idleHint(() => {
   if (G.paused) return $('#bResume');
-  if (visible($('#end')) && !$('#end').hidden) return firstVisible('#end .cta');
+  if (visible($('#end'))) return firstVisible('#end .next') || firstVisible('#end .cta');
   if (G.phase === 'setup') return $('#setup').hidden ? null : $('#bStart');
-  if (G.phase === 'build') return (G.plan.devs || []).length < 2 ? firstVisible('#buildBar button') : (visible($('#bConfirm')) ? $('#bConfirm') : null);
+  if (G.phase === 'build') { if ((G.plan.devs || []).length < 2) { if (!G.buildTip) { G.buildTip = 1; toast('👆 اكبس ع أرض حصنك لتحط القطعة', 'info', 2600); } return null; } return visible($('#bConfirm')) ? $('#bConfirm') : null; }
   if (G.phase === 'siege') return firstVisible('#acts .act.need');
   if (G.phase === 'program') return planCount() ? (visible($('#bConfirm')) ? $('#bConfirm') : null) : firstVisible('#unitRow button');
   return null;

@@ -287,7 +287,7 @@ function loadLevel(i, keep) {
   bridgeG.clear(); edgeObjs.length = 0; nodeObjs.length = 0; cartsG.clear(); Lv.carts.forEach(c => cartsG.add(makeCart(c.kind)));
   syncCarts(); layout(); refresh(); $('#lvN').textContent = (i + 1) + '/' + LEVELS.length;
   const goal = Lv.carts.length > 1 ? '🛒⬅️➡️🛒' : (Lv.carts[0].kind === 'generator' ? '⚡🛒 ➡️' : '🛒 ➡️');
-  card(`<h2>${Lv.name}</h2><div class="goalrow">${goal}</div>
+  card(`<h2>${Lv.name}</h2>${i === 0 ? '<div class="story">زيرو قطع جسور السوق، والبضاعة لازم تعبر: شدّ خيطك صح</div>' : ''}<div class="goalrow">${goal}</div>
     <div class="chips">${i === 0 ? '<span class="chip">👆 اسحب من حلقة لحلقة</span><span class="chip">🪵 لوح = أرض للعربة</span><span class="chip">🧵 خيط = بيشدّ لفوق</span>' : ''}${Lv.wind ? '<span class="chip">🌬️ ريح بتهزّ الجسر</span>' : ''}${Lv.budget ? `<span class="chip">🧵 عندك ${Lv.budget} م خيط بس</span>` : ''}<span class="chip">⭐ ≤ ${Lv.par} م خيط</span></div>
     <button class="cta" id="ok">يلا</button>`);
   $('#ok').onclick = () => { audio(); SFX.click(); hideCover(); };
@@ -312,14 +312,14 @@ function finish() {
       <div class="chips"><span class="chip">🧵 ${u.thread.toFixed(1)} م</span><span class="chip ${pct > 85 ? 'hot' : ''}">💪 أقصى شد ${pct}%</span>${save.best[LV] ? `<span class="chip">🏅 أفضل تصميم إلك ${save.best[LV]} م</span>` : ''}</div>
       <div class="fact">${Lv.fact}</div>
       ${st && last ? '<div class="reward"><small>🎁 مكافأة</small><b>بكرة الخيط الذكي</b><span>«بتشدّ كل شي… إذا عرفت من وين»</span></div>' : ''}
-      <div class="btns"><button class="cta ${st ? 'alt' : ''}" id="edit">🔧 عدّل التصميم</button>${st ? (last ? '<button class="cta" id="map">الخريطة</button>' : '<button class="cta" id="next">التالي</button>') : ''}</div>`);
+      <div class="btns"><button class="cta ${st ? 'alt' : ''}" id="edit">🔧 عدّل التصميم</button>${st ? (last ? '<button class="cta next" id="map">الخريطة</button>' : '<button class="cta next" id="next">التالي</button>') : ''}</div>`);
     $('#edit').onclick = () => { SFX.click(); hideCover(); stopRun(); };
     if ($('#next')) $('#next').onclick = () => { SFX.click(); loadLevel(LV + 1, true); };
-    if ($('#map')) $('#map').onclick = () => goBack();
+    if ($('#map')) $('#map').onclick = () => goBack(true);
   }, W.win ? 700 : 1500);
 }
 function notifyDone() { const tot = Math.max(1, Math.round(save.stars.reduce((a, b) => a + (b || 0), 0) / LEVELS.length)); localStorage.setItem('aleppo.bridge.stars', String(tot)); if (EMBED) try { parent.postMessage({ type: 'radaa:done', stars: tot, game: 'aleppo', mission: 9, governorate: 'aleppo' }, '*'); } catch (e) { } }
-function goBack() { if (sessionStorage.getItem('aleppo.fromWorld') || !EMBED) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
+function goBack(final) { if (!(final && EMBED) && (sessionStorage.getItem('aleppo.fromWorld') || !EMBED)) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
 let toastT = 0; function toast(tx, cls = '') { const el = $('#toast'); el.textContent = tx; el.className = cls; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2200); }
 function hideCover() { $('#cover').hidden = true; }
 function card(html) { $('#card').innerHTML = html; $('#cover').hidden = false; fitCard($('#card')); }

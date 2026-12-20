@@ -59,3 +59,11 @@ button { font: inherit; color: var(--ink); background: var(--navy); border: 1px 
 .pin.locked .pin-lbl { opacity: .6; }
 .pin.nudge .pin-dot { animation: nudge .6s 2; }
 @keyframes nudge { 30% { transform: scale(1.35); } 60% { transform: scale(.9); } }
+
+/* العلامة الجاية: شمس بتلمع + إصبع */
+.pin.cur { z-index: 3; }
+.pin.cur .pin-dot { background: radial-gradient(circle, #fff6c8 0, #ffcf3a 45%, #ff7a1a 100%); color: #3a1600; border-color: #fff; animation: sun 1.3s ease-in-out infinite; position: relative; }
+.pin.cur .pin-dot::after { content: '👆'; position: absolute; top: 100%; margin-top: 30px; font-size: 30px; animation: tapme 1s ease-in-out infinite; filter: drop-shadow(0 2px 4px #000); pointer-events: none; }
+.pin.cur .pin-lbl { background: #ffcf3a; color: #241000; }
+@keyframes sun { 0%,100% { transform: scale(1); box-shadow: 0 0 18px 6px #ffd23a, 0 0 0 0 rgba(255,210,58,.8); } 50% { transform: scale(1.18); box-shadow: 0 0 40px 16px #ffd23a, 0 0 0 26px rgba(255,210,58,0); } }
+@keyframes tapme { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
