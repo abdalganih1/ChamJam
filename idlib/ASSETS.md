@@ -29,3 +29,10 @@
 
 ## Press 3D room (press/src/room3d.js)
 Traditional Idlib olive-press hall (stone arches, timber ceiling, basalt mill, hydraulic press with straw mats, jars, sacks, crates, tins, lanterns, olive grove outside). Every model and texture is generated in code by Claude with three.js (no downloaded or AI-image assets). three.js 0.160 (MIT) from jsdelivr.
+
+## World entry font (2026-12-20)
+- world/fonts/Lalezar-Regular.ttf — Lalezar by Borna Izadpanah, SIL Open Font License 1.1 (Google Fonts). Copied from the Damascus world (damascus/src/fonts) so the Idlib entry matches it.
+
+## Ebla archive hall (bits, 2026-12-20)
+- bits/src/hall3d.js: hall, shelves, clay tablets, jars, lanterns, arch niche — all built in code with three.js (MIT). No downloaded models or textures.
+- Press windows (press/src/room3d.js): dusk sky and olive trees painted in code on a canvas.

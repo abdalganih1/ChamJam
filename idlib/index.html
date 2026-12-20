@@ -61,6 +61,33 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .story,.dots{display:none}.num{width:40px;height:40px;font-size:19px;border-radius:12px}.card h2{font-size:19px}.bar{margin:10px 0}
 .go,.nav{min-height:46px;border-radius:14px}.nav{width:46px}.go{font-size:16px}}
 @media (orientation:portrait) and (max-height:640px){.title h1{font-size:40px}.title p{display:none}.story{font-size:14px;margin:8px 0 10px}.dots{display:none}}
+/* Damascus-style entry */
+@font-face{font-family:LalezarLocal;src:url('world/fonts/Lalezar-Regular.ttf');font-display:swap}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-12px -14px 0;padding:calc(10px + env(safe-area-inset-top)) 12px 18px;background:linear-gradient(rgba(0,0,0,.65),transparent);pointer-events:none}
+.brand{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.brand b{font-family:LalezarLocal,var(--head);font-size:26px;color:#f6d27a;text-shadow:0 2px 10px rgba(0,0,0,.6);margin-inline-end:10px;font-weight:400}
+.brand span{font-size:14px;opacity:.9}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:var(--red);box-shadow:0 0 8px var(--red)}.dot.g{background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+.tbb{display:flex;gap:6px;flex:none;pointer-events:auto}
+.tbb button{min-width:44px;height:44px;font-size:18px;border-radius:12px;background:rgba(10,18,36,.78);border:1px solid rgba(217,164,65,.55);backdrop-filter:blur(6px);padding:0 10px}
+#syriaBtn{font-size:14px;font-weight:800}
+.pin{position:fixed;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;width:130px;margin-left:-65px;background:none;padding:0;transition:opacity .4s;pointer-events:auto}
+.pin-dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:LalezarLocal,var(--head);font-size:22px;border:3px solid #fff;background:var(--red);color:#fff;animation:pulse 1.4s infinite}
+.pin.done .pin-dot{background:#2ecc71;box-shadow:0 0 18px #2ecc71;animation:none}
+.pin-lbl{background:rgba(0,0,0,.72);padding:3px 10px;border-radius:10px;font-weight:800;font-size:15px;white-space:nowrap}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,75,62,.7)}70%{box-shadow:0 0 0 22px rgba(255,75,62,0)}100%{box-shadow:0 0 0 0 rgba(255,75,62,0)}}
+.hub-card{margin:0 auto;width:min(560px,100%);background:rgba(10,18,36,.78);border:1px solid rgba(217,164,65,.5);border-radius:16px;padding:14px 16px;text-align:center;font-size:16px;backdrop-filter:blur(6px)}
+.hub-card.good{border-color:#2ecc71}.hub-card h3{font-family:LalezarLocal,var(--head);font-weight:400;font-size:26px;margin:0;color:#2ecc71}.hub-card p{margin:4px 0}
+.story-card{position:relative;margin:0 auto;width:min(620px,100%);background:linear-gradient(160deg,rgba(14,24,48,.88),rgba(6,10,22,.92));border:1px solid rgba(217,164,65,.6);border-radius:18px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.story-card.in{animation:rise .6s ease}@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.story-title{font-family:LalezarLocal,var(--head);font-size:44px;color:var(--red);line-height:1.1;text-shadow:0 0 20px rgba(255,60,60,.5)}
+.story-title.olive{color:#9bc53d;text-shadow:0 0 20px rgba(155,197,61,.45)}
+.story-card p{font-size:17px;line-height:1.7;margin:8px 0 14px}
+.skip{position:absolute;top:12px;left:12px;font-size:13px;padding:4px 10px;border-radius:10px;background:rgba(10,18,36,.78);border:1px solid rgba(217,164,65,.55)}
+.cta{background:linear-gradient(#e7b54e,#b9822a);color:#1b1206;font-weight:900;font-size:19px;padding:12px 28px;border-radius:14px;box-shadow:0 4px 0 #6d4a14,0 8px 24px rgba(0,0,0,.4)}
+.cta:active{transform:translateY(3px);box-shadow:0 1px 0 #6d4a14}
+.hidden{display:none!important}
+@media (orientation:landscape) and (max-height:560px){.topbar{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:8px}.brand b{font-size:20px}.story-card{padding:10px 16px}.story-title{font-size:30px}.story-card p{font-size:15px;margin:4px 0 8px;line-height:1.5}.pin-dot{width:36px;height:36px;font-size:18px}.pin-lbl{font-size:13px}.hub-card{width:min(420px,60vw);padding:8px 12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -70,26 +97,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="load">تُضاء أطراف إدلب…</div>
 
 <div class="ui" id="ui">
-  <div class="top"><button class="ib" id="mapBtn" hidden>‹ خريطة سوريا</button><span class="sp"></span><span class="pill">★ <b id="stars">٠</b></span><span class="pill">المراحل <b id="lvls">٠</b> / <b id="lvlT">٣٠</b></span></div>
-  <div class="title"><h1 id="ttl">إدلب</h1><p id="sub">أرض الزيتون والمدن المنسية</p></div>
+  <div class="topbar"><div class="brand"><b>ردع الظلام</b><span><i class="dot" id="gDot"></i>إدلب · <span id="gCnt">0/2</span></span></div>
+    <div class="tbb"><button id="bagBtn" aria-label="الحقيبة">🎒</button><button id="sndBtn" aria-label="الصوت">🔊</button><button id="syriaBtn" class="hidden">↩ سوريا</button></div></div>
   <div class="sp2"></div>
-  <div class="card" id="card">
-    <div class="row"><div class="num" id="cNum">١</div><div style="flex:1"><h2 id="cName"></h2><small id="cSub"></small></div></div>
-    <p class="story" id="cStory"></p>
-    <div class="bar" id="cBarW"><i id="cBar"></i></div>
-    <div class="acts"><button class="nav" id="next" aria-label="التالي">›</button><button class="go" id="enter">ادخل</button><button class="nav" id="prev" aria-label="السابق">‹</button></div>
-    <div class="dots" id="dots"></div>
-  </div>
+  <div class="story-card hidden" id="story"><div class="story-title" id="sT"></div><p id="sP"></p><button class="cta" id="sNext">التالي</button><button class="skip" id="sSkip">تخطَّ</button></div>
+  <div class="hub-card hidden" id="hub"><p>اختر أي علامة حمراء وابدأ</p></div>
 </div>
 <div id="labels"></div>
 
-<div class="ov" id="intro"><div>
-  <div class="glitch">SYSTEM ZERO // 2034-03-14 03:00 // ALL DIGITAL NODES: OFFLINE</div>
-  <h1>انطفأت سوريا</h1>
-  <p>عام ٢٠٣٤، في ليلة واحدة، أصاب عطل غامض اسمه <b>System Zero</b> كل جهاز رقمي في البلاد.</p>
-  <p>لكن ما لا يحتاج إلى شريحة ما زال يعمل: <b>التروس، والأسلاك، والروبوتات القديمة، والموازين</b>. من هنا نبدأ: إدلب.</p>
-  <button class="go" id="introGo">ابدأ</button>
-</div></div>
 <div class="ov" id="win"><div>
   <h1 style="background:linear-gradient(180deg,#fff,#d8f5a6 40%,#9bc53d 75%,#4e7a12);-webkit-background-clip:text;background-clip:text">عاد النور إلى إدلب</h1>
   <p>حقيبتك فيها ثلاث مكافآت. أوصافها غامضة عن قصد: عليك أن تقرر أين تفيدك كل واحدة.</p>
@@ -180,38 +195,59 @@ async function build() {
     const o = fit(s.clone(true), .9 + (k % 5) * .15); o.position.x += x; o.position.z += z; o.position.y += H(x, z); scene.add(o); }
 }
 
-/* ---------- labels, selection, camera ---------- */
-let sel = 0, S = state();
-const camT = { pos: new THREE.Vector3(), look: new THREE.Vector3() }, camC = { pos: new THREE.Vector3(0, 30, 40), look: new THREE.Vector3() };
-function aim(i) { const [x, , z] = M[i].pos, y = H(x, z); const away = new THREE.Vector3(x, 0, z); if (away.lengthSq() < .1) away.set(0, 0, 1); away.normalize();
-  const k = innerWidth < innerHeight ? 1.55 : 1.1; camT.look.set(x, y + 1.2, z - 1.5); camT.pos.set(x + away.x * 8 * k + 1, y + 8 * k, z + away.z * 8 * k + 8 * k); }
-$('#labels').innerHTML = M.map((m, i) => `<div class="lbl" data-i="${i}">${m.name}</div>`).join('');
-const lbls = [...document.querySelectorAll('.lbl')];
-lbls.forEach(l => l.onclick = () => select(+l.dataset.i));
-function select(i) { sel = (i + M.length) % M.length; aim(sel); ui(); tone(520 + sel * 60, .08); }
-function ui() {
-  S = state(); const m = M[sel], s = S[sel], total = S.reduce((a, x) => a + x.done, 0), all = S.every(x => x.full);
-  $('#cNum').textContent = s.full ? '✓' : ar(sel + 1); $('#cNum').classList.toggle('done', s.full);
-  $('#cName').textContent = m.name; $('#cSub').textContent = m.sub + ' · ' + ar(s.done) + ' / ' + ar(m.n) + ' مراحل'; $('#cStory').textContent = m.story;
-  $('#cBar').style.width = (s.done / m.n * 100) + '%'; $('#cBarW').classList.toggle('done', s.full);
-  $('#enter').textContent = s.full ? 'العب مجدداً' : s.done ? 'تابع' : 'ادخل';
-  $('#dots').innerHTML = M.map((_, i) => `<i class="${i === sel ? 'on' : S[i].full ? 'ok' : ''}"></i>`).join('');
-  $('#stars').textContent = ar(S.reduce((a, x) => a + x.stars, 0)); $('#lvls').textContent = ar(total); $('#lvlT').textContent = ar(M.reduce((a, m) => a + m.n, 0));
-  $('#ttl').classList.toggle('lit', all); $('#sub').textContent = all ? 'عاد النور إلى إدلب… وحلب صارت متاحة' : 'أرض الزيتون والمدن المنسية… أعد إليها النور';
-  lbls.forEach((l, i) => { l.classList.toggle('sel', i === sel); l.classList.toggle('ok', S[i].full); l.textContent = (S[i].full ? '✓ ' : '') + M[i].name; });
+/* ---------- pins, camera, story (same flow as the Damascus entry) ---------- */
+let sel = 0, S = state(), mode = 'hub', mute = false;
+const camT = { pos: new THREE.Vector3(), look: new THREE.Vector3() }, camC = { pos: new THREE.Vector3(0, 34, 44), look: new THREE.Vector3() };
+const PIN_Y = [4.4, 5.4];
+function pinW(i) { const [x, , z] = M[i].pos; return new THREE.Vector3(x, H(x, z) + PIN_Y[i], z); }
+function hubAim() { // fit every pin (and the places under them) in the free part of the screen
+  const c = new THREE.Vector3(); M.forEach((m, i) => c.add(pinW(i))); c.divideScalar(M.length); c.y = 1.5;
+  const dir = new THREE.Vector3(0.12, 0.62, 1).normalize(), pts = [];
+  M.forEach((m, i) => { const [x, , z] = m.pos, y = H(x, z); pts.push(pinW(i).add(new THREE.Vector3(0, 1.2, 0)), new THREE.Vector3(x - 3.6, y, z + 3.6), new THREE.Vector3(x + 3.6, y, z + 3.6)); });
+  const cardH = ($('#hub').getBoundingClientRect().height || 60) + 30, top = 1 - 2 * 90 / innerHeight, bot = -1 + 2 * cardH / innerHeight;
+  const tmp = new THREE.PerspectiveCamera(cam.fov, cam.aspect, .1, 300); let lo = 6, hi = 90;
+  const ok = d => { tmp.position.copy(c).addScaledVector(dir, d); tmp.lookAt(c); tmp.updateMatrixWorld(); return pts.every(p => { const q = p.clone().project(tmp); return Math.abs(q.x) < .86 && q.y < top && q.y > bot; }); };
+  for (let k = 0; k < 24; k++) { const d = (lo + hi) / 2; ok(d) ? hi = d : lo = d; }
+  camT.pos.copy(c).addScaledVector(dir, hi); camT.look.copy(c);
+  // shift so the pins sit centred between the top bar and the card
+  tmp.position.copy(camT.pos); tmp.lookAt(c); tmp.updateMatrixWorld(); let y0 = 9, y1 = -9; pts.forEach(p => { const q = p.clone().project(tmp); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
+  const want = (top + bot) / 2, have = (y0 + y1) / 2, hh = Math.tan(cam.fov * Math.PI / 360) * hi, up = new THREE.Vector3(0, 1, 0).applyQuaternion(tmp.quaternion);
+  const sh = up.multiplyScalar((have - want) * hh); camT.pos.add(sh); camT.look.add(sh);
 }
-$('#next').onclick = () => select(sel + 1); $('#prev').onclick = () => select(sel - 1);
-$('#enter').onclick = () => { tone(780, .12); try { localStorage.setItem('idlib.sel', sel); } catch (e) {} location.href = M[sel].id + '/index.html'; };
-if (EMBED) { $('#mapBtn').hidden = false; $('#mapBtn').onclick = () => post({ type: 'radaa:back' }); }
+const STORY = [
+  ['2034', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.', () => { camT.pos.set(-30, 26, 38); camT.look.set(0, 0, 0); }],
+  ['System Zero', 'ذكاء اصطناعي أطفأ الأجهزة والعقول. عقلك البشري هو آخر عقل ما زال يعمل.', () => { const [x, , z] = M[0].pos; camT.pos.set(x + 7, 6, z + 9); camT.look.set(x, 1.5, z); }],
+  ['إدلب', 'أرض الزيتون. أول طريق النور: المعصرة، ثم عقل إيبلا.', () => { const [x, , z] = M[1].pos; camT.pos.set(x - 6, 8, z + 11); camT.look.set(x, 2.5, z); }]
+];
+let si = 0;
+function story() { mode = 'story'; $('#hub').classList.add('hidden'); $('#story').classList.remove('hidden'); pins.forEach(p => p.style.opacity = 0); si = 0; showStory(); camC.pos.set(-55, 40, 60); camC.look.set(0, 0, 0); }
+function showStory() { const [t, p, cm] = STORY[si]; $('#sT').textContent = t; $('#sT').classList.toggle('olive', si === 2); $('#sP').textContent = p; $('#sNext').textContent = si < STORY.length - 1 ? 'التالي' : 'ادخل إدلب'; cm(); const c = $('#story'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
+function storyDone() { try { localStorage.setItem('idlib.seenStory', '1'); } catch (e) {} hub(); }
+$('#sNext').onclick = () => { tone(660, .1); if (++si >= STORY.length) storyDone(); else showStory(); };
+$('#sSkip').onclick = () => { tone(520, .08); storyDone(); };
+function hub() { mode = 'hub'; $('#story').classList.add('hidden'); $('#hub').classList.remove('hidden'); ui(); hubAim(); }
+
+$('#labels').innerHTML = M.map((m, i) => `<button class="pin" data-i="${i}"><span class="pin-dot">${i + 1}</span><span class="pin-lbl">${m.name}</span></button>`).join('');
+const pins = [...document.querySelectorAll('.pin')];
+pins.forEach(l => l.onclick = () => enter(+l.dataset.i));
+function enter(i) { sel = i; tone(780, .12); try { localStorage.setItem('idlib.sel', sel); } catch (e) {} location.href = M[i].id + '/index.html'; }
+function ui() {
+  S = state(); const all = S.every(x => x.full), nd = S.filter(x => x.full).length;
+  $('#gCnt').textContent = nd + '/' + M.length; $('#gDot').classList.toggle('g', all);
+  pins.forEach((l, i) => { l.classList.toggle('done', S[i].full); l.querySelector('.pin-dot').textContent = S[i].full ? '✓' : (i + 1); });
+  const h = $('#hub'); h.classList.toggle('good', all);
+  h.innerHTML = all ? '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة على خريطة سوريا</p>' : '<p>اختر أي علامة حمراء وابدأ</p>';
+}
+$('#sndBtn').onclick = () => { mute = !mute; $('#sndBtn').textContent = mute ? '🔇' : '🔊'; if (!mute) tone(660, .1); };
+$('#bagBtn').onclick = () => { const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>أنهِ مهام إدلب لتحصل على مكافآتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
+if (EMBED) { $('#syriaBtn').classList.remove('hidden'); $('#syriaBtn').onclick = () => post({ type: 'radaa:back' }); }
 
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
 cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
-cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) { down = null; return; } down = null;
+cv.addEventListener('pointerup', e => { if (mode !== 'hub' || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) { down = null; return; } down = null;
   ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, cam);
   const hits = ray.intersectObjects(P.filter(Boolean).map(p => p.g), true); if (!hits.length) return;
-  let o = hits[0].object; while (o && !P.some(p => p && p.g === o)) o = o.parent; const i = P.findIndex(p => p && p.g === o); if (i >= 0 && i !== sel) select(i); });
-let sw = null; cv.addEventListener('touchstart', e => { sw = e.touches[0].clientX; }, { passive: true });
-cv.addEventListener('touchend', e => { if (sw == null) return; const dx = e.changedTouches[0].clientX - sw; sw = null; if (Math.abs(dx) > 60) select(sel + (dx < 0 ? -1 : 1)); });
+  let o = hits[0].object; while (o && !P.some(p => p && p.g === o)) o = o.parent; const i = P.findIndex(p => p && p.g === o); if (i >= 0) enter(i); });
 
 /* ---------- light up from progress ---------- */
 const fogLit = new THREE.Color('#0c1a12'), fogDark = new THREE.Color('#070b16');
@@ -238,36 +274,31 @@ function report() {
   if (S.every(x => x.full) && !rep.all) { rep.all = 1; changed = true; showWin(); }
   if (changed) LS.set('idlib.reported', rep);
 }
-function showWin() { $('#rw').innerHTML = REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join(''); $('#win').classList.add('on'); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
+function showWin() { $('#win h1').classList.remove('hidden'); $('#win > div > p').classList.remove('hidden'); $('#rw').innerHTML = REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join(''); $('#win').classList.add('on'); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
 $('#winGo').onclick = () => $('#win').classList.remove('on');
 
-let AC; function tone(f, t) { try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.08, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + t); } catch (e) {} }
+let AC; function tone(f, t) { if (mute) return; try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.08, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + t); } catch (e) {} }
 
 /* ---------- loop ---------- */
-function resize() { if (!innerWidth || !innerHeight) return; R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 58 : 46; cam.updateProjectionMatrix(); }
+function resize() { if (!innerWidth || !innerHeight) return; R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 58 : 46; cam.updateProjectionMatrix(); if (mode === 'hub' && typeof hubAim === 'function') hubAim(); }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); if (window.ResizeObserver) new ResizeObserver(resize).observe(document.documentElement); if (window.visualViewport) visualViewport.addEventListener('resize', resize); resize();
 const v = new THREE.Vector3(), wob = new THREE.Vector3(), clock = new THREE.Clock();
 function frame() {
   requestAnimationFrame(frame); const t = clock.getElapsedTime();
-  camC.pos.lerp(camT.pos, .045); camC.look.lerp(camT.look, .06);
+  const k = mode === 'story' ? .018 : .045; camC.pos.lerp(camT.pos, k); camC.look.lerp(camT.look, k * 1.3);
   cam.position.copy(camC.pos).add(wob.set(Math.sin(t * .2) * .4, Math.sin(t * .3) * .15, 0)); cam.lookAt(camC.look);
   applyLight(t); R.render(scene, cam);
-  const cardTop = $('#card').getBoundingClientRect().top;
-  lbls.forEach((l, i) => { const p = P[i]; if (!p) return; v.set(0, i === 1 ? 5.2 : 4, 0).applyMatrix4(p.g.matrixWorld).project(cam);
-    const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight, vis = v.z < 1 && y < cardTop - 6 && y > 120;
-    l.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; l.style.opacity = vis ? 1 : 0; l.style.pointerEvents = vis ? 'auto' : 'none'; });
+  if (mode === 'hub') pins.forEach((l, i) => { v.copy(pinW(i)).project(cam); const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+    l.style.transform = `translate(${x}px,${y - 26}px)`; l.style.opacity = v.z < 1 ? 1 : 0; });
 }
-let saved = null; try { saved = localStorage.getItem('idlib.sel'); } catch (e) {}
-sel = saved != null ? Math.max(0, Math.min(M.length - 1, +saved || 0)) : Math.max(0, S.findIndex(x => !x.full));
-aim(sel); camC.pos.set(0, 34, 44); camC.look.set(0, 0, 0); ui(); frame();
+ui(); frame();
 build().then(() => $('#load').classList.add('off'), () => $('#load').classList.add('off'));
-let seen = false; try { seen = localStorage.getItem('idlib.intro') === '1'; } catch (e) {}
-if (!seen && !EMBED) $('#intro').classList.add('on');
-$('#introGo').onclick = () => { try { localStorage.setItem('idlib.intro', '1'); } catch (e) {} $('#intro').classList.remove('on'); tone(660, .15); };
+let seen = false; try { seen = localStorage.getItem('idlib.seenStory') === '1' || localStorage.getItem('idlib.intro') === '1'; } catch (e) {}
+if (!seen && !EMBED) story(); else { hub(); camC.pos.set(0, 34, 44); }
 report();
 addEventListener('pageshow', () => { ui(); report(); });
 addEventListener('storage', () => { ui(); report(); });
-window.__idlib = { select, state };
+window.__idlib = { enter, state, story };
 </script>
 </body>
 </html>
