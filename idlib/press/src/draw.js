@@ -98,6 +98,8 @@ var Draw = {
   },
   /* ---- the room: inside an old Idlib olive press (stone vault, millstone, jars, straw mats, lantern) ---- */
   scene: function (c, W, H, x0, y0, bw, bh) {
+    var u = Math.max(10, Math.min(W, H) / 22);
+    if (!window.ROOM3D_OK) {
     var seed = 11; function R() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
     var fy = H * 0.8; // floor line
     // back wall: limestone ashlar
@@ -177,8 +179,9 @@ var Draw = {
     c.fillStyle = fl2; c.fillRect(lx - u * 0.38, ly - u * 0.5, u * 0.76, u * 1.0);
     // gloom toward the corners
     var vg = c.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.3, W / 2, H * 0.5, Math.max(W, H) * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+    }
     // the machine: gears mounted on a wooden frame bolted to the wall (board area slightly darker for contrast)
-    c.fillStyle = 'rgba(20,12,6,.38)'; c.fillRect(x0, y0, bw, bh);
+    c.fillStyle = window.ROOM3D_OK ? 'rgba(24,15,8,.5)' : 'rgba(20,12,6,.38)'; c.fillRect(x0, y0, bw, bh);
     var bt = Math.max(6, u * 0.55);
     function beam(X, Y, Wd, Ht) { var g = c.createLinearGradient(X, Y, X + (Wd < Ht ? Wd : 0), Y + (Wd < Ht ? 0 : Ht)); g.addColorStop(0, '#6a4626'); g.addColorStop(0.5, '#4a301a'); g.addColorStop(1, '#2e1c0e'); c.fillStyle = g; c.fillRect(X, Y, Wd, Ht); c.strokeStyle = 'rgba(15,8,3,.7)'; c.lineWidth = 1; c.strokeRect(X + 0.5, Y + 0.5, Wd - 1, Ht - 1); }
     c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 10; c.shadowOffsetY = 4;

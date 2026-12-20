@@ -26,3 +26,6 @@
 ## 4) مكتبات وخطوط من الإنترنت
 - `three` 0.160.0 (رخصة MIT) من `cdn.jsdelivr.net` (عالم إدلب وعقل إيبلا).
 - خطوط Google Fonts: Reem Kufi و Tajawal (رخصة SIL Open Font License)، تُحمّل من `fonts.googleapis.com` بلا تعديل.
+
+## Press 3D room (press/src/room3d.js)
+Traditional Idlib olive-press hall (stone arches, timber ceiling, basalt mill, hydraulic press with straw mats, jars, sacks, crates, tins, lanterns, olive grove outside). Every model and texture is generated in code by Claude with three.js (no downloaded or AI-image assets). three.js 0.160 (MIT) from jsdelivr.
