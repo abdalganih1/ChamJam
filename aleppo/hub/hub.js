@@ -26,7 +26,7 @@ const ALL_PLACES = [
   { n: 5, name: 'حصار العقول', icon: '⚔️', color: '#ff7a6a', pos: [0, 0, -1], top: 5, cam: { dist: 30, pitch: .78, yaw: 0 } }
 ];
 /* المستخدم (2026-12-20): الساعة والبيمارستان والمأدبة انشالت من العالم (الملفات باقية). الباقي مرقّم من جديد 1..3 */
-const OFF = [1, 2, 3], ORDER = [4, 5, 6, 7];
+const OFF = [1, 2, 3, 7], ORDER = [4, 5, 6];
 const PLACES = ALL_PLACES.filter(p => !OFF.includes(p.n)); PLACES.forEach(p => p.d = ORDER.indexOf(p.n) + 1);
 const dOf = n => ORDER.indexOf(n) + 1;
 const view = new View($('#cv'), { lim: { x: 60, z: 55, dist: 130 }, clear: PLACES.filter(p => p.make).map(p => ({ x: p.pos[0], z: p.pos[2], r: 6 })) });
