@@ -105,7 +105,7 @@ export const GOV = {
     tagline: 'هنا قلب النظام صفر… آخر وأصعب تحدّيات الآلة.',
     landmark: [{ f: 'damascus_scimitar.glb', h: 0.9, dx: 0, dz: 0, sword: true }],
     missions: [
-      { t: 'قطار الحجاز', s: 'gears' },
+      { t: 'تلغراف الحجاز', s: 'logic' },
       { t: 'ساعة الأموي', s: 'circuit' },
       { t: 'قاسيون', s: 'all' },
     ],
