@@ -14,3 +14,12 @@ for src, key in zip(sys.argv[2::2], sys.argv[3::2]):
     if ct.startswith('text/') or ct in ('application/json',): ct += '; charset=utf-8'
     s3.upload_file(src, bucket, key, ExtraArgs={'ContentType': ct}, Config=cfg)
     print('↑', key, os.path.getsize(src))
+
+# PRUNE=<prefix>: احذف من R2 كل ملف تحت هذا المسار لم يُرفع الآن (حتى لا تبقى ملفات قديمة محذوفة من الحزمة)
+prune = os.environ.get('PRUNE')
+if prune:
+    keep = set(sys.argv[3::2])
+    for page in s3.get_paginator('list_objects_v2').paginate(Bucket=bucket, Prefix=prune.rstrip('/') + '/'):
+        for o in page.get('Contents', []):
+            if o['Key'] not in keep:
+                s3.delete_object(Bucket=bucket, Key=o['Key']); print('✗', o['Key'])

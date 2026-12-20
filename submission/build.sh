@@ -124,8 +124,8 @@ build_docs() {
   cp "$HERE/docs/Web.md" "$OUT/Web/اقرأني-ويب.md" 2>/dev/null || { mkdir -p "$OUT/Web"; cp "$HERE/docs/Web.md" "$OUT/Web/اقرأني-ويب.md"; }
   mirror "$PF/reports" "$OUT/Reports"
   mirror "$PF/presentation" "$OUT/Presentation"; rm -f "$OUT/Presentation/deck-source.tgz"
-  mirror "$PF/promo-video/final" "$OUT/Videos/Promo"
-  cp -f "$PF/promo-video/v2/radaa-alzalam_promo_v2_share.mp4" "$OUT/Videos/Promo/" 2>/dev/null || true
+  # فيديوهات Muse الترويجية ممنوع تسليمها (قرار صاحب المشروع 2026-12-21): لا تُضاف أبداً
+  rm -rf "$OUT/Videos"
   # أصول بلندر: كل نموذج مع سكربته و.blend و.glb وفيديو البناء
   mirror "$PF/blender-video" "$OUT/Assets-Blender"; find "$OUT/Assets-Blender" -name '*.blend1' -delete
   mkdir -p "$OUT/Assets-Sources"
@@ -185,7 +185,7 @@ upload() {
     rm -f "$WORK/$d.zip"; (cd "$OUT" && zip -qr -0 "$WORK/$d.zip" "$d"); args+=("$WORK/$d.zip" "$PREFIX/$d.zip"); done
   [ -f "$WORK/$NAME.zip" ] && args+=("$WORK/$NAME.zip" "$PREFIX/$NAME.zip")
   args+=("$WORK/index.html" "$PREFIX/index.html")
-  python3 "$HERE/tools/r2up.py" "$BUCKET" "${args[@]}"
+  PRUNE="$PREFIX" python3 "$HERE/tools/r2up.py" "$BUCKET" "${args[@]}"
   echo; echo "الرابط: $PUBLIC/$PREFIX/index.html"
 }
 

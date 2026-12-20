@@ -10,7 +10,6 @@ SECTIONS = [
     ('Web', '🌐 نسخة الويب', 'العب مباشرة: radaa-map.pages.dev — أو نزّل النسخة الكاملة لتشغيلها من أي خادم.'),
     ('Source', '💻 الكود المصدري', 'الخريطة وكل ألعاب المحافظات الخمس وسكربتات بلندر وأدوات البناء.'),
     ('Presentation', '🎤 العرض التقديمي', 'ملف PowerPoint ونسخة PDF ونص المقدّمين.'),
-    ('Videos', '🎬 الفيديوهات', 'الفيديو الترويجي والتشويقي.'),
     ('Assets-Sources', '📜 مصادر الأصول والتراخيص', 'كل أصل غير مصنوع بأيدينا موثّق المصدر والترخيص.'),
 ]
 ZIPPED = [('Assets-Blender', '🧊 أصول بلندر', 'كل نموذج: سكربته و.blend و.glb وفيديو بنائه.'),
@@ -45,7 +44,7 @@ for d, t, desc in ZIPPED:
 full = os.path.join(os.path.dirname(out), os.path.basename(out) + '.zip')
 big = f'<a class="big" href="{link(os.path.basename(full))}">⬇ الحزمة الكاملة في ملف واحد (<bdi dir="ltr">{size(os.path.getsize(full))}</bdi>)</a>' if os.path.exists(full) else ''
 readme = f'<a href="{link("اقرأني-أولاً.md")}">📖 اقرأني أولاً: شرح ما بنيناه</a>'
-stamp = datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')
+stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
 
 page = f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>ردع الظلام — حزمة التسليم ChamJam 2026</title>
