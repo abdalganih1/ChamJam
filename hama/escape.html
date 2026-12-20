@@ -28,8 +28,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070d;touch-action:n
 .card p{margin:6px 0;font-size:17px;line-height:1.5}
 .big{font-size:clamp(34px,9vmin,54px);line-height:1.2}
 .go{margin-top:12px;background:linear-gradient(#ffcf6b,#e79a2b);color:#2a1700;border:0;border-radius:14px;font-size:19px;font-weight:700;padding:10px 26px;cursor:pointer;font-family:inherit}
+.go.next{background:linear-gradient(#5be38f,#22a75a);color:#05210f;font-size:22px;min-height:54px;padding:10px 34px;box-shadow:0 0 18px rgba(46,204,113,.55)}
 .go.alt{background:rgba(255,255,255,.1);color:#ffe3a8;border:1px solid rgba(255,214,140,.4);margin-inline-start:8px}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;background:radial-gradient(circle,rgba(255,40,40,.0),rgba(255,30,30,.55));transition:opacity .25s}
+#flash.soft{background:radial-gradient(circle,rgba(255,40,40,0) 55%,rgba(255,30,30,.35));transition:opacity .4s}
 #boo{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.3);font-size:min(40vmin,220px);opacity:0;pointer-events:none;z-index:8;transition:.25s;filter:drop-shadow(0 0 30px #000)}
 #boo.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 @media (max-height:420px){.b{height:32px;min-width:32px;font-size:14px}.st{width:28px;height:28px;font-size:13px}#msg{font-size:15px;padding:6px 12px}.card{padding:12px 16px}.card p{font-size:15px;margin:3px 0}.go{padding:7px 20px;font-size:17px;margin-top:8px}#spd{width:48px;font-size:20px}}
@@ -58,7 +60,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070d;touch-action:n
   <h1>نجت! والسرّ محفوظ</h1>
   <p id="stars" style="font-size:34px;letter-spacing:4px">⭐⭐⭐</p>
   <p>🎁 خطوة السلورة الصامتة</p>
-  <div><button class="go" id="endBack">↩ الخريطة</button><button class="go alt" id="again">🔁</button></div>
+  <div><button class="go next" id="endBack">التالي ◀</button><button class="go alt" id="again">🔁</button></div>
 </div></div>
 <script>
 'use strict';
@@ -93,7 +95,7 @@ const SFX={
 let msgT=0;
 function msg(t,ms=2600){const m=$('#msg');m.textContent=t;m.classList.add('show');clearTimeout(msgT);if(ms)msgT=setTimeout(()=>m.classList.remove('show'),ms)}
 function flash(){const f=$('#flash');f.style.opacity=1;setTimeout(()=>f.style.opacity=0,350)}
-function boo(e='👻'){const b=$('#boo');b.textContent=e;b.classList.add('show');SFX.boo();setTimeout(()=>SFX.scream(),150);flash();shake=14;setTimeout(()=>b.classList.remove('show'),700)}
+function boo(){try{tone(330,.22,'triangle',.08,-120)}catch(e){}const f=$('#flash');f.classList.add('soft');f.style.opacity=1;setTimeout(()=>{f.style.opacity=0},450)}
 let shake=0;
 const P=[];
 function burst(x,y,n,col,sp=160,life=.8,g=200){for(let i=0;i<n;i++){const a=rnd(0,6.283),s=rnd(.3,1)*sp;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-sp*.3,l:life*rnd(.6,1),m:life,c:col,r:rnd(2,4.5),g})}}
@@ -265,6 +267,7 @@ SCN.sensor={
 
   // player (top-down)
   drawHalawa(p.x,p.y,p.r*1.25,Math.hypot(p.vx,p.vy)>5?Math.sin(p.ph):0,this.sens.some(q=>q.see));
+  {const mm=Math.max(0,...this.sens.map(q=>q.see?q.m:0));if(mm>.03&&Math.hypot(p.vx,p.vy)>5){const k=1+.15*Math.sin(T*14);cx.fillStyle='rgba(226,40,40,.92)';cx.beginPath();cx.arc(p.x,p.y-p.r*2.4,15*k,0,6.283);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.stroke();emo('✋',p.x,p.y-p.r*2.4,16*k)}}
   if(this.slow){cx.strokeStyle='rgba(126,226,160,.7)';cx.lineWidth=2;cx.setLineDash([3,4]);cx.beginPath();cx.arc(p.x,p.y,p.r+6,0,6.283);cx.stroke();cx.setLineDash([])}
   cx.restore();cx.strokeStyle='#8e1f22';cx.lineWidth=4;rr(R.x,R.y,R.w,R.h,14);cx.stroke();
   if(this.tg){const J=this.tg,dx=J.x-J.cx,dy=J.y-J.cy,d=Math.hypot(dx,dy),k=d>JR?JR/d:1;cx.fillStyle='rgba(10,14,24,.35)';cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=3;cx.beginPath();cx.arc(J.cx,J.cy,JR,0,6.283);cx.fill();cx.stroke();cx.fillStyle='rgba(255,211,107,.85)';cx.beginPath();cx.arc(J.cx+dx*k,J.cy+dy*k,JR*.45,0,6.283);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}
@@ -273,7 +276,7 @@ SCN.sensor={
   trayHalawa(R.x+sh*.7,sy+sh/2,sh*.38);trayBaklava(R.x+R.w-sh*.75,sy+sh/2,sh*.7,sh*.6);
  },
  down(x,y){if(this.won)return;
-  this.tg={cx:x,cy:y,x,y}},
+  const cx0=Math.max(x,JR+44);this.tg={cx:cx0,cy:y,x:cx0,y}},
  move(x,y){const J=this.tg;if(!J)return;const dx=x-J.cx,dy=y-J.cy,d=Math.hypot(dx,dy);if(d>JR*1.6){J.cx=x-dx/d*JR*1.6;J.cy=y-dy/d*JR*1.6}J.x=x;J.y=y},
  up(){this.tg=null}
 };
