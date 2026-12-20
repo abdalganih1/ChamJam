@@ -329,3 +329,44 @@ html, body { touch-action: none; -webkit-user-select: none; user-select: none; -
 #victory .glitch { font-size: clamp(38px, 12vmin, 80px); }
 #victory p { font-size: 18px; margin: 8px 0 18px; }
 .st-label .pin.mini span, .st-label .pin.mini .ok { display: none; } .st-label .pin.mini { padding: 3px; min-height: 0; gap: 0; }
+
+/* ── اللعب الجماعي ── */
+.mode-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.mode-btns .btn { min-width: 150px; }
+#intro-team { opacity: 0; pointer-events: none; transition: opacity .6s; }
+#intro-team.ready { opacity: 1; pointer-events: auto; }
+#team-lobby { z-index: 70; background: rgba(2,3,8,.9); }
+.tl-card { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; padding: 20px; width: min(820px, 94vw); max-height: 92vh; box-sizing: border-box; }
+.tl-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#tl-qr { width: min(42vh, 40vw, 300px); aspect-ratio: 1; background: #fff; border-radius: 16px; padding: 6px; box-sizing: border-box; box-shadow: 0 0 40px rgba(255,211,107,.25); }
+#tl-qr svg { width: 100%; height: 100%; display: block; }
+#tl-code { font-family: Lalezar, Cairo; font-size: 34px; letter-spacing: 6px; color: var(--gold); direction: ltr; }
+.tl-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.tl-side h2 { font-family: Lalezar, Cairo; font-weight: 400; font-size: 30px; margin: 0; }
+.tl-name { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--muted); }
+.tl-name input { flex: 1; min-width: 0; font: inherit; font-size: 18px; color: var(--ink); background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; user-select: text; -webkit-user-select: text; }
+#tl-players { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; max-height: 30vh; overflow: hidden; }
+.tl-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tp { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 4px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1.5px solid var(--c); font-weight: 800; font-size: 15px; animation: pinIn .35s backwards; }
+.tp i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; background: var(--c); color: #111; display: grid; place-items: center; font-weight: 900; }
+.tp.off { opacity: .4; } .tp.me { box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+#team-hud { display: none; }
+body.team-on #team-hud { display: flex; position: fixed; top: calc(64px + var(--safe-t)); left: 50%; transform: translateX(-50%); z-index: 24; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); cursor: pointer; max-width: 94vw; }
+#team-hud.offline { border-color: var(--red); }
+#th-time { font-family: Lalezar, Cairo; font-weight: 400; font-size: 22px; color: var(--gold); direction: ltr; white-space: nowrap; }
+#th-players { display: flex; gap: 4px; overflow: hidden; }
+#th-players .tp { font-size: 12px; padding: 2px 8px 2px 2px; white-space: nowrap; }
+#th-players .tp i { width: 22px; height: 22px; font-size: 12px; }
+#th-players .tp small { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+.pin .who { display: flex; gap: 2px; margin-inline-start: 4px; }
+.pin .who i { width: 22px; height: 22px; font-size: 12px; border: 2px solid #fff; animation: whoPulse 1.4s infinite; }
+@keyframes whoPulse { 50% { transform: scale(1.12); } }
+.plabel .who { display: inline-flex; gap: 2px; margin-inline-start: 4px; vertical-align: middle; }
+.plabel .who i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1.5px solid #fff; }
+.team-final { font-size: 22px; color: var(--gold); font-weight: 900; margin: 6px 0 12px; }
+.team-final .tp { margin: 3px; font-size: 14px; color: var(--ink); }
+#team-win-toast { position: fixed; top: calc(110px + var(--safe-t)); left: 50%; transform: translateX(-50%); z-index: 90; pointer-events: none; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+#team-win-toast .tp { background: rgba(10,14,26,.92); font-size: 16px; animation: pinIn .35s backwards, fadeOut .5s 2.6s forwards; }
+@keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
+@media (orientation: portrait) { .tl-card { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 12px; } .tl-side { align-items: center; width: 100%; } #tl-qr { width: min(36vh, 70vw); } .tl-actions, #tl-players { justify-content: center; } }
+@media (max-height: 460px) { .tl-card { padding: 12px; gap: 14px; } #tl-code { font-size: 24px; } .tl-side h2 { font-size: 22px; } .tl-side { gap: 8px; } }

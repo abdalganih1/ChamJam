@@ -1,6 +1,6 @@
 // تشغيل ألعاب الثريدات داخل الخريطة + معرفة انتهائها والرجوع للخريطة
 const $ = (s) => document.querySelector(s);
-let reg = null, cur = null, sfx = () => {}, world = null;
+let reg = null, cur = null, sfx = () => {}, world = null, onCloseHook = () => {};
 export async function loadRegistry() {
   if (reg) return reg;
   try { reg = await (await fetch('games.json', { cache: 'no-store' })).json(); } catch (e) { reg = { games: [] }; }
@@ -25,10 +25,10 @@ function finish(stars) {
   el.classList.add('show'); sfx('win', 0.7);
   setTimeout(() => { el.classList.remove('show'); close(); done && done(stars); }, 2200);
 }
-function close() { $('#game').classList.remove('show'); $('#game-frame').src = 'about:blank'; clearInterval(cur?.timer); cur = null; }
+function close() { $('#game').classList.remove('show'); $('#game-frame').src = 'about:blank'; clearInterval(cur?.timer); cur = null; onCloseHook(); }
 
 export function initGames(opts) {
-  sfx = opts.sfx || sfx;
+  sfx = opts.sfx || sfx; onCloseHook = opts.onClose || onCloseHook;
   const ov = document.createElement('section'); ov.id = 'game'; ov.className = 'overlay';
   ov.innerHTML = `<div class="game-top"><button class="btn small" id="game-close">✕ رجوع للخريطة</button><b id="game-title"></b><button class="btn small primary" id="game-manual" hidden>✓ أنهيتها</button><a class="btn small ghost" id="game-new" target="_blank" rel="noopener">صفحة مستقلة ↗</a></div><iframe id="game-frame" allow="autoplay; fullscreen" title="لعبة"></iframe><div id="game-done"><div><span>أحسنت!</span><b></b><small>رجوع للخريطة…</small></div></div>`;
   document.body.appendChild(ov);
@@ -59,7 +59,7 @@ export function openGame(g, title, onDone, opts = {}) {
 function resetReports() { for (const k of (reg && reg.resetOnOpen) || []) { try { localStorage.removeItem(k); } catch (e) {} } }
 export const isGameOpen = () => !!cur;
 
-function closeWorld() { const w = world; world = null; $('#game').classList.remove('show', 'world'); $('#game-frame').src = 'about:blank'; w && w.onClose && w.onClose(); }
+function closeWorld() { const w = world; world = null; $('#game').classList.remove('show', 'world'); $('#game-frame').src = 'about:blank'; w && w.onClose && w.onClose(); onCloseHook(); }
 export function openWorld(path, title, onDone, onClose) {
   resetReports();
   world = { onDone, onClose }; cur = null;

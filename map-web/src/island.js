@@ -29,6 +29,8 @@ export function createIsland(ctx) {
     el.innerHTML = `<i style="background:${col}">${st.state === 'lock' ? '🔒' : st.num}</i><span><b></b><small></small></span><em class="ok"></em>`;
     el.querySelector('b').textContent = st.title; el.querySelector('small').textContent = st.sub || '';
     if (st.stars) el.querySelector('.ok').textContent = '★'.repeat(st.stars);
+    // اللعب الجماعي: مين داخل هالمحطة هلأ
+    if (st.who && st.who.length) { const w = document.createElement('span'); w.className = 'who'; for (const p of st.who) { const i = document.createElement('i'); i.style.background = p.color; i.textContent = (p.name || '؟')[0]; i.title = p.name; w.appendChild(i); } el.appendChild(w); }
     el.onclick = (e) => { e.stopPropagation(); st.onClick && st.onClick(st); };
     return el;
   }
@@ -125,6 +127,11 @@ export function createIsland(ctx) {
     if (dio === me) { dio.ready = true; for (const l of dio.labels) l.visible = true; }
   }
   function refresh(stations) { if (dio) buildStations(stations); }
+  // تحديث شارات اللاعبين فقط بدون إعادة بناء المحطات
+  function updateWho(lists) {
+    if (!dio) return;
+    dio.labels.forEach((l, i) => { const pin = l.element.firstChild; if (!pin) return; const old = pin.querySelector('.who'); if (old) old.remove(); const who = lists[i] || []; if (!who.length) return; const w = document.createElement('span'); w.className = 'who'; for (const p of who) { const e = document.createElement('i'); e.style.background = p.color; e.textContent = (p.name || '؟')[0]; e.title = p.name; w.appendChild(e); } pin.appendChild(w); });
+  }
   function stationPos(i) { const s = dio && dio.stations[i]; return s ? s.position.clone() : null; }
   function exit(quick) {
     if (!dio) return Promise.resolve();
@@ -203,5 +210,5 @@ export function createIsland(ctx) {
   cvs.addEventListener('pointermove', (e) => { if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size > 1) { const q = [...touches.values()]; lastMid = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2]; } });
   const up = (e) => { touches.delete(e.pointerId); }; cvs.addEventListener('pointerup', up); cvs.addEventListener('pointercancel', up);
   addEventListener('wheel', (e) => { lastMid = [e.clientX, e.clientY]; lastWheel = performance.now(); }, { passive: true });
-  return { enter, exit, refresh, tick, stationPos, setTitle, setVisible, bar, get active() { return dio ? dio.iso : null; }, LIFT };
+  return { enter, exit, refresh, updateWho, tick, stationPos, setTitle, setVisible, bar, get active() { return dio ? dio.iso : null; }, LIFT };
 }

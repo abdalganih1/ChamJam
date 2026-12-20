@@ -17,6 +17,7 @@ import { initPWA } from './pwa.js';
 import { createDirector } from './director.js';
 import { initGames, loadRegistry, gameFor, openGame, openWorld } from './games.js';
 import { createIsland } from './island.js';
+import { TEAM, initTeam, openLobby, leave as leaveTeam, setAt, sendDone, sendFinished, playersAt, elapsed, fmt, saved as teamSaved, urlRoom } from './team.js';
 const DIRECTOR = location.hash === '#director';
 // جودة تلقائية حسب قوة الجهاز (public/radaa-perf.js يُحمَّل قبل كل شيء)
 const PERF = window.RADAA_PERF || { tier: 3, lite: false, bloom: true, fps: 60, particles: 1 };
@@ -48,7 +49,11 @@ function freshState() {
   s.prov['SYR-ID'].st = 1;
   return s;
 }
+const SOLO = 'radaa.map.solo';
 function load() {
+  // اللعب الجماعي بيكتب حالته على نفس المفتاح (العوالم بتقراه)؛ الحفظ الفردي محفوظ جانباً ويرجع مع كل فتح للصفحة
+  const solo = localStorage.getItem(SOLO);
+  if (solo !== null) { if (solo) localStorage.setItem(SAVE, solo); else localStorage.removeItem(SAVE); localStorage.removeItem(SOLO); }
   try { S = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { S = null; } if (!S || !S.prov) S = freshState();
   // عدد مهام المحافظات يتغيّر مع تطوير الألعاب: نقصّ الزائد من الحفظ القديم
   for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; pv.hacked = false; if (!GOV[k].main) { pv.st = 0; pv.m = []; } }
@@ -566,7 +571,8 @@ function startArena(iso, idx) {
   const real = gameFor(iso, idx);
   if (real) {
     closePanel();
-    openGame(real, `${P[iso].g.name} · ${m.t}`, (stars) => { finishMission(iso, idx, stars); if (!isl || !isl.active) openPanel(iso); }, { replay: idx < S.prov[iso].m.length });
+    if (TEAM.on) { setAt({ gov: iso, mission: idx }); const others = playersAt(iso, idx).filter((x) => x.pid !== TEAM.pid); if (others.length) toast('👥 ' + others.map((x) => x.name).join('، ') + ' داخل هون كمان'); }
+    openGame(real, `${P[iso].g.name} · ${m.t}`, (stars) => { finishMission(iso, idx, stars); if (!TEAM.on && (!isl || !isl.active)) openPanel(iso); }, { replay: idx < S.prov[iso].m.length });
     return;
   }
   Object.assign(AR, { on: true, iso, idx, ang: Math.random() * 6, speed: 2.2 + idx * 0.5 + (P[iso].g.main || 3) * 0.25, zone: Math.random() * Math.PI * 2, w: 0.95 - idx * 0.08, inner: 0.26, stopped: false });
@@ -607,6 +613,7 @@ function stopArena(force) {
 }
 async function finishMission(iso, idx, stars) {
   $('#arena').classList.remove('show'); AR.on = false;
+  if (TEAM.on) return teamFinish(iso, idx, stars);
   const s = S.prov[iso], g = GOV[iso];
   const first = idx >= s.m.length;
   const prev = first ? 0 : s.m[idx];
@@ -660,6 +667,7 @@ async function liberate(iso) {
   await t;
   syncAll(false); p.nextProd = now + 4;
   if (iso === 'SYR-DI') { await finale(); return; }
+  if (TEAM.on) { const ri = ROUTES.findIndex((r) => r.main && r.a === iso); if (ri >= 0 && !S.routes[ri] && S.prov[ROUTES[ri].b].st >= 1) { S.routes[ri] = true; save(); syncRoutes(); const o = routeObjs[ri]; o.mesh.visible = true; o.mat.uniforms.uState.value = 2; await new Promise((res) => tween(1.4, (e) => { o.mat.uniforms.uProg.value = e; }, res, (x) => x)); o.mat.uniforms.uState.value = 3; } }
   // خط النور بينمدّ لحاله للمحافظة الجاية (مسار واحد، بلا سحب ولا تكلفة)، وبعدين منفوت عليها
   const nextMain = ROUTES.findIndex((r, i) => r.main && r.a === iso && routeAvailable(i));
   if (nextMain >= 0) {
@@ -904,6 +912,7 @@ $('#d-res').onclick = () => { for (const k in RES) S.res[k] = (S.res[k] || 0) + 
 $('#d-win').onclick = async () => {
   $('#dir').classList.remove('show');
   const cur = Object.keys(S.prov).find((k) => S.prov[k].st === 1); if (!cur) { toast('لا توجد محافظة حمراء الآن'); return; }
+  if (TEAM.on) { GOV[cur].missions.forEach((m, i) => { if (!teamDone(cur)[i]) teamFinish(cur, i, 3); }); return; }
   const g = GOV[cur]; while (S.prov[cur].m.length < g.missions.length - 1) S.prov[cur].m.push(3);
   save(); finishMission(cur, S.prov[cur].m.length, 3);
 };
@@ -924,11 +933,13 @@ function campaignStations(iso) {
     let x, z;
     if (real && real.at) [x, z] = proj(...real.at);
     else { const a = ang0 + (i / n) * Math.PI * 2; const r = 0.5 + 0.08 * (i % 2); x = p.cx + Math.cos(a) * r; z = p.cz + Math.sin(a) * r; }
-    const done = i < s.m.length, cur = i === s.m.length && s.st === 1;
+    let done = i < s.m.length, cur = i === s.m.length && s.st === 1, stars = done ? s.m[i] : 0, who;
+    // جماعي: أي مهمة غير منجزة بمحافظة مفتوحة بتنلعب، وبنشوف مين داخل عليها
+    if (TEAM.on) { const d = teamDone(iso)[i]; done = !!d; stars = d ? d.s : 0; cur = !done && s.st >= 1; who = playersAt(iso, i).filter((x) => x.pid !== TEAM.pid); }
     const state = done ? 'done' : cur ? 'cur' : 'lock';
-    return { x, z, num: i + 1, title: m.t, sub: SKILL[m.s], skill: SKILL[m.s], state, stars: done ? s.m[i] : 0,
+    return { x, z, num: i + 1, title: m.t, sub: SKILL[m.s], skill: SKILL[m.s], state, stars, who,
       onClick: () => {
-        if (state === 'lock') { sfx('err', 0.4); toast('🔒 أنهِ المهمة ' + (s.m.length + 1) + ' أولاً'); return; }
+        if (state === 'lock') { sfx('err', 0.4); toast(TEAM.on ? '🔒 بتنفتح لما الفريق يقرّب منها' : '🔒 أنهِ المهمة ' + (s.m.length + 1) + ' أولاً'); return; }
         startArena(iso, i);
       } };
   });
@@ -941,27 +952,147 @@ async function enterIsland(iso) {
   routeBtn.hidden = !(s.st === 2 && ROUTES.some((r, i) => r.a === iso && routeAvailable(i)));
   const world = islRegistry.worlds && islRegistry.worlds[iso];
   const st = campaignStations(iso);
-  await isl.enter(iso, st, { title: P[iso].g.name + ' · ' + s.m.length + '/' + st.length, onWorld: world ? () => enterCampaignWorld(iso, world) : null });
+  if (TEAM.on) setAt({ gov: iso, mission: null });
+  await isl.enter(iso, st, { title: P[iso].g.name + ' · ' + (TEAM.on ? Object.keys(teamDone(iso)).length : s.m.length) + '/' + st.length, onWorld: world ? () => enterCampaignWorld(iso, world) : null });
 }
 async function leaveIsland(quick) {
   if (!isl || !isl.active) return;
   const iso = isl.active; await isl.exit(quick); isl.setVisible(false); document.body.classList.remove('on-island'); syncAll(false);
+  if (TEAM.on) setAt(null);
   if (!quick) { const p = P[iso]; flyTo(p.cx, p.cz, 14, 1.1); }
 }
 function enterCampaignWorld(iso, path) {
   const p = P[iso]; const pending = [];
   sfx('field', 0.8, 0.8);
   flyTo(p.cx, p.cz, 1.2, 1.1, 0.6, 1.1).then(() => {
+    if (TEAM.on) { setAt({ gov: iso, mission: null, world: true }); watchWorld(iso); }
     openWorld(path, 'عالم ' + p.g.name, (d) => {
       const g = islRegistry.games.find((x) => x.gov === iso && x.mid !== undefined && x.mid === d.mission) || islRegistry.games.find((x) => x.gov === iso && x.mission === d.mission);
       const idx = g && typeof g.mission === 'number' ? g.mission : -1;
-      if (idx >= 0 && idx < p.g.missions.length) pending.push([idx, Math.max(1, Math.min(3, +d.stars || 3))]);
+      if (idx >= 0 && idx < p.g.missions.length) { if (TEAM.on) teamFinish(iso, idx, Math.max(1, Math.min(3, +d.stars || 3))); else pending.push([idx, Math.max(1, Math.min(3, +d.stars || 3))]); }
     }, async () => {
+      clearInterval(worldWatch);
       await isl.exit(true); await enterIsland(iso);
       pending.sort((a, b) => a[0] - b[0]);
       for (const [idx, st] of pending) { if (idx <= S.prov[iso].m.length && S.prov[iso].st >= 1) await finishMission(iso, idx, st); }
     });
   });
+}
+
+// ───────────────────────── اللعب الجماعي ─────────────────────────
+// الفوز مشترك: أي مهمة يخلّصها أي لاعب بتنحسب للفريق. المحافظة بتتحرر لما تخلص كل مهامها وتكون اللي قبلها محررة.
+// إذا اللاعبين أكتر من الألعاب المفتوحة بالمحافظة الحالية، بتنفتح ألعاب المحافظة اللي بعدها كمان.
+const CHAIN = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'];
+const teamDone = (iso) => (TEAM.state && TEAM.state.done && TEAM.state.done[iso]) || {};
+const doneCount = (iso) => Object.keys(teamDone(iso)).filter((k) => +k < GOV[iso].missions.length).length;
+function teamTargets(st) {
+  const n = Math.max(1, st.players.length); const out = {}; let prevLib = true, open = 0;
+  for (const iso of CHAIN) {
+    const total = GOV[iso].missions.length, cnt = doneCount(iso);
+    let v;
+    if (cnt >= total && prevLib) v = 2;
+    else { v = open === 0 || open < n || cnt > 0 ? 1 : 0; prevLib = false; if (v === 1) open += total - cnt; }
+    out[iso] = v;
+  }
+  return out;
+}
+const libQ = []; let libBusy = false;
+const until = (f) => new Promise((r) => { const t = () => (f() ? r() : setTimeout(t, 600)); t(); });
+async function runLibQueue() {
+  if (libBusy) return; libBusy = true;
+  while (libQ.length) {
+    await until(() => started && !gameShown() && !anyOverlay());
+    const iso = libQ.shift();
+    if (S.prov[iso].st === 2) continue;
+    if (isl && isl.active) await leaveIsland(true);
+    await revealRewards(iso);
+    await liberate(iso);
+  }
+  libBusy = false;
+  if (TEAM.state) teamApply(TEAM.state);
+}
+let teamReady = false;
+function teamApply(st) {
+  if (!TEAM.on || !teamReady) return;
+  const tg = teamTargets(st);
+  let changed = false;
+  CHAIN.forEach((iso, ci) => {
+    const pv = S.prov[iso], g = GOV[iso], d = teamDone(iso);
+    const m = []; for (let i = 0; i < g.missions.length && d[i]; i++) m.push(d[i].s);
+    if (m.length !== pv.m.length) changed = true; pv.m = m;
+    const prevIso = CHAIN[ci - 1];
+    const prevPending = prevIso && tg[prevIso] === 2 && S.prov[prevIso].st < 2;
+    if (tg[iso] === 2 && pv.st < 2) { if (!libQ.includes(iso)) libQ.push(iso); }
+    else if (tg[iso] === 1 && pv.st === 0 && !prevPending && !libQ.length && !libBusy) {
+      pv.st = 1; const p = P[iso]; if (p) { shockwave(p.cx, p.cz, 0xff3b4e, 3, 1); transition(iso, 1, p.cx, p.cz, 1.2).then(() => syncAll(false)); }
+      if (started) hint(`👥 ${g.name} انفتحت للفريق`, 3500);
+    }
+  });
+  S.sparks = CHAIN.reduce((a, iso) => a + Object.values(teamDone(iso)).reduce((b, x) => b + (x.s || 0), 0), 0);
+  save(); renderHUD();
+  if (isl && isl.active) { const sts = campaignStations(isl.active); if (changed || isl._sig !== sigOf(sts)) { isl._sig = sigOf(sts); isl.refresh(sts); } else isl.updateWho(sts.map((x) => x.who)); isl.setTitle(GOV[isl.active].name + ' · ' + doneCount(isl.active) + '/' + GOV[isl.active].missions.length); }
+  // نقاط اللاعبين فوق أسماء المحافظات
+  for (const iso of CHAIN) { const p = P[iso]; if (!p) continue; let w = p.el.querySelector('.who'); const ps = playersAt(iso).filter((x) => x.pid !== TEAM.pid); if (!ps.length) { w && w.remove(); continue; } if (!w) { w = document.createElement('span'); w.className = 'who'; p.el.appendChild(w); } w.innerHTML = ps.map((x) => `<i style="background:${x.color}" title="${x.name.replace(/"/g, '')}"></i>`).join(''); }
+  if (libQ.length) runLibQueue();
+}
+const sigOf = (sts) => sts.map((x) => x.state + x.stars).join(',');
+function teamFinish(iso, idx, stars) {
+  const st = TEAM.state; if (!st) return;
+  const d = st.done[iso] || (st.done[iso] = {});
+  const first = !d[idx];
+  if (first) d[idx] = { s: stars, by: TEAM.pid }; else d[idx].s = Math.max(d[idx].s, stars);
+  const all = CHAIN.every((k) => doneCount(k) >= GOV[k].missions.length);
+  sendDone(iso, idx, stars, all);
+  if (first) { const from = cityScreen(iso); flyRes(GOV[iso].res, stars, from); if (isl && isl.active === iso) { const sp = isl.stationPos(idx); if (sp) burst(sp.clone().setY(sp.y + 0.4), 0xffd36b, 50); } }
+  teamApply(st);
+}
+function teamWinToast(d) {
+  if (d.pid === TEAM.pid || !TEAM.state) return;
+  const p = TEAM.state.players.find((x) => x.pid === d.pid); if (!p) return;
+  let box = $('#team-win-toast'); if (!box) { box = document.createElement('div'); box.id = 'team-win-toast'; document.body.appendChild(box); }
+  const el = document.createElement('span'); el.className = 'tp'; el.style.setProperty('--c', p.color);
+  el.innerHTML = `<i>${(p.name || '؟')[0]}</i>`; el.append(`${p.name} ✓ ${GOV[d.gov].name} ${d.mission + 1} ${'★'.repeat(d.stars)}`);
+  box.appendChild(el); setTimeout(() => el.remove(), 3200); sfx('ok', 0.5, 1.3);
+}
+async function teamStart(st) {
+  // نحفظ اللعب الفردي جانباً، والفريق بيبلّش من خريطة جديدة
+  if (localStorage.getItem(SOLO) === null) localStorage.setItem(SOLO, localStorage.getItem(SAVE) || '');
+  const fresh = !Object.values(st.done || {}).some((x) => Object.keys(x).length);
+  S = freshState(); S.seen = !fresh;
+  for (const p of Object.values(P)) if (p.pillar) { mapRoot.remove(p.pillar); p.pillar = null; }
+  await initAudio().catch(() => {});
+  $('#intro').classList.remove('show'); closePanel();
+  if (isl && isl.active) await leaveIsland(true);
+  await mapReady;
+  if (fresh) await fall();
+  else {
+    const tg = teamTargets(st);
+    for (const iso of CHAIN) { S.prov[iso].st = tg[iso]; }
+    ROUTES.forEach((r, i) => { if (r.main && S.prov[r.a].st === 2) S.routes[i] = true; });
+    for (const iso of CHAIN) if (S.prov[iso].st === 2) for (const r of GOV[iso].rewards) if (!S.tools.find((t) => t.n === r.n)) S.tools.push({ ...r, from: GOV[iso].name });
+    syncAll(); await flyTo(-1.5, -0.5, innerHeight > innerWidth ? 30 : 22, 1.4);
+  }
+  started = true; controls.enabled = true; teamReady = true;
+  teamApply(st);
+  hint('👥 العبوا سوا: كل واحد يختار لعبة مختلفة', 5000);
+}
+let worldWatch = 0;
+function watchWorld(iso) {
+  clearInterval(worldWatch);
+  const norm = (p) => decodeURIComponent(p).replace(/\/index(\.html)?$/, '').replace(/\.html$/, '').replace(/\/$/, '');
+  let last = '';
+  worldWatch = setInterval(() => {
+    if (!TEAM.on || !gameShown()) return;
+    const locs = [];
+    try { const w = $('#game-frame').contentWindow; locs.push(w.location); w.document.querySelectorAll('iframe').forEach((f) => { try { locs.push(f.contentWindow.location); } catch (e) {} }); } catch (e) { return; }
+    let found = null;
+    for (const g of (islRegistry ? islRegistry.games : []).filter((x) => x.gov === iso && typeof x.mission === 'number')) {
+      const [f, h] = g.path.split('#'); const want = norm(new URL('games/' + f, location.href).pathname);
+      if (locs.some((l) => norm(l.pathname) === want && (!h || l.hash === '#' + h))) { found = g.mission; break; }
+    }
+    const key = String(found);
+    if (key !== last) { last = key; setAt({ gov: iso, mission: found, world: found === null }); }
+  }, 1500);
 }
 
 // ───────────────────────── الخاتمة ─────────────────────────
@@ -975,6 +1106,8 @@ async function finale() {
 
 function celebrateVictory() {
   const v = $('#victory'); v.classList.add('show'); sfx('win', 0.9);
+  v.querySelector('.team-final')?.remove();
+  if (TEAM.on && TEAM.state) { sendFinished(); const f = document.createElement('div'); f.className = 'team-final'; f.innerHTML = '⏱ زمن الفريق ' + fmt(elapsed()) + '<br>' + TEAM.state.players.map((x) => `<span class="tp" style="--c:${x.color}"><i>${(x.name || '؟')[0]}</i>${x.name.replace(/</g, '')} · ${x.wins || 0} ✓</span>`).join(''); v.querySelector('p').after(f); }
   for (const k of ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI']) { const p = P[k]; setTimeout(() => { shockwave(p.cx, p.cz, 0x3dff9a, 6, 1.6); burst(new THREE.Vector3(p.cx, TOP + 0.6, p.cz), 0xffd36b, 60); }, 300 + Math.random() * 1200); }
   $('#victory-ok').onclick = () => { v.classList.remove('show'); sfx('click', 0.4); };
 }
@@ -1001,12 +1134,18 @@ async function intro() {
     INTRO.forEach(([t, c], i) => setTimeout(() => { const el = document.createElement('p'); el.textContent = t; if (c) el.className = c; lines.appendChild(el); }, 400 + i * 1100));
     mapReady.then(() => setTimeout(() => $('#intro-go').classList.add('ready'), Math.max(0, 400 + INTRO.length * 1100 - performance.now())));
   } else {
-    lines.innerHTML = `<p>عُدتَ يا مهندس النور. ${litCount()} من 14 محافظة مُضاءة.</p>`;
-    $('#intro-go').textContent = 'تابع'; mapReady.then(() => $('#intro-go').classList.add('ready'));
+    lines.innerHTML = `<p>عُدتَ يا مهندس النور. ${litCount()} من 5 محافظات مُضاءة.</p>`;
+    $('#intro-go').textContent = '🧠 تابع فردي'; mapReady.then(() => $('#intro-go').classList.add('ready'));
   }
+  const room = urlRoom(), sv = teamSaved();
+  if (room || sv) $('#intro-team').textContent = room && (!sv || sv.code !== room) ? '👥 انضم للفريق' : '👥 تابع مع الفريق';
+  mapReady.then(() => setTimeout(() => $('#intro-team').classList.add('ready'), fresh && !room ? Math.max(0, 400 + INTRO.length * 1100 - performance.now()) : 0));
+  $('#intro-team').onclick = async () => { await initAudio().catch(() => {}); sfx('click', 0.5); openLobby(room); };
+  if (room) mapReady.then(() => setTimeout(() => { if (!TEAM.on && !started) openLobby(room); }, 600));
   await mapReady;
   if (fresh) { await new Promise((r) => setTimeout(r, Math.max(0, 400 + INTRO.length * 1100 - performance.now()))); }
   $('#intro-go').onclick = async () => {
+    if (teamSaved() || urlRoom()) leaveTeam();
     await initAudio().catch(() => {});
     $('#intro').classList.remove('show'); sfx('click', 0.5);
     if (fresh) await fall(); else { await flyTo(-1.5, -0.5, innerHeight > innerWidth ? 30 : 22, 1.8); }
@@ -1109,7 +1248,8 @@ let lastTouchEnd = 0; document.addEventListener('touchend', (e) => { const t = D
 addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); });
 
 // ───────────────────────── الإقلاع ─────────────────────────
-initGames({ sfx }); loadRegistry();
+initGames({ sfx, onClose: () => { if (TEAM.on) setAt(isl && isl.active ? { gov: isl.active, mission: null } : null); } }); loadRegistry();
+initTeam({ sfx, toast, onStart: teamStart, onState: (st) => teamApply(st), onWin: teamWinToast, onLeave: () => location.reload(), total: Object.values(GOV).filter((g) => g.main).reduce((a, g) => a + g.missions.length, 0) });
 const vign = document.createElement('div'); vign.className = 'raid-vignette'; document.body.appendChild(vign);
 (async () => {
   requestAnimationFrame(loop);
@@ -1133,9 +1273,9 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
   if (!DIRECTOR) isl = createIsland({ setTargetY: (y) => { targetY = y; }, scene, P, TOP, DEPTH, flyTo, sfx, controls, tween, easeOut, loadGLB, fitHeight, barBottom: true, backLabel: '↩ الخريطة', barExtra: routeBtn, camera, onBack: () => leaveIsland(), canEnter: (iso) => started && !anyOverlay() && !S.prov[iso].hacked && (S.prov[iso].st === 1 || S.prov[iso].st === 2), onZoomIn: (iso) => { hideHint(); return enterIsland(iso); } });
   if (!DIRECTOR) {
     const pend = ROUTES.findIndex((r, i) => r.main && routeAvailable(i));
-    if (pend >= 0) { const g2 = () => { if (!started || anyOverlay() || building) return setTimeout(g2, 700); setTimeout(() => tryBuild(pend, true), 1200); }; g2(); }
+    if (pend >= 0) { const g2 = () => { if (TEAM.on) return; if (!started || anyOverlay() || building) return setTimeout(g2, 700); setTimeout(() => tryBuild(pend, true), 1200); }; g2(); }
     const ready = Object.keys(S.prov).find((k) => S.prov[k].st === 1 && S.prov[k].m.length >= GOV[k].missions.length);
-    if (ready) { const tryGo = () => { if (!started || anyOverlay()) return setTimeout(tryGo, 700); setTimeout(async () => { await revealRewards(ready); await liberate(ready); }, 1500); }; tryGo(); }
+    if (ready) { const tryGo = () => { if (TEAM.on) return; if (!started || anyOverlay()) return setTimeout(tryGo, 700); setTimeout(async () => { await revealRewards(ready); await liberate(ready); }, 1500); }; tryGo(); }
   }
   window.__radaa = { controls, S, P, startRaid, finishMission, tryBuild, openPanel, enterIsland, leaveIsland, get isl() { return isl; } }; window.__cam = camera;
 })();
