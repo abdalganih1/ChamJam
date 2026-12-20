@@ -8,12 +8,14 @@ export const REWARDS = {
   olive:   { name: 'خلية الزيتون الشمسية', from: 'إدلب', desc: 'تختزن ما تعطيه الشمس لمن يحتاجه.' },
   whistle: { name: 'مفتاح التلغراف النحاسي', from: 'دمشق', desc: 'يتكلّم حين يصمت كل شيء.' },
   falcon:  { name: 'صقر الساعة النحاسي', from: 'دمشق', desc: 'يعرف متى يحين الوقت، ولا يخطئ الكأس.' },
+  spool:   { name: 'بكرة الضوء', from: 'دمشق', desc: 'تعرف أن الباب الثاني أكرم من الأول.' },
   core:    { name: 'قطعة من نواة System Zero', from: 'دمشق', desc: 'قلب الظلام بين يديك.' }
 };
 
 export const MISSIONS = [
   { id: 'train',   title: 'تلغراف الحجاز',   place: 'محطة الحجاز',   reward: 'whistle' },
   { id: 'umayyad', title: 'سر ساعة الجامع الأموي', place: 'الجامع الأموي', reward: 'falcon' },
+  { id: 'tunnels', title: 'أنفاق قاسيون',         place: 'أنفاق قاسيون',  reward: 'spool' },
   { id: 'qasioun', title: 'قلب الظلام على قاسيون', place: 'جبل قاسيون',    reward: 'core' }
 ];
 

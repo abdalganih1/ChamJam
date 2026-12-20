@@ -1,0 +1,288 @@
+// المهمة: أنفاق قاسيون (مسألة مونتي هول داخل الجبل)
+// آخر قطعة من ألياف سيلك لينك تمرّ في قلب قاسيون إلى أبراج البث. عند كل مفرق عدة أنفاق،
+// نفق واحد فقط نافذ. يختار اللاعب نفقاً، فيسدّ Zero (وهو يعرف الجواب) كل الأنفاق المسدودة إلا واحداً،
+// ثم يسأل: تبقى على نفقك أم تغيّر؟ التغيير يربح باحتمال (n-1)/n.
+import * as THREE from 'three';
+import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { sfx, setMusic } from './audio.js';
+import { h } from './ui.js';
+import * as TX from './textures.js';
+
+const JUNCTIONS = [3, 3, 3, 10, 4, 5];   // عدد الأنفاق عند كل مفرق في الطريق إلى القمة
+const SPOOL = 10;                         // أطوال الكابل في البكرة: كل محاولة تستهلك طولاً
+const CAVE = new THREE.Vector3(3000, -600, 3000); // الكهف معزول بعيداً عن المدينة
+
+const rnd = n => (Math.random() * n) | 0;
+
+export function startTunnels(ctx) {
+  const { E, W, hud, complete } = ctx;
+  const saved = { hemi: W.hemi.intensity, moon: W.moonL.intensity, fog: E.scene.fog.density };
+  W.hemi.intensity = 0.22; W.moonL.intensity = 0; E.scene.fog.density = 0.004;
+
+  const root = new THREE.Group(); root.position.copy(CAVE); E.scene.add(root);
+  const stoneTex = TX.stone([4, 3]);
+  const rockM = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0x8a7a66, roughness: 1, flatShading: true, side: THREE.BackSide });
+  const floorM = new THREE.MeshStandardMaterial({ map: TX.stone([6, 6]), color: 0x6b5d4d, roughness: 1 });
+  const archM = new THREE.MeshStandardMaterial({ color: 0xc9b48e, emissive: 0x2a1c0c, emissiveIntensity: 0.6, roughness: 0.9, flatShading: true });
+  const voidM = new THREE.MeshBasicMaterial({ color: 0x020203 });
+  const cableM = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdff4ff, emissiveIntensity: 0.9 });
+  const sealM = new THREE.MeshStandardMaterial({ color: 0x3a2a22, roughness: 1, flatShading: true, emissive: 0xff2a1a, emissiveIntensity: 0.0 });
+
+  // ---------- الكهف ----------
+  let chamber = null;
+  function buildChamber(n) {
+    dropChamber();
+    const g = new THREE.Group(); chamber = g; root.add(g);
+    // قبة صخرية غير منتظمة
+    const dome = new THREE.IcosahedronGeometry(60, 3);
+    const p = dome.attributes.position;
+    for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(p, i); const k = 1 + (Math.sin(v.x * 0.21) * Math.cos(v.z * 0.17) + Math.sin(v.y * 0.3)) * 0.06; v.multiplyScalar(k); if (v.y < 0) v.y *= 0.15; p.setXYZ(i, v.x, v.y, v.z); }
+    dome.computeVertexNormals();
+    g.add(new THREE.Mesh(dome, rockM));
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(62, 40), floorM); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.05; g.add(floor);
+    // ضوء خافت دافئ من مصباح الحفّار + ضوء الكابل
+    const lamp = new THREE.PointLight(0xffb873, 420, 110, 1.4); lamp.position.set(0, 20, 18); g.add(lamp);
+    // مصابيح عمال صغيرة على الجدار
+    [-30, 30].forEach(x => { const L = new THREE.PointLight(0xffa050, 120, 50, 1.6); L.position.set(x, 10, -10); g.add(L); const b = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffc070 })); b.position.copy(L.position); g.add(b); });
+    // الأنفاق على الجدار البعيد: صف واحد حتى 5، وصفّان فوق 5
+    const rows = n > 5 ? 2 : 1, per = Math.ceil(n / rows);
+    const mouths = [];
+    for (let i = 0; i < n; i++) {
+      const r = Math.floor(i / per), c = i % per, cnt = Math.min(per, n - r * per);
+      const portrait = innerWidth < innerHeight;
+      const span = Math.min(portrait ? 1.1 : 1.9, (portrait ? 0.28 : 0.42) * (cnt - 1) + 0.0001);
+      const a = cnt === 1 ? 0 : -span / 2 + span * c / (cnt - 1);
+      const R = 44 - r * 2;
+      const m = new THREE.Group();
+      m.position.set(Math.sin(a) * R, r * 15, -Math.cos(a) * R + 6); m.lookAt(0, r * 15, 30);
+      const s = rows === 2 ? 0.72 : n > 3 ? 0.85 : 1;
+      m.scale.setScalar(s);
+      // فتحة: قوس حجري + عمق مظلم + أرضية
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(5.4, 1.1, 6, 16, Math.PI), archM); arch.position.y = 6; m.add(arch);
+      [-5.4, 5.4].forEach(x => { const j = new THREE.Mesh(new THREE.BoxGeometry(2.2, 6, 2.2), archM); j.position.set(x, 3, 0); m.add(j); });
+      const hole = new THREE.Mesh(new THREE.ShapeGeometry(archShape(4.5, 6, 4.5)), voidM); hole.position.z = -0.3; m.add(hole);
+      // ضوء الفجر في آخر النفق (يظهر للنفق النافذ عند الكشف)
+      const glowM = new THREE.MeshBasicMaterial({ color: 0xbfe4ff, transparent: true, opacity: 0 });
+      const glow = new THREE.Mesh(new THREE.ShapeGeometry(archShape(4.5, 6, 4.5)), glowM); glow.position.z = -0.2; m.add(glow);
+      // صخور السدّ (تسقط عندما يسدّ Zero النفق)
+      const seal = new THREE.Group(); seal.visible = false; m.add(seal);
+      for (let k = 0; k < 9; k++) { const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6 + Math.random() * 1.2, 0), sealM); rk.position.set(-3.5 + (k % 3) * 3.5 + Math.random(), 1.5 + Math.floor(k / 3) * 3, 0.5); rk.userData.y = rk.position.y; seal.add(rk); }
+      // رقم + علامة فوق الفتحة
+      const tag = h('div', { class: 'tn-tag', onclick: () => choose(i) }, h('b', {}, String(i + 1)), h('span', { class: 'tn-mark' }));
+      const tagO = new CSS2DObject(tag); tagO.position.set(0, 13.5, 0); m.add(tagO);
+      g.add(m);
+      mouths.push({ m, hole, glow, glowM, seal, tag, tagO, i });
+    }
+    // بكرة الكابل والكابل على الأرض نحو الكهف
+    const spool = new THREE.Group(); spool.position.set(14, 0, 44); g.add(spool);
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 3, 24), new THREE.MeshStandardMaterial({ color: 0x5a3a20, roughness: 0.7 })); drum.rotation.z = Math.PI / 2; drum.position.y = 3.2; spool.add(drum);
+    const wound = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 3.1, 24), cableM); wound.rotation.z = Math.PI / 2; wound.position.y = 3.2; spool.add(wound);
+    [-1.6, 1.6].forEach(x => { const s = new THREE.Mesh(new THREE.BoxGeometry(0.4, 4.5, 3), new THREE.MeshStandardMaterial({ color: 0x3a2a1a })); s.position.set(x, 2.2, 0); spool.add(s); });
+    const back = new THREE.CatmullRomCurve3([new THREE.Vector3(14, 0.3, 90), new THREE.Vector3(14, 0.3, 56), new THREE.Vector3(14, 3.2, 45)]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(back, 30, 0.25, 6), cableM));
+    return { mouths, spool, wound };
+  }
+  function dropChamber() { if (!chamber) return; chamber.traverse(o => { if (o.isCSS2DObject) o.element.remove(); }); root.remove(chamber); chamber = null; lead = null; }
+  function archShape(w, hgt, r) {
+    const s = new THREE.Shape(); s.moveTo(-w, 0); s.lineTo(-w, hgt); s.absarc(0, hgt, w, Math.PI, 0, true); s.lineTo(w, 0); s.lineTo(-w, 0); return s;
+  }
+  let lead = null; // الكابل الممدود من البكرة إلى فتحة النفق
+  function setLead(to, k) {
+    if (lead) { chamber.remove(lead); lead.geometry.dispose(); lead = null; }
+    if (!to) return;
+    const a = new THREE.Vector3(14, 3.2, 42), b = to.clone();
+    const mid = a.clone().lerp(b, 0.5); mid.y = 0.4;
+    const end = a.clone().lerp(b, k);
+    const c = new THREE.QuadraticBezierCurve3(a, mid.lerp(end, 0.3), end);
+    lead = new THREE.Mesh(new THREE.TubeGeometry(c, 40, 0.25, 6), cableM); chamber.add(lead);
+  }
+
+  // ---------- الواجهة ----------
+  const ui = h('div', { class: 'hud tn-hud' },
+    h('div', { class: 'hud-top' },
+      h('div', { class: 'bar-box' }, h('div', { class: 'bar-lbl', id: 'depth' }, ''), h('div', { class: 'prog' }, h('i', { id: 'progBar', class: 'gold' }))),
+      h('div', { class: 'tn-spool', id: 'spool' })),
+    h('div', { class: 'tn-stats' },
+      h('div', {}, h('span', {}, '🔒 بقيت'), h('b', { id: 'stayW' }, '0'), h('div', { class: 'prog' }, h('i', { id: 'stayB' }))),
+      h('div', {}, h('span', {}, '🔄 غيّرت'), h('b', { id: 'swapW' }, '0'), h('div', { class: 'prog' }, h('i', { id: 'swapB', class: 'gold' })))),
+    h('div', { class: 'tn-say hidden', id: 'say' }),
+    h('div', { class: 'tn-choice hidden', id: 'choice' },
+      h('button', { class: 'cta ghost', id: 'stayBtn' }, '🔒 أبقى'),
+      h('button', { class: 'cta', id: 'swapBtn' }, '🔄 أغيّر')),
+    h('div', { class: 'banner hidden', id: 'banner' }),
+    h('div', { class: 'center-start', id: 'startBox' },
+      h('div', { class: 'brief' },
+        h('h2', {}, 'أنفاق قاسيون'),
+        h('p', {}, 'آخر قطعة من سيلك لينك تمرّ في قلب الجبل إلى أبراج البث. نفق واحد نافذ عند كل مفرق، وZero يعرف أيّها.'),
+        h('div', { class: 'chips' }, h('span', {}, '👆 اختر نفقاً'), h('span', {}, '🪨 Zero يسدّ الباقي'), h('span', {}, '🤔 تبقى أم تغيّر؟')),
+        h('button', { class: 'cta', id: 'goBtn' }, '▶ ابدأ'))));
+  hud.append(ui);
+  const $ = id => ui.querySelector('#' + id);
+  const say = t => { const s = $('say'); s.textContent = t || ''; s.classList.toggle('hidden', !t); };
+  function banner(text, cls = '', dur = 1.5) { const b = $('banner'); b.className = 'banner ' + cls; b.textContent = text; clearTimeout(banner.t); banner.t = setTimeout(() => b.classList.add('hidden'), dur * 1000); }
+
+  let S = { j: 0, spool: SPOOL, phase: 'ready', stay: [0, 0], swap: [0, 0], showP: false };
+  let C = null, prize = 0, mine = -1, other = -1;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let alive = true;
+
+  function hudUpd() {
+    $('depth').textContent = `⛏️ مفرق ${Math.min(S.j + 1, JUNCTIONS.length)} من ${JUNCTIONS.length} · 🗼 القمة`;
+    $('progBar').style.width = (S.j / JUNCTIONS.length * 100) + '%';
+    $('spool').innerHTML = ''; for (let i = 0; i < SPOOL; i++) $('spool').append(h('i', { class: i < S.spool ? 'on' : '' }));
+    $('stayW').textContent = `${S.stay[0]}/${S.stay[1]}`; $('swapW').textContent = `${S.swap[0]}/${S.swap[1]}`;
+    $('stayB').style.width = (S.stay[1] ? S.stay[0] / S.stay[1] * 100 : 0) + '%';
+    $('swapB').style.width = (S.swap[1] ? S.swap[0] / S.swap[1] * 100 : 0) + '%';
+  }
+  function camForChamber(n) {
+    const portrait = innerWidth < innerHeight;
+    const up = n > 5 ? 9 : 5;
+    const d = portrait ? (n > 5 ? 80 : n > 3 ? 70 : 58) : (n > 5 ? 52 : 46);
+    return [CAVE.clone().add(new THREE.Vector3(0, 12 + up, d)), CAVE.clone().add(new THREE.Vector3(0, 5 + up, -20))];
+  }
+  function newJunction() {
+    const n = JUNCTIONS[S.j];
+    C = buildChamber(n); setLead(null);
+    prize = rnd(n); mine = -1; other = -1;
+    const [p, l] = camForChamber(n);
+    E.setFollow(null); E.camera.position.copy(p).add(new THREE.Vector3(0, 0, 25)); E.camTo(p.toArray(), l.toArray(), 1.2);
+    C.mouths.forEach(mo => { mo.tag.className = 'tn-tag pick'; });
+    S.phase = 'pick'; hudUpd();
+    say(n === 10 && !S.saw10 ? 'عشرة أنفاق هالمرة!' : 'اختر نفقاً');
+    if (n === 10) S.saw10 = true;
+  }
+  function onPick(e) {
+    if (S.phase !== 'pick') return;
+    const hit = E.pick(e, C.mouths.flatMap(mo => [mo.hole, mo.m.children[0]]));
+    if (!hit) return;
+    const mo = C.mouths.find(x => x.hole === hit.object || x.m.children[0] === hit.object || x.m === hit.object.parent);
+    if (mo) choose(mo.i);
+  }
+  async function choose(i) {
+    if (S.phase !== 'pick') return;
+    S.phase = 'zero'; mine = i; sfx('click');
+    C.mouths.forEach(mo => { mo.tag.className = 'tn-tag' + (mo.i === i ? ' mine' : ''); mo.tag.querySelector('.tn-mark').textContent = mo.i === i ? '🫵' : ''; });
+    setLead(C.mouths[i].m.position.clone().setY(0.3), 0.85);
+    await wait(450); if (!alive) return;
+    const others = C.mouths.map(m => m.i).filter(k => k !== mine);
+    other = mine === prize ? others[rnd(others.length)] : prize;
+    const seal = others.filter(k => k !== other).sort(() => Math.random() - 0.5);
+    say('😏 Zero: خليني ساعدك...');
+    for (const k of seal) { await wait(JUNCTIONS[S.j] > 5 ? 170 : 420); if (!alive) return; sealMouth(k); }
+    await wait(350); if (!alive) return;
+    C.mouths[other].tag.className = 'tn-tag other';
+    if (S.showP) { const n = JUNCTIONS[S.j]; C.mouths[mine].tag.querySelector('.tn-mark').textContent = '🫵 1/' + n; C.mouths[other].tag.querySelector('.tn-mark').textContent = (n - 1) + '/' + n; }
+    say('بتضل على نفقك؟ ولا بتغيّر؟');
+    $('choice').classList.remove('hidden');
+    S.phase = 'decide';
+  }
+  const falling = [];
+  function sealMouth(k) {
+    const mo = C.mouths[k]; mo.seal.visible = true; sfx('drop', 0.5, 0.7); E.shake(0.15);
+    mo.seal.children.forEach((rk, j) => { rk.position.y = rk.userData.y + 12 + j; falling.push({ rk, y: rk.userData.y, v: 0 }); });
+    sealM.emissiveIntensity = 0.6;
+    mo.tag.className = 'tn-tag sealed'; mo.tag.querySelector('.tn-mark').textContent = '';
+  }
+  async function decide(swap) {
+    if (S.phase !== 'decide') return;
+    S.phase = 'reveal'; $('choice').classList.add('hidden'); say(''); sfx('click');
+    if (swap) {
+      C.mouths[mine].tag.className = 'tn-tag'; C.mouths[mine].tag.querySelector('.tn-mark').textContent = '';
+      [mine, other] = [other, mine];
+      C.mouths[mine].tag.className = 'tn-tag mine'; C.mouths[mine].tag.querySelector('.tn-mark').textContent = '🫵';
+    }
+    // نمدّ الكابل إلى داخل النفق المختار
+    const target = C.mouths[mine].m.position.clone().setY(0.3);
+    for (let k = 0; k <= 10; k++) { setLead(target, 0.85 + k * 0.015); await wait(30); }
+    if (!alive) return;
+    const win = mine === prize;
+    (swap ? S.swap : S.stay)[1]++; if (win) (swap ? S.swap : S.stay)[0]++;
+    S.spool--;
+    // الكشف: النفق النافذ يضيء بنور الفجر، والمسدود ينهار عليه الكابل
+    C.mouths[prize].glowM.opacity = 0.9;
+    const other2 = swap ? other : other;
+    if (!win) C.mouths[mine].seal.visible = true;
+    hudUpd();
+    if (win) {
+      sfx('ok'); banner('🌬️ نفق نافذ! الكابل يتقدّم', 'good', 1.4);
+      await wait(900); if (!alive) return;
+      const mp = C.mouths[mine].m.getWorldPosition(new THREE.Vector3());
+      await E.camTo(mp.clone().add(new THREE.Vector3(0, 6, 4)).toArray(), mp.clone().add(new THREE.Vector3(0, 6, -40)).toArray(), 1.0);
+      if (!alive) return;
+      S.j++;
+      if (S.j >= JUNCTIONS.length) return finish();
+    } else {
+      sfx('err', 0.6); E.shake(0.5); banner('🪨 مسدود! خسرت طول كابل', 'bad', 1.4);
+      await wait(1500); if (!alive) return;
+    }
+    const need = JUNCTIONS.length - S.j;
+    if (S.spool < need) return fail();
+    newJunction();
+  }
+  function fail() {
+    S.phase = 'over'; sfx('boom', 0.4);
+    const box = h('div', { class: 'center-start' }, h('div', { class: 'brief' },
+      h('h2', {}, 'خلص الكابل 🧵'),
+      h('p', {}, `بقيت: ${S.stay[0]} من ${S.stay[1]} · غيّرت: ${S.swap[0]} من ${S.swap[1]}`),
+      h('p', {}, 'قارن الرقمين... أيهما يربح أكثر؟'),
+      h('button', { class: 'cta', onclick: () => { box.remove(); S.j = 0; S.spool = SPOOL; newJunction(); } }, '↻ بكرة جديدة')));
+    ui.append(box);
+  }
+  async function finish() {
+    S.phase = 'done'; setMusic('calm'); sfx('win');
+    ui.querySelector('.tn-stats').classList.add('hidden');
+    banner('الكابل خرج من قلب الجبل!', 'good', 2.5);
+    // نعود إلى الخارج: الضوء يصعد على الكابل إلى برج قاسيون
+    W.hemi.intensity = saved.hemi; W.moonL.intensity = saved.moon; E.scene.fog.density = saved.fog;
+    dropChamber(); root.visible = false;
+    const T = W.towerTop;
+    const base = new THREE.Vector3(T.x - 60, W.H(T.x - 60, T.z + 140), T.z + 140);
+    const path = new THREE.CatmullRomCurve3([base, new THREE.Vector3(T.x - 30, W.H(T.x - 30, T.z + 70) + 2, T.z + 70), new THREE.Vector3(T.x, T.y - 62 + 3, T.z + 6), T.clone().add(new THREE.Vector3(0, -20, 2))]);
+    const glowLine = new THREE.Mesh(new THREE.TubeGeometry(path, 80, 0.8, 6), cableM); glowLine.geometry.setDrawRange(0, 0); E.scene.add(glowLine);
+    outside.push(glowLine);
+    E.camTo([T.x + 120, T.y + 30, T.z + 260], [T.x - 20, T.y - 50, T.z + 40], 2.2);
+    const total = glowLine.geometry.index.count; let k = 0;
+    const grow = dt => { k = Math.min(1, k + dt * 0.4); glowLine.geometry.setDrawRange(0, Math.floor(total * k)); if (k >= 1) E.off(grow); };
+    E.on(grow);
+    await wait(3200); if (!alive) return;
+    const stars = S.spool >= 3 ? 3 : S.spool >= 1 ? 2 : 1;
+    complete(stars, 'ألياف سيلك لينك عبرت قلب قاسيون ووصلت أبراج البث.');
+  }
+  const outside = [];
+
+  $('stayBtn').onclick = () => decide(false);
+  $('swapBtn').onclick = () => decide(true);
+  $('goBtn').onclick = () => { $('startBox').remove(); sfx('click'); setMusic('tense'); newJunction(); };
+  const canvas = E.renderer.domElement;
+  canvas.addEventListener('pointerdown', onPick);
+
+  function step(dt, t) {
+    for (let i = falling.length - 1; i >= 0; i--) {
+      const f = falling[i]; f.v += 60 * dt; f.rk.position.y -= f.v * dt;
+      if (f.rk.position.y <= f.y) { f.rk.position.y = f.y; falling.splice(i, 1); }
+    }
+    sealM.emissiveIntensity = Math.max(0.15, sealM.emissiveIntensity - dt * 0.5);
+    if (C && C.wound) C.wound.scale.set(1, 0.4 + 0.6 * S.spool / SPOOL, 0.4 + 0.6 * S.spool / SPOOL);
+    if (C) C.mouths.forEach(mo => { if (mo.glowM.opacity > 0) mo.glowM.opacity = 0.75 + Math.sin(t * 3) * 0.15; });
+  }
+  E.on(step);
+  window.__mission = { S: () => S, choose, decide, prize: () => prize, other: () => other, mine: () => mine };
+
+  return {
+    onReward(id) {
+      if (id === 'circkey') {
+        if (S.showP) return { ok: true, text: 'المفتاح يكشف الاحتمالات أصلاً.' };
+        S.showP = true; return { ok: true, text: 'مفتاح الدارة يكتب فوق النفقين احتمال أن يحمل كلٌّ منهما الكابل.' };
+      }
+      if (id === 'navchip') return { ok: false, text: 'الشريحة لا تعمل تحت الصخر: هنا ليست أرضاً مفتوحة.' };
+      return null;
+    },
+    stop() {
+      alive = false;
+      E.off(step); canvas.removeEventListener('pointerdown', onPick); dropChamber();
+      E.scene.remove(root); outside.forEach(o => E.scene.remove(o));
+      W.hemi.intensity = saved.hemi; W.moonL.intensity = saved.moon; E.scene.fog.density = saved.fog;
+      setMusic('calm');
+    }
+  };
+}

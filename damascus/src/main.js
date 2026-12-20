@@ -6,13 +6,14 @@ import { h } from './ui.js';
 import * as ST from './state.js';
 import { initAudio, sfx, toggleMute } from './audio.js';
 import { startTelegraph } from './telegraph.js';
+import { startTunnels } from './tunnels.js';
 import { startUmayyad } from './umayyad.js';
 import { startQasioun } from './qasioun.js';
 
 const E = createEngine(document.getElementById('game'));
 const W = buildWorld(E);
 const UI = document.getElementById('ui');
-const START = { train: startTelegraph, umayyad: startUmayyad, qasioun: startQasioun };
+const START = { train: startTelegraph, tunnels: startTunnels, umayyad: startUmayyad, qasioun: startQasioun };
 let mission = null, hubTick = null;
 
 // ---------- شريط علوي ----------
@@ -71,7 +72,7 @@ function applyHubLighting() {
 }
 
 // ---------- الخريطة (هب) ----------
-const SPOTS = { train: () => W.hejaz.group.position.clone().add(new THREE.Vector3(0, 30, 0)), umayyad: () => new THREE.Vector3(0, 66, -60), qasioun: () => W.towerTop.clone().add(new THREE.Vector3(0, 5, 0)) };
+const SPOTS = { train: () => W.hejaz.group.position.clone().add(new THREE.Vector3(0, 30, 0)), umayyad: () => new THREE.Vector3(0, 66, -60), qasioun: () => W.towerTop.clone().add(new THREE.Vector3(0, 5, 0)), tunnels: () => { const T = W.towerTop, x = T.x - 70, z = T.z + 150; return new THREE.Vector3(x, W.H(x, z) + 8, z); } };
 
 // نختار مسافة الكاميرا بحيث تقع العلامات الثلاث داخل الشاشة مهما كان حجمها أو اتجاهها
 function hubCamera() {
@@ -187,7 +188,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 // ---------- التكامل مع خريطة اللعبة ----------
 // الرابط #m1 / #m2 / #m3 يفتح مهمة معيّنة مباشرة. عند الانتهاء نرسل للصفحة الأم:
 // parent.postMessage({ type: 'radaa:done', stars, mission, governorate: 'damascus' }, '*')
-const HASH_MAP = { m1: 'train', m2: 'umayyad', m3: 'qasioun' };
+const HASH_MAP = { m1: 'train', m2: 'umayyad', m3: 'qasioun', m4: 'tunnels' };
 let deepLink = HASH_MAP[(location.hash || '').slice(1)] || null;
 // الصفحة مضمّنة داخل خريطة اللعبة (iframe)، مع رابط مهمة أو بدونه
 const EMBED = window.parent !== window;
