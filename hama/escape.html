@@ -48,16 +48,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070d;touch-action:n
 <div id="flash"></div>
 <div id="boo">👻</div>
 <div class="ov show" id="start"><div class="card">
-  <div class="big">🧀🏃‍♀️🤖</div>
+  <div class="big">🏃‍♀️🤖</div>
   <h1>حلاوة جبن سلورة</h1>
   <p>اهربي من عيون «زيرو» 👀</p>
   <button class="go" id="startBtn">▶ اهربي</button>
 </div></div>
 <div class="ov" id="end"><div class="card">
-  <div class="big">🧀🤫</div>
+  <div class="big">🤫✨</div>
   <h1>نجت! والسرّ محفوظ</h1>
   <p id="stars" style="font-size:34px;letter-spacing:4px">⭐⭐⭐</p>
-  <p>🎁 سرّ وصفة حلاوة الجبن</p>
+  <p>🎁 خطوة السلورة الصامتة</p>
   <div><button class="go" id="endBack">↩ الخريطة</button><button class="go alt" id="again">🔁</button></div>
 </div></div>
 <script>
@@ -242,7 +242,7 @@ SCN.sensor={
    if(s.m>=1){this.alarm();break}}
   if(this.al>0)this.al-=dt;if(this.pathT>0)this.pathT-=dt;
   if(Math.hypot(p.x-this.goal.x,p.y-this.goal.y)<p.r+this.u*.06){this.won=1;this.tg=null;SFX.win();burst(this.goal.x,this.goal.y,40,'#ffd36b',220,.9,0);stageDone(scName);if(this.lv===0){msg('😋 وصلت للمطبخ!',2000);setTimeout(()=>goT('l2'),1500)}else{msg('🤫 السرّ محفوظ!',2000);setTimeout(finish,1500)}}
-  hintP=this.tg?null:(this.slow?null:{x:p.x,y:p.y})},
+  if(this.tg){hintP=null}else{const P2=this.path;if(P2&&P2.length){let bi=0,bd=1e9;P2.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;bi=i}});const nx=bd<this.u*.08||bi===0?Math.min(bi+1,P2.length-1):bi;hintP=P2[nx]}else hintP=this.goal}},
  alarm(){G.mist++;boo('🤖');try{window.RADAA_ZERO&&window.RADAA_ZERO.glitch&&window.RADAA_ZERO.glitch()}catch(e){}this.al=1;const p=this.pl;p.x=this.st.x;p.y=this.st.y;p.vx=p.vy=0;this.tg=null;this.sens.forEach(s=>s.m=0);if(!this.slow){$('#spd').classList.remove('pulse');void $('#spd').offsetWidth;$('#spd').classList.add('pulse');msg('🤖 شافك زيرو! جرّب 🐢',3200)}else msg('📡 وقّف لما يمتلي 🟡',3000)},
  _swPos(i){const R=this.R,w=Math.min(R.w*.8,420),h=Math.min(R.h*.55,230),x0=R.x+R.w/2-w/2,y0=R.y+R.h/2-h/2;return{x:x0+w*(.2+i*.3),y:y0+h*.62,w,h,x0,y0}},
  draw(){const R=this.R,p=this.pl;cx.fillStyle='#07080d';cx.fillRect(0,0,W,H);cx.save();rr(R.x,R.y,R.w,R.h,14);cx.clip();cx.fillStyle=PAT_TILE;cx.fillRect(R.x,R.y,R.w,R.h);cx.fillStyle='rgba(20,15,30,.22)';cx.fillRect(R.x,R.y,R.w,R.h);
@@ -300,7 +300,7 @@ function frame(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;T+=dt;
  if(fadeTo){fade+=dt*3;if(fade>=1){fade=1;const[n,o]=fadeTo;fadeTo=null;go(n,o)}}else if(fade>0)fade=Math.max(0,fade-dt*3);
  SC.update(dt);updP(dt);if(showHint>0)showHint-=dt;idle=hintP?idle+dt:0;
  cx.setTransform(K*DPR,0,0,K*DPR,0,0);cx.save();if(shake>0){cx.translate(rnd(-shake,shake),rnd(-shake,shake));shake=Math.max(0,shake-dt*40)}
- SC.draw();drawP();if(hintP&&(showHint>0||idle>5))hand(hintP.x,hintP.y);cx.restore();
+ SC.draw();drawP();if(hintP&&(showHint>0||idle>5)){glow(hintP.x,hintP.y,34,'rgba(255,211,107,.9)',.5+.5*Math.sin(T*6));hand(hintP.x,hintP.y)}cx.restore();
  if(fade>0){cx.fillStyle='rgba(3,4,8,'+fade+')';cx.fillRect(0,0,W,H)}
  requestAnimationFrame(frame)}
 try{G.done=JSON.parse(localStorage.getItem('chamjam.hama.halawa')||'{}')}catch(e){}
