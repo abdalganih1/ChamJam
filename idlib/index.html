@@ -115,6 +115,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const $ = s => document.querySelector(s);
 const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -135,24 +136,27 @@ const state = () => M.map(m => { const v = Object.values(m.f(LS.get(m.key))).fil
 /* ---------- renderer & scene ---------- */
 const cv = $('#c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
 R.setPixelRatio(Math.min(2, devicePixelRatio)); R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#070b16', 0.013);
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#0a1020', 0.012);
 const cam = new THREE.PerspectiveCamera(48, 1, 0.1, 300);
-const hemi = new THREE.HemisphereLight('#4a5a8a', '#0b0e14', 0.75); scene.add(hemi);
-const moon = new THREE.DirectionalLight('#9fb6ff', 0.9); moon.position.set(-20, 30, 10); moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024);
+const hemi = new THREE.HemisphereLight('#6a84c8', '#1a1612', 0.75); scene.add(hemi);
+const moon = new THREE.DirectionalLight('#a8bcff', 1.25); moon.position.set(-20, 30, 10); moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024);
 Object.assign(moon.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 }); scene.add(moon);
 
 // sky dome with stars
-{ const g = new THREE.SphereGeometry(150, 32, 16), c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d');
-  const gr = x.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#02040a'); gr.addColorStop(.55, '#0b1530'); gr.addColorStop(1, '#1a1020'); x.fillStyle = gr; x.fillRect(0, 0, 1024, 512);
-  for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .8})`; x.fillRect(Math.random() * 1024, Math.random() * 300, Math.random() < .1 ? 2 : 1, 1); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false }))); }
+{ const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uLit: { value: 0 } },
+    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform float uLit; varying vec3 vP; void main(){ float h = clamp(vP.y, 0.0, 1.0); vec3 top = mix(vec3(0.01,0.02,0.06), vec3(0.10,0.18,0.38), uLit), hor = mix(vec3(0.07,0.09,0.17), vec3(0.95,0.55,0.32), uLit); gl_FragColor = vec4(mix(hor, top, pow(h, 0.45)), 1.0); }' });
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(150, 32, 16), skyMat)); window.__sky = skyMat;
+  const sp = []; for (let k = 0; k < 1800; k++) { const th = Math.random() * Math.PI * 2, ph = Math.acos(0.05 + Math.random() * 0.95); sp.push(140 * Math.sin(ph) * Math.cos(th), 140 * Math.cos(ph), 140 * Math.sin(ph) * Math.sin(th)); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 1.4, sizeAttenuation: false, transparent: true, opacity: 0.9, fog: false }))); }
 
 // terrain: low hills of Idlib (procedural)
 const noise = (x, z) => Math.sin(x * .18) * Math.cos(z * .21) * 1.1 + Math.sin(x * .07 + z * .05) * 1.6 + Math.sin(x * .5 + 1) * Math.sin(z * .43) * .25;
 const flat = (x, z) => { let f = 1; for (const m of M) { const d = Math.hypot(x - m.pos[0], z - m.pos[2]); f = Math.min(f, THREE.MathUtils.smoothstep(d, 3.5, 7)); } return f; };
 const H = (x, z) => { const r = Math.hypot(x, z); return noise(x, z) * flat(x, z) * .8 - Math.max(0, r - 26) * .6; };
 { const g = new THREE.PlaneGeometry(90, 90, 160, 160); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = [];
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = H(x, z); p.setY(i, y); const rn = noise(z * 1.7, x * 1.3), c = new THREE.Color().setHSL(.035 + rn * .012, .5, .13 + y * .018 + rn * .012); col.push(c.r, c.g, c.b); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = H(x, z); p.setY(i, y); const rn = noise(z * 1.7, x * 1.3), c = new THREE.Color().setHSL(.055 + rn * .012, .34, .16 + y * .018 + rn * .012); col.push(c.r, c.g, c.b); }
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); m.receiveShadow = true; scene.add(m); }
 // roads between places (glow when the earlier mission is done)
@@ -193,6 +197,7 @@ async function build() {
   await idlibScene();
 }
 
+{ const mt2 = new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 10, 64, 64, 64); r.addColorStop(0, 'rgba(255,250,235,1)'); r.addColorStop(.32, 'rgba(240,236,220,1)'); r.addColorStop(.36, 'rgba(200,210,255,.35)'); r.addColorStop(1, 'rgba(160,180,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })(), fog: false, depthWrite: false }); const mo = new THREE.Sprite(mt2); mo.position.set(-60, 70, -110); mo.scale.set(22, 22, 1); scene.add(mo); }
 /* ---------- Idlib itself: city + clock tower, mosque, red-soil olive groves, Al-Bara tombs ---------- */
 const CITY = [2, -17], BARA = [-21, 13], CLOCK = [2, -13.5];
 const cityMats = [];
@@ -203,7 +208,8 @@ async function idlibScene() {
   const stoneT = cTex(128, 128, (g, w, h) => { g.fillStyle = '#cbb894'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = rnd() < .5 ? 'rgba(90,70,40,.18)' : 'rgba(255,250,230,.15)'; g.fillRect(rnd() * w, rnd() * h, 2, 2); } g.strokeStyle = 'rgba(90,70,40,.35)'; g.lineWidth = 2; for (let y = 0; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } });
   const winT = cTex(64, 64, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let y = 10; y < 56; y += 22) for (let x = 8; x < 56; x += 18) if (rnd() < .55) { g.fillStyle = rnd() < .3 ? '#ffcf7a' : '#ffb25a'; g.fillRect(x, y, 8, 10); } });
   // houses: flat-roofed limestone blocks of old Idlib
-  const hm = new THREE.MeshStandardMaterial({ map: stoneT, color: '#bfae8c', roughness: .9, emissive: '#ffffff', emissiveMap: winT, emissiveIntensity: .25 }); cityMats.push(hm);
+  const hm = new THREE.MeshStandardMaterial({ map: stoneT, color: '#e6d6b6', roughness: .9, emissive: '#ffffff', emissiveMap: winT, emissiveIntensity: .25 }); cityMats.push(hm);
+  const HS = [];
   const N = 520, houses = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), hm, N); houses.castShadow = houses.receiveShadow = true;
   const mt = new THREE.Matrix4(), q = new THREE.Quaternion(), V = (x, y, z) => new THREE.Vector3(x, y, z); let n = 0;
   for (let k = 0; k < 3000 && n < N; k++) {
@@ -211,9 +217,33 @@ async function idlibScene() {
     if (Math.hypot(x - CLOCK[0], z - CLOCK[1]) < 2.4 || nearPad(x, z, 5.2) || Math.hypot(x + 4.5, z + 19) < 2.4) continue;
     if (Math.abs((x - CITY[0]) * .7 + (z - CITY[1]) * .7) < .55 || Math.abs((x - CITY[0]) * .7 - (z - CITY[1]) * .7) < .55) continue; // two main streets
     const w = .7 + rnd() * .9, d = .7 + rnd() * .9, h = .55 + rnd() * (r < 7 ? 1.3 : .8);
-    q.setFromAxisAngle(V(0, 1, 0), Math.round(rnd() * 4) * Math.PI / 2 + .785); mt.compose(V(x, H(x, z) + h / 2 - .05, z), q, V(w, h, d)); houses.setMatrixAt(n++, mt);
+    const ry = Math.round(rnd() * 4) * Math.PI / 2 + .785; q.setFromAxisAngle(V(0, 1, 0), ry); mt.compose(V(x, H(x, z) + h / 2 - .05, z), q, V(w, h, d)); houses.setMatrixAt(n++, mt); HS.push([x, H(x, z) + h - .05, z, w, d, ry]);
   }
   houses.count = n; scene.add(houses);
+  { // roof life: parapets, water tanks, little domes, laundry-less but lived-in
+    const par = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: stoneT, color: '#d8c8a6', roughness: .9 }), HS.length * 4);
+    const tankM = new THREE.MeshStandardMaterial({ color: '#2b2f36', metalness: .4, roughness: .5 }), tanks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.13, .13, .32, 10), tankM, HS.length);
+    const domes = new THREE.InstancedMesh(new THREE.SphereGeometry(.28, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#d8c8a6', roughness: .85 }), HS.length);
+    let a = 0, b = 0, c = 0; const e = new THREE.Euler();
+    HS.forEach(([x, y, z, w, d, ry]) => {
+      q.setFromAxisAngle(V(0, 1, 0), ry); const cs = Math.cos(ry), sn = Math.sin(ry);
+      const L = (lx, lz) => V(x + lx * cs + lz * sn, y + .06, z - lx * sn + lz * cs);
+      [[0, d / 2, w, .06], [0, -d / 2, w, .06], [w / 2, 0, .06, d], [-w / 2, 0, .06, d]].forEach(([lx, lz, sx, sz]) => { mt.compose(L(lx, lz), q, V(sx + .02, .12, sz + .02)); par.setMatrixAt(a++, mt); });
+      const r = rnd(); if (r < .45) { const p2 = L((rnd() - .5) * w * .5, (rnd() - .5) * d * .5); p2.y += .1; mt.compose(p2, q, V(1, 1, 1)); tanks.setMatrixAt(b++, mt); }
+      else if (r < .55) { mt.compose(L(0, 0), q, V(w * .9, .8, d * .9)); domes.setMatrixAt(c++, mt); }
+    });
+    par.count = a; tanks.count = b; domes.count = c; par.castShadow = true; scene.add(par, tanks, domes);
+  }
+  { // warm street lamps along the two main streets and around the clock square
+    const lampG = new THREE.InstancedMesh(new THREE.SphereGeometry(.09, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffc87a' }), 80), poleG = new THREE.InstancedMesh(new THREE.CylinderGeometry(.025, .03, .9, 5), new THREE.MeshStandardMaterial({ color: '#222' }), 80);
+    let k = 0; const glowT = cTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,200,120,.9)'); r.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+    const glowM = new THREE.SpriteMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .7 });
+    const put1 = (x, z) => { if (k >= 80) return; const y = H(x, z); mt.compose(V(x, y + .45, z), q.identity(), V(1, 1, 1)); poleG.setMatrixAt(k, mt); mt.compose(V(x, y + .92, z), q, V(1, 1, 1)); lampG.setMatrixAt(k, mt); k++; const sp = new THREE.Sprite(glowM); sp.position.set(x, y + .92, z); sp.scale.set(.9, .9, 1); scene.add(sp); };
+    for (let t = -12; t <= 12; t += 1.6) { const u = t * .707; put1(CITY[0] + u + .6, CITY[1] + u * .8 - .6); put1(CITY[0] + u - .6, CITY[1] - u * .8 - .6); }
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; put1(CLOCK[0] + Math.cos(a) * 2.3, CLOCK[1] + Math.sin(a) * 2.3); }
+    lampG.count = poleG.count = k; scene.add(lampG, poleG);
+    [[CLOCK[0] + 3, CLOCK[1] + 3], [CITY[0] - 6, CITY[1] - 4], [CITY[0] + 7, CITY[1] + 1]].forEach(([x, z]) => { const l = new THREE.PointLight('#ffb466', 5, 9, 1.6); l.position.set(x, H(x, z) + 1.5, z); scene.add(l); });
+  }
   // Idlib clock tower in the central square
   const sq = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.2, .12, 40), new THREE.MeshStandardMaterial({ color: '#3a342c', roughness: .9 })); sq.position.set(CLOCK[0], H(CLOCK[0], CLOCK[1]) + .06, CLOCK[1]); scene.add(sq);
   const ct = new THREE.Group(); ct.position.set(CLOCK[0], H(CLOCK[0], CLOCK[1]), CLOCK[1]); scene.add(ct);
@@ -231,14 +261,18 @@ async function idlibScene() {
   const mx = -4.5, mz = -19, my = H(mx, mz);
   const mos = new THREE.Group(); mos.position.set(mx, my, mz); scene.add(mos);
   const mB = new THREE.Mesh(new THREE.BoxGeometry(3, 1.4, 2.4), stM); mB.position.y = .7; mB.castShadow = true; mos.add(mB);
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(.95, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#7d8f86', metalness: .3, roughness: .5 })); dome.position.y = 1.4; mos.add(dome);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(.95, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#7f9a9a', metalness: .4, roughness: .5 })); dome.position.y = 1.4; mos.add(dome);
   const mn = new THREE.Mesh(new THREE.CylinderGeometry(.22, .28, 5.6, 10), stM); mn.position.set(1.8, 2.8, -1); mn.castShadow = true; mos.add(mn);
   const bal = new THREE.Mesh(new THREE.CylinderGeometry(.42, .3, .25, 12), stM); bal.position.set(1.8, 4.6, -1); mos.add(bal);
-  const mc = new THREE.Mesh(new THREE.ConeGeometry(.25, .9, 10), new THREE.MeshStandardMaterial({ color: '#7d8f86', metalness: .3, roughness: .5 })); mc.position.set(1.8, 6, -1); mos.add(mc);
+  const mc = new THREE.Mesh(new THREE.ConeGeometry(.25, .9, 10), new THREE.MeshStandardMaterial({ color: '#7f9a9a', metalness: .4, roughness: .5 })); mc.position.set(1.8, 6, -1); mos.add(mc);
   const mlamp = new THREE.Mesh(new THREE.TorusGeometry(.36, .04, 6, 24), new THREE.MeshBasicMaterial({ color: '#7ad98a' })); mlamp.rotation.x = Math.PI / 2; mlamp.position.set(1.8, 4.75, -1); mos.add(mlamp);
   // olive groves in rows on the red soil
   const trunkM = new THREE.MeshStandardMaterial({ color: '#4a3a2a', roughness: 1 }), leafM = new THREE.MeshStandardMaterial({ color: '#6f8a52', roughness: .9, flatShading: true });
-  const TN = 1400, trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.06, .1, .7, 5), trunkM, TN), crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.5, 0), leafM, TN);
+  const crownG = mergeGeometries([[0, 0, 0, .42], [.3, -.05, .12, .3], [-.26, -.02, -.1, .32], [.05, .12, -.28, .28], [-.08, .08, .3, .27]].map(([x, y, z, r]) => { const g = new THREE.IcosahedronGeometry(r, 1); g.translate(x, y, z); return g; }));
+  { const pos = crownG.attributes.position; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), k = 1 + Math.sin(x * 23 + z * 17) * .07 + Math.cos(y * 29) * .05; pos.setXYZ(i, x * k, y * k * .85, z * k); } crownG.computeVertexNormals(); }
+  const trunkG = new THREE.CylinderGeometry(.05, .11, .75, 6, 3); { const pos = trunkG.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); pos.setX(i, pos.getX(i) + Math.sin(y * 6) * .04); pos.setZ(i, pos.getZ(i) + Math.cos(y * 5) * .03); } trunkG.computeVertexNormals(); }
+  leafM.color.set('#8a9a6e'); leafM.flatShading = false; leafM.roughness = .8;
+  const TN = 1400, trunks = new THREE.InstancedMesh(trunkG, trunkM, TN), crowns = new THREE.InstancedMesh(crownG, leafM, TN);
   crowns.castShadow = true; let t = 0; const col = new THREE.Color();
   for (let gz = -34; gz < 36 && t < TN; gz += 1.6) for (let gx = -38; gx < 38 && t < TN; gx += 1.6) {
     const x = gx + Math.sin(gz * .7) * .3 + (rnd() - .5) * .25, z = gz + (rnd() - .5) * .25;
@@ -249,6 +283,12 @@ async function idlibScene() {
     mt.compose(V(x, y + .85 * sc, z), q, V(sc * 1.15, sc * .8, sc * 1.15)); crowns.setMatrixAt(t, mt); col.setHSL(.24 + rnd() * .04, .25, .32 + rnd() * .1); crowns.setColorAt(t, col); t++;
   }
   trunks.count = crowns.count = t; scene.add(trunks, crowns);
+  { // dry-stone terrace walls (سناسل) between the fields + dirt tracks
+    const wallM = new THREE.MeshStandardMaterial({ map: stoneT, color: '#9c8b6c', roughness: 1 }), walls = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .22, .2), wallM, 400); let k = 0;
+    for (let gz = -30; gz < 32; gz += 7) for (let gx = -34; gx < 34; gx += 9) { const x = gx + 4.5, z = gz; if (Math.hypot(x, z) > 29 || nearPad(x, z, 5.5) || Math.hypot((x - CITY[0]) / 1.25, (z - CITY[1]) / .8) < 15.5 || Math.hypot(x - BARA[0], z - BARA[1]) < 6.5) continue;
+      for (let s2 = -4; s2 < 4.5 && k < 400; s2 += 1) { const xx = x + s2, y = H(xx, z - .8); mt.compose(V(xx, y + .1, z - .8), q.setFromAxisAngle(V(0, 1, 0), (rnd() - .5) * .1), V(1.02, 1, 1)); walls.setMatrixAt(k++, mt); } }
+    walls.count = k; walls.receiveShadow = walls.castShadow = true; scene.add(walls);
+  }
   // Al-Bara (Dead Cities): two pyramid-roofed tombs, columns and an arch
   const by = H(BARA[0], BARA[1]), bg = new THREE.Group(); bg.position.set(BARA[0], by, BARA[1]); scene.add(bg);
   const oldM = new THREE.MeshStandardMaterial({ map: stoneT, color: '#a89878', roughness: .95 });
@@ -267,7 +307,7 @@ const PIN_Y = [4.4, 5.4];
 function pinW(i) { const [x, , z] = M[i].pos; return new THREE.Vector3(x, H(x, z) + PIN_Y[i], z); }
 function hubAim() { // fit every pin (and the places under them) in the free part of the screen
   const c = new THREE.Vector3(); M.forEach((m, i) => c.add(pinW(i))); c.divideScalar(M.length); c.y = 1.5;
-  const dir = new THREE.Vector3(0.12, 0.62, 1).normalize(), pts = [];
+  const dir = new THREE.Vector3(0.12, 0.5, 1).normalize(), pts = [];
   M.forEach((m, i) => { const [x, , z] = m.pos, y = H(x, z); pts.push(pinW(i).add(new THREE.Vector3(0, 1.2, 0)), new THREE.Vector3(x - 3.6, y, z + 3.6), new THREE.Vector3(x + 3.6, y, z + 3.6)); }); pts.push(new THREE.Vector3(CLOCK[0], 8.8, CLOCK[1]));
   const cardH = ($('#hub').getBoundingClientRect().height || 60) + 30, top = 1 - 2 * 90 / innerHeight, bot = -1 + 2 * cardH / innerHeight;
   const tmp = new THREE.PerspectiveCamera(cam.fov, cam.aspect, .1, 300); let lo = 6, hi = 90;
@@ -315,7 +355,7 @@ cv.addEventListener('pointerup', e => { if (mode !== 'hub' || !down || Math.hypo
   let o = hits[0].object; while (o && !P.some(p => p && p.g === o)) o = o.parent; const i = P.findIndex(p => p && p.g === o); if (i >= 0) enter(i); });
 
 /* ---------- light up from progress ---------- */
-const fogLit = new THREE.Color('#0c1a12'), fogDark = new THREE.Color('#070b16');
+const fogLit = new THREE.Color('#1a2440'), fogDark = new THREE.Color('#0a1020');
 function applyLight(t) {
   S.forEach((s, i) => { const p = P[i]; if (!p) return; const f = s.done / M[i].n, lit = s.full;
     p.light.intensity = THREE.MathUtils.lerp(p.light.intensity, f * 30 + (i === sel ? 4 : 0), .05);
@@ -330,7 +370,7 @@ function applyLight(t) {
   });
   { const fr = S.reduce((a, x, i) => a + x.done / M[i].n, 0) / M.length; cityMats.forEach(m => { if (m.light) m.light.intensity = 2 + fr * 14; else m.emissiveIntensity = THREE.MathUtils.lerp(m.emissiveIntensity, .22 + fr * 1.3, .05); }); }
   for (let i = 0; i < roads.length; i++) roads[i].color.set(S[i].full ? '#f2b544' : '#2a3550');
-  const all = S.every(x => x.full); scene.fog.color.lerp(all ? fogLit : fogDark, .02); hemi.intensity = THREE.MathUtils.lerp(hemi.intensity, all ? 1.2 : .75, .02);
+  const all = S.every(x => x.full); if (window.__sky) window.__sky.uniforms.uLit.value = THREE.MathUtils.lerp(window.__sky.uniforms.uLit.value, all ? .8 : 0, .02); scene.fog.color.lerp(all ? fogLit : fogDark, .02); hemi.intensity = THREE.MathUtils.lerp(hemi.intensity, all ? 1.2 : .75, .02);
 }
 
 /* ---------- report progress to the Syria map ---------- */
