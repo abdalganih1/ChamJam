@@ -69,6 +69,11 @@
   document.addEventListener('DOMContentLoaded', () => {
     $('startBtn').addEventListener('click', () => { G.state.introSeen = true; G.save(); G.tone(440, .2); G.show('map'); });
     $('brassToggle').addEventListener('change', e => { G.state.hasBrass = e.target.checked; G.save(); drawMap(); });
+    // داخل الخريطة الموحدة: زر يرجع إليها
+    if (window.parent && window.parent !== window) {
+      $('toWorld').hidden = false;
+      $('toWorld').addEventListener('click', () => { try { window.parent.postMessage({ type: 'radaa:back', game: 'aleppo' }, '*'); } catch (e) {} });
+    }
     $('resetBtn').addEventListener('click', () => { G.reset(); drawMap(); });
     document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => G.show('map')));
     // فتح مهمة مباشرة من الرابط: index.html#m1 … #m4 (تستعمله خريطة اللعبة)
