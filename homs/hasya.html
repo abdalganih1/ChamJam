@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0f1e">
+<title>ردع الظلام: المعمل المجنون</title>
+<meta name="claude:search" content="لعبة أركيد تعليمية بالعربية داخل معمل ليلي: علب قماش وإسمنت وسماد تمر على سير متحرك، ويسحبها اللاعب إلى شاحنات تطلب كل منها نسبة معينة وسعة محددة، وإذا اختلت النسبة تنقلب الشاحنة. يلتقط علب حلاوة جبن مزيفة يرميها روبوت مخرّب. شبيهة بألعاب الفرز على خط الإنتاج.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#05070f;overflow:hidden;font-family:Cairo,system-ui,sans-serif;color:#f3e6c4}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,5,12,.72);backdrop-filter:blur(3px);z-index:5;padding:14px}
+.ov.on{display:flex}
+.card{background:linear-gradient(160deg,#1d1a14,#0f1320);border:2px solid #b8893c;border-radius:22px;box-shadow:0 0 0 4px rgba(184,137,60,.15),0 20px 60px rgba(0,0,0,.6);padding:20px 24px;max-width:620px;width:100%;max-height:94vh;overflow:auto;text-align:center}
+h1{margin:0 0 4px;font-size:30px;font-weight:900;color:#ffd27a;text-shadow:0 0 18px rgba(255,190,80,.45)}
+h2{margin:0 0 8px;font-size:23px;font-weight:900;color:#ffd27a}
+p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
+.small{font-size:13px;opacity:.75}
+.btn{display:inline-block;margin:10px 6px 0;padding:10px 26px;border-radius:14px;border:2px solid #ffcf6e;background:linear-gradient(#e0a640,#9a6620);color:#1b1105;font:900 18px Cairo,sans-serif;cursor:pointer;box-shadow:0 5px 0 #5c3b0f,0 0 18px rgba(255,190,80,.35)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #5c3b0f}
+.btn.gh{background:transparent;color:#ffd27a;box-shadow:none}
+.rounds{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.rd{flex:1;min-width:150px;padding:12px;border-radius:16px;border:2px solid #6b5228;background:rgba(255,255,255,.04);cursor:pointer}
+.rd b{display:block;font-size:17px;color:#ffd27a}.rd span{font-size:13px;opacity:.8}.rd .st{font-size:20px;letter-spacing:2px;color:#ffcf4a}
+.rew{width:120px;filter:drop-shadow(0 0 20px rgba(255,200,80,.6));animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-3deg)}}
+#rot{position:fixed;inset:0;z-index:9;background:#05070f;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#rot .ph{font-size:70px;animation:spin 2s ease-in-out infinite}@keyframes spin{50%{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="rot"><div class="ph">📱</div><h2>أدِر الهاتف بالعرض</h2><p>اللعبة مصممة للشاشة العريضة</p><button class="btn gh" id="rotBtn">تابع على أي حال</button></div>
+
+<div class="ov on" id="intro"><div class="card">
+  <h1>المعمل المجنون</h1>
+  <p class="small">ردع الظلام · مدينة حسياء الصناعية · حمص · 2034</p>
+  <p><b style="color:#ff6b6b">System Zero</b> خربط خطوط الإنتاج! العلب تنزل على السير بلا ترتيب، والشاحنات تنتظر حمولتها لتوصل المواد لإعادة بناء المدن.</p>
+  <p>اسحب كل علبة إلى الشاحنة المناسبة. كل شاحنة تطلب <b>نسبة</b> معينة، وإذا اختلّت تنقلب!</p>
+  <button class="btn" id="startBtn">ابدأ</button>
+</div></div>
+<div class="ov" id="menu"><div class="card"><h2>المعمل المجنون</h2><p class="small">كل الجولات مفتوحة للتجربة</p><div class="rounds" id="roundsBox"></div></div></div>
+<div class="ov" id="brief"><div class="card"><h2 id="bT"></h2><div id="bB"></div><button class="btn" id="bGo">انطلق</button></div></div>
+<div class="ov" id="result"><div class="card"><h2 id="rT"></h2><div id="rB"></div><div id="rBtns"></div></div></div>
+
+<script>
+{
+'use strict';
+const W=1280,H=720;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let scale=1,ox=0,oy=0,dpr=1,portraitOK=false;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;scale=Math.min(cv.width/W,cv.height/H);ox=(cv.width-W*scale)/2;oy=(cv.height-H*scale)/2;document.getElementById('rot').style.display=(innerHeight>innerWidth&&!portraitOK)?'flex':'none';}
+addEventListener('resize',resize);resize();
+document.getElementById('rotBtn').onclick=()=>{portraitOK=true;resize();};
+const IMG={};['factory.jpg','boy_stand.png','robot_stand.png','cleaner.png','core.png'].forEach(n=>{const i=new Image();i.src='assets/'+n;IMG[n.split('.')[0]]=i;});
+
+// ---------- audio ----------
+let AC=null;
+function au(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,d,type='square',v=.07,slide=0,delay=0){if(!AC)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);}
+function noise(d,v=.2,fq=900){if(!AC)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,2);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=fq;s.buffer=b;g.gain.value=v;s.connect(f).connect(g).connect(AC.destination);s.start();}
+const SFX={
+  pick(){tone(700,.05,'triangle',.06)},
+  drop(){tone(180,.12,'square',.07,-60);noise(.1,.15,1200)},
+  horn(){tone(392,.18,'sawtooth',.05);tone(392,.18,'sawtooth',.05,0,.22)},
+  ok(){[660,880,1320].forEach((f,i)=>tone(f,.13,'triangle',.07,0,i*.07))},
+  tip(){noise(.7,.45,700);tone(140,.5,'sawtooth',.09,-80)},
+  bad(){tone(260,.3,'square',.06,-120)},
+  zap(){tone(1400,.2,'sawtooth',.05,-1100)},
+  laugh(){[300,260,300,240].forEach((f,i)=>tone(f,.09,'square',.05,0,i*.1))},
+  win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.25,'triangle',.08,0,i*.12))}
+};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function sprite(im,x,y,h,flip,rot=0,a=1){if(!im.complete||!im.naturalWidth)return;const w=im.naturalWidth/im.naturalHeight*h;ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);ctx.rotate(rot);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();}
+
+// ---------- data ----------
+const TY={
+  cloth:{n:'قماش',ic:'🧵',c:'#2f7fc0',d:'#1d4f7a'},
+  cement:{n:'إسمنت',ic:'🧱',c:'#9a9a96',d:'#5e5e5a'},
+  fert:{n:'سماد',ic:'🌱',c:'#3f9f4f',d:'#256a30'},
+  halawa:{n:'حلاوة؟',ic:'🍬',c:'#f2b8c8',d:'#c07890',fake:true},
+  scarf:{n:'شال 50م',ic:'🧣',c:'#2f7fc0',d:'#1d4f7a',counts:'cloth',worth:3}
+};
+const BELT_Y=395,BELT_H=58;
+const TRUCK_X=[250,640,1030],TRUCK_Y=640;
+const ROUNDS=[
+  {name:'الجولة 1: أول شحنة',short:'نوعان ونسب بسيطة',goal:3,time:90,speed:70,types:['cloth','cement'],orders:[[['cloth',1],['cement',1],4],[['cloth',2],['cement',1],3],[['cloth',1],['cement',2],6],[['cloth',1],['cement',1],2],[['cloth',3],['cement',1],4]],halawa:0,scarf:0},
+  {name:'الجولة 2: ثلاث مواد',short:'كبّر النسبة على قد السعة',goal:4,time:100,speed:80,types:['cloth','cement','fert'],orders:[[['cloth',1],['fert',2],6],[['cement',2],['fert',1],6],[['cloth',1],['cement',1],['fert',1],6],[['cloth',2],['cement',1],9],[['fert',1],['cement',3],8]],halawa:.08,scarf:0},
+  {name:'الجولة 3: الوردية المجنونة',short:'سير أسرع وشال 50 متر!',goal:5,time:110,speed:100,types:['cloth','cement','fert'],orders:[[['cloth',3],['cement',1],8],[['cloth',1],['fert',1],['cement',2],8],[['cloth',2],['fert',1],9],[['cement',1],['fert',1],6],[['cloth',3],['fert',2],10]],halawa:.12,scarf:.07}
+];
+let G=null,paused=true,save={};try{save=JSON.parse(localStorage.getItem('homs_hasya')||'{}');}catch(e){}
+
+function makeOrder(R){
+  const o=R.orders[Math.floor(Math.random()*R.orders.length)];const ratio=o.slice(0,-1),cap=o[o.length-1];
+  const sum=ratio.reduce((a,b)=>a+b[1],0);const k=cap/sum;const need={};ratio.forEach(([t,r])=>need[t]=r*k);
+  return{ratio,cap,need,have:{},count:0,tilt:0,state:'in',x:0,t:0,tipT:0};
+}
+function newRound(i){
+  const R=ROUNDS[i];
+  G={ri:i,R,t:0,time:R.time,hearts:3,shipped:0,boxes:[],parts:[],pops:[],shake:0,over:false,spawnT:.5,beltOff:0,jam:0,drag:null,bubble:{txt:'',t:0},zero:{t:0,show:0},clean:{x:-80,y:690,tx:-80,busy:0},
+     trucks:TRUCK_X.map((x,j)=>{const o=makeOrder(R);o.x=x;o.slide=1+j*.3;return o;})};
+  if(i===0)say('اسحب العلبة من السير للشاحنة. الشاحنة اللي مكتوب عليها 2:1 بالسعة 3 بدها 2 قماش و1 إسمنت 🚚',7);
+  if(i===1)say('انتبه: النسبة 1:2 بسعة 6 يعني 2 و4! ضرب النسبة بنفس الرقم 🧮. والعلب الوردية حلاوة مزيفة من زيرو، ارميها بالسلة 🗑️',7);
+  if(i===2)say('شال طوله 50 متر؟! هذا يحسب 3 قماش دفعة وحدة 🧣😂',5);
+}
+function say(t,d=3.5){G.bubble.txt=t;G.bubble.t=d;}
+function pop(x,y,txt,c='#fff',life=1.4){G.pops.push({x:Math.min(Math.max(x,160),1120),y,txt,c,life,max:life});}
+function burst(x,y,c,n,sp=200){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=Math.random()*sp;G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,life:rnd(.4,.9),max:.9,c,s:rnd(3,6)});}}
+
+// ---------- belt ----------
+function neededTypes(){const s=new Set();for(const tr of G.trucks){if(tr.state!=='ready')continue;for(const t in tr.need){if((tr.have[t]||0)<tr.need[t])s.add(t);}}return[...s];}
+function spawnBox(){
+  const R=G.R;let type;
+  if(Math.random()<R.halawa){type='halawa';G.zero.show=1.6;SFX.laugh();}
+  else if(Math.random()<R.scarf)type='scarf';
+  else{const need=neededTypes();type=(need.length&&Math.random()<.78)?need[Math.floor(Math.random()*need.length)]:R.types[Math.floor(Math.random()*R.types.length)];}
+  G.boxes.push({type,x:W+40,y:BELT_Y,vy:0,state:'belt',w:type==='scarf'?120:54});
+}
+function updateBelt(dt){
+  if(G.jam>0){G.jam-=dt;return;}
+  const sp=G.R.speed;G.beltOff=(G.beltOff+sp*dt)%40;
+  G.spawnT-=dt;if(G.spawnT<=0){spawnBox();G.spawnT=rnd(1.1,1.7)*(70/sp)*1.2;}
+  for(const b of G.boxes){
+    if(b.state==='belt'){b.x-=sp*dt;
+      // no overlap
+      if(b.x<-60){if(TY[b.type].fake){G.jam=2;b.dead=true;SFX.laugh();G.shake=.3;pop(160,BELT_Y-60,'زيرو: هههه علّقنا السير بالحلاوة! 🍬','#ffb0c8',2);}else{b.dead=true;}}
+    }else if(b.state==='fall'){b.vy+=1400*dt;b.y+=b.vy*dt;if(b.y>=b.ty){b.dead=true;b.onLand&&b.onLand();}}
+    else if(b.state==='back'){b.y+=(BELT_Y-b.y)*Math.min(1,dt*10);if(Math.abs(b.y-BELT_Y)<2){b.y=BELT_Y;b.state='belt';}}
+  }
+  G.boxes=G.boxes.filter(b=>!b.dead);
+}
+
+// ---------- trucks ----------
+function loadTruck(tr,b){
+  const T=TY[b.type];
+  if(T.fake){tipTruck(tr,'حلاوة بالشاحنة؟! صارت كلها سكر 🍬🤢');return;}
+  const key=T.counts||b.type,worth=T.worth||1;
+  if(tr.need[key]===undefined){tipTruck(tr,`هالشاحنة ما بدها ${TY[key].n}!`);return;}
+  tr.have[key]=(tr.have[key]||0)+worth;tr.count+=worth;SFX.drop();burst(tr.x,TRUCK_Y-60,T.c,12,140);
+  if(tr.have[key]>tr.need[key]){tipTruck(tr,`زاد ${TY[key].n}! النسبة اختلت`);return;}
+  pop(tr.x,TRUCK_Y-120,worth>1?`🧣 = ${worth} قماش!`:'+1',worth>1?'#bff8ff':'#ffe2a3',1);
+  if(tr.count>=tr.cap){tr.state='out';tr.t=0;SFX.horn();G.shipped++;burst(tr.x,TRUCK_Y-60,'#9dffb0',40,260);
+    const jokes=['يلا عحمص! 🚚💨','السائق: هالحمولة موزونة متل الميزان ⚖️','أبو محمود: بدنا شاحنة عصير كمان 🍊'];pop(tr.x,TRUCK_Y-150,jokes[Math.floor(Math.random()*jokes.length)],'#9dffb0',1.8);
+    if(G.shipped>=G.R.goal&&!G.over){G.over=true;setTimeout(win,900);}}
+}
+function tipTruck(tr,msg){
+  tr.state='tip';tr.tipT=0;SFX.tip();G.shake=.5;burst(tr.x,TRUCK_Y-40,'#c8a070',40,300);pop(tr.x,TRUCK_Y-160,msg,'#ff8a7a',2.2);
+  G.hearts--;G.clean.tx=tr.x;G.clean.busy=2.4;
+  if(G.hearts<=0&&!G.over){G.over=true;setTimeout(lose,1100);}
+}
+function updateTrucks(dt){
+  for(let j=0;j<3;j++){const tr=G.trucks[j];tr.t+=dt;
+    if(tr.state==='in'){tr.slide-=dt*1.6;if(tr.slide<=0){tr.slide=0;tr.state='ready';}}
+    if(tr.state==='out'){tr.slide+=dt*1.4;if(tr.slide>1.2){const n=makeOrder(G.R);n.x=TRUCK_X[j];n.slide=1;G.trucks[j]=n;}}
+    if(tr.state==='tip'){tr.tipT+=dt;if(tr.tipT>2.2){const n=makeOrder(G.R);n.x=TRUCK_X[j];n.slide=1;G.trucks[j]=n;}}
+    // balance tilt: compare progress per type
+    let dev=0;for(const t in tr.need){dev+=((tr.have[t]||0)/tr.need[t])*(Object.keys(tr.need).indexOf(t)%2?1:-1);}tr.tilt+=((tr.state==='tip'?1.3:dev*.06)-tr.tilt)*Math.min(1,dt*6);
+  }
+}
+function truckAt(x,y){for(const tr of G.trucks){if(tr.state==='ready'&&Math.abs(x-tr.x)<130&&y>TRUCK_Y-170&&y<TRUCK_Y+40)return tr;}return null;}
+const BIN={x:1085,y:262};
+
+// ---------- input ----------
+function toW(e){return{x:(e.clientX*dpr-ox)/scale,y:(e.clientY*dpr-oy)/scale};}
+cv.addEventListener('pointerdown',e=>{
+  au();if(!G||paused||G.over)return;const p=toW(e);
+  if(Math.hypot(p.x-(W-50),p.y-40)<30){paused=true;showMenu();return;}
+  let best=null,bd=1e9;for(const b of G.boxes){if(b.state!=='belt')continue;const d=Math.abs(p.x-b.x);if(d<b.w/2+22&&Math.abs(p.y-(b.y-20))<60&&d<bd){bd=d;best=b;}}
+  if(best){best.state='drag';G.drag={b:best,id:e.pointerId};best.x=p.x;best.y=p.y+20;SFX.pick();}
+});
+cv.addEventListener('pointermove',e=>{if(G&&G.drag&&e.pointerId===G.drag.id){const p=toW(e);G.drag.b.x=p.x;G.drag.b.y=p.y+20;}});
+function release(e){
+  if(!G||!G.drag||e.pointerId!==G.drag.id)return;const b=G.drag.b;G.drag=null;
+  if(Math.hypot(b.x-BIN.x,b.y-20-BIN.y)<80){b.state='fall';b.vy=0;b.ty=BIN.y+30;b.x=BIN.x;b.onLand=()=>{if(TY[b.type].fake){SFX.zap();burst(BIN.x,BIN.y,'#ffb0c8',30,200);pop(BIN.x,BIN.y-60,'كشفناها! 🕵️','#9dffb0');}else{SFX.bad();pop(BIN.x,BIN.y-60,'رميت علبة سليمة 😅','#ffcf6e');}};return;}
+  const tr=truckAt(b.x,b.y);
+  if(tr){b.state='fall';b.vy=0;b.ty=TRUCK_Y-70;b.x=tr.x;b.onLand=()=>loadTruck(tr,b);return;}
+  b.state='back';
+}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+
+// ---------- draw ----------
+function drawBox(b,s=1){
+  const T=TY[b.type];const w=b.w*s,h=44*s,dd=14*s;
+  ctx.save();ctx.translate(b.x,b.y);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,4,w*.55,8*s,0,0,7);ctx.fill();
+  ctx.fillStyle=T.d;ctx.beginPath();ctx.moveTo(-w/2,-h);ctx.lineTo(-w/2+dd,-h-dd);ctx.lineTo(w/2+dd,-h-dd);ctx.lineTo(w/2,-h);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(w/2,-h);ctx.lineTo(w/2+dd,-h-dd);ctx.lineTo(w/2+dd,-dd);ctx.lineTo(w/2,0);ctx.closePath();ctx.fillStyle=shade(T.d);ctx.fill();
+  ctx.fillStyle=T.c;ctx.fillRect(-w/2,-h,w,h);ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.strokeRect(-w/2,-h,w,h);
+  if(b.type==='cement'||b.type==='fert'){ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(-w/2,-h*.55,w,6*s);}
+  ctx.font=`${22*s}px Cairo`;ctx.textAlign='center';ctx.fillText(T.ic,0,-h/2+8*s);
+  if(T.fake){ctx.strokeStyle=`rgba(255,60,90,${.5+.5*Math.sin(G.t*10)})`;ctx.lineWidth=3;ctx.strokeRect(-w/2-3,-h-3,w+6,h+6);}
+  ctx.restore();
+}
+function shade(c){return c+'cc';}
+function drawBelt(){
+  const y=BELT_Y;ctx.save();
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,y+6,W,20);
+  ctx.fillStyle='#2a2a2e';ctx.fillRect(0,y-BELT_H+20,W,BELT_H);
+  ctx.fillStyle='#3a3a40';ctx.fillRect(0,y-BELT_H+20,W,8);
+  ctx.strokeStyle='#4a4a52';ctx.lineWidth=3;for(let x=-40+((40-G.beltOff)%40);x<W+40;x+=40){ctx.beginPath();ctx.moveTo(W-x,y-BELT_H+28);ctx.lineTo(W-x-14,y+18);ctx.stroke();}
+  ctx.fillStyle='#e0b020';ctx.fillRect(0,y+18,W,6);
+  for(let x=40;x<W;x+=160){ctx.fillStyle='#555';ctx.fillRect(x,y+24,10,60);}
+  // machine at right where boxes come out
+  ctx.fillStyle='#4a5a6a';rr(W-90,y-150,110,170,10);ctx.fill();ctx.fillStyle='#111';rr(W-90,y-60,30,70,6);ctx.fill();
+  ctx.fillStyle=G.zero.show>0?'#ff3b3b':'#40ff60';ctx.beginPath();ctx.arc(W-40,y-120,8,0,7);ctx.fill();
+  if(G.jam>0){ctx.fillStyle='rgba(255,180,200,.25)';ctx.fillRect(0,y-BELT_H+20,W,BELT_H);ctx.fillStyle='#ffb0c8';ctx.font='900 18px Cairo';ctx.textAlign='center';ctx.fillText('🍬 السير عالق بالحلاوة!',W/2,y-50);}
+  ctx.restore();
+  if(G.zero.show>0){sprite(IMG.robot_stand,W-60,y-120,120,true,-.2);}
+}
+function drawTruck(tr){
+  const x=tr.x+(tr.state==='out'?0:0),yoff=tr.slide*260;const y=TRUCK_Y+yoff;
+  ctx.save();ctx.translate(x,y);ctx.rotate(tr.state==='tip'?Math.min(1.1,tr.tipT*3)*.9:tr.tilt*.12);
+  ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(0,26,140,16,0,0,7);ctx.fill();
+  // bed
+  ctx.fillStyle='#6b4a2a';rr(-125,-60,200,62,6);ctx.fill();ctx.fillStyle='#8a6232';ctx.fillRect(-125,-60,200,10);
+  // cab
+  ctx.fillStyle='#c8323a';rr(80,-90,62,92,10);ctx.fill();ctx.fillStyle='#9fd7f0';rr(92,-80,40,28,5);ctx.fill();ctx.fillStyle='#ffd27a';ctx.fillRect(132,-20,10,10);
+  // wheels
+  ctx.fillStyle='#1a1a1a';for(const wx of [-90,30,110]){ctx.beginPath();ctx.arc(wx,6,17,0,7);ctx.fill();ctx.fillStyle='#777';ctx.beginPath();ctx.arc(wx,6,7,0,7);ctx.fill();ctx.fillStyle='#1a1a1a';}
+  // cargo stacked
+  let i=0;const keys=Object.keys(tr.need);
+  for(const k of keys){for(let n=0;n<(tr.have[k]||0);n++){const col=i%6,row=Math.floor(i/6);ctx.fillStyle=TY[k].c;ctx.fillRect(-118+col*32,-84-row*24,28,22);ctx.strokeStyle='rgba(0,0,0,.3)';ctx.strokeRect(-118+col*32,-84-row*24,28,22);i++;}}
+  ctx.restore();
+  // order card
+  if(tr.state==='ready'||tr.state==='in'){
+    const cy=y-150;ctx.save();ctx.fillStyle='rgba(15,14,22,.88)';ctx.strokeStyle='#b8893c';ctx.lineWidth=2;rr(x-110,cy-30,220,64,12);ctx.fill();ctx.stroke();
+    ctx.textAlign='center';ctx.font='900 18px Cairo';ctx.fillStyle='#ffd27a';
+    const rs=tr.ratio.map(([t,r])=>`${TY[t].ic}${r}`).join(' : ');ctx.fillText(`النسبة ${rs}`,x,cy-6);
+    ctx.font='700 15px Cairo';ctx.fillStyle='#e9dcc0';const prog=keys.map(k=>`${TY[k].ic}${tr.have[k]||0}`).join('  ');ctx.fillText(`السعة ${tr.cap}   |   ${prog}`,x,cy+20);
+    ctx.restore();
+    // balance meter
+    const tl=Math.max(-1,Math.min(1,tr.tilt*2));ctx.save();ctx.translate(x,cy+42);ctx.fillStyle='rgba(0,0,0,.5)';rr(-50,-5,100,10,5);ctx.fill();ctx.fillStyle=Math.abs(tl)>.6?'#ff6b6b':'#9dffb0';ctx.beginPath();ctx.arc(tl*45,0,7,0,7);ctx.fill();ctx.restore();
+  }
+}
+function drawBin(){ctx.save();ctx.translate(BIN.x,BIN.y);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,44,44,10,0,0,7);ctx.fill();ctx.fillStyle='#3a4a3a';ctx.beginPath();ctx.moveTo(-38,-20);ctx.lineTo(38,-20);ctx.lineTo(30,44);ctx.lineTo(-30,44);ctx.closePath();ctx.fill();ctx.fillStyle='#4a5a4a';rr(-44,-30,88,14,5);ctx.fill();ctx.font='26px Cairo';ctx.textAlign='center';ctx.fillText('🗑️',0,20);ctx.fillStyle='#ffd27a';ctx.font='900 13px Cairo';ctx.fillText('للحلاوة المزيفة',0,66);ctx.restore();}
+function drawFX(dt){
+  for(const p of G.parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.c;ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s);ctx.globalAlpha=1;}
+  G.parts=G.parts.filter(p=>p.life>0);
+  for(const p of G.pops){p.life-=dt;p.y-=26*dt;ctx.save();ctx.globalAlpha=Math.min(1,p.life/p.max*2);ctx.font='900 19px Cairo';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(p.txt,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.txt,p.x,p.y);ctx.restore();}
+  G.pops=G.pops.filter(p=>p.life>0);
+}
+function wrap(t,mw){const w=t.split(' ');const out=[];let cur='';for(const x of w){const n=cur?cur+' '+x:x;if(ctx.measureText(n).width>mw&&cur){out.push(cur);cur=x;}else cur=n;}if(cur)out.push(cur);return out;}
+function drawHUD(){
+  ctx.save();ctx.translate(30,26);ctx.fillStyle='rgba(20,15,8,.82)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;rr(0,0,170,52,26);ctx.fill();ctx.stroke();
+  for(let i=0;i<3;i++){const on=i<G.hearts;const x=30+i*52;ctx.fillStyle=on?'#c8323a':'#2a2a2a';ctx.beginPath();ctx.arc(x,26,17,0,7);ctx.fill();ctx.strokeStyle='#ffcf6e';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=on?'#fff':'#555';ctx.font='900 15px Cairo';ctx.textAlign='center';ctx.fillText('🚚',x,32);}
+  ctx.restore();
+  ctx.save();ctx.translate(W/2,38);ctx.fillStyle='rgba(20,15,8,.85)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;rr(-190,-24,380,48,14);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd27a';ctx.font='900 21px Cairo';ctx.textAlign='center';const tt=Math.max(0,Math.ceil(G.time));ctx.fillText(`🚚 ${G.shipped}/${G.R.goal}   ⏱ ${Math.floor(tt/60)}:${String(tt%60).padStart(2,'0')}`,0,8);ctx.restore();
+  ctx.save();ctx.fillStyle='rgba(255,230,180,.85)';ctx.font='700 15px Cairo';ctx.textAlign='right';ctx.fillText(G.R.name,W-90,46);ctx.restore();
+  ctx.save();ctx.translate(W-50,40);ctx.fillStyle='rgba(20,15,8,.85)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,24,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd27a';ctx.fillRect(-8,-9,5,18);ctx.fillRect(3,-9,5,18);ctx.restore();
+  sprite(IMG.boy_stand,80,215,100,false);
+  if(G.bubble.t>0){ctx.save();ctx.font='700 17px Cairo';const mw=440;const lines=wrap(G.bubble.txt,mw);const bh=lines.length*26+18;const bx=140,by=92;ctx.globalAlpha=Math.min(1,G.bubble.t*2);ctx.fillStyle='rgba(255,248,230,.96)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;rr(bx,by,mw+28,bh,14);ctx.fill();ctx.stroke();ctx.fillStyle='#2a1c08';ctx.textAlign='right';lines.forEach((l,i)=>ctx.fillText(l,bx+mw+14,by+30+i*26));ctx.restore();}
+}
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#05070f';ctx.fillRect(0,0,cv.width,cv.height);
+  if(G){const run=!paused&&!G.over;if(run)update(dt);
+    const sh=G.shake>0?G.shake*12:0;if(G.shake>0)G.shake-=dt;
+    ctx.setTransform(scale,0,0,scale,ox+rnd(-sh,sh)*scale,oy+rnd(-sh,sh)*scale);ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+    const im=IMG.factory;if(im.complete&&im.naturalWidth)ctx.drawImage(im,0,0,W,H);
+    drawBin();drawBelt();
+    G.trucks.forEach(drawTruck);
+    // cleaner
+    const c=G.clean;sprite(IMG.cleaner,c.x,c.y,62,c.tx<c.x);
+    for(const b of G.boxes)if(b.state!=='drag')drawBox(b);
+    if(G.drag){drawBox(G.drag.b,1.15);const tr=truckAt(G.drag.b.x,G.drag.b.y);if(tr){ctx.strokeStyle='#9dffb0';ctx.lineWidth=4;ctx.setLineDash([8,6]);rr(tr.x-135,TRUCK_Y-110,280,140,14);ctx.stroke();ctx.setLineDash([]);}}
+    drawFX(run?dt:0);drawHUD();ctx.restore();}
+  requestAnimationFrame(frame);
+}
+function update(dt){
+  G.t+=dt;G.time-=dt;if(G.bubble.t>0)G.bubble.t-=dt;if(G.zero.show>0)G.zero.show-=dt;
+  updateBelt(dt);updateTrucks(dt);
+  const c=G.clean;if(c.busy>0){c.busy-=dt;c.x+=(c.tx-c.x)*Math.min(1,dt*3);if(Math.random()<.3)G.parts.push({x:c.x+rnd(-20,20),y:c.y-10,vx:rnd(-40,40),vy:rnd(-80,-20),life:.5,max:.5,c:'#fff7c0',s:3});}else{c.x+=(-80-c.x)*Math.min(1,dt*1.5);}
+  if(G.time<=0&&!G.over){G.over=true;setTimeout(lose,300);}
+}
+requestAnimationFrame(frame);
+
+// ---------- screens & map link ----------
+const EMB=(()=>{try{return window.parent!==window}catch(e){return true}})();
+const HM=/^#m([1-3])$/.exec(location.hash);const MISSION=HM?(+HM[1]-1):null;
+function radaaDone(stars){try{parent.postMessage({type:'radaa:done',stars:Math.max(1,Math.min(3,stars|0))},'*');}catch(e){}}
+function ov(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));}
+document.getElementById('startBtn').onclick=()=>{au();try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}catch(e){}showMenu();};
+function showMenu(){paused=true;const box=document.getElementById('roundsBox');box.innerHTML='';ROUNDS.forEach((r,i)=>{const s=save['r'+i]||0;const d=document.createElement('div');d.className='rd';d.innerHTML=`<b></b><span></span><div class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div>`;d.querySelector('b').textContent=r.name;d.querySelector('span').textContent=r.short;d.onclick=()=>openBrief(i);box.appendChild(d);});ov('menu');}
+const BRIEF=[
+  '<p>العلب تمر على السير. <b>اسحب</b> كل علبة وأفلتها فوق الشاحنة.</p><p>كل شاحنة عليها <b>نسبة</b> و<b>سعة</b>. مثلاً 🧵2 : 🧱1 بسعة 3 يعني 2 قماش و1 إسمنت. إذا وضعت أكثر من اللازم من نوع، <b>تنقلب الشاحنة</b>!</p><p class="small">اشحن 3 شاحنات قبل انتهاء الوقت.</p>',
+  '<p>ثلاث مواد الآن، والسعة أكبر من مجموع النسبة. 🧵1 : 🌱2 بسعة 6 يعني <b>2 قماش و4 سماد</b> (ضربنا النسبة بـ 2).</p><p>🍬 العلب الوردية حلاوة مزيفة من زيرو: ارمها في <b>السلة</b> فوق اليمين، وإلا علّقت السير!</p>',
+  '<p>السير أسرع، والطلبات أكبر.</p><p>🧣 وأحياناً يخرج <b>شال طوله 50 متراً</b>: يُحسب 3 قماش دفعة واحدة. فكّر قبل أن ترميه في شاحنة لا تتسع له!</p>'
+];
+function openBrief(i){document.getElementById('bT').textContent=ROUNDS[i].name;document.getElementById('bB').innerHTML=BRIEF[i];document.getElementById('bGo').onclick=()=>{newRound(i);ov(null);paused=false;};ov('brief');}
+function win(){
+  paused=true;SFX.win();const stars=Math.max(1,G.hearts);save['r'+G.ri]=Math.max(save['r'+G.ri]||0,stars);try{localStorage.setItem('homs_hasya',JSON.stringify(save));}catch(e){}
+  const last=G.ri===2;
+  document.getElementById('rT').textContent=last?'رجع المعمل يشتغل! 🏭':'شحنة ممتازة! 🚚';
+  document.getElementById('rB').innerHTML=`<div style="font-size:34px;color:#ffcf4a;letter-spacing:4px">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`+(last?'<img class="rew" src="assets/core.png" alt=""><p><b style="color:#ffd27a">المكافأة: ميزان حسياء</b></p><p class="small">"يعرف كم يكفي… ولا يقبل الزيادة."</p>':'<p class="small">النسبة نفسها تبقى صحيحة إذا ضربت كل أجزائها بنفس الرقم: 2:1 = 4:2 = 6:3</p>');
+  const b=document.getElementById('rBtns');b.innerHTML='';
+  if(MISSION!==null||(EMB&&last)){const x=document.createElement('button');x.className='btn';x.textContent='رجوع للخريطة 🗺️';x.onclick=()=>radaaDone(stars);b.appendChild(x);}
+  if(!last&&MISSION===null){const n=document.createElement('button');n.className='btn';n.textContent='الجولة التالية';n.onclick=()=>openBrief(G.ri+1);b.appendChild(n);}
+  const m=document.createElement('button');m.className='btn gh';m.textContent='القائمة';m.onclick=showMenu;b.appendChild(m);
+  ov('result');
+}
+function lose(){
+  paused=true;SFX.bad();document.getElementById('rT').textContent=G.time<=0?'خلصت الوردية! ⌛':'انقلبت الشاحنات 😵';
+  document.getElementById('rB').innerHTML=`<p>شحنت ${G.shipped} من ${G.R.goal}.</p><p>🍊 أبو محمود: <b>"ولا يهمك، بكرا وردية جديدة!"</b></p>`;
+  const b=document.getElementById('rBtns');b.innerHTML='';
+  const r=document.createElement('button');r.className='btn';r.textContent='أعد المحاولة';r.onclick=()=>{newRound(G.ri);ov(null);paused=false;};b.appendChild(r);
+  const m=document.createElement('button');m.className='btn gh';m.textContent='القائمة';m.onclick=showMenu;b.appendChild(m);
+  ov('result');
+}
+newRound(MISSION||0);
+if(MISSION!==null){document.getElementById('intro').classList.remove('on');openBrief(MISSION);}
+window.__F={get G(){return G},newRound,loadTruck,setPaused:v=>paused=v};
+}
+</script>
+</body>
+</html>

@@ -30,7 +30,7 @@ const brass=M(0xc99a45,{r:.35,m:.85});
 const copper=M(0xb06a35,{r:.4,m:.8});
 const warm=M(0xffc070,{e:0xffa040,ei:2.2});
 
-if(MODE==='bg') buildBG(); else if(MODE==='krak') buildKrak(); else buildChar(MODE);
+if(MODE==='bg') buildBG(); else if(MODE==='krak') buildKrak(); else if(MODE==='factory') buildFactory(); else buildChar(MODE);
 
 // ================= BACKGROUND =================
 async function buildBG(){
@@ -201,6 +201,49 @@ async function buildKrak(){
   cam.updateMatrixWorld();
   const proj=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).project(cam);return[Math.round((v.x+1)/2*1280),Math.round((1-v.y)/2*720)];};
   window.GATES=gates.map(g=>({top:proj(g,5.4,1.2),bot:proj(g,1.2,1.2),left:proj(g-1.6,0,1.2),right:proj(g+1.6,0,1.2),road:proj(g,0,30),wallTop:proj(g,8.6,1)}));
+  R.render(S,cam);window.DONE=true;
+}
+
+
+// ================= HASYA FACTORY =================
+async function buildFactory(){
+  S.background=new THREE.Color(0x10141f);
+  S.add(new THREE.HemisphereLight(0xb0c0e0,0x302820,.7));
+  const key=new THREE.DirectionalLight(0xfff0d8,.8);key.position.set(10,30,20);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-40,right:40,top:40,bottom:-40,far:120});S.add(key);
+  const conc=canvasTex(1024,1024,(g,w,h)=>{g.fillStyle='#6a6a68';g.fillRect(0,0,w,h);for(let i=0;i<20000;i++){g.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:255},${Math.random()<.5?0:255},.03)`;g.fillRect(Math.random()*w,Math.random()*h,2,2);}g.strokeStyle='rgba(30,30,30,.35)';g.lineWidth=3;for(let x=0;x<w;x+=256){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();g.beginPath();g.moveTo(0,x);g.lineTo(w,x);g.stroke();}
+    g.fillStyle='#e0b020';for(let x=0;x<w;x+=64){g.save();g.translate(x,700);g.transform(1,0,-.6,1,0,0);g.fillRect(0,0,32,26);g.restore();}g.fillStyle='#1a1a1a';for(let x=32;x<w;x+=64){g.save();g.translate(x,700);g.transform(1,0,-.6,1,0,0);g.fillRect(0,0,32,26);g.restore();}});
+  conc.wrapS=conc.wrapT=THREE.RepeatWrapping;conc.repeat.set(2,2);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(70,50),new THREE.MeshStandardMaterial({map:conc,roughness:.75,metalness:.1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
+  const brick=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#5a3a30';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=24){const off=(y/24%2)*30;for(let x=-60;x<w;x+=60){g.fillStyle=`hsl(${8+Math.random()*10},${30+Math.random()*15}%,${28+Math.random()*12}%)`;g.fillRect(x+off+2,y+2,56,20);}}});brick.wrapS=brick.wrapT=THREE.RepeatWrapping;brick.repeat.set(6,3);
+  const wallM=new THREE.MeshStandardMaterial({map:brick,roughness:.9});
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(70,24),wallM);back.position.set(0,12,-16);back.receiveShadow=true;S.add(back);
+  for(const s2 of [-1,1]){const sw=new THREE.Mesh(new THREE.PlaneGeometry(40,24),wallM);sw.rotation.y=-s2*Math.PI/2;sw.position.set(s2*30,12,4);S.add(sw);}
+  // tall windows
+  for(let x=-24;x<=24;x+=8){const win=new THREE.Mesh(new THREE.PlaneGeometry(5,9),M(0x2a3a6a,{e:0x1a2a5a,ei:1.2}));win.position.set(x,14,-15.9);S.add(win);for(let k=1;k<3;k++)box(5,.15,.1,ironDark,x,9.5+k*3,-15.85);for(let k=-1;k<=1;k+=2)box(.15,9,.1,ironDark,x+k*.8,14,-15.85);box(5.4,.3,.3,M(0x8a8a88),x,9.4,-15.8);}
+  // steel beams
+  const steel=M(0x3a5a7a,{r:.5,m:.6});
+  for(let x=-28;x<=28;x+=8){box(.6,22,.6,steel,x,11,-15.4);}
+  for(let z=-14;z<=12;z+=6)box(60,.7,.5,steel,0,20,z);
+  // pipes along back wall
+  const pipeM=M(0xb06a35,{r:.4,m:.8}),pipe2=M(0x8a9aa8,{r:.35,m:.8});
+  for(const [y,m,r] of [[6.2,pipeM,.35],[7.2,pipe2,.25],[8,M(0x2a7a5a,{r:.4,m:.6}),.3]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(r,r,60,16),m);p.rotation.z=Math.PI/2;p.position.set(0,y,-15);p.castShadow=true;S.add(p);}
+  // tanks / machines on left and right back
+  const machine=(x,z,lbl,col)=>{cyl(2.2,2.2,7,M(col,{r:.4,m:.6}),x,3.5,z,24);cyl(2.3,2.3,.3,M(0x2a2a2a,{m:.6}),x,7.1,z,24);const dome=new THREE.Mesh(new THREE.SphereGeometry(2.2,24,12,0,Math.PI*2,0,Math.PI/2),M(col,{r:.4,m:.6}));dome.position.set(x,7.2,z);S.add(dome);
+    const t=canvasTex(256,96,(g,w,h)=>{g.fillStyle='#f4efe6';g.fillRect(0,0,w,h);g.fillStyle='#1a1a1a';g.font='bold 52px sans-serif';g.direction='rtl';g.textAlign='center';g.fillText(lbl,w/2,66);});const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1),new THREE.MeshStandardMaterial({map:t}));pl.position.set(x,4,z+2.25);S.add(pl);
+    for(let k=0;k<3;k++)sph(.15,M([0x40ff60,0xffb030,0xff3030][k],{e:[0x20ff40,0xff9010,0xff1010][k],ei:2}),x-0.5+k*.5,5.5,z+2.2);};
+  machine(-22,-11,'نسيج',0x2f6f9f);machine(-15,-12,'إسمنت',0x8a8a8a);machine(15,-12,'سماد',0x3f8f4f);machine(22,-11,'حسياء',0x9f6f2f);
+  // control room glass box upper left
+  box(10,4,6,M(0x2a2a30,{m:.4}),-22,11,-9);const glass=new THREE.Mesh(new THREE.PlaneGeometry(9,2.5),M(0xffc070,{e:0xffa040,ei:1.4}));glass.position.set(-22,11.3,-5.95);S.add(glass);
+  // catwalk
+  box(60,.3,2.4,M(0x4a4a4a,{m:.6}),0,9,-6.5);for(let x=-29;x<=29;x+=1.2)box(.06,1.2,.06,M(0xe0b020),x,9.75,-5.4);box(60,.08,.08,M(0xe0b020),0,10.35,-5.4);
+  // hanging lamps
+  for(let x=-20;x<=20;x+=10)for(const z of [-2,8]){cyl(.03,.03,6,ironDark,x,17,z,6);const sh=new THREE.Mesh(new THREE.ConeGeometry(1,.7,16,1,true),M(0x2a2a2a,{m:.6}));sh.position.set(x,13.8,z);S.add(sh);sph(.3,M(0xfff0c0,{e:0xffe0a0,ei:5}),x,13.5,z);const L=new THREE.PointLight(0xffe0b0,40,22,1.4);L.position.set(x,13,z);S.add(L);}
+  // loading bay openings (bottom) - dark doorways behind trucks
+  
+  // pallets & barrels decor
+  for(const [x,z] of [[-27,4],[-26,7],[27,5],[26,8]]){cyl(.6,.6,1.6,M(0x2a6a9a,{m:.4}),x,.8,z,16);}
+  for(const [x,z] of [[-25,-3],[25,-3]]){box(2.4,.3,2.4,M(0x8a6232),x,.15,z);for(let k=0;k<3;k++)box(.9,.8,.9,M(0xb08850),x-.5+(k%2),.7+Math.floor(k/2)*.8,z);}
+  const cam=new THREE.PerspectiveCamera(42,W/H,.5,300);cam.position.set(0,22,30);cam.lookAt(0,4,-1);
   R.render(S,cam);window.DONE=true;
 }
 
