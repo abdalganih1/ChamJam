@@ -61,20 +61,10 @@
     }
     solvedAt = ev.res.every(x => x.ok) ? beat : -1;
   }
-  // رسم الفناء: فوانيس ونافورة وعود، تتوهج حسب القدرة
+  // الفناء ثلاثي الأبعاد: الأحمال تتوهج حسب قدرتها، والأسلاك تُظهر طريقة التوصيل
   function drawCourt() {
-    const r = ROUNDS[round], ev = evaluate();
-    let h = `<rect x="0" y="120" width="360" height="50" fill="#3b3124"/>`;
-    h += `<path d="M20 120 V40 Q60 0 100 40 V120 M260 120 V40 Q300 0 340 40 V120" fill="none" stroke="#6b5b42" stroke-width="6"/>`;
-    const n = r.loads.length;
-    r.loads.forEach((k, i) => {
-      const x = 40 + i * (280 / Math.max(1, n - 1)), e = ev.res[i], glow = burnt > 0 ? 0 : Math.min(1, e.P / (TYPES[k].P * 2));
-      const lit = e.ok && burnt === 0;
-      if (k === 'L') h += `<line x1="${x}" y1="0" x2="${x}" y2="50" stroke="#6b5b42"/><circle cx="${x}" cy="62" r="${12 + glow * 18}" fill="#f3c45c" opacity="${glow * .35}"/><rect x="${x - 8}" y="50" width="16" height="24" rx="4" fill="${lit ? '#f3c45c' : '#3a3428'}" stroke="#8a7650"/>`;
-      if (k === 'F') { h += `<ellipse cx="${x}" cy="140" rx="34" ry="10" fill="#2f5d6e"/><rect x="${x - 4}" y="112" width="8" height="28" fill="#8a7650"/>`; if (lit) h += `<path d="M${x} 112 Q${x - 20} ${80 - (beat % 2) * 6} ${x - 26} 132 M${x} 112 Q${x + 20} ${80 - (beat % 2) * 6} ${x + 26} 132" stroke="#8fd3ff" stroke-width="3" fill="none"/>`; }
-      if (k === 'A') h += `<ellipse cx="${x}" cy="128" rx="18" ry="14" fill="${lit ? '#c98a3e' : '#4a3a26'}"/><rect x="${x - 3}" y="88" width="6" height="34" fill="#6b4a26"/>${lit ? `<text x="${x + 20}" y="${100 - (beat % 4) * 4}" fill="#e9dcc1" font-size="16">♪</text>` : ''}`;
-    });
-    $('m2Svg').innerHTML = h;
+    if (!window.THREE) return;
+    Court3D.update(assign, evaluate(), beat / ROUNDS[round].beats, burnt > 0);
   }
   function tick() {
     const r = ROUNDS[round];
@@ -82,7 +72,7 @@
     beat++;
     if (burnt > 0) { burnt--; if (!burnt) render(); }
     G.bar($('m2Beat'), 1 - beat / r.beats);
-    $('m2Dark').style.opacity = Math.min(.85, beat / r.beats * .9);
+    $('m2Dark').style.opacity = Math.min(.45, beat / r.beats * .5);
     drawCourt();
     if (solvedAt >= 0 && beat > solvedAt + 1) return nextRound();
     if (beat >= r.beats) {
@@ -106,8 +96,10 @@
   function stop() { active = false; clearTimeout(beatTimer); }
   function start(n) {
     stop(); round = n; assign = ROUNDS[n].loads.map(() => ''); beat = 0; burnt = 0; solvedAt = -1; active = true;
-    $('m2Dark').style.opacity = 0; render();
+    $('m2Dark').style.opacity = 0;
+    if (window.THREE) { Court3D.init($('m2Cv')); Court3D.setRound(ROUNDS[n].loads); }
+    render();
     beatTimer = setTimeout(tick, 400);
   }
-  G.on('m2', { enter() { start(0); }, leave: stop });
+  G.on('m2', { enter() { start(0); if (window.THREE) Court3D.start(); }, leave() { stop(); if (window.THREE) Court3D.stop(); } });
 }

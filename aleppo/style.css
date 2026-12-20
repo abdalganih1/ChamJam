@@ -48,7 +48,12 @@ button{font:inherit;color:inherit}
 .learn summary{cursor:pointer;color:var(--stone);font-weight:700;min-height:32px}
 
 /* الخريطة */
-.mapwrap{background:radial-gradient(circle at 50% 40%,#1f283d,#0a0d15);border-radius:18px;overflow:hidden}
+.mapwrap{position:relative;border-radius:18px;overflow:hidden;background:#070a12;aspect-ratio:4/4.4;max-height:72vh}
+#mapCv{display:block;width:100%;height:100%;touch-action:manipulation}
+#mapLabels{position:absolute;inset:0;pointer-events:none}
+.mlabel{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:6px;background:#101521d9;border:1.5px solid var(--red);color:var(--ink);border-radius:20px;padding:4px 10px 4px 6px;font:700 13px Tajawal;white-space:nowrap;cursor:pointer;min-height:34px}
+.mlabel b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px}
+.mlabel.done{border-color:var(--green)}.mlabel.done b{background:var(--green)}
 #citySvg{display:block;width:100%;height:auto}
 #citySvg .node{cursor:pointer}
 #citySvg .node:focus-visible circle.ring{stroke:var(--stone);stroke-width:4}

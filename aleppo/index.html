@@ -29,7 +29,7 @@
     <div class="glow"><span id="glowPct">0%</span> من النور عاد</div>
   </header>
   <div class="mapwrap">
-    <svg id="citySvg" viewBox="0 0 400 300" aria-label="خريطة مهام حلب"></svg>
+    <canvas id="mapCv" aria-label="مجسّم حلب وفيه المهمات الأربع"></canvas><div id="mapLabels"></div>
   </div>
   <div class="bag">
     <h3>الحقيبة</h3>
@@ -68,7 +68,7 @@
     <div class="timer"><span>اللحن</span><i><b id="m2Beat"></b></i></div>
   </header>
   <p class="brief" id="m2Brief"></p>
-  <div class="court" id="m2Court"><div class="dark" id="m2Dark"></div><svg id="m2Svg" viewBox="0 0 360 170"></svg></div>
+  <div class="court scene3d" id="m2Court"><canvas id="m2Cv"></canvas><div class="dark" id="m2Dark"></div></div>
   <div class="readout">التيار: <b id="m2I">0</b> أمبير &nbsp;·&nbsp; المصهر يحتمل: <b id="m2Fuse">0</b> أمبير &nbsp;·&nbsp; البطارية 12 فولت</div>
   <div id="m2Loads" class="loads"></div>
   <details class="learn"><summary>التوالي والتوازي باختصار</summary>
@@ -117,12 +117,15 @@
 </div>
 
 <script src="vendor/three.min.js"></script>
+<script src="js/kit3d.js"></script>
 <script src="js/core.js"></script>
 <script src="js/tower.js"></script>
 <script src="js/m1-clock.js"></script>
+<script src="js/court3d.js"></script>
 <script src="js/m2-bimaristan.js"></script>
 <script src="js/m3-feast.js"></script>
 <script src="js/m4-citadel.js"></script>
+<script src="js/map3d.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

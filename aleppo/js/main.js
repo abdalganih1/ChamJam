@@ -47,32 +47,15 @@
   G.on('intro', { enter() { typeStory(); introSky(); }, leave() { cancelAnimationFrame(introRaf); clearInterval(typer); } });
 
   // ---------- الخريطة ----------
+  let mapStarted = false;
   function drawMap() {
-    const s = G.state, svg = $('citySvg');
+    const s = G.state;
     const status = i => (s.cleared || []).includes(i) || i < s.done ? 'done' : 'open'; // للتقييم: كل المهمات مفتوحة
-    const col = { done: '#34c27a', open: '#e2483c', locked: '#05070b' };
-    let h = `<defs><radialGradient id="lit"><stop offset="0" stop-color="#34c27a" stop-opacity=".5"/><stop offset="1" stop-color="#34c27a" stop-opacity="0"/></radialGradient></defs>`;
-    // أزقة المدينة القديمة
-    h += `<path d="M30 250 Q120 170 200 180 T380 120 M60 60 Q140 140 200 180 T350 270 M200 20 L200 290" stroke="#2c3550" stroke-width="10" fill="none" stroke-linecap="round"/>`;
-    // طريق المهمات
-    const path = MISSIONS.map((m, i) => (i ? 'L' : 'M') + m.x + ' ' + m.y).join(' ');
-    h += `<path d="${path}" stroke="#e9dcc155" stroke-width="3" stroke-dasharray="6 7" fill="none"/>`;
-    MISSIONS.forEach((m, i) => {
-      const st = status(i);
-      if (st === 'done') h += `<circle cx="${m.x}" cy="${m.y}" r="60" fill="url(#lit)"/>`;
-      h += `<g class="node" data-i="${i}" tabindex="${st === 'locked' ? -1 : 0}" role="button" aria-label="${m.name}">
-        <circle class="ring" cx="${m.x}" cy="${m.y}" r="25" fill="${col[st]}" stroke="${st === 'locked' ? '#3a4157' : '#e9dcc1'}" stroke-width="2">
-        ${st === 'open' ? '<animate attributeName="r" values="23;28;23" dur="1.6s" repeatCount="indefinite"/>' : ''}</circle>
-        <text x="${m.x}" y="${m.y + 6}" text-anchor="middle" font-size="18" fill="${st === 'locked' ? '#59607a' : '#fff'}">${st === 'locked' ? '؟' : i + 1}</text>
-        <text x="${m.x}" y="${m.y + 44}" text-anchor="middle" font-size="13" fill="${st === 'locked' ? '#59607a' : '#e9dcc1'}">${m.name}</text>
-        <text x="${m.x}" y="${m.y + 59}" text-anchor="middle" font-size="10.5" fill="#a9a293">${m.kind}</text></g>`;
-    });
-    svg.innerHTML = h;
-    svg.querySelectorAll('.node').forEach(n => {
-      const go = () => G.show(MISSIONS[+n.dataset.i].id);
-      n.addEventListener('click', go);
-      n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-    });
+    if (window.THREE) {
+      Map3D.init($('mapCv'), i => G.show(MISSIONS[i].id));
+      Map3D.update(MISSIONS.map((_, i) => status(i)));
+      Map3D.start($('mapLabels'), MISSIONS.map(m => m.name));
+    }
     $('glowPct').textContent = Math.round(s.done / 4 * 100) + '%';
     // الحقيبة
     const items = [];
@@ -81,7 +64,7 @@
     $('bagItems').innerHTML = items.length ? items.join('') : '<span class="empty">الحقيبة فارغة.</span>';
     $('brassToggle').checked = s.hasBrass;
   }
-  G.on('map', { enter: drawMap });
+  G.on('map', { enter: drawMap, leave() { Map3D.stop(); } });
 
   document.addEventListener('DOMContentLoaded', () => {
     $('startBtn').addEventListener('click', () => { G.state.introSeen = true; G.save(); G.tone(440, .2); G.show('map'); });
