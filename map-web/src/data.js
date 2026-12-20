@@ -89,10 +89,7 @@ export const GOV = {
       { f: 'tree_palm.glb', h: 0.6, dx: 1.6, dz: 0.4, at: [38.27, 34.55] },
       { f: 'roman_arch.glb', h: 0.45, dx: 0, dz: 0, at: [38.27, 34.56], ry: 0.4 }],
     missions: [
-      { t: 'حصار قلعة الحصن', s: 'gears' },
-      { t: 'المعمل المجنون — حسياء', s: 'ratio' },
       { t: 'محطة حمص: قطارات بلا سائق', s: 'logic' },
-      { t: 'سرقة الزمن — ساعة حمص', s: 'gears' },
       { t: 'البرج الدخيل', s: 'logic' },
     ],
     rewards: [

@@ -146,32 +146,6 @@
   },
   {
    "gov": "SYR-HI",
-   "title": "حصار قلعة الحصن",
-   "skill": "تروس",
-   "path": "homs/krak.html",
-   "at": [
-    36.29,
-    34.76
-   ],
-   "mission": 0,
-   "mid": "krak",
-   "reports": true
-  },
-  {
-   "gov": "SYR-HI",
-   "title": "المعمل المجنون — حسياء",
-   "skill": "نِسَب",
-   "path": "homs/hasya.html",
-   "at": [
-    36.69,
-    34.41
-   ],
-   "mission": 1,
-   "mid": "hasya",
-   "reports": true
-  },
-  {
-   "gov": "SYR-HI",
    "title": "محطة حمص",
    "skill": "منطق",
    "path": "homs/index.html",
@@ -179,21 +153,8 @@
     36.72,
     34.73
    ],
-   "mission": 2,
+   "mission": 0,
    "mid": "rail",
-   "reports": true
-  },
-  {
-   "gov": "SYR-HI",
-   "title": "سرقة الزمن",
-   "skill": "مغامرة",
-   "path": "homs/time-heist.html",
-   "at": [
-    37.05,
-    34.6
-   ],
-   "mission": 3,
-   "mid": "heist",
    "reports": true
   },
   {
@@ -205,7 +166,7 @@
     36.55,
     34.62
    ],
-   "mission": 4,
+   "mission": 1,
    "mid": "tower",
    "reports": true
   },
