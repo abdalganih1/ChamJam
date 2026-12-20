@@ -36,7 +36,7 @@
   <div class="card glass">
     <h1>حصار العقول</h1>
     <div class="sub">قلعة حلب</div>
-    <div class="flow">🧱 ابنِ حصنك · 🧩 برمج جيشك · 🏳️ أسقط رايتهم أسرع منهم</div>
+    <div class="flow">🧱 ابنِ حصنك · ⚔️ جهّز هجومك · 🏳️ أسقط رايتهم أسرع منهم</div>
     <div class="vs"><img id="vsHero" alt=""><span>⚔️</span><img id="vsBot" alt=""></div>
     <div class="row-title">الخصم</div>
     <div id="levels" class="choices"></div>
@@ -68,6 +68,12 @@
     <div class="edtools"><button class="ib" id="eUndo" title="تراجع">↶</button><button class="ib" id="eRedo" title="إعادة">↷</button><button class="ib" id="eTest" title="محاكاة تجريبية">🧪</button></div>
   </div>
   <div id="editor" class="editor"></div>
+</div>
+
+<!-- خطة الهجوم باليد -->
+<div id="planPanel" class="glass" hidden>
+  <div id="laneRow" class="lanerow"></div>
+  <div id="unitRow" class="unitrow"></div>
 </div>
 
 <!-- مرحلة الحصار -->
@@ -108,7 +114,7 @@
   <button class="ib" id="rBack">⏪</button>
   <div class="seekw"><div id="rMarks"></div><input type="range" id="rSeek" min="0" max="100" value="0"></div>
   <span id="rTime">0</span>
-  <button class="ib" id="rAlt" title="جرّب قراراً بديلاً من هذه اللحظة">🔀</button>
+  
   <button class="ib" id="rClose">✖</button>
 </div>
 

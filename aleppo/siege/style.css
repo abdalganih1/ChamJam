@@ -157,3 +157,21 @@ h1{margin:0;font-size:clamp(20px,4.5vmin,34px);color:var(--brass2);text-shadow:0
 .squadopts button.on{border-color:var(--tq);box-shadow:0 0 8px #5ff2e077}
 .why{color:#cfe;font-size:.9em}.res2{display:flex;gap:8px;justify-content:center}.rc{flex:1;max-width:200px;border:1px solid #c9a05255;border-radius:12px;padding:6px;background:#0a1830}.rc b{display:block;font-size:1.6em;color:#fff}.rc small{display:block;color:#9fb4cc;font-size:.75em}.rc.win{border-color:var(--tq);box-shadow:0 0 14px #5ff2e055}.rc.win b{color:var(--tq)}
 .flow{font-size:.85em;color:#e8c27a}
+
+#planPanel{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));width:min(calc(100vw - var(--ib)*1.45 - 40px),760px);margin-left:calc(var(--ib)*-.75);display:flex;flex-direction:column;gap:6px;padding:6px}
+.lanerow{display:flex;gap:5px}
+.lane{flex:1;min-width:0;border-radius:10px;background:var(--navy2);border:1px solid color-mix(in srgb,var(--lc) 40%,transparent);padding:3px 4px;text-align:center}
+.lane b{display:block;font-size:.85em;color:var(--lc)}
+.lane .q{display:flex;gap:2px;justify-content:center;min-height:calc(var(--ib)*.72);align-items:center;flex-wrap:nowrap;overflow:hidden}
+.lane .q i{font-style:normal;width:calc(var(--ib)*.72);height:calc(var(--ib)*.72);display:grid;place-items:center;border-radius:7px;background:#0007;cursor:pointer;flex:0 1 auto;min-width:0}
+.lane .q i img{width:100%;height:100%;object-fit:contain}
+.lane .q em{color:#fff4;font-style:normal}
+.lane.on{border-color:var(--lc);box-shadow:0 0 12px color-mix(in srgb,var(--lc) 60%,transparent);background:color-mix(in srgb,var(--lc) 14%,#0e1c38)}
+.unitrow{display:flex;gap:5px;align-items:stretch}
+.unit{flex:1;min-width:0;border-radius:10px;background:var(--navy2);border:1px solid #c9a05244;display:flex;flex-direction:column;align-items:center;padding:2px}
+.unit img{width:clamp(30px,7vmin,54px);height:clamp(30px,7vmin,54px);object-fit:contain;filter:drop-shadow(0 2px 3px #000a)}
+.unit .em{font-size:clamp(20px,4.5vmin,30px)}
+.unit span{font-weight:800;color:var(--brass2);font-size:.8em}
+.unit.off{opacity:.35}
+.gold{min-width:56px;display:grid;place-items:center;border-radius:10px;background:var(--navy2);font-weight:800;color:var(--brass2);text-align:center;font-size:.9em;line-height:1.2}.gold small{display:block;color:#9ab;font-size:.75em}
+@media (orientation:portrait){#planPanel{left:6px;right:6px;width:auto;transform:none;margin:0;bottom:calc(max(8px,env(safe-area-inset-bottom)) + var(--ib)*1.45 + 10px)}}
