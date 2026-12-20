@@ -13,7 +13,7 @@
     { slots: [10, null, 10, null, 10, null], optional: [5], target: 12, inv: [15, 16, 20, 25, 30], time: 140, twist: true,
       brief: 'طَق! انكسر الترسان 40 و60 في الوجه الشمالي. استعمل ثلاثة أزواج من التروس الباقية، أو ابحث في حقيبتك عن قطعة تفيد (الخانة الأخيرة اختيارية).' }
   ];
-  let stage = 0, pick = [], sel = 1, timer = null, three = null, running = false;
+  let mode = 'out', stage = 0, pick = [], sel = 1, timer = null, three = null, running = false;
 
   const inv = () => {
     const a = STAGES[stage].inv.map(t => ({ t, brass: false }));
@@ -170,6 +170,7 @@
     const gearsGroup = new THREE.Group(); scene.add(gearsGroup);
     three = { renderer, scene, cam, gearsGroup, minute, hour, ghost, weight, chain, lamp, gears: [], t: 0, speed: .4, spin: 0, last: performance.now(), raf: 0, ray: new THREE.Raycaster() };
     cv.addEventListener('pointerdown', e => {
+      if (mode !== 'in') return;
       const r = cv.getBoundingClientRect(), v = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
       three.ray.setFromCamera(v, cam);
       const hit = three.ray.intersectObjects(gearsGroup.children, true).find(h => h.object.userData.slot != null);
@@ -181,6 +182,7 @@
     if (!three) return;
     const cv = $('m1Cv'), w = cv.clientWidth, h = cv.clientHeight;
     three.renderer.setSize(w, h, false);
+    Tower.resize(w, h);
     const viewW = 19, viewH = viewW * h / w;
     Object.assign(three.cam, { left: -viewW / 2, right: viewW / 2, top: viewH / 2, bottom: -viewH / 2 });
     three.cam.updateProjectionMatrix();
@@ -235,6 +237,7 @@
   function frame(now) {
     if (!three) return;
     const dt = Math.min(.05, (now - three.last) / 1000); three.last = now;
+    if (mode === 'out') { Tower.render(three.renderer, now, dt); three.raf = requestAnimationFrame(frame); return; }
     const sp = running ? 2 * Math.PI / 2.2 : .25;
     three.t += dt * sp;
     three.gears.forEach(g => {
@@ -291,22 +294,36 @@
       setTimeout(() => {
         if (stage < STAGES.length - 1) return setup(stage + 1);
         const brass = pick.some(k => k != null && inv()[k].brass);
-        G.complete(1, 'بوابات السوق تُفتح', `<p>دقّت ساعة باب الفرج بأوجهها الأربعة، وانفتحت بوابات السوق القديم.</p>${brass ? '<p>القطعة النحاسية من إدلب وفّرت عليك زوجاً كاملاً من التروس!</p>' : ''}
-          <div class="reward"><b>مكافأة: ${window.ALEPPO_REWARDS[0].vague}</b><small>أين ستفيدك؟ لن تعرف إلا بالتجربة.</small></div>`);
+        outside('دنغ... دنغ... عادت ساعة باب الفرج تدق، وأضاءت الساحة من حولها!', false);
+        Tower.setLit(1);
+        [0, .9, 1.8, 2.7].forEach(d => G.tone(392, 1.2, 'sine', .25, d));
+        setTimeout(() => G.complete(1, 'بوابات السوق تُفتح', `<p>دقّت ساعة باب الفرج بأوجهها الأربعة، وانفتحت بوابات السوق القديم.</p>${brass ? '<p>القطعة النحاسية من إدلب وفّرت عليك زوجاً كاملاً من التروس!</p>' : ''}
+          <div class="reward"><b>مكافأة: ${window.ALEPPO_REWARDS[0].vague}</b><small>أين ستفيدك؟ لن تعرف إلا بالتجربة.</small></div>`), 4200);
       }, 1800);
     }, 2300);
   }
 
+  function outside(text, withBtn) {
+    mode = 'out'; $('m1').classList.add('out');
+    $('m1Out').hidden = false; $('m1OutText').textContent = text; $('m1Enter').hidden = !withBtn;
+    Tower.ensure(three.renderer); resize();
+  }
+  function inside() {
+    mode = 'in'; $('m1').classList.remove('out'); $('m1Out').hidden = true;
+    resize(); setup(0);
+  }
   G.on('m1', {
     enter() {
       if (!window.THREE) { $('m1Brief').textContent = 'تعذّر تحميل محرك الرسوم ثلاثية الأبعاد.'; return; }
-      init3d(); resize(); setup(0);
+      init3d(); Tower.ensure(three.renderer); Tower.setLit(0, true);
+      outside('منذ ليلة System Zero توقفت ساعة باب الفرج، وأُقفلت معها بوابات السوق القديم. الآلية في داخل البرج.', true);
       cancelAnimationFrame(three.raf); three.last = performance.now(); three.raf = requestAnimationFrame(frame);
     },
     leave() { if (timer) timer.stop(); if (three) cancelAnimationFrame(three.raf); }
   });
   document.addEventListener('DOMContentLoaded', () => {
     $('m1Run').addEventListener('click', run);
+    $('m1Enter').addEventListener('click', () => { G.tone(330, .3, 'triangle', .15); inside(); });
     $('m1Clear').addEventListener('click', () => { if (running) return; pick = []; sel = STAGES[stage].slots.findIndex(f => f == null); ui(); build(); });
     window.addEventListener('resize', () => { if ($('m1').classList.contains('on')) resize(); });
   });
