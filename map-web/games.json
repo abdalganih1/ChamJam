@@ -137,8 +137,8 @@
    "skill": "منطق",
    "path": "homs/tower/index.html",
    "at": [
-    36.55,
-    34.62
+    37.6,
+    34.5
    ],
    "mission": 1,
    "mid": "tower",
@@ -163,8 +163,8 @@
    "skill": "دارات",
    "path": "aleppo/missions.html#m2",
    "at": [
-    36.95,
-    36.35
+    36.75,
+    36.5
    ],
    "mission": 1,
    "reports": true,
@@ -176,8 +176,8 @@
    "skill": "نِسَب",
    "path": "aleppo/missions.html#m3",
    "at": [
-    37.45,
-    36.3
+    37.75,
+    36.55
    ],
    "mission": 2,
    "reports": true,
@@ -189,8 +189,8 @@
    "skill": "برمجة",
    "path": "aleppo/missions.html#m4",
    "at": [
-    37.25,
-    36.02
+    37.35,
+    35.88
    ],
    "mission": 3,
    "reports": true,
@@ -202,8 +202,8 @@
    "skill": "منطق",
    "path": "aleppo/siege/index.html",
    "at": [
-    37.7,
-    36.12
+    38.05,
+    36.15
    ],
    "mission": 4,
    "mid": 5,
@@ -215,8 +215,8 @@
    "skill": "تروس",
    "path": "aleppo/loom/index.html",
    "at": [
-    37.02,
-    36.12
+    36.8,
+    36.02
    ],
    "mission": 5,
    "mid": 6,

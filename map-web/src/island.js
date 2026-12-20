@@ -150,8 +150,23 @@ export function createIsland(ctx) {
     $b('#isl-back').hidden = true; $b('#isl-world').hidden = true;
     return new Promise((r) => setTimeout(r, dur * 1000 + 30));
   }
+  // أسماء المحطات المتراكبة: بتصغر لدائرة الرقم بس (الحالية بتضل كاملة)
+  let lastDeclutter = 0;
+  function declutter(t) {
+    if (!dio || !dio.ready || t - lastDeclutter < 0.4) return; lastDeclutter = t;
+    const els = dio.labels.map((l) => l.element.firstChild).filter(Boolean);
+    els.forEach((e) => e.classList.remove('mini'));
+    const order = [...els].sort((a, b) => (b.classList.contains('cur') ? 1 : 0) - (a.classList.contains('cur') ? 1 : 0));
+    const kept = [];
+    for (const e of order) {
+      const r = e.getBoundingClientRect();
+      if (kept.some((k) => r.left < k.right && k.left < r.right && r.top < k.bottom && k.top < r.bottom)) { e.classList.add('mini'); kept.push(e.getBoundingClientRect()); }
+      else kept.push(r);
+    }
+  }
   function tick(now) {
     if (!dio) return;
+    declutter(now);
     for (const w of dio.spin) w.rotation.y = now * 0.8;
     for (const r of dio.pulse) { const s = 1 + 0.18 * Math.sin(now * 5); r.scale.set(s, s, s); }
     if (dio.spark) dio.spark.spark.position.copy(dio.spark.curve.getPoint((now * 0.12) % 1));

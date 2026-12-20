@@ -328,3 +328,4 @@ html, body { touch-action: none; -webkit-user-select: none; user-select: none; -
 #victory { z-index: 60; text-align: center; background: radial-gradient(circle at 50% 45%, rgba(61,255,154,.18), rgba(5,8,16,.85)); }
 #victory .glitch { font-size: clamp(38px, 12vmin, 80px); }
 #victory p { font-size: 18px; margin: 8px 0 18px; }
+.st-label .pin.mini span, .st-label .pin.mini .ok { display: none; } .st-label .pin.mini { padding: 3px; min-height: 0; gap: 0; }

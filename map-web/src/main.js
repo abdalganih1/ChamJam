@@ -169,7 +169,7 @@ const provFS = `
   }`;
 
 // ───────────────────────── تحميل الخريطة ─────────────────────────
-const LABEL_OFF = { 'SYR-ID': [-0.55, 0.3], 'SYR-HL': [0.45, -0.25], 'SYR-HM': [0.2, 0.15], 'SYR-TA': [-0.6, 0.05], 'SYR-LA': [-0.5, -0.15], 'SYR-DI': [-0.45, 0.1], 'SYR-RD': [0.7, -0.1], 'SYR-QU': [-0.35, 0], 'SYR-DR': [-0.25, 0.25], 'SYR-SU': [0.35, 0.05], 'SYR-HI': [0.3, 0.1] };
+const LABEL_OFF = { 'SYR-ID': [-0.85, 0.35], 'SYR-HL': [0.7, -0.3], 'SYR-HM': [0.2, -0.2], 'SYR-TA': [-0.6, 0.05], 'SYR-LA': [-0.5, -0.15], 'SYR-DI': [-0.45, 0.1], 'SYR-RD': [0.7, -0.1], 'SYR-QU': [-0.35, 0], 'SYR-DR': [-0.25, 0.25], 'SYR-SU': [0.35, 0.05], 'SYR-HI': [0.3, 0.55] };
 const P = {}; // iso → {group, mesh, mat, border, label, city, landmark, ...}
 const provMeshes = [];
 const mapRoot = new THREE.Group(); scene.add(mapRoot);
