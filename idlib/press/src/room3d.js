@@ -155,107 +155,134 @@ if (R) {
   for (let i = 0; i < 14; i++) { const h = 3 + rnd() * 5, w = 5 + rnd() * 8; box(w, h, 5, M(0xd8c8a4), (rnd() - 0.5) * 140, h / 2, ZF + 70 + rnd() * 30); } // far village
 
 
-  // ================= the machine itself in 3D: gears, axles, motor and malaxer on a wooden panel =================
-  // The board lives in camera space and is mapped pixel-exactly onto the 2D game canvas, so the 2D hit-testing
-  // and drag & drop stay the same while what you see is real lit 3D metal and wood.
+  // ================= the machine: a real gear table standing in the press hall =================
+  // Gears lie flat on vertical shafts on a heavy wooden bed (like a mill's drive), the motor shaft comes up out of a
+  // cast-iron housing and the output shaft goes down into the stone malaxer tank. The camera looks down at it in
+  // perspective; the 2D game canvas is warped (CSS homography) onto the gear plane so touch, labels and
+  // highlights land exactly on the 3D machine.
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const pm = new THREE.PMREMGenerator(R), envT = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.add(cam);
-  const BOARD = new THREE.Group(); cam.add(BOARD); BOARD.visible = false;
-  const bl = new THREE.DirectionalLight(0xffe2b8, 2.4); bl.position.set(-0.35, 0.6, 0.4); bl.castShadow = true; bl.shadow.mapSize.set(1024, 1024); bl.shadow.bias = -0.0008;
-  bl.shadow.camera.left = bl.shadow.camera.bottom = -1.6; bl.shadow.camera.right = bl.shadow.camera.top = 1.6; bl.shadow.camera.near = 0.1; bl.shadow.camera.far = 6;
-  const blT = new THREE.Object3D(); cam.add(bl); cam.add(blT); bl.target = blT;
-  const fill = new THREE.PointLight(0xffb070, 0.35, 0, 0); cam.add(fill); fill.position.set(0.6, 0.4, -2);
-  const GM = { b0: new THREE.MeshStandardMaterial({ color: 0xa87420, metalness: 0.8, roughness: 0.38, envMap: envT, envMapIntensity: 0.35 }),
-    b1: new THREE.MeshStandardMaterial({ color: 0x9a4a20, metalness: 0.8, roughness: 0.4, envMap: envT, envMapIntensity: 0.35 }),
-    lk: new THREE.MeshStandardMaterial({ color: 0x7a7c80, metalness: 0.7, roughness: 0.45, envMap: envT, envMapIntensity: 0.35 }),
-    red: new THREE.MeshStandardMaterial({ color: 0xd04030, metalness: 0.6, roughness: 0.4, envMap: envT, emissive: 0x501008 }) };
-  const ironB = new THREE.MeshStandardMaterial({ color: 0x2e2a28, metalness: 0.8, roughness: 0.45, envMap: envT, envMapIntensity: 0.6 });
-  const castRed = new THREE.MeshStandardMaterial({ color: 0x6a2a1c, metalness: 0.55, roughness: 0.55, envMap: envT, envMapIntensity: 0.5 });
-  const plank = new THREE.MeshStandardMaterial({ map: tex(256, 256, (g, w) => { for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#4a2f1a' : '#3e2614'; g.fillRect(i * w / 6, 0, w / 6, w); g.strokeStyle = 'rgba(10,5,2,.7)'; g.lineWidth = 2; g.strokeRect(i * w / 6, 0, w / 6, w); for (let k = 0; k < 6; k++) { g.strokeStyle = 'rgba(150,100,60,.12)'; g.beginPath(); const x = i * w / 6 + rnd() * w / 6; g.moveTo(x, 0); g.bezierCurveTo(x + 4, w * 0.3, x - 4, w * 0.7, x + 2, w); g.stroke(); } } }), roughness: 0.85 });
-  const beamM = new THREE.MeshStandardMaterial({ map: woodT, roughness: 0.7, color: 0xb08060 });
+  const U = 0.075, TOPY = 0.92, T0 = new THREE.Vector3(0.75, 0, -1.9), GY = 2.2; // metres per board unit, table top, table centre, gear plane (units)
+  const BOARD = new THREE.Group(); scene.add(BOARD); BOARD.visible = false;
+  const key = new THREE.DirectionalLight(0xffe0b0, 2.0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.01;
+  Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 12 }); key.position.set(T0.x - 2.2, 5.5, T0.z - 1.2); key.target.position.copy(T0).setY(TOPY); scene.add(key, key.target);
+  const tl = new THREE.PointLight(0xffb060, 6, 6, 1.5); tl.position.set(T0.x + 0.3, 2.5, T0.z + 0.2); scene.add(tl);
+  cyl(0.01, 0.01, HH - 2.75, ironM, tl.position.x, (HH + 2.75) / 2, tl.position.z, 4); cyl(0.13, 0.13, 0.3, glassM, tl.position.x, 2.55, tl.position.z, 8); cyl(0.04, 0.19, 0.13, ironM, tl.position.x, 2.77, tl.position.z, 8);
+  const GM = { b0: new THREE.MeshStandardMaterial({ color: 0xb07c26, metalness: 0.85, roughness: 0.36, envMap: envT, envMapIntensity: 0.45 }),
+    b1: new THREE.MeshStandardMaterial({ color: 0xa0522a, metalness: 0.85, roughness: 0.4, envMap: envT, envMapIntensity: 0.45 }),
+    lk: new THREE.MeshStandardMaterial({ color: 0x77797d, metalness: 0.8, roughness: 0.45, envMap: envT, envMapIntensity: 0.45 }),
+    red: new THREE.MeshStandardMaterial({ color: 0xc03a2a, metalness: 0.6, roughness: 0.4, envMap: envT, emissive: 0x401006 }) };
+  const ironB = new THREE.MeshStandardMaterial({ color: 0x2e2a28, metalness: 0.8, roughness: 0.5, envMap: envT, envMapIntensity: 0.5 });
+  const castRed = new THREE.MeshStandardMaterial({ color: 0x5a261a, metalness: 0.5, roughness: 0.6, envMap: envT, envMapIntensity: 0.4 });
+  const bedT = tex(512, 512, (g, w) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#6a4628' : '#5c3c20'; g.fillRect(0, i * w / 8, w, w / 8); g.fillStyle = 'rgba(10,5,2,.6)'; g.fillRect(0, i * w / 8, w, 2);
+    for (let k = 0; k < 10; k++) { g.strokeStyle = `rgba(${rnd() < 0.5 ? '30,16,6' : '160,110,64'},.22)`; g.beginPath(); const y = i * w / 8 + rnd() * w / 8; g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 3, w * 0.7, y - 3, w, y + 1); g.stroke(); } }
+    g.fillStyle = 'rgba(40,30,8,.25)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(rnd() * w, rnd() * w, 20 + rnd() * 40, 12 + rnd() * 24, rnd() * 3, 0, 7); g.fill(); } }); // oil-darkened oak
+  const bedM = new THREE.MeshStandardMaterial({ map: bedT, roughness: 0.75 });
+  const shadowM = new THREE.MeshBasicMaterial({ map: tex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, w * 0.25, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(0,0,0,.6)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }), transparent: true, depthWrite: false });
   function gearShape(T, rp) {
     const m = 2 * rp / T, ro = rp + m, rr = rp - 1.25 * m, p = Math.PI * 2 / T, sh = new THREE.Shape();
     for (let k = 0; k < T; k++) { const a = k * p; [[rr, a - p / 2], [rr, a - p * 0.29], [ro, a - p * 0.12], [ro, a + p * 0.12], [rr, a + p * 0.29]].forEach((q, i) => { const x = q[0] * Math.cos(q[1]), y = q[0] * Math.sin(q[1]); (k || i) ? sh.lineTo(x, y) : sh.moveTo(x, y); }); }
-    const hub = Math.max(rr * 0.1, 1.2); const h0 = new THREE.Path(); h0.absarc(0, 0, hub, 0, Math.PI * 2, true); sh.holes.push(h0);
+    const h0 = new THREE.Path(); h0.absarc(0, 0, rr * 0.1, 0, Math.PI * 2, true); sh.holes.push(h0);
     const holes = T >= 40 ? 6 : T >= 24 ? 5 : T >= 16 ? 4 : T >= 12 ? 3 : 0;
     if (holes) { const hr = (rr - rp * 0.18) * 0.32, hd = rr * 0.55; for (let i = 0; i < holes; i++) { const a = i * Math.PI * 2 / holes + 0.3, h = new THREE.Path(); h.absarc(Math.cos(a) * hd, Math.sin(a) * hd, hr, 0, Math.PI * 2, true); sh.holes.push(h); } }
     return { sh, rr };
   }
-  const shadowM = new THREE.MeshBasicMaterial({ map: tex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, w * 0.28, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(0,0,0,.75)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }), transparent: true, depthWrite: false });
   const gcache = {};
-  function gearGeo(T, s) { const k = T + ':' + s.toFixed(2); if (gcache[k]) return gcache[k]; const rp = GE.R(T) * s, { sh, rr } = gearShape(T, rp), th = s * 0.55;
-    const g = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: true, bevelThickness: th * 0.18, bevelSize: Math.min(th * 0.15, rp * 0.03), bevelSegments: 1, curveSegments: 6 }); g.translate(0, 0, -th / 2);
-    return (gcache[k] = { g, rr, th }); }
-  let sig0 = '', built = '', meshes = {}, statics = null, pegCaps = [], devs = [];
+  function gearGeo(T) { if (gcache[T]) return gcache[T]; const rp = GE.R(T) * U, { sh, rr } = gearShape(T, rp), th = U * 0.5;
+    const g = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: true, bevelThickness: th * 0.15, bevelSize: Math.min(th * 0.15, rp * 0.03), bevelSegments: 1, curveSegments: 6 });
+    g.translate(0, 0, -th / 2); g.rotateX(Math.PI / 2); return (gcache[T] = { g, rr, th }); }
+  const W3 = (ux, uy, h = 0) => new THREE.Vector3(T0.x + (ux - BL.w / 2) * U, TOPY + h * U, T0.z + (uy - BL.h / 2) * U);
+  let BL = null, built = '', sig0 = '', meshes = {}, statics = null, devs = [];
   function boardOK(G) { const L = G && G.L; if (!L || L.free || !L.outs.every(o => o.kind === 'mixer') || (G.S.belts && G.S.belts.length)) return false; for (const k in G.S.items) if (G.S.items[k].t !== 'g') return false; return true; }
-  function buildStatic(L, s, bw, bh) {
-    if (statics) { BOARD.remove(statics); }
-    statics = new THREE.Group(); BOARD.add(statics); devs = [];
-    const fr = new THREE.Group(); fr.position.set(OX + bw / 2 - CX, -(OY + bh / 2 - CY), 0); statics.add(fr);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, s * 0.6), plank); back.position.z = -s * 1.6; back.receiveShadow = true; fr.add(back);
-    plank.map.repeat.set(bw / (s * 18), bh / (s * 18));
-    const bt = Math.max(s * 0.9, 8), bd = s * 2.4;
-    for (const [w, h, x, y] of [[bw + bt * 2, bt, 0, bh / 2 + bt / 2], [bw + bt * 2, bt, 0, -bh / 2 - bt / 2], [bt, bh, -bw / 2 - bt / 2, 0], [bt, bh, bw / 2 + bt / 2, 0]]) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, bd), beamM); b.position.set(x, y, -s * 1.3 + bd / 2 - s * 0.3); b.castShadow = b.receiveShadow = true; fr.add(b); }
-    for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const n = new THREE.Mesh(new THREE.CylinderGeometry(bt * 0.28, bt * 0.28, bt * 0.25, 10), ironB); n.rotation.x = Math.PI / 2; n.position.set(x * (bw / 2 + bt / 2), y * (bh / 2 + bt / 2), -s * 1.6 + bd); fr.add(n); }
-    // iron bearing blocks + axles for every peg
-    L.pegs.forEach(p => { const P = px(p.x, p.y);
-      const brg = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.8, s * 0.95, s * 0.5, 16), ironB); brg.rotation.x = Math.PI / 2; brg.position.set(P[0], P[1], -s * 1.1); brg.castShadow = true; statics.add(brg);
-      const ax = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.28, s * 0.28, s * 3.2, 12), GM.lk); ax.rotation.x = Math.PI / 2; ax.position.set(P[0], P[1], 0.2 * s); ax.castShadow = true; statics.add(ax);
-      if (p.k === 'm') { // cast-iron motor drum behind the gear, with a spoked flywheel that turns
-        const drum = new THREE.Mesh(new THREE.CylinderGeometry(s * 1.9, s * 1.9, s * 0.7, 32), castRed); drum.rotation.x = Math.PI / 2; drum.position.set(P[0], P[1], -s * 1.05); drum.receiveShadow = drum.castShadow = true; statics.add(drum);
-        const fw = new THREE.Group(); fw.position.set(P[0], P[1], -s * 0.62); statics.add(fw);
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(s * 1.6, s * 0.14, 8, 32), ironB); fw.add(rim);
-        for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(s * 3.1, s * 0.16, s * 0.12), ironB); sp.rotation.z = i * Math.PI / 5; fw.add(sp); }
-        devs.push({ peg: p.i, obj: fw, k: 1 });
+  function buildStatic(L) {
+    if (statics) BOARD.remove(statics); statics = new THREE.Group(); BOARD.add(statics); devs = [];
+    for (const k in meshes) { BOARD.remove(meshes[k]); BOARD.remove(meshes[k].userData.sh); } meshes = {};
+    const bw = L.w * U, bh = L.h * U, m = 0.12, c = W3(L.w / 2, L.h / 2);
+    bedT.repeat.set(bw / 1.2, bh / 1.2);
+    const top = box(bw + m * 2, 0.09, bh + m * 2, bedM, c.x, TOPY - 0.045, c.z, statics); top.receiveShadow = true;
+    // iron band round the bed + corner brackets
+    for (const [w, d, x, z] of [[bw + m * 2 + 0.02, 0.02, 0, -(bh / 2 + m)], [bw + m * 2 + 0.02, 0.02, 0, bh / 2 + m], [0.02, bh + m * 2, -(bw / 2 + m), 0], [0.02, bh + m * 2, bw / 2 + m, 0]]) box(w, 0.1, d, ironB, c.x + x, TOPY - 0.045, c.z + z, statics);
+    // stone pillars as legs, and a lower stretcher beam
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const l = box(0.2, TOPY - 0.09, 0.2, M(0xffffff, { map: ashlar(0.3, 0.6) }), c.x + x * (bw / 2 + m - 0.12), (TOPY - 0.09) / 2, c.z + z * (bh / 2 + m - 0.12), statics); l.castShadow = true; }
+    box(bw, 0.12, 0.12, woodM, c.x, 0.3, c.z - (bh / 2 + m - 0.12), statics); box(bw, 0.12, 0.12, woodM, c.x, 0.3, c.z + (bh / 2 + m - 0.12), statics);
+    // a shaft for every axle position: bronze bearing plate on the bed + steel shaft
+    L.pegs.forEach(p => { const P = W3(p.x, p.y);
+      const brg = cyl(U * 0.85, U * 0.95, U * 0.35, ironB, P.x, TOPY + U * 0.17, P.z, 16, statics); brg.castShadow = true;
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.78; cyl(U * 0.12, U * 0.12, U * 0.12, steelM, P.x + Math.cos(a) * U * 0.65, TOPY + U * 0.38, P.z + Math.sin(a) * U * 0.65, 6, statics); }
+      const sh = cyl(U * 0.22, U * 0.22, U * 3.6, GM.lk, P.x, TOPY + U * 1.8, P.z, 12, statics); sh.castShadow = true;
+      if (p.k === 'm') { // the engine: cast-iron housing with a heavy flywheel below the gear
+        const hs = cyl(U * 1.6, U * 1.9, U * 1.0, castRed, P.x, TOPY + U * 0.5, P.z, 32, statics); hs.castShadow = hs.receiveShadow = true;
+        const fw = new THREE.Group(); fw.position.set(P.x, TOPY + U * 1.25, P.z); statics.add(fw);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(U * 1.55, U * 0.16, 8, 36), ironB); rim.rotation.x = Math.PI / 2; rim.castShadow = true; fw.add(rim);
+        for (let i = 0; i < 6; i++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(U * 3.0, U * 0.12, U * 0.16), ironB); sp.rotation.y = i * Math.PI / 6; fw.add(sp); }
+        devs.push({ peg: p.i, obj: fw });
       }
     });
-    L.outs.forEach(o => { const P = px(L.pegs[o.p].x, L.pegs[o.p].y), mr = s * 2.2, bR = mr * 1.18;
-      // malaxer: a stone basin with olive paste in front of the output gear, wooden paddles on the shaft
-      const prof = [[0, 0], [bR + s * 0.35, 0], [bR + s * 0.4, s * 1.1], [bR, s * 1.15], [bR - s * 0.1, s * 0.35], [0, s * 0.35]].map(([x, y]) => new THREE.Vector2(x, y));
-      const basin = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), new THREE.MeshStandardMaterial({ map: ashlar(1, 0.4), roughness: 0.9, side: THREE.DoubleSide })); basin.rotation.x = Math.PI / 2; basin.position.set(P[0], P[1], s * 1.2); basin.castShadow = basin.receiveShadow = true; statics.add(basin);
-      const pst = new THREE.Mesh(new THREE.CircleGeometry(bR - s * 0.1, 36), new THREE.MeshStandardMaterial({ color: 0x4a5520, roughness: 0.8, metalness: 0 })); pst.position.set(P[0], P[1], s * 1.2 + s * 0.7); pst.receiveShadow = true; statics.add(pst);
-      const pad = new THREE.Group(); pad.position.set(P[0], P[1], s * 1.2 + s * 0.85); statics.add(pad);
-      const wood = new THREE.MeshStandardMaterial({ color: 0xa87a48, roughness: 0.7 });
-      for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(mr * 1.9, s * 0.3, s * 0.35), wood); b.rotation.z = i * Math.PI / 3; b.castShadow = true; pad.add(b); }
-      const hubm = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.45, s * 0.45, s * 0.6, 14), ironB); hubm.rotation.x = Math.PI / 2; pad.add(hubm);
-      devs.push({ peg: o.p, obj: pad, k: 1 });
+    L.outs.forEach(o => { const P = W3(L.pegs[o.p].x, L.pegs[o.p].y), bR = U * 2.6;
+      // malaxer: stone tank on the bed, olive paste inside, wooden paddles on the output shaft
+      const prof = [[0, 0], [bR + U * 0.4, 0], [bR + U * 0.45, U * 1.35], [bR, U * 1.4], [bR - U * 0.1, U * 0.3], [0, U * 0.3]].map(([x, y]) => new THREE.Vector2(x, y));
+      const tank = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), new THREE.MeshStandardMaterial({ map: ashlar(1.2, 0.4), roughness: 0.9, side: THREE.DoubleSide })); tank.position.set(P.x, TOPY, P.z); tank.castShadow = tank.receiveShadow = true; statics.add(tank);
+      const pst = new THREE.Mesh(new THREE.CircleGeometry(bR - U * 0.1, 36), new THREE.MeshStandardMaterial({ color: 0x4a5520, roughness: 0.55 })); pst.rotation.x = -Math.PI / 2; pst.position.set(P.x, TOPY + U * 0.95, P.z); pst.receiveShadow = true; statics.add(pst);
+      for (let i = 0; i < 26; i++) { const a = rnd() * 7, r = rnd() * (bR - U * 0.4); cyl(U * 0.09, U * 0.09, U * 0.05, M(rnd() < 0.5 ? 0x2c3410 : 0x5c6a24, { r: 0.4 }), P.x + Math.cos(a) * r, TOPY + U * 0.98, P.z + Math.sin(a) * r, 6, statics); }
+      const pad = new THREE.Group(); pad.position.set(P.x, TOPY + U * 1.05, P.z); statics.add(pad);
+      const wood = new THREE.MeshStandardMaterial({ color: 0x9a6c3c, roughness: 0.7 });
+      for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(bR * 1.75, U * 0.35, U * 0.3), wood); b.rotation.y = i * Math.PI / 3; b.castShadow = true; pad.add(b); }
+      devs.push({ peg: o.p, obj: pad });
     });
   }
-  let CX = 0, CY = 0, OX = 0, OY = 0;
-  const px = (ux, uy) => [OX + ux * Draw.s - CX, -(OY + uy * Draw.s - CY)];
-  function syncBoard() {
-    const G = Draw.lastG; if (!G || !G.L || !boardOK(G)) { if (window.ROOM3D_BOARD) { window.ROOM3D_BOARD = false; Draw.base = null; } BOARD.visible = false; return false; }
-    const L = G.L, s = Draw.s, rc = Draw.cv.getBoundingClientRect(), side = offK.endsWith(':400') ? 400 : 0;
-    const vw = innerWidth + side, vh = innerHeight, D = 4, k = 2 * D * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / vh;
-    BOARD.position.set(0, 0, -D); BOARD.scale.set(k, k, k); blT.position.set(0, 0, -D); bl.position.set(-D * 0.8, D * 0.9, -D + 1.3);
-    bl.shadow.camera.left = -vw * k * 0.6; bl.shadow.camera.right = vw * k * 0.6; bl.shadow.camera.top = vh * k * 0.6; bl.shadow.camera.bottom = -vh * k * 0.6; bl.shadow.camera.updateProjectionMatrix();
-    CX = vw / 2; CY = vh / 2; OX = rc.left + Draw.ox; OY = rc.top + Draw.oy;
-    const key = L.id + ':' + s.toFixed(2) + ':' + OX.toFixed(1) + ':' + OY.toFixed(1) + ':' + vw + 'x' + vh;
-    if (key !== built) { built = key; for (const m in meshes) { BOARD.remove(meshes[m]); BOARD.remove(meshes[m].userData.sh); } meshes = {}; buildStatic(L, s, L.w * s, L.h * s); }
-    if (!window.ROOM3D_BOARD) { window.ROOM3D_BOARD = true; Draw.base = null; }
-    BOARD.visible = true;
-    // gears
-    const items = G.S.items, now = performance.now(); let sig = built;
+  // ---- camera fit + homography (canvas px -> stage px) ----
+  const _v = new THREE.Vector3();
+  function proj(p, w, h) { _v.copy(p).project(cam); return [(_v.x + 1) / 2 * w, (1 - _v.y) / 2 * h]; }
+  function solveH(src, dst) { // 4 point homography, returns [h0..h8]
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
+    for (let c = 0; c < 8; c++) { let mx = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[mx][c])) mx = r; [A[c], A[mx]] = [A[mx], A[c]]; [b[c], b[mx]] = [b[mx], b[c]];
+      for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; } }
+    return [...b.map((v, i) => v / A[i][i]), 1];
+  }
+  function inv3(m) { const [a, b, c, d, e, f, g, h, i] = m, A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
+    return [A / det, -(b * i - c * h) / det, (b * f - c * e) / det, B / det, (a * i - c * g) / det, -(a * f - c * d) / det, C / det, -(a * h - b * g) / det, (a * e - b * d) / det]; }
+  const PITCH = THREE.MathUtils.degToRad(44), YAW = THREE.MathUtils.degToRad(-10);
+  function fitPose(L) { // camera pose that shows the whole gear table inside the game stage
+    const w = innerWidth, h = innerHeight, sr = Draw.rect(), tgt = W3(L.w / 2, L.h / 2, GY), dir = new THREE.Vector3(Math.sin(YAW) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(YAW) * Math.cos(PITCH));
+    cam.fov = w < h ? 58 : 46; cam.aspect = w / h; cam.clearViewOffset(); cam.updateProjectionMatrix();
+    const pad = 16, mg = 1.2, cs = [W3(-mg, -mg), W3(L.w + mg, -mg), W3(L.w + mg, L.h + mg), W3(-mg, L.h + mg)];
+    let lo = 0.6, hi = 14, bb;
+    const meas = d => { cam.position.copy(tgt).addScaledVector(dir, d); cam.lookAt(tgt); cam.updateMatrixWorld(); const ps = cs.map(p => proj(p, w, h)); const xs = ps.map(q => q[0]), ys = ps.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+    for (let i = 0; i < 30; i++) { const d = (lo + hi) / 2; bb = meas(d); if (bb[2] - bb[0] <= sr.width - pad * 2 && bb[3] - bb[1] <= sr.height - pad * 2) hi = d; else lo = d; }
+    bb = meas(hi);
+    return { p: cam.position.clone(), t: tgt.clone(), off: [(bb[0] + bb[2]) / 2 - (sr.left + sr.width / 2), (bb[1] + bb[3]) / 2 - (sr.top + sr.height / 2)] };
+  }
+  function applyH(L) {
+    const w = innerWidth, h = innerHeight, sr = Draw.rect();
+    const src = [[Draw.X(0), Draw.Y(0)], [Draw.X(L.w), Draw.Y(0)], [Draw.X(L.w), Draw.Y(L.h)], [Draw.X(0), Draw.Y(L.h)]];
+    const dst = [W3(0, 0, GY), W3(L.w, 0, GY), W3(L.w, L.h, GY), W3(0, L.h, GY)].map(p => { const q = proj(p, w, h); return [q[0] - sr.left, q[1] - sr.top]; });
+    const H = solveH(src, dst); Draw.H = H; Draw.Hi = inv3(H);
+    Draw.cv.style.transformOrigin = '0 0';
+    Draw.cv.style.transform = `matrix3d(${H[0]},${H[3]},0,${H[6]},${H[1]},${H[4]},0,${H[7]},0,0,1,0,${H[2]},${H[5]},0,${H[8]})`;
+  }
+  function clearH() { if (Draw.H) { Draw.H = Draw.Hi = null; Draw.cv.style.transform = ''; } }
+  let curOff = [0, 0];
+  function setOff(o) { curOff = o; const w = innerWidth, h = innerHeight; if (Math.abs(o[0]) + Math.abs(o[1]) < 0.5) cam.clearViewOffset(); else cam.setViewOffset(w, h, o[0], o[1], w, h); cam.updateProjectionMatrix(); }
+  function syncBoard() { // per frame while playing: gear meshes follow the game state
+    const G = Draw.lastG, L = G.L, items = G.S.items, now = performance.now(); let sig = built;
     for (const kk in meshes) if (!items[kk] || meshes[kk].userData.T !== items[kk].T) { BOARD.remove(meshes[kk]); BOARD.remove(meshes[kk].userData.sh); delete meshes[kk]; }
     for (const kk in items) {
-      const it = items[kk], layer = kk % 3, p = Math.floor(kk / 3), P = L.pegs[p], q = px(P.x, P.y);
+      const it = items[kk], layer = kk % 3, P = L.pegs[Math.floor(kk / 3)];
       let m = meshes[kk];
-      if (!m) { const gg = gearGeo(it.T, s); m = new THREE.Mesh(gg.g, GM.b0); m.castShadow = m.receiveShadow = true; m.userData.T = it.T; BOARD.add(m); meshes[kk] = m;
-        const boss = new THREE.Mesh(new THREE.CylinderGeometry(gg.rr * 0.3, gg.rr * 0.34, gg.th * 1.9, 24), ironB); boss.rotation.x = Math.PI / 2; m.add(boss);
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(gg.rr * 0.86, gg.th * 0.22, 6, 40), m.material); ring.position.z = gg.th * 0.55; m.add(ring); m.userData.ring = ring;
-        const riv = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.2, s * 0.2, gg.th * 1.3, 8), ironB); riv.rotation.x = Math.PI / 2; riv.position.x = gg.rr * 0.62; m.add(riv);
-        const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shadowM); const ro = GE.R(it.T) * s * 1.1 + s; sh.scale.set(ro * 2.3, ro * 2.3, 1); BOARD.add(sh); m.userData.sh = sh; }
+      if (!m) { const gg = gearGeo(it.T); m = new THREE.Mesh(gg.g, GM.b0); m.castShadow = m.receiveShadow = true; m.userData.T = it.T; BOARD.add(m); meshes[kk] = m;
+        const boss = new THREE.Mesh(new THREE.CylinderGeometry(gg.rr * 0.28, gg.rr * 0.32, gg.th * 2.0, 24), ironB); boss.castShadow = true; m.add(boss);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(gg.rr * 0.86, gg.th * 0.22, 6, 40), GM.b0); ring.rotation.x = Math.PI / 2; ring.position.y = gg.th * 0.55; m.add(ring); m.userData.ring = ring;
+        const key2 = new THREE.Mesh(new THREE.BoxGeometry(gg.rr * 0.14, gg.th * 2.05, gg.rr * 0.1), steelM); key2.position.x = gg.rr * 0.3; m.add(key2);
+        const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shadowM); const ro = GE.R(it.T) * U * 1.15 + U; sh.scale.set(ro * 2.2, ro * 2.2, 1); sh.rotation.x = -Math.PI / 2; BOARD.add(sh); m.userData.sh = sh; }
       let st = it.lock ? 'lk' : layer === 1 ? 'b1' : 'b0'; if (G.flash && G.flash[kk] && now < G.flash[kk]) st = 'red'; m.material = GM[st]; m.userData.ring.material = GM[st];
-      const z = (layer === 2 ? -0.9 : layer === 0 ? 0 : 0.75) * s; const a = (G.ang && G.ang[kk]) || 0;
-      m.position.set(q[0], q[1], z); m.rotation.z = -a; m.userData.sh.position.set(q[0] + s * 0.6, q[1] - s * 0.9, -s * 1.28 + (layer === 1 ? 0.02 : 0.01) * s); sig += kk + it.T + st + a.toFixed(3);
+      const hgt = layer === 2 ? GY - 0.6 : layer === 0 ? GY : GY + 0.6, a = (G.ang && G.ang[kk]) || 0, q = W3(P.x, P.y, hgt);
+      m.position.copy(q); m.rotation.y = -a; m.userData.sh.position.set(q.x + U * 0.4, TOPY + 0.002 + layer * 0.0005, q.z + U * 0.3);
+      sig += kk + it.T + st + a.toFixed(3);
     }
-    devs.forEach(d => { const a = (G.pang && G.pang[d.peg]) || 0; d.obj.rotation.z = -a; sig += a.toFixed(3); });
-    if (sig !== sig0) { sig0 = sig; return true; }
-    return false;
+    devs.forEach(d => { const a = (G.pang && G.pang[d.peg]) || 0; d.obj.rotation.y = -a; sig += a.toFixed(3); });
+    if (sig !== sig0) { sig0 = sig; return true; } return false;
   }
-
   // ---------- camera paths ----------
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const VIEW = { game: { p: V(0.3, 4.3, 5.0), t: V(0, 0.7, -4.8) }, home: { p: V(1.2, 2.1, 4.6), t: V(-1.6, 1.4, -5.5) } };
@@ -271,38 +298,42 @@ if (R) {
   }
 
   // ---------- loop: render only when something changes ----------
-  let dirty = true, lastCur = null, ang = 0, last = performance.now();
-  const wide = matchMedia('(min-width:900px) and (min-aspect-ratio:6/5)'); let offK = '';
-  function size() {
-    const w = innerWidth, h = innerHeight, side = wide.matches && window.UI && UI.cur === 'game' ? 400 : 0, k = w + 'x' + h + ':' + side;
-    if (k === offK) return; offK = k; R.setSize(w, h, false); cam.aspect = (w + side) / h; cam.fov = w < h ? 62 : 50;
-    // keep the scene centred on the stage when the parts panel takes the left 400px
-    if (side) cam.setViewOffset(w + side, h, 0, 0, w, h); else cam.clearViewOffset();
-    cam.updateProjectionMatrix(); dirty = true;
-  }
-  addEventListener('resize', size);
+  let dirty = true, lastCur = null, ang = 0, last = performance.now(), sizeK = '', offA = [0, 0], offB = [0, 0], pose = null;
+  function size() { const w = innerWidth, h = innerHeight, k = w + 'x' + h; if (k === sizeK) return; sizeK = k; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 58 : 46; cam.updateProjectionMatrix(); built = ''; dirty = true; }
   function outRpm() { const G = window.Game; if (!G || !G.run || !G.L || !G.L.outs || !G.prpm) return 0; const o = G.L.outs[0]; return o ? (G.prpm[o.p] || 0) : 0; }
+  function boardOff() { BOARD.visible = false; clearH(); if (window.ROOM3D_BOARD) { window.ROOM3D_BOARD = false; if (window.Draw) Draw.base = null; } }
+  function flyTo(target, off, dur, fromOut) { offA = curOff.slice(); offB = off; const from = { p: camP.clone(), t: camT.clone() };
+    fly(fromOut ? [OUT, DOOR, target] : [from, target], dur); if (fromOut) { camP.copy(OUT.p); camT.copy(OUT.t); offA = [0, 0]; } }
   R.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
     size();
-    const cur = window.UI && UI.cur;
+    const cur = window.UI && UI.cur, G = window.Draw && Draw.lastG;
     if (cur !== lastCur) {
-      if (cur === 'game') { if (firstGame) { firstGame = false; sessionStorage.setItem('idlib.press.entered', '1'); camP.copy(OUT.p); camT.copy(OUT.t); fly([OUT, DOOR, VIEW.game], 3.2); } else fly([{ p: camP.clone(), t: camT.clone() }, VIEW.game], 0.9); }
-      else if (lastCur === 'game' || lastCur === null) fly([{ p: camP.clone(), t: camT.clone() }, VIEW.home], lastCur === null ? 0.01 : 1.0);
-      cv.style.opacity = cur === 'game' ? '1' : '.55';
-      lastCur = cur;
+      if (cur !== 'game') { boardOff(); flyTo(VIEW.home, [0, 0], lastCur === null ? 0.01 : 1.0); }
+      built = ''; cv.style.opacity = cur === 'game' ? '1' : '.55'; lastCur = cur;
+    }
+    if (cur === 'game' && G && G.L && window.Game && G.L === Game.L) {
+      const ok = boardOK(G), k = ok ? G.L.id + ':' + Draw.s.toFixed(3) + ':' + Draw.ox.toFixed(1) + ':' + Draw.oy.toFixed(1) + ':' + sizeK : 'flat';
+      if (k !== built) {
+        built = k; boardOff();
+        if (ok) { BL = G.L; buildStatic(G.L); pose = fitPose(G.L); cam.position.copy(camP); cam.lookAt(camT);
+          const first = firstGame; if (firstGame) { firstGame = false; sessionStorage.setItem('idlib.press.entered', '1'); }
+          flyTo({ p: pose.p, t: pose.t }, pose.off, first ? 3.4 : (path ? 0.9 : 0.7), first);
+        } else { pose = null; flyTo(VIEW.game, [0, 0], 0.9, false); }
+      }
     }
     if (path) {
       path.t += dt / path.dur; const u = Math.min(1, path.t), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-      const q = curvePoint(path.pts, e); camP.copy(q.p); camT.copy(q.t); dirty = true; if (u >= 1) path = null;
+      const q = curvePoint(path.pts, e); camP.copy(q.p); camT.copy(q.t); setOff([offA[0] + (offB[0] - offA[0]) * e, offA[1] + (offB[1] - offA[1]) * e]); dirty = true;
+      if (u >= 1) { path = null; if (cur === 'game' && pose && BL) { cam.position.copy(camP); cam.lookAt(camT); cam.updateMatrixWorld(); applyH(BL); BOARD.visible = true; window.ROOM3D_BOARD = true; Draw.base = null; sig0 = ''; } }
     }
     const rpm = outRpm();
-    if (rpm) { // the gear train drives the mill: one turn of the shaft per output turn (slowed for realism)
+    if (rpm) { // the gear train also drives the big stone mill in the hall (slowed for realism)
       const w = rpm / 60 * Math.PI * 2 * 0.25 * dt; ang += w; ROT.rotation.y = ang;
       stones.forEach((s, i) => { s.children[0].rotation.x -= w * Math.abs(PR[i]) / SR; });
       dirty = true;
     }
-    if (cur === 'game' && !path && window.Draw && Draw.lastG) { if (syncBoard()) dirty = true; } else { BOARD.visible = false; if (window.ROOM3D_BOARD) { window.ROOM3D_BOARD = false; if (window.Draw) Draw.base = null; } }
+    if (BOARD.visible && G && G.L === BL && syncBoard()) dirty = true;
     if (!dirty) return;
     cam.position.copy(camP); cam.lookAt(camT); R.render(scene, cam); dirty = false;
     if (!window.ROOM3D_OK) { window.ROOM3D_OK = true; if (window.Draw) Draw.base = null; }

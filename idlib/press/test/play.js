@@ -7,7 +7,7 @@ const URL = process.env.URL || 'http://localhost:8765/gears/?dbg=1';
   await p.goto(URL); await p.evaluate(() => localStorage.setItem('idlib.press.les.press', '1')); await p.reload(); await p.waitForTimeout(900);
   await p.click('#hPlay'); await p.waitForTimeout(800);
   console.log('tutorial on', await p.evaluate(() => Tutor.on));
-  const pegXY = async i => p.evaluate(i => { const P = Game.L.pegs[i], r = Draw.cv.getBoundingClientRect(); return [r.left + Draw.X(P.x), r.top + Draw.Y(P.y)]; }, i);
+  const pegXY = async i => p.evaluate(i => { const P = Game.L.pegs[i], q = Draw.scr(Draw.X(P.x), Draw.Y(P.y)); return [q.x, q.y]; }, i);
   await p.click('#tray .tb[data-g="16"]'); let xy = await pegXY(0); await p.mouse.click(xy[0], xy[1]); xy = await pegXY(1); await p.mouse.click(xy[0], xy[1]);
   await p.click('#goBtn'); await p.waitForTimeout(3600);
   console.log('L1 tutorial done', !(await p.evaluate(() => Tutor.on)), 'win', await p.evaluate(() => document.querySelector('#win').classList.contains('on')));

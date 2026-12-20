@@ -352,7 +352,7 @@ var Game = {
     var L = this.L, parts = GE.countItems(this.S), par = SOLS[L.id].par;
     var stars = parts <= par ? 3 : parts <= par + 2 ? 2 : 1; stars = Math.max(1, Math.min(stars, 3 - this.hintsUsed));
     var prev = Prog.done[L.id] || 0; Prog.done[L.id] = Math.max(prev, stars); Prog.best[L.id] = Math.min(Prog.best[L.id] || 99, parts); saveProg();
-    Sound.win(); var cv = Draw.cv.getBoundingClientRect();
+    Sound.win(); var cv = { width: Draw.W, height: Draw.H };
     for (var i = 0; i < 4; i++) Draw.burst(cv.width * (0.2 + i * 0.2), cv.height * 0.35, 18, ['#ffd23f', '#4fd6c8', '#ff7a59', '#a98bff'][i], { v: 220, up: 120, life: 1.2, r: 3 });
     var ws = $('#wStars'); ws.innerHTML = [0, 1, 2].map(function () { return '<svg><use href="#i-star"/></svg>'; }).join('');
     $$('svg', ws).forEach(function (s, k) { setTimeout(function () { s.classList.add(k < stars ? 'on' : 'off'); if (k < stars) Sound.star(k); }, 350 + k * 260); });
@@ -379,7 +379,7 @@ var Tutor = {
     { at: function () { return Tutor.peg(1); }, say: 'والآن المس محور <b>العدّاد</b>. حين تساوي المسافة نصفي القطرين يتعشّق الترسان.', wait: 'place' },
     { at: function () { return $('#goBtn'); }, say: 'ممتاز! شغّل الآلة وراقب الاتجاهين.', wait: 'run' }
   ],
-  peg: function (i) { var P = Game.L.pegs[i], r = Draw.cv.getBoundingClientRect(); return { x: r.left + Draw.X(P.x), y: r.top + Draw.Y(P.y) }; },
+  peg: function (i) { var P = Game.L.pegs[i]; return Draw.scr(Draw.X(P.x), Draw.Y(P.y)); },
   start: function () { this.on = true; this.step = -1; $('#tut').classList.remove('hide'); this.next(); },
   next: function () { this.step++; if (this.step >= this.steps.length) return this.end(); this.place(); },
   place: function () {
@@ -538,9 +538,9 @@ var BG = {
   function dragShow(it, x, y) { var g = $('#dragG'); Game.trayIcon($('canvas', g), it); g.classList.add('on'); dragMove(x, y); }
   /* magnet: the nearest valid axle to the finger (or to the lifted ghost) within a generous radius */
   function nearPeg(x, y) {
-    var r = cv.getBoundingClientRect(), L = Game.L, unit = Math.abs(Draw.X(1) - Draw.X(0)) || 20, lim = Math.max(56, unit * 2.8), best = null, bd = 1e9;
-    if (!L || !Game.valid) return null;
-    L.pegs.forEach(function (p) { if (!Game.valid[p.i]) return; var px = r.left + Draw.X(p.x), py = r.top + Draw.Y(p.y);
+    var L = Game.L; if (!L || !Game.valid) return null;
+    var a0 = Draw.scr(Draw.X(0), Draw.Y(L.h / 2)), a1 = Draw.scr(Draw.X(1), Draw.Y(L.h / 2)), unit = Math.hypot(a1.x - a0.x, a1.y - a0.y) || 20, lim = Math.max(56, unit * 2.8), best = null, bd = 1e9;
+    L.pegs.forEach(function (p) { if (!Game.valid[p.i]) return; var q = Draw.scr(Draw.X(p.x), Draw.Y(p.y)), px = q.x, py = q.y;
       var d = Math.min(Math.hypot(px - x, py - y), Math.hypot(px - x, py - (y - Drag.lift))); if (d < lim && d < bd) { bd = d; best = { p: p, x: px, y: py }; } });
     return best;
   }
@@ -550,13 +550,13 @@ var BG = {
   function dragEnd(x, y) {
     var n = nearPeg(x, y); if (n) { x = n.x; y = n.y; } else y -= Drag.lift;
     $('#dragG').classList.remove('snap'); Drag.lastNear = null;
-    var g = $('#dragG'); g.classList.remove('on'); var r = cv.getBoundingClientRect(), inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    var g = $('#dragG'); g.classList.remove('on'); var lc = Draw.loc(x, y), inside = lc.x >= 0 && lc.x <= Draw.W && lc.y >= 0 && lc.y <= Draw.H;
     var S = Game.S, it = Drag.it, prevSel = Game.sel;
     if (Drag.src === 'board') {
       if (!inside) { Sound.remove(); Game.pick = null; Game.changed(); Toast.show('أعدت الترس إلى الصندوق'); }
-      else { var n0 = Object.keys(S.items).length; Game.sel = it; Game.updValid(); Game.tap(x - r.left, y - r.top);
+      else { var n0 = Object.keys(S.items).length; Game.sel = it; Game.updValid(); Game.tap(lc.x, lc.y);
         if (Object.keys(S.items).length === n0) { S.items[Drag.k] = it; } Game.sel = null; Game.changed(); }
-    } else if (inside) { Game.sel = it; Game.updValid(); Game.tap(x - r.left, y - r.top); Game.sel = null; Game.updValid(); Game.updTray(); }
+    } else if (inside) { Game.sel = it; Game.updValid(); Game.tap(lc.x, lc.y); Game.sel = null; Game.updValid(); Game.updTray(); }
     Drag.on = false; Drag.src = null; Drag.it = null;
   }
   $('#tray').addEventListener('pointerdown', function (e) {
@@ -578,12 +578,12 @@ var BG = {
   addEventListener('pointercancel', function () { if (Drag.on) { $('#dragG').classList.remove('on'); if (Drag.src === 'board') Game.S.items[Drag.k] = Drag.it; Game.sel = null; Game.updValid(); Game.changed(); } Drag.on = false; Drag.src = null; });
 
   cv.addEventListener('pointerdown', function (e) {
-    var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; press = { x: x, y: y, t: performance.now(), done: false };
+    var lc = Draw.loc(e.clientX, e.clientY), x = lc.x, y = lc.y; press = { x: x, y: y, t: performance.now(), done: false };
     var h = Game.hit(x, y);
     if (h.item && !Game.sel && !Game.tool && !Game.run && !Game.S.items[h.item.k].lock && Game.S.items[h.item.k].t === 'g') { Drag.src = 'board'; Drag.k = h.item.k; Drag.it = Object.assign({}, Game.S.items[h.item.k]); Drag.sx = e.clientX; Drag.sy = e.clientY; Drag.on = false; }
     if (h.item && !Game.sel && !Game.tool && !Game.S.items[h.item.k].lock) press.lp = setTimeout(function () { if (!press) return; press.done = true; Game.snap(); var k = h.item.k; delete Game.S.items[k]; Game.S.belts = Game.S.belts.filter(function (b) { return !(k % 3 === 2 && (b[0] === h.item.p || b[1] === h.item.p)); }); Game.pick = null; Sound.remove(); Game.changed(); }, 520);
   });
-  cv.addEventListener('pointermove', function (e) { if (!press) return; var r = cv.getBoundingClientRect(); if (Math.hypot(e.clientX - r.left - press.x, e.clientY - r.top - press.y) > 12) { clearTimeout(press.lp); press.moved = true; } });
+  cv.addEventListener('pointermove', function (e) { if (!press) return; var lc = Draw.loc(e.clientX, e.clientY); if (Math.hypot(lc.x - press.x, lc.y - press.y) > 12) { clearTimeout(press.lp); press.moved = true; } });
   cv.addEventListener('pointerup', function () { if (!press) return; clearTimeout(press.lp); if (!press.done && !press.moved && !Drag.on) Game.tap(press.x, press.y); press = null; });
   cv.addEventListener('pointercancel', function () { if (press) clearTimeout(press.lp); press = null; });
   addEventListener('resize', function () { BG.resize(); if (Game.L && UI.cur === 'game') { Draw.resize(Game.L); if (Tutor.on) Tutor.place(); } });
