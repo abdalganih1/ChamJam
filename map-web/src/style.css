@@ -4,7 +4,7 @@
 :root {
   --gold: #ffd36b; --red: #ff3b4e; --green: #3dff9a; --ink: #eef3ff; --muted: #9aa6c4;
   --glass: rgba(14, 18, 32, .72); --line: rgba(255, 255, 255, .12);
-  --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px); --safe-l: env(safe-area-inset-left, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #03040a; color: var(--ink); font-family: Cairo, system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
@@ -35,7 +35,7 @@ button { font-family: inherit; color: inherit; }
 @keyframes bob { 0%,100% { transform: translateY(-74px); } 50% { transform: translateY(-82px); } }
 
 /* HUD */
-#hud { position: fixed; top: calc(10px + var(--safe-t)); right: calc(10px + var(--safe-r)); left: 10px; display: flex; justify-content: space-between; align-items: flex-start; z-index: 20; pointer-events: none; }
+#hud { position: fixed; top: calc(10px + var(--safe-t)); right: calc(10px + var(--safe-r)); left: calc(10px + var(--safe-l)); display: flex; justify-content: space-between; align-items: flex-start; z-index: 20; pointer-events: none; }
 #res-bar { display: flex; flex-wrap: wrap; gap: 8px; max-width: 70vw; pointer-events: auto; }
 .res-chip { display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); font-weight: 800; font-size: 17px; min-height: 40px; transition: transform .2s; }
 .res-chip svg { width: 24px; height: 24px; }
@@ -49,10 +49,10 @@ button { font-family: inherit; color: inherit; }
 .icon-btn svg { width: 24px; height: 24px; fill: currentColor; }
 .icon-btn b { position: absolute; top: -6px; left: -6px; background: var(--gold); color: #000; border-radius: 999px; font-size: 12px; min-width: 20px; height: 20px; display: grid; place-items: center; }
 .icon-btn.off { opacity: .45; }
-#progress-ring { position: fixed; bottom: 14px; right: calc(14px + var(--safe-r)); z-index: 20; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: 6px 14px; font-weight: 900; backdrop-filter: blur(10px); }
+#progress-ring { position: fixed; bottom: calc(14px + var(--safe-b)); right: calc(14px + var(--safe-r)); z-index: 20; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: 6px 14px; font-weight: 900; backdrop-filter: blur(10px); }
 #progress-ring span { font-size: 26px; color: var(--green); font-family: Lalezar, Cairo; }
 #progress-ring small { color: var(--muted); font-size: 14px; margin-right: 4px; }
-#legend { position: fixed; bottom: 14px; left: 14px; z-index: 20; display: flex; gap: 12px; font-size: 13px; color: var(--muted); background: var(--glass); padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line); }
+#legend { position: fixed; bottom: calc(14px + var(--safe-b)); left: calc(14px + var(--safe-l)); z-index: 20; display: flex; gap: 12px; font-size: 13px; color: var(--muted); background: var(--glass); padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line); }
 #legend span { display: flex; align-items: center; gap: 5px; }
 .lg { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .lg.dark { background: #111; border: 1px solid #444; } .lg.red { background: var(--red); } .lg.green { background: var(--green); }
@@ -63,7 +63,7 @@ button { font-family: inherit; color: inherit; }
 
 /* glass + panel */
 .glass { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
-#panel { position: fixed; top: 70px; bottom: 70px; right: 12px; width: min(380px, 92vw); z-index: 30; padding: 18px 18px 14px; transform: translateX(120%); transition: transform .45s cubic-bezier(.2,.9,.2,1.1); overflow-y: auto; }
+#panel { position: fixed; top: 70px; bottom: 70px; right: calc(12px + var(--safe-r)); width: min(380px, 92vw); z-index: 30; padding: 18px 18px 14px; transform: translateX(120%); transition: transform .45s cubic-bezier(.2,.9,.2,1.1); overflow-y: auto; }
 #panel.show { transform: none; }
 .close { position: absolute; top: 10px; left: 10px; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.06); cursor: pointer; font-size: 18px; }
 .p-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
@@ -182,11 +182,11 @@ button { font-family: inherit; color: inherit; }
 #install-btn { margin-top: 10px; }
 /* خريطة المدير */
 #dir-bar { display: none; }
-body.director #dir-bar { display: flex; position: fixed; top: calc(10px + var(--safe-t)); left: 10px; right: calc(10px + var(--safe-r)); z-index: 25; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
+body.director #dir-bar { display: flex; position: fixed; top: calc(10px + var(--safe-t)); left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); z-index: 25; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
 body.director #dir-bar > * { pointer-events: auto; }
-.dir-title { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); border-radius: 14px; padding: 6px 16px; text-align: center; margin-inline-end: auto; }
-.dir-title b { display: block; font-family: Lalezar, Cairo; font-weight: 400; font-size: 24px; line-height: 1.2; color: var(--gold); }
-.dir-title small { color: var(--muted); font-size: 13px; }
+#dir-bar .btn, .dir-title { height: 40px; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dir-title { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); border-radius: 14px; padding: 0 12px; display: flex; align-items: center; justify-content: center; margin-inline-end: auto; }
+.dir-title b { font-family: Lalezar, Cairo; font-weight: 400; font-size: 18px; line-height: 1; color: var(--gold); overflow: hidden; text-overflow: ellipsis; }
 #dir-bar a.btn { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; background: var(--glass); }
 body.director #hud, body.director #progress-ring, body.director #legend, body.director #hint { display: none; }
 .pin { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 14px; border: 1px solid rgba(255,255,255,.25); background: rgba(10,14,26,.88); color: #fff; font-family: inherit; cursor: pointer; transform: translateY(-70%); white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.5); min-height: 44px; animation: pinIn .4s backwards; }
@@ -201,7 +201,7 @@ body.director #hud, body.director #progress-ring, body.director #legend, body.di
 .game-top b { flex: 1; text-align: center; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-top a { text-decoration: none; display: inline-flex; align-items: center; }
 #game-frame { flex: 1; width: 100%; border: 0; background: #000; }
-@media (max-height: 500px) { .dir-title b { font-size: 19px; } .game-top .ghost { display: none; } }
+@media (max-height: 500px) { .game-top .ghost { display: none; } }
 @media (max-height: 500px) { .pin small { display: none; } .pin b { font-size: 14px; } .pin i { width: 24px; height: 24px; } }
 #game-done { position: absolute; inset: 0; display: none; place-items: center; background: rgba(0,10,5,.75); backdrop-filter: blur(6px); z-index: 2; }
 #game-done.show { display: grid; animation: fadein .3s; }
@@ -272,3 +272,38 @@ body.director #hud, body.director #progress-ring, body.director #legend, body.di
 .rrow .cost-row { flex: 1; margin: 0; flex-wrap: nowrap; }
 .rrow .cost { padding: 2px 6px; font-size: 13px; }
 @media (max-height: 500px) { .tile { min-height: 40px; padding: 4px 8px; } .tile b { font-size: 13px; } .p-res { font-size: 11px; padding: 2px 8px; } .tool { min-height: 58px; } #bag-desc { min-height: 40px; margin-top: 6px; } }
+
+html, body { width: 100%; height: 100%; position: fixed; inset: 0; }
+.overlay { padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); }
+@media (max-height: 430px) {
+  .intro-wrap { padding: 4px; }
+  .intro-wrap .glitch { font-size: clamp(30px, 11vh, 52px); }
+  #intro-lines { font-size: clamp(12px, 3.6vh, 15px); line-height: 1.55; margin: 2px 0 6px; }
+  #intro-go { min-height: 40px; padding: 4px 22px; font-size: 16px; }
+  #install-btn { margin-top: 4px; min-height: 36px; padding: 2px 12px; font-size: 13px; }
+  #panel { top: calc(6px + var(--safe-t)); bottom: 6px; }
+  .p-head h2 { font-size: 22px; }
+  .dot { width: 28px; height: 28px; }
+  .step .st-title { font-size: 13px; }
+  .reveal-wrap { padding: 6px; } .reveal-wrap h2 { font-size: 22px; margin-bottom: 6px; }
+  .rcard { width: 130px; height: 62vh; } .rcard .ti { width: 40px; height: 40px; font-size: 20px; } .rcard .front small { font-size: 12px; line-height: 1.4; }
+  #reveal-cards { margin-bottom: 8px; }
+  .sheet { padding: 8px 14px; } .sheet h2 { font-size: 20px; }
+  .tool { min-height: 52px; } .tool .ti { width: 26px; height: 26px; }
+  .arena-top h2 { font-size: 18px; } .arena-note { display: none; } #arena-canvas { width: 56vh; height: 56vh; }
+  .install-sheet img { width: 44px; height: 44px; } .install-sheet h2 { font-size: 18px; } .install-sheet p { font-size: 13px; }
+  #dir-bar .btn, .dir-title { height: 34px; min-height: 34px; } .dir-title b { font-size: 16px; }
+  #game-done span { font-size: 36px; } #game-done b { font-size: 30px; }
+}
+@media (max-height: 340px) {
+  .p-res, .p-body h3, #panel h3 { display: none; }
+  .p-head h2 { font-size: 18px; } .dot { width: 22px; height: 22px; font-size: 12px; }
+  .step { padding: 2px 0; } .tile { min-height: 34px; }
+  .sheet h2 { font-size: 16px; margin: 0; } #bag-list { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 4px; }
+  .tool { min-height: 44px; padding: 2px; } .tool b { font-size: 11px; } #bag-desc { min-height: 30px; font-size: 12px; }
+}
+@media (orientation: portrait) {
+  #panel { max-height: 80vh; }
+  #bag-list { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tool { min-height: 66px; padding: 4px 2px; } .tool .ti { width: 30px; height: 30px; font-size: 16px; }
+}

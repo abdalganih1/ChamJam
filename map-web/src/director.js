@@ -13,7 +13,7 @@ export function createDirector(ctx) {
   let dio = null; const ctlSave = { touches: { ...controls.touches }, mouse: { ...controls.mouseButtons }, minAz: controls.minAzimuthAngle, maxAz: controls.maxAzimuthAngle, minP: controls.minPolarAngle, maxP: controls.maxPolarAngle, minD: controls.minDistance };
   let reg = { games: [], stamp: {} }; let cur = null; const pins = [];
   const bar = document.createElement('div'); bar.id = 'dir-bar';
-  bar.innerHTML = `<button class="btn small" id="dir-back" hidden>↩ كل المحافظات</button><button class="btn small primary" id="dir-world" hidden>🌐 ادخل العالم</button><div class="dir-title"><b>خريطة المدير</b><small id="dir-sub">اضغط على محافظة لترى ألعابها</small></div><a class="btn small" href="#" id="dir-campaign">🎮 الحملة</a>`;
+  bar.innerHTML = `<button class="btn small" id="dir-back" hidden>↩ الكل</button><button class="btn small primary" id="dir-world" hidden>🌐 العالم</button><div class="dir-title"><b id="dir-sub">خريطة المدير</b></div><a class="btn small" href="#" id="dir-campaign">🎮 الحملة</a>`;
   document.body.appendChild(bar);
   const DONE_KEY = 'radaa.dir.done'; let doneMap = {}; try { doneMap = JSON.parse(localStorage.getItem(DONE_KEY) || '{}'); } catch (e) {}
   $('#dir-back').onclick = () => overview();
@@ -119,7 +119,7 @@ export function createDirector(ctx) {
     if (world) $('#dir-world').onclick = () => enterWorld(iso, world);
     const src = reg.sources?.find((s) => gs[0] && gs[0].g.path.startsWith(s.dir + '/'));
     const st = src && reg.stamp?.[src.dir];
-    $('#dir-sub').textContent = `${P0.g.name}: ${gs.length} ${gs.length === 1 ? 'لعبة' : 'ألعاب'} · دوّر بإصبعك${st ? ' · تحديث ' + st.split('·')[1] : ''}`;
+    $('#dir-sub').textContent = `${P0.g.name} · ${gs.length}`;
   }
   async function makeStation(p, i) {
     const g = p.g; const base = new THREE.Group();
@@ -180,7 +180,7 @@ export function createDirector(ctx) {
     for (const p of Object.values(P)) if (FIVE.includes(p.iso)) p.group.position.y = 0.1;
     cur = null; for (const p of pins) p.w.visible = false;
     for (const p of Object.values(P)) p.label.visible = FIVE.includes(p.iso);
-    $('#dir-back').hidden = true; $('#dir-sub').textContent = 'اضغط على محافظة لتدخلها';
+    $('#dir-back').hidden = true; $('#dir-sub').textContent = 'خريطة المدير';
     const [x, z] = proj(36.75, 34.8); flyTo(x, z, 15, 1.2);
   }
   return {
@@ -192,5 +192,5 @@ export function createDirector(ctx) {
     click(iso) { if (FIVE.includes(iso)) focus(iso); },
     tick(now) { if (dio) { for (const w of dio.spin) w.rotation.y = now * 0.8; if (dio.spark) { dio.spark.spark.position.copy(dio.spark.curve.getPoint((now * 0.12) % 1)); } } for (const p of pins) { p.head.position.y = 0.5 + Math.sin(now * 2 + p.phase) * 0.04; p.head.rotation.y = now; const s = 1 + 0.25 * Math.sin(now * 3 + p.phase); p.disc.scale.set(s, s, s); } },
   };
-  function toastMissing() { $('#dir-sub').textContent = 'تعذّر تحميل قائمة الألعاب'; }
+  function toastMissing() { $('#dir-sub').textContent = '⚠ لا ألعاب'; }
 }

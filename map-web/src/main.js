@@ -984,9 +984,13 @@ function onResize() {
   dragLineMat.resolution.set(innerWidth, innerHeight);
 }
 addEventListener('resize', onResize);
+addEventListener('orientationchange', () => { onResize(); setTimeout(onResize, 300); setTimeout(onResize, 800); });
+if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
+let lastW = innerWidth, lastH = innerHeight;
 
 const tmpT = new THREE.Vector3();
 function loop() {
+  if (innerWidth !== lastW || innerHeight !== lastH) { lastW = innerWidth; lastH = innerHeight; onResize(); }
   const dt = Math.min(clock.getDelta(), 0.05); now += dt;
   for (let i = tweens.length - 1; i >= 0; i--) {
     const t = tweens[i]; const e = Math.min(1, (now - t.t0) / t.dur); t.fn(t.ease(e));
