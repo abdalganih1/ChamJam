@@ -23,12 +23,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #bend .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf6a,#ff3b30);border-radius:5px}
 #eye{position:fixed;top:calc(56px + var(--safe-t));left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;opacity:0;transition:opacity .2s;font-size:13px;color:#ffd0c8;background:rgba(60,6,6,.75);border:1px solid var(--red);border-radius:12px;padding:3px 12px}
 #eye .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:3px;overflow:hidden}#eye .bar i{display:block;height:100%;width:0;background:var(--red)}
-#splice{position:fixed;left:50%;bottom:calc(60px + var(--safe-b));transform:translateX(-50%);z-index:6;display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
-#splice .ring{position:relative;width:min(70vw,300px);height:70px;border-radius:35px;background:rgba(8,12,22,.75);border:1px solid rgba(255,207,106,.35)}
-#splice .core{position:absolute;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%}
-#splice .fix{left:50%;border:3px solid var(--gold);box-shadow:0 0 12px rgba(255,207,106,.7)}
-#splice .mov{border:3px solid #7fe7ff;background:rgba(127,231,255,.2);box-shadow:0 0 12px rgba(127,231,255,.7)}
+#splice{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);z-index:6;display:none;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#splice canvas{width:min(46vh,62vw,250px);height:min(46vh,62vw,250px)}
 #splice .lab{font-size:14px;background:rgba(8,12,22,.7);padding:2px 12px;border-radius:10px}
+#splice .tm{width:min(46vh,62vw,250px);height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#splice .tm i{display:block;height:100%;background:linear-gradient(90deg,#ff3b30,#ffcf6a);width:100%}
+#pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:7;font-family:LalezarLocal,serif;font-size:34px;color:var(--gold);text-shadow:0 0 18px rgba(255,207,106,.8);pointer-events:none;opacity:0;transition:opacity .25s}
 .card{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:calc(12px + var(--safe-t)) 14px calc(12px + var(--safe-b));background:radial-gradient(circle at 50% 40%,rgba(10,16,32,.55),rgba(3,5,10,.88))}
 .card.on{display:flex}
 .card .in{width:min(94vw,460px);max-height:100%;border-radius:22px;background:linear-gradient(180deg,rgba(24,32,54,.97),rgba(12,16,28,.98));border:1px solid rgba(255,207,106,.3);padding:18px 16px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
@@ -49,14 +48,14 @@ h1,h2{font-family:LalezarLocal,serif;font-weight:400;margin:0;color:var(--gold)}
 <canvas id="c"></canvas>
 <div class="hud">
   <a class="ibtn" id="back" href="../index.html" aria-label="رجوع">↩</a>
-  <div class="chip" id="km"><b>٠٫٠٠</b> / ٠٫٦ كم</div>
+  <div class="chip" id="km"><b>٠٫٠٠</b> / ١٫٤ كم</div>
   <div class="chip" id="place">باب الهوا ← سرمدا</div>
-  <div class="sp"></div>
+  <div class="chip" id="orbC">✦ <b>٠</b></div><div class="sp"></div>
   <div class="chip" style="display:flex;align-items:center;gap:6px">الكبل <span id="pips"><i></i><i></i><i></i></span></div>
 </div>
 <div id="eye">👁️ زيرو يراك<div class="bar"><i></i></div></div>
 <div id="bend">انحناء الكبل<div class="bar"><i></i></div></div>
-<div id="splice"><div class="ring"><div class="core fix"></div><div class="core mov" id="mov"></div></div><div class="lab">اضغط لحظة تطابق النواتين</div></div>
+<div id="splice"><div class="lab" id="sLab">اضغط لما كل لون يوصل للونه</div><canvas id="sc" width="300" height="300"></canvas><div class="tm"><i id="sTm"></i></div></div><div id="pop"></div>
 
 <div class="card on" id="start"><div class="in">
   <h1>أول كيلومتر</h1>
@@ -86,12 +85,12 @@ import * as THREE from 'three';
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]).replace('.', '٫');
 const $ = id => document.getElementById(id);
 const LEVELS = [
-  { name: 'سرمدا', from: 'باب الهوا', len: 600, speed: 9, drones: 1, rocks: 0.6, splices: [300], brief: 'حرّك إصبعك يميناً ويساراً بهدوء. اللفّة الحادّة تكسر الليف.',
+  { name: 'إدلب', from: 'باب الهوا', len: 1400, speed: 17, top: 24, drones: 2, rocks: .85, gates: .15, drop: 2.2, splices: [460, 930],
+    brief: 'حرّك إصبعك يميناً ويساراً. اجمع كرات الضوء، وتجنّب الصخور وضوء زيرو الأحمر.',
     fact: 'الضوء في الليف يقطع نحو ٢٠٠ ألف كم في الثانية: يلفّ الأرض خمس مرات.' },
-  { name: 'إدلب', from: 'سرمدا', len: 800, speed: 10, drones: 2, rocks: 0.9, splices: [270, 540], brief: 'درونات زيرو تمسح الطريق بضوء أحمر. ابقَ خارجه.',
-    fact: 'الليف لا يتحمّل الانحناء الحادّ: الضوء يهرب من الزجاج ويضيع.' },
-  { name: 'سراقب', from: 'إدلب', len: 1000, speed: 11, drones: 3, rocks: 1.05, splices: [250, 500, 750], brief: 'الطريق إلى سراقب أصعب: درونات أكثر وصخور. من هنا يصل الخط إلى إيبلا.',
-    fact: 'اللحام الضوئي يطابق نواتين أرفع من الشعرة: قطرها ٩ ميكرون فقط.' }
+  { name: 'سراقب', from: 'إدلب', len: 1800, speed: 20, top: 29, drones: 4, rocks: 1.25, gates: .35, drop: 1.15, splices: [450, 900, 1350],
+    brief: 'أسرع وأصعب: درونات زيرو ترمي ألغاماً حمراء أمامك. من سراقب يصل الخط إلى إيبلا.',
+    fact: 'اللحام الضوئي يطابق نواتين أرفع من الشعرة (٩ ميكرون) ثم يذيبهما بقوس كهربائي.' }
 ];
 const SAVE = 'idlib.cable.stars';
 const stars = (() => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) { return {}; } })();
@@ -127,8 +126,8 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 400), M('#ffffff', { 
 const roadT = tex(128, 512, (g, w, h) => { g.fillStyle = '#26262a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,.3)' : 'rgba(120,120,120,.15)'; g.fillRect(rnd() * w, rnd() * h, 2, 2); } g.fillStyle = '#d8c070'; for (let y = 0; y < h; y += 128) g.fillRect(w / 2 - 3, y, 6, 70); g.fillStyle = '#bbb'; g.fillRect(4, 0, 4, h); g.fillRect(w - 8, 0, 4, h); }, [1, 40]);
 const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 400), M('#ffffff', { map: roadT, roughness: 0.7 })); road.rotation.x = -Math.PI / 2; road.position.set(10.5, 0.01, 0); scene.add(road);
 const dirtT = tex(128, 256, (g, w, h) => { g.fillStyle = '#6b3d26'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1600; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(40,18,8,.35)' : 'rgba(170,110,70,.2)'; g.fillRect(rnd() * w, rnd() * h, 3, 2); } }, [2, 80]);
-const dirt = new THREE.Mesh(new THREE.PlaneGeometry(9, 400), M('#ffffff', { map: dirtT, roughness: 1 })); dirt.rotation.x = -Math.PI / 2; dirt.position.set(0, 0.005, 0); scene.add(dirt);
-const CX = 3.6; // the corridor is x ∈ [-CX, CX]; road at x≈+10 (screen left, the camera looks up +z)
+const dirt = new THREE.Mesh(new THREE.PlaneGeometry(10, 400), M('#ffffff', { map: dirtT, roughness: 1 })); dirt.rotation.x = -Math.PI / 2; dirt.position.set(0, 0.005, 0); scene.add(dirt);
+const CX = 4.1; // the corridor is x ∈ [-CX, CX]; road at x≈+10 (screen left, the camera looks up +z)
 
 /* ---------------- recycled scenery: olive groves, stone walls, road lamps, signs, distant villages ---------------- */
 const crownG = (() => { const gs = [[0, 0, 0, .9], [.6, -.1, .3, .65], [-.55, -.05, -.25, .7], [.1, .25, -.6, .6], [-.15, .15, .65, .58]].map(([x, y, z, r]) => { const g = new THREE.IcosahedronGeometry(r, 1); g.translate(x, y, z); return g; });
@@ -140,9 +139,9 @@ const trunkG = new THREE.CylinderGeometry(.1, .22, 1.4, 6); trunkG.translate(0, 
 const TN = 260, SPAN = 140;
 const trunks = new THREE.InstancedMesh(trunkG, M('#3e2e22', { roughness: 1 }), TN), crowns = new THREE.InstancedMesh(crownG, M('#7d8f5e', { roughness: .85 }), TN);
 const trees = []; const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), UPV = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
-for (let i = 0; i < TN; i++) { const side = i % 3 === 0 ? 1 : -1; const row = Math.floor(rnd() * 5); const x = side > 0 ? 16.5 + row * 3.2 + rnd() * .6 : -(5.6 + row * 3.4 + rnd() * .6); trees.push({ x, z: rnd() * SPAN - 20, s: .8 + rnd() * .5, r: rnd() * 6 }); col.setHSL(.24 + rnd() * .05, .25, .3 + rnd() * .1); crowns.setColorAt(i, col); }
+for (let i = 0; i < TN; i++) { const side = i % 3 === 0 ? 1 : -1; const row = Math.floor(rnd() * 5); const x = side > 0 ? 16.5 + row * 3.2 + rnd() * .6 : -(6.4 + row * 3.4 + rnd() * .6); trees.push({ x, z: rnd() * SPAN - 20, s: .8 + rnd() * .5, r: rnd() * 6 }); col.setHSL(.24 + rnd() * .05, .25, .3 + rnd() * .1); crowns.setColorAt(i, col); }
 trunks.frustumCulled = crowns.frustumCulled = false; scene.add(trunks, crowns);
-const wallG = new THREE.BoxGeometry(1, .5, .45), walls = new THREE.InstancedMesh(wallG, M('#8f806a', { roughness: 1 }), 120); const wallP = []; for (let i = 0; i < 120; i++) wallP.push({ x: -4.6 - (rnd() < .5 ? 0 : 8.5), z: i * 1.15 - 20, r: (rnd() - .5) * .15 }); walls.frustumCulled = false; scene.add(walls);
+const wallG = new THREE.BoxGeometry(1, .5, .45), walls = new THREE.InstancedMesh(wallG, M('#8f806a', { roughness: 1 }), 120); const wallP = []; for (let i = 0; i < 120; i++) wallP.push({ x: -5.3 - (rnd() < .5 ? 0 : 8.5), z: i * 1.15 - 20, r: (rnd() - .5) * .15 }); walls.frustumCulled = false; scene.add(walls);
 const poleG = new THREE.CylinderGeometry(.06, .08, 6, 6); poleG.translate(0, 3, 0); const poles = new THREE.InstancedMesh(poleG, M('#2a2c30', { metalness: .5, roughness: .5 }), 12); poles.frustumCulled = false; scene.add(poles);
 const lampT = tex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,214,150,1)'); r.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
 const lamps = []; for (let i = 0; i < 12; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: lampT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: i % 3 ? 0 : .8 })); sp.scale.set(2.2, 2.2, 1); scene.add(sp); lamps.push({ sp, z: i * 12 - 20, on: i % 3 === 0 }); }
@@ -201,7 +200,8 @@ function drawCable() {
 const rockG = new THREE.DodecahedronGeometry(.7, 0), rockM = M('#6f665c', { roughness: 1, flatShading: true });
 const carG = new THREE.BoxGeometry(1.7, .9, 3.6), carM = M('#3a3632', { roughness: .9, metalness: .3 });
 let hazards = [];
-function addHazard(z) { const car = rnd() < .25, x = (rnd() * 2 - 1) * (CX - 1); const m = new THREE.Mesh(car ? carG : rockG, car ? carM : rockM); m.position.set(x, car ? .45 : .45, z); m.rotation.set(car ? 0 : rnd() * 3, rnd() * 3, car ? .15 : rnd() * 3); if (!car) m.scale.setScalar(.8 + rnd() * .6); scene.add(m); hazards.push({ m, x, z, r: car ? 1.2 : .75 * m.scale.x, car }); }
+function addHazardAt(x, z) { const m = new THREE.Mesh(rockG, rockM); m.position.set(x, .45, z); m.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); scene.add(m); hazards.push({ m, x, z, r: .75, car: false }); }
+function addHazard(z) { const car = rnd() < .25, x = (rnd() * 2 - 1) * (CX - 1); const m = new THREE.Mesh(car ? carG : rockG, car ? carM : rockM); m.position.set(x, car ? .45 : .45, z); m.rotation.set(car ? 0 : rnd() * 3, rnd() * 3, car ? .15 : rnd() * 3); if (!car) m.scale.setScalar(.8 + rnd() * .6); scene.add(m); hazards.push({ m, x, z, r: car ? 1.0 : .7 * m.scale.x, car }); }
 const droneParts = (() => { const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(.9, .25, .9), M('#1a1c22', { metalness: .6, roughness: .4 })); g.add(body);
   [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => { const arm = new THREE.Mesh(new THREE.BoxGeometry(.9, .06, .08), M('#2a2c32')); arm.position.set(a * .45, 0, b * .45); arm.rotation.y = a * b * Math.PI / 4; g.add(arm); const rot = new THREE.Mesh(new THREE.CylinderGeometry(.38, .38, .02, 16), new THREE.MeshBasicMaterial({ color: '#99a', transparent: true, opacity: .3 })); rot.position.set(a * .7, .1, b * .7); g.add(rot); });
   const eye = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 8), new THREE.MeshBasicMaterial({ color: '#ff3b30', toneMapped: false })); eye.position.y = -.15; g.add(eye); return g; })();
@@ -215,22 +215,44 @@ function addDrone(z, k) {
   drones.push({ d, spot, z0: z, ph: rnd() * 6, k, state: 'wait', t: 0, x: 0, z: 0, rad: 2.1 });
 }
 
+/* ---------------- light orbs to collect, Zero's red mines ---------------- */
+const orbG = new THREE.IcosahedronGeometry(.32, 1), orbM = new THREE.MeshBasicMaterial({ color: '#ffe08a', toneMapped: false });
+const haloT = tex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(255,220,130,.9)'); r.addColorStop(1, 'rgba(255,200,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+const haloM = new THREE.SpriteMaterial({ map: haloT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+let orbs = [], orbN = 0, orbTot = 0;
+function addOrb(x, z) { const m = new THREE.Mesh(orbG, orbM); const h = new THREE.Sprite(haloM); h.scale.setScalar(1.6); m.add(h); m.position.set(x, .9, z); scene.add(m); orbs.push({ m, x, z, got: 0 }); orbTot++; }
+const mineT = tex(128, 128, (g) => { g.strokeStyle = 'rgba(255,60,40,1)'; g.lineWidth = 9; g.beginPath(); g.arc(64, 64, 48, 0, 7); g.stroke(); const r = g.createRadialGradient(64, 64, 4, 64, 64, 40); r.addColorStop(0, 'rgba(255,80,50,1)'); r.addColorStop(1, 'rgba(255,40,30,.15)'); g.fillStyle = r; g.beginPath(); g.arc(64, 64, 40, 0, 7); g.fill(); });
+const mineM = new THREE.MeshBasicMaterial({ map: mineT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+const mineG = new THREE.CircleGeometry(.85, 24); mineG.rotateX(-Math.PI / 2);
+let mines = [];
+function addMine(x, z) { const m = new THREE.Mesh(mineG, mineM); m.position.set(x, .08, z); scene.add(m); mines.push({ m, x, z }); tone(240, .12, 'square', .05); }
+
 /* ---------------- game state ---------------- */
 let L = null, st = 'menu', z = 0, x = 0, vx = 0, tx = 0, hp = 3, bendL = 0, eyeL = 0, inv = 0, spIdx = 0, spl = null, shake = 0, endT = 0, lastPt = -1, crackFx = [];
 function setup(i) { scene.fog.density = .022;
   L = LEVELS[i]; lvI = i; seed = 101 + i * 37;
-  hazards.forEach(h => scene.remove(h.m)); hazards = []; drones.forEach(d => { scene.remove(d.d); scene.remove(d.spot); }); drones = [];
+  hazards.forEach(h => scene.remove(h.m)); hazards = []; orbs.forEach(o => scene.remove(o.m)); orbs = []; orbN = 0; orbTot = 0; mines.forEach(m => scene.remove(m.m)); mines = []; drones.forEach(d => { scene.remove(d.d); scene.remove(d.spot); }); drones = [];
   z = 0; x = 0; vx = 0; tx = 0; hp = 3; bendL = 0; eyeL = 0; inv = 0; spIdx = 0; spl = null; pulse = -1; pts.length = 0; lastPt = -1;
   for (let i2 = 0; i2 < CN; i2++) pts.push({ x: 0, z: -CN * .5 + i2 * .5, b: 0 });
   // hazards: spaced so that smooth steering always has a way through
-  let hz = 70; while (hz < L.len - 35) { if (!L.splices.some(s => Math.abs(s - hz) < 22)) addHazard(hz); hz += (26 - L.rocks * 8) + rnd() * 18; }
+  // spacing is in seconds of driving, so it stays fair as the tractor speeds up
+  let hz = 80; const vAt = q => L.speed + (L.top - L.speed) * q / L.len;
+  while (hz < L.len - 40) {
+    if (!L.splices.some(s => Math.abs(s - hz) < 40)) {
+      if (rnd() < L.gates) { const gx = (rnd() * 2 - 1) * (CX - 2.4); addHazardAt(gx - 2.3, hz); addHazardAt(gx + 2.3, hz); for (let k = -2; k <= 2; k++) addOrb(gx, hz + k * 2.2); }
+      else { addHazard(hz); const hx = hazards[hazards.length - 1].x, sx = hx > 0 ? hx - 2.6 : hx + 2.6; for (let k = 0; k < 4; k++) addOrb(Math.max(-CX + .7, Math.min(CX - .7, sx + Math.sin(k) * .4)), hz - 9 + k * 3); }
+    }
+    hz += vAt(hz) * ((1.45 - L.rocks * .3) + rnd() * .8);
+  }
   { const cuts = [0, ...L.splices, L.len], mids = []; for (let k = 0; k < cuts.length - 1; k++) mids.push((cuts[k] + cuts[k + 1]) / 2); const use = mids.slice(-L.drones); use.forEach((m, k) => addDrone(m - 20, k)); }
   const s1 = signTex(L.name, AR((L.len / 1000).toFixed(1)) + ' كم'); sign.board.material.map = s1; sign.board.material.needsUpdate = true; sign.position.set(6.4, 0, 30);
-  $('place').textContent = L.from + ' ← ' + L.name; pips();
+  $('place').textContent = L.from + ' ← ' + L.name; pips(); orbHud();
 }
+function orbHud() { $('orbC').innerHTML = '✦ <b>' + AR(orbN) + '</b>'; }
+function pop(t) { const e = $('pop'); e.textContent = t; e.style.opacity = 1; clearTimeout(pop.t); pop.t = setTimeout(() => e.style.opacity = 0, 650); }
 function pips() { $('pips').innerHTML = [0, 1, 2].map(i => `<i class="${i < hp ? '' : 'off'}"></i>`).join(''); }
 function hurt(why) {
-  if (inv > 0 || st !== 'drive') return; WHYS.push(why + '@' + (z | 0)); hp--; inv = 1.6; shake = .5; pips(); tone(110, .3, 'sawtooth', .18); noise(.25);
+  if (inv > 0 || (st !== 'drive' && st !== 'splice')) return; WHYS.push(why + '@' + (z | 0)); hp--; inv = 1.6; shake = .5; pips(); tone(110, .3, 'sawtooth', .18); noise(.25);
   for (let i = Math.max(0, pts.length - 18); i < pts.length; i++) pts[i].b = 1;
   try { if (window.RADAA_ZERO) { RADAA_ZERO.glitch(); if (why === 'eye') RADAA_ZERO.say('رأيتُك… وقطعتُ كبلك.'); } } catch (e) {}
   if (hp <= 0) end(false, why);
@@ -245,21 +267,55 @@ addEventListener('keydown', e => { keys[e.key] = 1; if (e.key === ' ' && st === 
 addEventListener('keyup', e => { keys[e.key] = 0; });
 
 /* ---------------- splice: tap when the moving core lines up with the fixed one ---------------- */
-function startSplice() { st = 'splice'; spl = { t: 0, sp: 1.6 + lvI * .45 + spIdx * .2, tries: 0 }; $('splice').style.display = 'flex'; tone(660, .1); }
+const CORE = ['#3a8bff', '#ff9a2e', '#38d36b', '#9a5a32']; // real fibre colour code: blue, orange, green, brown
+const sx = $('sc').getContext('2d'), wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+function startSplice() {
+  st = 'splice'; const b = 2.6 + lvI * .7 + spIdx * .25;
+  spl = { t: 0, ring: 0, ang: [1.5 + rnd() * 3, 2 + rnd() * 3], sp: [b, -(b + .9)], tries: 0, time: 7 - lvI, fx: 0, bad: 0, done: 0, perfect: 0 };
+  $('splice').style.display = 'flex'; $('sLab').textContent = 'اضغط لما كل لون يوصل للونه'; tone(660, .1);
+}
+function drawSplice(dt) {
+  const S = spl, g = sx, W = 300, c = W / 2; g.clearRect(0, 0, W, W);
+  g.fillStyle = 'rgba(8,12,22,.9)'; g.beginPath(); g.arc(c, c, 146, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(200,230,255,.25)'; g.lineWidth = 2; g.beginPath(); g.arc(c, c, 128, 0, 7); g.stroke();
+  [[100, 0], [55, 1]].forEach(([r, k]) => {
+    const locked = S.ring > k, act = S.ring === k;
+    g.strokeStyle = locked ? 'rgba(255,207,106,.8)' : act ? 'rgba(127,231,255,.5)' : 'rgba(255,255,255,.12)'; g.lineWidth = locked ? 4 : 2; g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke();
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 - Math.PI / 2, tx2 = c + Math.cos(a) * (r + 18), ty = c + Math.sin(a) * (r + 18);
+      g.fillStyle = CORE[i]; g.globalAlpha = act || locked ? 1 : .35; g.beginPath(); g.moveTo(tx2 - Math.cos(a) * 7, ty - Math.sin(a) * 7); g.lineTo(tx2 + Math.cos(a + 1.3) * 11, ty + Math.sin(a + 1.3) * 11); g.lineTo(tx2 + Math.cos(a - 1.3) * 11, ty + Math.sin(a - 1.3) * 11); g.fill(); g.globalAlpha = 1;
+      const b = a + S.ang[k], px = c + Math.cos(b) * r, py = c + Math.sin(b) * r;
+      g.shadowColor = CORE[i]; g.shadowBlur = act ? 16 : 6; g.fillStyle = CORE[i]; g.beginPath(); g.arc(px, py, act ? 13 : 11, 0, 7); g.fill(); g.shadowBlur = 0;
+    }
+  });
+  g.fillStyle = S.done ? '#fff6d0' : '#1c2a40'; g.shadowColor = '#ffe08a'; g.shadowBlur = S.done ? 40 : 0; g.beginPath(); g.arc(c, c, 18, 0, 7); g.fill(); g.shadowBlur = 0;
+  if (S.fx > 0) {
+    S.fx -= dt; g.strokeStyle = S.bad ? 'rgba(255,70,50,' + S.fx * 2 + ')' : 'rgba(200,240,255,' + S.fx * 2 + ')'; g.lineWidth = 3;
+    for (let k = 0; k < 7; k++) { let a = Math.random() * 7; g.beginPath(); g.moveTo(c + Math.cos(a) * 20, c + Math.sin(a) * 20); for (let j = 1; j < 6; j++) { a += (Math.random() - .5) * .6; const rr = 20 + j * 22; g.lineTo(c + Math.cos(a) * rr, c + Math.sin(a) * rr); } g.stroke(); }
+  }
+}
 function tapSplice() {
-  const off = Math.sin(spl.t * spl.sp * Math.PI); // -1..1, 0 = aligned
-  if (Math.abs(off) < .16) { $('splice').style.display = 'none'; spIdx++; pulse = 0; tone(880, .12); setTimeout(() => tone(1320, .2), 110); st = 'drive'; }
-  else { spl.tries++; spl.sp *= 1.08; shake = .2; tone(180, .15, 'square', .08); const m = $('mov'); m.style.borderColor = '#ff3b30'; setTimeout(() => m.style.borderColor = '', 250); if (spl.tries === 3) hurt('splice'); }
+  const S = spl; if (!S || S.done) return;
+  const k = S.ring, d = wrapA(S.ang[k]);
+  if (Math.abs(d) < .3) {
+    S.ang[k] = 0; S.ring++; S.fx = .45; S.bad = 0; shake = .12; tone(700 + k * 300, .1); noise(.08);
+    if (Math.abs(d) < .1) { S.perfect++; orbN += 3; orbHud(); pop('مثالي! +٣'); }
+    if (S.ring === 2) { S.done = 1; $('sLab').textContent = '⚡ انلحم الليف!'; tone(1320, .25); setTimeout(() => { $('splice').style.display = 'none'; spIdx++; pulse = 0; st = 'drive'; spl = null; }, 650); }
+    else $('sLab').textContent = 'هلّق الحلقة الداخلية!';
+  } else {
+    S.tries++; S.sp[k] *= 1.12; S.fx = .3; S.bad = 1; shake = .2; tone(180, .15, 'square', .08);
+    if (S.tries % 3 === 0) { inv = 0; hurt('splice'); }
+  }
 }
 
 /* ---------------- end of a level ---------------- */
 function end(win, why) {
   st = 'end'; endT = 0; drag = null; wonF = win;
-  const s = win ? hp : 0; if (win) { stars[lvI] = Math.max(stars[lvI] || 0, s); try { localStorage.setItem(SAVE, JSON.stringify(stars)); } catch (e) {} }
+  const s = win ? 1 + (hp === 3 ? 1 : 0) + (orbN >= orbTot * .6 ? 1 : 0) : 0; if (win) { stars[lvI] = Math.max(stars[lvI] || 0, s); try { localStorage.setItem(SAVE, JSON.stringify(stars)); } catch (e) {} }
   $('eT').textContent = win ? (lvI === LEVELS.length - 1 ? 'وصل الخط إلى سراقب!' : 'وصل الكبل إلى ' + L.name + '!') : 'انقطع الكبل';
   $('eS').innerHTML = win ? [0, 1, 2].map(i => `<span class="${i < s ? '' : 'o'}">★</span>`).join('') : '';
   $('eP').textContent = win ? (lvI === LEVELS.length - 1 ? 'من هنا يكمل الضوء إلى إيبلا… وأول مفتاح ينتظرك.' : 'الضوء يمشي في الليف من باب الهوا حتى ' + L.name + '.') : (why === 'eye' ? 'رآك زيرو وقطع الكبل. ابقَ خارج الضوء الأحمر.' : why === 'bend' ? 'لففتَ بحدّة فانكسر الليف. حرّك إصبعك أهدأ وأبكر.' : 'اصطدمتَ فانقطع الكبل. انظر بعيداً وابدأ اللفّة باكراً.');
-  $('eF').textContent = win ? '💡 ' + L.fact : '';
+  $('eF').textContent = win ? '💡 ' + L.fact : ''; if (win) $('eP').textContent += '  ✦ ' + AR(orbN) + ' كرة ضوء';
   const last = lvI === LEVELS.length - 1;
   $('eNext').textContent = win ? (last ? '↩ إلى إدلب' : 'المرحلة التالية') : 'حاول من جديد';
   $('eNext').onclick = () => { $('end').classList.remove('on'); if (!win) { setup(lvI); go(); } else if (last) { $('back').click(); } else { setup(lvI + 1); menu(); } };
@@ -283,7 +339,7 @@ function tone(f, d, type = 'triangle', v = .12) { if (!AC) return; const o = AC.
 function noise(d) { if (!AC) return; const b = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length); const s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = .25; s.buffer = b; s.connect(g); g.connect(AC.destination); s.start(); }
 
 /* ---------------- main loop ---------------- */
-function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 68 : 52; cam.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.userData.f0 = w < h ? 68 : 52; cam.fov = cam.userData.f0; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 let last = performance.now();
 function frame(now) {
@@ -292,28 +348,31 @@ function frame(now) {
   let v = 0;
   if (st === 'drive' || st === 'splice') {
     const toSp = L.splices[spIdx] != null ? L.splices[spIdx] - z : 1e9;
-    v = st === 'splice' ? 0 : L.speed * Math.min(1, Math.max(.0, toSp / 12) + (toSp > 12 ? 0 : .05));
+    const vMax = L.speed + (L.top - L.speed) * Math.min(1, z / L.len); v = st === 'splice' ? 0 : vMax * Math.min(1, Math.max(.0, toSp / 30) + (toSp > 30 ? 0 : .04));
     if (st === 'drive' && toSp < .6) { v = 0; startSplice(); }
-    if (st === 'splice') { spl.t += dt; const off = Math.sin(spl.t * spl.sp * Math.PI); $('mov').style.left = (50 + off * 42) + '%'; }
-    if (keys.ArrowLeft) tx = Math.min(CX - .6, tx + dt * 4); if (keys.ArrowRight) tx = Math.max(-CX + .6, tx - dt * 4);
+    if (st === 'splice' && spl) { spl.t += dt; if (!spl.done) { spl.ang[spl.ring] += spl.sp[spl.ring] * dt; spl.time -= dt; $('sTm').style.width = Math.max(0, spl.time / (7 - lvI)) * 100 + '%'; if (spl.time <= 0) { inv = 0; hurt('splice'); spl.time = 7 - lvI; } } drawSplice(dt); }
+    if (keys.ArrowLeft) tx = Math.min(CX - .6, tx + dt * 7); if (keys.ArrowRight) tx = Math.max(-CX + .6, tx - dt * 7);
     // lateral dynamics: accelerate toward the finger; hard flicks overload the fibre's bend radius
-    const want = Math.max(-6, Math.min(6, (tx - x) * 4)), ax = Math.max(-34, Math.min(34, (want - vx) * 9)); vx += ax * dt; x += vx * dt;
+    const want = Math.max(-10, Math.min(10, (tx - x) * 6)), ax = Math.max(-60, Math.min(60, (want - vx) * 12)); vx += ax * dt; x += vx * dt;
     if (x < -CX + .5) { x = -CX + .5; vx = 0; } if (x > CX - .5) { x = CX - .5; vx = 0; }
-    const sharp = v > 1 ? Math.abs(ax) / 18 : 0; bendL = Math.max(0, bendL + (sharp > 1 ? (sharp - .6) * 2.4 * dt : -dt * .9));
+    const sharp = v > 1 ? Math.abs(ax) / 44 : 0; bendL = Math.max(0, bendL + (sharp > 1 ? (sharp - .6) * 2.2 * dt : -dt * .9));
     $('bend').querySelector('i').style.width = Math.min(100, bendL * 100) + '%'; $('bend').style.opacity = bendL > .03 ? 1 : 0;
     if (bendL >= 1) { bendL = 0; hurt('bend'); }
     z += v * dt; inv = Math.max(0, inv - dt);
     if (Math.floor(z * 2) !== lastPt) { lastPt = Math.floor(z * 2); pts.push({ x: x - Math.sin(T.rotation.y) * 3.2, z: z - 3.2, b: 0 }); if (pts.length > CN + 5) pts.shift(); }
     // collisions
-    for (const h of hazards) if (Math.abs(h.z - z) < h.r + 1.1 && Math.abs(h.x - x) < h.r + .7) { hurt('hit'); h.z -= 0; }
+    for (const h of hazards) if (Math.abs(h.z - z) < h.r + 1.1 && Math.abs(h.x - x) < h.r + .55) { hurt('hit'); h.z -= 0; }
+    for (const o of orbs) { if (!o.got && Math.abs(o.z - z) < 1.1 && Math.abs(o.x - x) < 1.05) { o.got = 1; o.m.visible = false; orbN++; orbHud(); tone(1200 + (orbN % 5) * 120, .06, 'sine', .07); } }
+    for (const m of mines) { if (m.m.visible && Math.abs(m.z - z) < 1.3 && Math.abs(m.x - x) < 1.2) { m.m.visible = false; hurt('mine'); } }
     // drones: patrol ahead of the tractor, sweep the corridor, detect while you stand in the light
     let seen = false;
     for (const d of drones) {
-      if (d.state === 'wait' && z > d.z0 - 25) { d.state = 'hunt'; d.t = 0; tone(300, .25, 'square', .06); }
+      if (d.state === 'wait' && z > d.z0 - 40) { d.state = 'hunt'; d.t = 0; tone(300, .25, 'square', .06); }
       if (d.state === 'hunt') { d.t += dt; const dur = 9 + lvI * 2;
         d.z = z + 9 - Math.min(4, d.t * 1.5) + Math.sin(d.t * .7) * 2; d.x = Math.sin(d.t * (1.1 + lvI * .25) + d.ph) * (CX - .8);
+        d.drop = (d.drop || 0) + dt; if (L.drop && d.drop > L.drop && d.t > 1.5) { d.drop = 0; { const mz = z + 34 + rnd() * 6; if (!L.splices.some(q => Math.abs(q - mz) < 30) && !hazards.some(h => Math.abs(h.z - mz) < 6)) addMine(d.x, mz); } }
         if (d.t > dur) d.state = 'leave'; if (st === 'drive' && Math.hypot(d.x - x, d.z - z) < d.rad) seen = true; }
-      if (d.state === 'leave') { d.t += dt; d.z += dt * 14; d.x += dt * 6; if (d.z > z + 80) d.state = 'gone'; }
+      if (d.state === 'leave') { d.t += dt; d.z += dt * (v + 14); d.x += dt * 6; if (d.z > z + 80) d.state = 'gone'; }
       if (d.state === 'wait') { d.z = d.z0 + 20; d.x = -12; }
       d.d.position.set(d.x, 6.2 + Math.sin(now / 300 + d.ph) * .15, d.z); d.d.rotation.y += dt * .3;
       d.spot.position.set(d.x, .06, d.z); d.spot.visible = d.d.visible = d.state !== 'gone';
@@ -348,13 +407,13 @@ function frame(now) {
     endT += dt; const k = Math.min(1, endT / 2.2), e = k * k * (3 - 2 * k);
     cam.position.lerp(_e.set(6, port ? 46 : 34, z + 14), e); scene.fog.density = .022 - .01 * e; _v.lerp(_e.set(0, 0, z - (port ? 55 : 60)), e);
   }
-  cam.lookAt(_v);
+  cam.lookAt(_v); const fv = (cam.userData.f0 || 52) + v * .35; if (Math.abs(cam.fov - fv) > .05) { cam.fov += (fv - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); }
   drawCable();
   $('km').innerHTML = `<b>${AR((Math.min(z, L.len) / 1000).toFixed(2))}</b> / ${AR((L.len / 1000).toFixed(1))} كم`;
   R.render(scene, cam);
 }
 setup(lvI); menu(); requestAnimationFrame(frame);
-window.__game = { WHYS, get st() { return st; }, get z() { return z; }, set z(v) { z = v; }, get x() { return x; }, set tx(v) { tx = v; }, get hz() { return hazards; }, get dr() { return drones; }, get spl() { return spl; }, tap: () => tapSplice(), get hp() { return hp; }, setup, go, get L() { return L; }, win: () => { $('splice').style.display = 'none'; st = 'drive'; spIdx = L.splices.length; z = L.len; } };
+window.__game = { WHYS, get st() { return st; }, get z() { return z; }, set z(v) { z = v; }, get x() { return x; }, set tx(v) { tx = v; }, get hz() { return hazards; }, get dr() { return drones; }, get spl() { return spl; }, get mines() { return mines; }, get orbs() { return orbs; }, get orbN() { return orbN; }, get orbTot() { return orbTot; }, tap: () => tapSplice(), get hp() { return hp; }, setup, go, get L() { return L; }, win: () => { $('splice').style.display = 'none'; st = 'drive'; spIdx = L.splices.length; z = L.len; } };
 </script>
 <script src="../radaa.js" data-mission="0" data-key="idlib.cable.stars" data-n="99"></script>
 </body>
