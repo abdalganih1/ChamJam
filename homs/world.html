@@ -271,21 +271,21 @@ const top=h('div',{class:'topbar'},h('div',{class:'brand'},h('b',{},'ردع ال
 const layer=h('div',{});UI.append(layer,top);
 const $=id=>document.getElementById(id);
 if(EMBED){$('tbb').append(h('button',{title:'خريطة سوريا',onclick:()=>{try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}},'↩ سوريا'));}
-$('tbb').append(h('button',{title:'منظر حمص',onclick:()=>hub()},'🏙️'));
+$('tbb').append(h('button',{title:'منظر حمص',onclick:()=>hub(false)},'🏙️'));
 function status(){const all=S.done.length===MISSIONS.length;$('status').innerHTML='';$('status').append(h('i',{class:'dot '+(all?'g':'r')}),`حمص · ${S.done.length}/${MISSIONS.length}`);}
 let pinTick=null;
 function clearLayer(){layer.innerHTML='';if(pinTick){ticks.delete(pinTick);pinTick=null;}}
 function toast(t){const el=h('div',{class:'toast'},t);layer.append(el);setTimeout(()=>el.remove(),2600);}
-function hub(){
+function hub(auto=true){
   clearLayer();status();applyLighting();ctl.enabled=true;
   const portrait=VW<VH;
   inHub=true;const hv=hubView();const nextI=MISSIONS.findIndex((m,i)=>!isDone(m.id)&&unlocked(i));
-  flyTo(hv.p,hv.t,2.2).then(()=>{if(!inHub||nextI<0)return;const [vp,vt]=VIEW[MISSIONS[nextI].id],L=(a,b,k)=>a.map((x,j)=>x+(b[j]-x)*k);flyTo(L(hv.p,vp,.42),L(hv.t,vt,.6),1.6);});
+  flyTo(hv.p,hv.t,2.2).then(()=>{if(!inHub||nextI<0)return;const [vp,vt]=VIEW[MISSIONS[nextI].id],L=(a,b,k)=>a.map((x,j)=>x+(b[j]-x)*k);flyTo(L(hv.p,vp,.42),L(hv.t,vt,.6),1.6).then(()=>{if(auto&&inHub)focus(MISSIONS[nextI].id);});});
   const pins=MISSIONS.map((m,i)=>{const st=isDone(m.id)?'done':(unlocked(i)?'open'+(i===nextI?' next':''):'locked');const lbl=h('span',{class:'pin-lbl'},m.title,S.stars[m.id]?h('em',{},' '+'★'.repeat(S.stars[m.id])):null);
     const pin=h('button',{class:'pin '+st,onclick:()=>st==='locked'?toast('🔒 خلّص «'+MISSIONS[i-1].title+'» أول'):focus(m.id)},lbl,h('span',{class:'pin-dot'},h('span',{},st==='done'?'✓':String(i+1))));layer.append(pin);return[pin,SPOT[m.id]];});
   const all=S.done.length===MISSIONS.length;
   layer.append(h('div',{class:'card hint'},all?h('h3',{},'🟢 حمص خضراء'):null,h('p',{},all?'انطلقت القطارات ورجعت توربينات الزارة تدور. حمص مضيئة!':'اضغط الدائرة اللي عم تلمع لتبدأ.')));
-  pinTick=()=>pins.forEach(([el,p])=>{const s=project(p);el.style.transform=`translate(${s.x}px,${s.y}px) translate(-50%,-100%)`;el.style.display=s.behind?'none':'';});ticks.add(pinTick);
+  pinTick=()=>pins.forEach(([el,p])=>{const s=project(p);el.style.display=s.behind?'none':'';if(s.behind)return;const w=el.offsetWidth,ht=el.offsetHeight,x=Math.min(Math.max(s.x,w/2+8),VW-w/2-8),y=Math.min(Math.max(s.y,ht+8),VH-8);el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;});ticks.add(pinTick);
 }
 
 // camera that fits all 4 places on any screen shape (portrait or landscape)
@@ -309,7 +309,7 @@ function focus(id){
   inHub=false;const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;
   const [p,t]=VIEW[id];flyTo(p,t,2);
   layer.append(h('div',{class:'card'},h('h3',{},m.title),h('div',{class:'sci'},'🧠 '+m.sci),h('p',{},m.desc),isDone(id)?h('p',{},'✅ أنجزتها '+'★'.repeat(S.stars[id]||1)):null,
-    h('button',{class:'cta',onclick:()=>play(id)},isDone(id)?'العب مرة ثانية':'ابدأ المهمة'),h('button',{class:'cta gh',onclick:hub},'رجوع')));
+    h('button',{class:'cta',onclick:()=>play(id)},isDone(id)?'العب مرة ثانية':'ابدأ المهمة'),h('button',{class:'cta gh',onclick:()=>hub(false)},'رجوع')));
 }
 // ---------- missions in a frame ----------
 const frame=$('frame'),closeBtn=$('closeFrame');let current=null;
@@ -331,12 +331,12 @@ function celebrate(id,first){
   inHub=false;const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;status();
   const [p,t]=VIEW[id];flyTo(p,t,1.6).then(()=>{setLit(id,1,2.5);BEAM[id].material.opacity=.22;const f=S.done.length/MISSIONS.length;setLit('city',f,3);setLit('river',f,3);sky.material.uniforms.uLit.value=S.done.length===MISSIONS.length?.7:f*.25;});
   layer.append(h('div',{class:'card'},h('h3',{},`✨ عاد النور إلى ${m.place}`),first?h('p',{},'🎁 مكافأة جديدة: '+m.reward):null,h('p',{},S.done.length===MISSIONS.length?'حمص كلها مضيئة الآن!':`باقي ${MISSIONS.length-S.done.length} أماكن مظلمة.`),
-    S.done.length===MISSIONS.length&&EMBED?h('button',{class:'cta',onclick:()=>{try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}},'✓ للخريطة'):h('button',{class:'cta',onclick:hub},S.done.length===MISSIONS.length?'إلى منظر حمص':'التالي ←')));
+    S.done.length===MISSIONS.length&&EMBED?h('button',{class:'cta',onclick:()=>{try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}},'✓ للخريطة'):h('button',{class:'cta',onclick:()=>hub()},S.done.length===MISSIONS.length?'إلى منظر حمص':'التالي ←')));
 }
 // ---------- story ----------
 function story(){
   clearLayer();cam.position.set(-300,260,-420);ctl.target.set(0,10,0);ctl.enabled=false;flyTo([40,190,300],[-30,10,-10],7);
-  const lines=[['2034','سوريا كانت عم تمدّ «سيلك لينك»: كابلات نور بتوصل مدنها. بهالسنة، فيروس «زيرو» تبع العقل الآلي وقّفه وأطفأ كل شي رقمي.'],['2044','عشر سنين والبشر نسيوا يفكّروا… إلا أنت. زيرو ترك بحمص ألغاز ليتأكد إنه ما ضل عقل بشري.'],['حمص','كابل سيلك لينك ماشي جنب السكة، وكهرباه من محطة الزارة. رجّع القطارات، وبعدين اكشف البرج الدخيل.']];
+  const lines=[['2034','سوريا بنت «سيلك لينك»: كابلات نور بتوصل مدنها. بهالسنة، فيروس «زيرو» تبع العقل الآلي وقّفه وأطفأ كل شي رقمي.'],['2044','عشر سنين والبشر نسيوا يفكّروا… إلا أنت. زيرو ترك بحمص ألغاز ليتأكد إنه ما ضل عقل بشري.'],['حمص','كابل سيلك لينك ماشي جنب السكة، وكهرباه من محطة الزارة. رجّع القطارات، وبعدين اكشف البرج الدخيل.']];
   let i=0;const title=h('div',{class:'big'}),text=h('p',{}),next=h('button',{class:'cta'},'التالي');
   const wrap=h('div',{class:'story'},h('div',{class:'card'},title,text,next,h('button',{class:'cta gh',onclick:go},'تخطَّ')));layer.append(wrap);
   function show(){title.textContent=lines[i][0];text.textContent=lines[i][1];next.textContent=i<lines.length-1?'التالي':'شغّل عقلك';}
