@@ -397,6 +397,8 @@ const Secret = {
     $('#secList').innerHTML = LEVELS.map(L => Prog.done[L.id] ? '<li>' + L.secret + '</li>' : '<li class="lock">• • • • • •</li>').join('');
     $('#secReward').innerHTML = done || final ? '<div class="reward"><b>🎁 المكافأة: سرّ وصفة حلاوة الجبن</b>«ورقة مطوية تفوح منها رائحة القَطر… يقولون إنها تفتح قلوب الناس في حمص.»</div>' : '';
     if (final) { Snd.win(); domConfetti(); }
+    let emb = false; try { emb = window.parent !== window; } catch (e) { emb = true; }
+    if (emb && (done || final)) { const st = Math.max(1, Math.min(3, Math.round(starSum() / Math.max(1, LEVELS.length)))); $('#secReward').insertAdjacentHTML('beforeend', '<button class="btn tomato" id="secMap" style="margin-top:10px;width:100%">عُد إلى الخريطة</button>'); $('#secMap').onclick = () => { try { parent.postMessage({ type: 'radaa:done', stars: st, gov: 'SYR-HM', game: 'hama-kitchen' }, '*'); } catch (e) {} }; }
     sheet('shSecret');
   },
 };
