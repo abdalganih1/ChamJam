@@ -1,5 +1,5 @@
 {
-  "_help": "خريطة المدير: أضف أو احذف لعبة بسطر واحد. gov = رمز المحافظة، branch = فرع الثريد، dir = المجلد الذي يُنسخ من الفرع، path = صفحة اللعبة داخله، at = [خط الطول، خط العرض] لمكان النقطة (اختياري).",
+  "_help": "خريطة المدير: أضف أو احذف لعبة بسطر واحد. gov = رمز المحافظة، branch = فرع الثريد، dir = المجلد الذي يُنسخ من الفرع، path = صفحة اللعبة داخله، at = [خط الطول، خط العرض] لمكان النقطة (اختياري). mission = رقم المهمة في الحملة (0 أول مهمة) أو all لصفحة فيها كل المهام. track = كيف نعرف أن اللعبة انتهت من تقدّمها المحفوظ (key/field/levels). أي لعبة تقدر كمان تبعت: parent.postMessage({type:'radaa:done', stars:3}, '*').",
   "sources": [
     {
       "branch": "claude/project-thread-6bwtti",
@@ -35,7 +35,13 @@
       "at": [
         36.42,
         35.6
-      ]
+      ],
+      "mission": 0,
+      "track": {
+        "key": "idlib.press.prog",
+        "field": "done",
+        "levels": 3
+      }
     },
     {
       "gov": "SYR-ID",
@@ -45,7 +51,13 @@
       "at": [
         36.88,
         35.97
-      ]
+      ],
+      "mission": 1,
+      "track": {
+        "key": "idlib.orchard.prog",
+        "field": "s",
+        "levels": 7
+      }
     },
     {
       "gov": "SYR-ID",
@@ -55,7 +67,13 @@
       "at": [
         36.38,
         35.86
-      ]
+      ],
+      "mission": 2,
+      "track": {
+        "key": "idlib.bara.prog",
+        "field": "s",
+        "levels": 6
+      }
     },
     {
       "gov": "SYR-ID",
@@ -65,7 +83,13 @@
       "at": [
         36.86,
         35.68
-      ]
+      ],
+      "mission": 3,
+      "track": {
+        "key": "idlib.ebla.prog",
+        "field": "done",
+        "levels": 6
+      }
     },
     {
       "gov": "SYR-ID",
@@ -85,7 +109,8 @@
       "at": [
         37.16,
         36.2
-      ]
+      ],
+      "mission": "all"
     },
     {
       "gov": "SYR-HM",
@@ -95,7 +120,8 @@
       "at": [
         36.75,
         35.13
-      ]
+      ],
+      "mission": "all"
     },
     {
       "gov": "SYR-HM",
@@ -115,7 +141,8 @@
       "at": [
         36.72,
         34.73
-      ]
+      ],
+      "mission": 2
     },
     {
       "gov": "SYR-HI",
@@ -135,7 +162,8 @@
       "at": [
         36.29,
         33.51
-      ]
+      ],
+      "mission": "all"
     }
   ]
 }

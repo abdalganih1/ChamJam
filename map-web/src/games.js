@@ -1,0 +1,48 @@
+// تشغيل ألعاب الثريدات داخل الخريطة + معرفة انتهائها والرجوع للخريطة
+const $ = (s) => document.querySelector(s);
+let reg = null, cur = null, sfx = () => {};
+export async function loadRegistry() {
+  if (reg) return reg;
+  try { reg = await (await fetch('games.json', { cache: 'no-store' })).json(); } catch (e) { reg = { games: [] }; }
+  return reg;
+}
+export const gameFor = (iso, idx) => reg && (reg.games.find((g) => g.gov === iso && g.mission === idx) || reg.games.find((g) => g.gov === iso && g.mission === 'all'));
+export const gameUrl = (g) => 'games/' + g.path.replace(/index\.html$/, '').replace(/\.html$/, '');
+
+function readTrack(t) {
+  try { const v = JSON.parse(localStorage.getItem(t.key) || '{}'); const m = v[t.field] || {}; const vals = Object.values(m).map(Number).filter((x) => x > 0); return { n: vals.length, sum: JSON.stringify(m), avg: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0 }; } catch (e) { return { n: 0, sum: '', avg: 0 }; }
+}
+function check() {
+  if (!cur || !cur.g.track || cur.finished) return;
+  const t = cur.g.track, now = readTrack(t);
+  const complete = now.n >= t.levels;
+  if (complete && (!cur.base.complete || now.sum !== cur.base.sum)) finish(Math.max(1, Math.min(3, Math.round(now.avg || 3))));
+}
+function finish(stars) {
+  if (!cur || cur.finished) return; cur.finished = true;
+  const done = cur.onDone; const el = $('#game-done');
+  el.querySelector('b').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  el.classList.add('show'); sfx('win', 0.7);
+  setTimeout(() => { el.classList.remove('show'); close(); done && done(stars); }, 2200);
+}
+function close() { $('#game').classList.remove('show'); $('#game-frame').src = 'about:blank'; clearInterval(cur?.timer); cur = null; }
+
+export function initGames(opts) {
+  sfx = opts.sfx || sfx;
+  const ov = document.createElement('section'); ov.id = 'game'; ov.className = 'overlay';
+  ov.innerHTML = `<div class="game-top"><button class="btn small" id="game-close">✕ رجوع للخريطة</button><b id="game-title"></b><button class="btn small primary" id="game-manual" hidden>✓ أنهيتها</button><a class="btn small ghost" id="game-new" target="_blank" rel="noopener">صفحة مستقلة ↗</a></div><iframe id="game-frame" allow="autoplay; fullscreen" title="لعبة"></iframe><div id="game-done"><div><span>أحسنت!</span><b></b><small>رجوع للخريطة…</small></div></div>`;
+  document.body.appendChild(ov);
+  $('#game-close').onclick = () => { sfx('click', 0.4); close(); };
+  $('#game-manual').onclick = () => finish(3);
+  addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.type === 'radaa:done') finish(Math.max(1, Math.min(3, +e.data.stars || 3))); });
+  addEventListener('storage', check);
+}
+export function openGame(g, title, onDone) {
+  const url = gameUrl(g);
+  cur = { g, onDone, finished: false, base: g.track ? { ...readTrack(g.track), complete: readTrack(g.track).n >= g.track.levels } : null };
+  cur.timer = setInterval(check, 1500);
+  $('#game-title').textContent = title; $('#game-new').href = url; $('#game-frame').src = url;
+  $('#game-manual').hidden = !!g.track;
+  $('#game').classList.add('show'); sfx('ok', 0.5);
+}
+export const isGameOpen = () => !!cur;

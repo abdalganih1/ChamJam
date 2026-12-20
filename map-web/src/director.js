@@ -1,6 +1,7 @@
 // خريطة المدير: كل ألعاب المحافظات الخمس كنقاط داخل المحافظة
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { loadRegistry, openGame } from './games.js';
 
 export const FIVE = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'];
 const SKILLC = { 'تروس': 0xffb347, 'دارات': 0x45c4ff, 'برمجة': 0xc58cff, 'موازنة': 0x3dff9a, 'نِسَب': 0xff6fae, 'منطق': 0x7dd3fc, 'قائمة': 0xffffff, 'مغامرة': 0xff4f6d };
@@ -11,10 +12,7 @@ export function createDirector(ctx) {
   const bar = document.createElement('div'); bar.id = 'dir-bar';
   bar.innerHTML = `<button class="btn small" id="dir-back" hidden>↩ كل المحافظات</button><div class="dir-title"><b>خريطة المدير</b><small id="dir-sub">اضغط على محافظة لترى ألعابها</small></div><a class="btn small" href="#" id="dir-campaign">🎮 الحملة</a>`;
   document.body.appendChild(bar);
-  const ov = document.createElement('section'); ov.id = 'game'; ov.className = 'overlay';
-  ov.innerHTML = `<div class="game-top"><button class="btn small" id="game-close">✕ رجوع للخريطة</button><b id="game-title"></b><a class="btn small ghost" id="game-new" target="_blank" rel="noopener">فتح بصفحة مستقلة ↗</a></div><iframe id="game-frame" allow="autoplay; fullscreen" title="لعبة"></iframe>`;
-  document.body.appendChild(ov);
-  $('#game-close').onclick = () => { ov.classList.remove('show'); $('#game-frame').src = 'about:blank'; sfx('click', 0.4); };
+  const DONE_KEY = 'radaa.dir.done'; let doneMap = {}; try { doneMap = JSON.parse(localStorage.getItem(DONE_KEY) || '{}'); } catch (e) {}
   $('#dir-back').onclick = () => overview();
   $('#dir-campaign').onclick = (e) => { e.preventDefault(); location.hash = ''; location.reload(); };
 
@@ -49,17 +47,20 @@ export function createDirector(ctx) {
       const disc = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.09, 32), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
       disc.rotation.x = -Math.PI / 2; disc.position.y = 0.005; grp.add(disc);
       const w = document.createElement('div'); const el = document.createElement('button'); el.className = 'pin'; w.appendChild(el);
-      el.innerHTML = `<i style="background:#${new THREE.Color(col).getHexString()}">${k}</i><span><b></b><small></small></span>`;
+      el.innerHTML = `<i style="background:#${new THREE.Color(col).getHexString()}">${k}</i><span><b></b><small></small></span><em class="ok"></em>`;
+      const st = doneMap[g.path]; if (st) { el.classList.add('done'); el.querySelector('.ok').textContent = '★'.repeat(st); }
       el.querySelector('b').textContent = g.title; el.querySelector('small').textContent = g.skill || '';
       el.onclick = (e) => { e.stopPropagation(); open(g); };
       const lab = new CSS2DObject(w); lab.position.set(0, 0.5, 0); grp.add(lab); lab.visible = false;
-      pins.push({ g, grp, head, disc, w: lab, phase: i });
+      pins.push({ g, grp, head, disc, w: lab, el, phase: i });
     });
   }
   function open(g) {
-    const url = 'games/' + g.path.replace(/index\.html$/, '').replace(/\.html$/, '');
-    $('#game-title').textContent = `${P[g.gov].g.name} · ${g.title}`;
-    $('#game-new').href = url; $('#game-frame').src = url; ov.classList.add('show'); sfx('ok', 0.5);
+    openGame(g, `${P[g.gov].g.name} · ${g.title}`, (stars) => {
+      doneMap[g.path] = Math.max(doneMap[g.path] || 0, stars); try { localStorage.setItem(DONE_KEY, JSON.stringify(doneMap)); } catch (e) {}
+      const pin = pins.find((p) => p.g === g);
+      if (pin) { pin.el.classList.add('done'); pin.el.querySelector('.ok').textContent = '★'.repeat(doneMap[g.path]); ctx.celebrate && ctx.celebrate(pin.grp.position); }
+    });
   }
   function focus(iso) {
     if (!FIVE.includes(iso)) return;
@@ -85,7 +86,7 @@ export function createDirector(ctx) {
   return {
     async start() {
       document.body.classList.add('director');
-      try { reg = await (await fetch('games.json', { cache: 'no-store' })).json(); } catch (e) { reg = { games: [] }; toastMissing(); }
+      reg = await loadRegistry(); if (!reg.games.length) toastMissing();
       paint(); buildPins(); overview();
     },
     click(iso) { if (FIVE.includes(iso)) focus(iso); },

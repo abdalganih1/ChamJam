@@ -15,6 +15,7 @@ import { initAudio, sfx, setMusic, toggleMute } from './audio.js';
 import './style.css';
 import { initPWA } from './pwa.js';
 import { createDirector } from './director.js';
+import { initGames, loadRegistry, gameFor, openGame } from './games.js';
 const DIRECTOR = location.hash === '#director';
 addEventListener('hashchange', () => location.reload());
 initPWA();
@@ -558,6 +559,12 @@ function flyTo(x, z, dist = 12, dur = 1.4, yaw = 0) {
 const AR = { on: false, iso: null, idx: 0, ang: 0, speed: 2, zone: 0, w: 0.9, inner: 0.25, stopped: false, res: 0 };
 function startArena(iso, idx) {
   const m = P[iso].g.missions[idx];
+  const real = gameFor(iso, idx);
+  if (real) {
+    closePanel();
+    openGame(real, `${P[iso].g.name} · ${m.t}`, (stars) => { finishMission(iso, idx, stars); openPanel(iso); });
+    return;
+  }
   Object.assign(AR, { on: true, iso, idx, ang: Math.random() * 6, speed: 2.2 + idx * 0.5 + (P[iso].g.main || 3) * 0.25, zone: Math.random() * Math.PI * 2, w: 0.95 - idx * 0.08, inner: 0.26, stopped: false });
   $('#arena-title').textContent = m.t; $('#arena-skill').textContent = SKILL[m.s];
   $('#arena').classList.add('show'); $('#arena-stop').disabled = false;
@@ -1006,6 +1013,7 @@ function loop() {
 }
 
 // ───────────────────────── الإقلاع ─────────────────────────
+initGames({ sfx }); loadRegistry();
 const vign = document.createElement('div'); vign.className = 'raid-vignette'; document.body.appendChild(vign);
 (async () => {
   requestAnimationFrame(loop);
@@ -1020,7 +1028,7 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
   $('#loading').textContent = '';
   mapReadyResolve();
   if (DIRECTOR) {
-    director = createDirector({ scene, P, proj, TOP, flyTo, sfx, $ });
+    director = createDirector({ scene, P, proj, TOP, flyTo, sfx, $, celebrate: (pos) => { burst(pos.clone().setY(pos.y + 0.5), 0xffd36b, 50); shockwave(pos.x, pos.z, 0x3dff9a, 1.6, 1); } });
     started = true; controls.enabled = true; for (const p of Object.values(P)) if (p.pillar) p.pillar.visible = false;
     await director.start();
     if (motes) { const at = motes.geometry.attributes.aState; motes.userData.own.forEach((iso, i) => { at.array[i] = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'].includes(iso) ? 2 : 0; }); at.needsUpdate = true; }

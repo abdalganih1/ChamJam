@@ -203,3 +203,13 @@ body.director #hud, body.director #progress-ring, body.director #legend, body.di
 #game-frame { flex: 1; width: 100%; border: 0; background: #000; }
 @media (max-height: 500px) { .dir-title b { font-size: 19px; } .game-top .ghost { display: none; } }
 @media (max-height: 500px) { .pin small { display: none; } .pin b { font-size: 14px; } .pin i { width: 24px; height: 24px; } }
+#game-done { position: absolute; inset: 0; display: none; place-items: center; background: rgba(0,10,5,.75); backdrop-filter: blur(6px); z-index: 2; }
+#game-done.show { display: grid; animation: fadein .3s; }
+#game-done > div { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+#game-done span { font-family: Lalezar, Cairo; font-size: 56px; color: var(--green); text-shadow: 0 0 30px rgba(61,255,154,.6); }
+#game-done b { font-size: 44px; color: var(--gold); letter-spacing: 6px; }
+#game-done small { color: var(--muted); font-size: 16px; }
+#game { position: fixed; }
+.pin.done i::after { content: '✓'; position: absolute; }
+.pin.done { border-color: var(--green); }
+.pin .ok { color: var(--gold); font-size: 12px; }
