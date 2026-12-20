@@ -53,4 +53,4 @@ function extrudeFlat(shape, depth, bevel) {
   const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.85, bevelSegments: 3, curveSegments: 24 });
   g.rotateX(-Math.PI / 2); g.translate(0, bevel, 0); g.computeVertexNormals(); return g;
 }
-const COLS = { c: '#3cf0ff', w: '#ffffff', p: '#ff5fc8', o: '#ff9a3c', r: '#ff3448', y: '#ffc93a', g: '#3dff7a', def: '#ffcf4a' };
+const COLS = { c: '#faaa41', w: '#ffffff', p: '#eb7f73', o: '#ff9a3c', r: '#ff3448', y: '#ffc93a', g: '#3dff7a', def: '#ffcf4a' };

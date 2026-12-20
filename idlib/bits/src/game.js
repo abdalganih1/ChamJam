@@ -121,7 +121,7 @@ const Game = {
   play(i) {
     const L = i === 'lab' ? this.labLevel() : LEVELS[i];
     this.L = L; this.solShown = false; this.hist = []; this.revealed = new Set(); this.running = false;
-    const ch = CHAPTERS[L.ch]; L.col = L.sandbox ? '#3cf0ff' : ch.col;
+    const ch = CHAPTERS[L.ch]; L.col = L.sandbox ? '#faaa41' : ch.col;
     document.documentElement.style.setProperty('--cc', L.col);
     this.B = L.sandbox ? { W: 24, H: 15, io: {}, lay: null } : BL.boardFor(L);
     if (L.prog) {
@@ -226,7 +226,7 @@ const Game = {
       g = BL.mk(this.C, sb.t, x, z, { w: sb.w, clk: sb.clk, key: (sb.t === 'IN' ? 'i' : 'o') + this.C.nid, lbl: (t === 'IN' ? 'مفتاح ' : t === 'CLK' ? 'ساعة ' : t === 'DIAL' ? 'عدد ' : t === 'OUT' ? 'مصباح ' : 'شاشة ') + AR(n) });
     } else g = BL.mk(this.C, t, x, z, t === 'ROM' ? { prog: this.L.rom || CPU_PROG } : null);
     this.save.st.gates++;
-    SND.place(); vib(12); Board.burst(Board.pinW(g, 'out', 0).setY(0.3), PCOL[t] || '#3cf0ff', 14, 2);
+    SND.place(); vib(12); Board.burst(Board.pinW(g, 'out', 0).setY(0.3), PCOL[t] || '#faaa41', 14, 2);
     this.changed(); Tutor.ev('place', g);
     return g;
   },
@@ -456,10 +456,10 @@ const Game = {
   },
   result(st, cnt, firstWin) {
     const L = this.L, ch = CHAPTERS[L.ch], last = L.i === LEVELS.length - 1;
-    const star = (i, on) => `<svg viewBox="0 0 50 50" class="${i === 1 ? 'mid' : ''}"><path d="M25 3l6.6 14 15.4 2-11.3 10.6 2.9 15.2L25 37.5 11.4 44.8l2.9-15.2L3 19l15.4-2z" fill="${on ? '#ffcf4a' : '#1d2648'}" stroke="${on ? '#fff3cc' : '#2b3658'}" stroke-width="1.5" style="${on ? 'filter:drop-shadow(0 0 10px rgba(255,207,74,.8))' : ''}"/></svg>`;
+    const star = (i, on) => `<svg viewBox="0 0 50 50" class="${i === 1 ? 'mid' : ''}"><path d="M25 3l6.6 14 15.4 2-11.3 10.6 2.9 15.2L25 37.5 11.4 44.8l2.9-15.2L3 19l15.4-2z" fill="${on ? '#ffcf4a' : '#1f2b46'}" stroke="${on ? '#fff3cc' : '#2b3858'}" stroke-width="1.5" style="${on ? 'filter:drop-shadow(0 0 10px rgba(255,207,74,.8))' : ''}"/></svg>`;
     const chDone = CH_LEVELS[L.ch].every(q => this.solved(q.i));
     const lit = firstWin ? (chDone ? `🎆 اكتمل «${ch.n}»! الحيّ كله مضاء.` : `🏙️ أضاء مبنى جديد في «${ch.n}»`) : '';
-    const inv = L.unlock && firstWin ? `<div class="inv">${partSVG(L.unlock)}<div><b>اختراع جديد: ${PNAME[L.unlock]} <span class="mono" style="font-size:11px;color:#8fa2c8">${L.unlock}</span></b><small>${PINFO[L.unlock]} صار قطعة جاهزة في صندوقك ودفتر الاختراعات.</small></div></div>` : '';
+    const inv = L.unlock && firstWin ? `<div class="inv">${partSVG(L.unlock)}<div><b>اختراع جديد: ${PNAME[L.unlock]} <span class="mono" style="font-size:11px;color:#a9a293">${L.unlock}</span></b><small>${PINFO[L.unlock]} صار قطعة جاهزة في صندوقك ودفتر الاختراعات.</small></div></div>` : '';
     const c = UI.modal('mResult', `<div class="kick" style="justify-content:center">${ch.ic} ${ch.n}</div><h3 style="text-align:center">${last ? 'المعالج يعمل! المدينة مضاءة 🎉' : ['', 'نجحت!', 'أحسنت!', 'مذهل! دارة مثالية'][st]}</h3>
       <div class="stars">${[0, 1, 2].map(i => star(i, i < st)).join('')}</div>
       <div class="res-row"><span class="pill">${L.prog ? '📜 تعليماتك' : '🔧 قطعك'} <b>${AR(cnt)}</b></span><span class="pill">🏆 الأفضل <b>${AR(L.par)}</b></span>${this.solShown ? '<span class="pill">💡 بالحل</span>' : ''}</div>

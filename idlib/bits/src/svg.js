@@ -1,14 +1,14 @@
 // ===== 2D symbols for palette / notebook / lessons =====
 const PCOL = {
-  NOT: '#ff5fc8', AND: '#3cf0ff', OR: '#b88bff', NAND: '#ff9a3c', NOR: '#5a8bff', XOR: '#6dff8e', XNOR: '#ffe14a', ONE: '#ffffff',
+  NOT: '#eb7f73', AND: '#faaa41', OR: '#ffb68b', NAND: '#ff9a3c', NOR: '#90a1c9', XOR: '#6dff8e', XNOR: '#ffe14a', ONE: '#ffffff',
   HA: '#ffcf4a', FA: '#ffcf4a', ADD4: '#ffcf4a', SUB4: '#ffb04a', INC4: '#ffd98a', MUX: '#7dffb0', DEC: '#7dffb0', MUX4: '#7dffb0',
-  SPLIT: '#c9a6ff', JOIN: '#c9a6ff', AND4: '#3cf0ff', OR4: '#b88bff', DLAT: '#ff7fd0', DFF: '#ff7fd0', CNT2: '#ff7fd0', DFF4: '#ff7fd0', REG4: '#ff7fd0',
-  ALU: '#bfefff', PC: '#bfefff', CTRL: '#bfefff', ROM: '#bfefff', IN: '#3cf0ff', OUT: '#ffcf4a'
+  SPLIT: '#eddab8', JOIN: '#eddab8', AND4: '#faaa41', OR4: '#ffb68b', DLAT: '#ef998f', DFF: '#ef998f', CNT2: '#ef998f', DFF4: '#ef998f', REG4: '#ef998f',
+  ALU: '#f2e4cc', PC: '#f2e4cc', CTRL: '#f2e4cc', ROM: '#f2e4cc', IN: '#faaa41', OUT: '#ffcf4a'
 };
 const PSHORT = { HA: 'HA', FA: 'FA', ADD4: '+', SUB4: '−', INC4: '+1', MUX: 'MUX', DEC: 'DEC', MUX4: 'MUX', SPLIT: '', JOIN: '', AND4: '&', OR4: '≥1', DLAT: 'D', DFF: 'D▸', CNT2: 'CNT', DFF4: 'D▸', REG4: 'REG', ALU: 'ALU', PC: 'PC', CTRL: 'CTL', ROM: 'ROM', ONE: '1' };
 function partSVG(t, opt) {
   opt = opt || {};
-  const c = PCOL[t] || '#9fb3d9', sw = 2.6, f = opt.fill || 'rgba(10,18,44,.85)';
+  const c = PCOL[t] || '#a5b3d3', sw = 2.6, f = opt.fill || 'rgba(17,23,37,.85)';
   const L = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}H${x2}" stroke="${c}" stroke-width="${sw}" stroke-linecap="round"/>`;
   const body = d => `<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round"/>`;
   const bub = x => `<circle cx="${x}" cy="24" r="4" fill="${f}" stroke="${c}" stroke-width="${sw}"/>`;
@@ -42,11 +42,11 @@ function partSVG(t, opt) {
 }
 // big symbol with input/output state for lesson widget
 function gateWidgetSVG(t, ins, out) {
-  const on = '#3cf0ff', off = '#2b3658', c = PCOL[t];
+  const on = '#faaa41', off = '#2b3858', c = PCOL[t];
   const n = BL.P[t].ins.length;
   const ys = n === 1 ? [24] : [16, 32];
   let s = ys.map((y, i) => `<path d="M0 ${y}H18" stroke="${ins[i] ? on : off}" stroke-width="3.2" stroke-linecap="round"/>`).join('');
   s += `<path d="M50 24H64" stroke="${out ? '#ffcf4a' : off}" stroke-width="3.2" stroke-linecap="round"/>`;
-  const inner = partSVG(t, { fill: out ? 'rgba(60,240,255,.10)' : 'rgba(10,18,44,.9)' }).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+  const inner = partSVG(t, { fill: out ? 'rgba(250,170,65,.10)' : 'rgba(17,23,37,.9)' }).replace(/^<svg[^>]*>|<\/svg>$/g, '');
   return `<svg viewBox="0 0 64 48" width="170" height="128" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 0 ${out ? 14 : 4}px ${c}88)">${inner}${s}</svg>`;
 }
