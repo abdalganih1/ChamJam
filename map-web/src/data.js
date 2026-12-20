@@ -99,7 +99,7 @@ export const GOV = {
     landmark: [{ f: 'damascus_scimitar.glb', h: 0.9, dx: 0, dz: 0, sword: true }],
     missions: [
       { t: 'تلغراف الحجاز', s: 'logic' },
-      { t: 'ساعة الأموي', s: 'circuit' },
+      { t: 'نجمة الأموي', s: 'circuit' },
       { t: 'أنفاق قاسيون', s: 'code' },
       { t: 'قمة قاسيون', s: 'all' },
       { t: 'الأبواب السبعة', s: 'logic' },
