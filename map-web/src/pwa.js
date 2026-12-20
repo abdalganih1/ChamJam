@@ -4,8 +4,18 @@ const standalone = matchMedia('(display-mode: standalone), (display-mode: fullsc
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let deferred = null;
 
+// تحديث تلقائي: أي نسخة جديدة تنزل تُحمَّل لحالها (وننتظر إذا اللاعب جوّا لعبة)
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  const hadCtrl = !!navigator.serviceWorker.controller;
+  let pending = false;
+  const doReload = () => { if (document.querySelector('#game.show')) { pending = true; return; } location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl) doReload(); });
+  setInterval(() => { if (pending && !document.querySelector('#game.show')) location.reload(); }, 1000);
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+    const check = () => reg.update().catch(() => {});
+    setInterval(check, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  }).catch(() => {}));
 }
 
 function openSheet() {

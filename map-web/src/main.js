@@ -501,7 +501,7 @@ function openPanel(iso) {
   const stars = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
   let html = `<div class="p-head"><h2>${g.name}</h2>${g.main ? `<span class="chip">المرحلة ${g.main}/5</span>` : '<span class="chip">فرع اختياري</span>'}</div>
     <p class="p-tag">${g.tagline}</p>
-    <div class="chip">${icon(g.res)} تنتج: ${RES[g.res].name}</div>`;
+    <div class="chip p-res">${icon(g.res)} تنتج: ${RES[g.res].name}</div>`;
   if (s.hacked) {
     html += `<div class="p-section"><h3>⚠ اخترقها النظام صفر</h3><p class="muted">الإنتاج متوقّف. أعد تشغيل المحطة.</p><button class="btn primary" id="repair">أعِد التشغيل</button></div>`;
   }
@@ -517,6 +517,9 @@ function openPanel(iso) {
       html += `<div class="p-section"><h3>🔒 غارقة في الظلام</h3><p class="muted">أضِئ محافظة مجاورة أولاً، ثم مدّ منها خط نور.</p></div>`;
     }
   } else {
+    if (s.st === 2) {
+      html += `<div class="p-section"><h3>المهام ✓ اضغط أي مهمة لتعيدها وتجمع خامات</h3><div class="tiles">` + g.missions.map((m, i) => `<button class="tile" data-play="${i}"><b>${m.t}</b><span class="stars">${stars(s.m[i] || 0)}</span></button>`).join('') + `</div></div>`;
+    } else {
     html += `<div class="p-section"><h3>المهام (بالترتيب)</h3><div class="path">`;
     g.missions.forEach((m, i) => {
       const done = i < s.m.length, cur = i === s.m.length && s.st === 1;
@@ -527,12 +530,12 @@ function openPanel(iso) {
       </div>`;
     });
     html += `</div></div>`;
+    }
     if (s.st === 2) {
-      html += `<div class="p-section"><h3>مُضاءة ✓ — تعطيك ${RES[g.res].name} كل فترة (اضغط الفقاعة فوقها)</h3></div>`;
       const outs = ROUTES.map((r, i) => [r, i]).filter(([r, i]) => r.a === iso && routeAvailable(i));
       if (outs.length) {
-        html += `<div class="p-section"><h3>خطوط نور ممكنة من هنا</h3>`;
-        for (const [r, i] of outs) html += `<div class="step"><div class="st-body"><div class="st-title">← ${GOV[r.b].name} ${r.main ? '<span class="chip">الحملة</span>' : ''}</div><div class="cost-row">${costHTML(r.cost)}</div></div><button class="btn small ${canAfford(r.cost) ? 'primary' : ''}" data-route="${i}">مدّ</button></div>`;
+        html += `<div class="p-section"><h3>مدّ خط نور من هنا</h3>`;
+        for (const [r, i] of outs) html += `<div class="rrow"><b>← ${GOV[r.b].name}${r.main ? ' ★' : ''}</b><span class="cost-row">${costHTML(r.cost)}</span><button class="btn small ${canAfford(r.cost) ? 'primary' : ''}" data-route="${i}">مدّ</button></div>`;
         html += `</div>`;
       }
     }
@@ -881,7 +884,9 @@ $('#arena-stop').onclick = () => stopArena(false);
 $('#arena-skip').onclick = () => stopArena(true);
 $('#btn-bag').onclick = () => {
   const L = $('#bag-list');
-  L.innerHTML = S.tools.length ? S.tools.map((t) => `<div class="tool"><div class="ti">${t.n[0]}</div><div><span class="from">من ${t.from}</span><b>${t.n}</b><small>${t.d}</small></div></div>`).join('') : '<p class="muted">الحقيبة فارغة. أنهِ محافظة لتحصل على أدواتها.</p>';
+  L.innerHTML = S.tools.length ? S.tools.map((t, i) => `<button class="tool" data-i="${i}"><div class="ti">${t.n[0]}</div><b>${t.n}</b></button>`).join('') : '<p class="muted">الحقيبة فارغة. أنهِ محافظة لتحصل على أدواتها.</p>';
+  const D = $('#bag-desc'); D.innerHTML = S.tools.length ? '<span class="muted">اضغط أداة لتقرأ وصفها.</span>' : '';
+  L.querySelectorAll('.tool').forEach((b) => b.onclick = () => { const t = S.tools[+b.dataset.i]; L.querySelectorAll('.tool').forEach((x) => x.classList.toggle('sel', x === b)); D.innerHTML = `<b>${t.n}</b> <span class="from">من ${t.from}</span><br><span>«${t.d}»</span>`; sfx('click', 0.3); });
   $('#bag').classList.add('show'); sfx('click', 0.4);
 };
 $('#btn-sound').onclick = () => { const m = toggleMute(); $('#btn-sound').classList.toggle('off', m); };
