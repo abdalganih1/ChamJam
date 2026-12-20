@@ -1,5 +1,5 @@
-# ChamJam - Radaa Al-Zalam | Idlib city landmarks
-# Idlib clock tower, the Grand Mosque, and a kit of old flat-roofed houses
+# ChamJam - Radaa Al-Zalam | Idlib: al-Bara dead city
+# two Byzantine pyramid tombs, a fluted column and a mossy arch
 import bpy, bmesh, random
 from math import pi, sin, cos
 random.seed(7)
