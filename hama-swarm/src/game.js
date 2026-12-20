@@ -148,7 +148,7 @@ const Game = {
     this.fresh(true);
     if (L.story) this.tip(L.story, 4000);
     const firstOfCh = LEVELS.find(M => M.ch === L.ch) === L;
-    if (!L.noHelp) Tutor.maybe(L);
+    Tutor.hide(); Tutor.steps = null; if (!L.noHelp) Tutor.maybe(L);
   },
   seed() { return this.L.rand ? (Math.random() * 1e9) | 0 : (this.L.seed || 7); },
   /* a new world at its starting state (shown while editing) */

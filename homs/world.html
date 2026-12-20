@@ -23,11 +23,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070f;font-family:Ca
 .tb-btns{display:flex;gap:8px}
 .tb-btns button{min-width:44px;height:44px;border-radius:999px;border:2px solid #b8893c;background:rgba(10,14,30,.8);color:#ffd27a;font:900 16px Cairo;cursor:pointer;padding:0 12px}
 .pin{position:absolute;left:0;top:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 4px 8px;color:inherit}
-.pin-dot{width:42px;height:42px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;font:900 18px Cairo;color:#fff;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.5)}
-.pin-dot span{transform:rotate(45deg)}
-.pin.open .pin-dot{background:#d0302f;animation:bob 1.4s ease-in-out infinite}
-.pin.done .pin-dot{background:#1f9d4a}
-@keyframes bob{50%{transform:rotate(-45deg) translate(5px,-5px)}}
+.pin-dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:900 22px Cairo;color:#fff;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.pin.open .pin-dot{background:#ff4b3e;animation:pulse 1.4s infinite}
+.pin.done .pin-dot{background:#2fd06a;box-shadow:0 0 18px #2fd06a}
+.pin.locked .pin-dot{background:#333;border-color:#777;color:#aaa}
+.pin.locked .pin-lbl{opacity:.7}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,75,62,.7)}70%{box-shadow:0 0 0 18px rgba(255,75,62,0)}100%{box-shadow:0 0 0 0 rgba(255,75,62,0)}}
 .pin-lbl{white-space:nowrap;background:rgba(10,14,30,.85);border:1px solid #b8893c;border-radius:10px;padding:2px 10px;font:900 14px Cairo;color:#ffe2a3}
 .pin-lbl em{color:#ffcf4a;font-style:normal}
 .card{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:linear-gradient(160deg,#1d1a14,#0f1320);border:2px solid #b8893c;border-radius:20px;padding:14px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -45,6 +46,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070f;font-family:Ca
 .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:900 20px Cairo;color:#ffd27a;background:#05070f;z-index:30}
 @media (max-height:500px) and (orientation:landscape){.card{left:auto;right:12px;transform:none;width:min(400px,46%);bottom:10px;padding:10px 14px}.card h3{font-size:18px}.card p{font-size:13px;line-height:1.5}.cta{padding:6px 18px;font-size:16px}.card.hint:not(:has(h3)){display:none}.pin-dot{width:34px;height:34px;font-size:15px}.pin-lbl{font-size:12px;padding:1px 8px}.pin{gap:3px}}
 @media (prefers-reduced-motion:reduce){.pin.open .pin-dot{animation:none}}
+.story{align-items:flex-end;background:linear-gradient(180deg,rgba(5,7,15,0) 40%,rgba(5,7,15,.75))}
+.story .card{background:linear-gradient(160deg,rgba(14,24,48,.88),rgba(6,10,22,.92));border:1px solid rgba(217,164,65,.6);border-radius:18px;text-align:right;max-width:620px;width:100%}
+.story .big{font-size:40px;color:#ff4b3e;text-shadow:0 0 20px rgba(255,60,60,.5);line-height:1.1}
+.story .card p{font-size:17px}
+@media (max-height:500px){.story .big{font-size:28px}.story .card p{font-size:14px;margin:2px 0 6px}.story .card{padding:10px 16px}}
+#closeFrame{top:50%!important;left:0!important;transform:translateY(-50%);width:34px!important;height:64px!important;border-radius:0 14px 14px 0!important;border-left:0!important;font-size:16px!important;opacity:.85}
 </style>
 </head>
 <body>
@@ -62,14 +69,17 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 // ================= state =================
 const KEY='chamjam.homs.world.v1';
 const MISSIONS=[
-  {id:'rail',  file:'index.html',      place:'سكة حمص',  title:'القطارات الخارجة عن السيطرة', sci:'البرمجة والمنطق: إذا… وإلا', desc:'القطارات تحمل نوى الطاقة ولا تعرف كيف تتوقف. أدر الإشارات والمفرق، ثم برمج المحطة لتعمل وحدها.', reward:'متحكم منطقي قابل للبرمجة'},
-  {id:'tower', file:'tower/index.html', place:'محطة الزارة',   title:'البرج الدخيل',                  sci:'المنطق: الصادق والكاذب',       desc:'زيرو زرع برج تحكم دخيلاً في محطة الزارة الحرارية فتوقفت التوربينات. اكشف الدخيل وافصله.', reward:'مفتاح الشبكة'},
+  {id:'rail',  file:'index.html',      place:'سكة حمص',  title:'سكة حمص', sci:'البرمجة والمنطق: إذا… وإلا', desc:'القطارات تحمل نوى الطاقة ولا تعرف كيف تتوقف. أدر الإشارات والمفرق، ثم برمج المحطة لتعمل وحدها.', reward:'متحكم منطقي قابل للبرمجة'},
+  {id:'tower', file:'tower/index.html', place:'محطة الزارة الحرارية',   title:'البرج الدخيل',                  sci:'المنطق: الصادق والكاذب',       desc:'زيرو زرع برج تحكم دخيلاً في محطة الزارة الحرارية فتوقفت التوربينات. اكشف الدخيل وافصله.', reward:'مفتاح الشبكة'},
 ];
 const fresh=()=>({done:[],stars:{},seenStory:false});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{});}catch(e){S=fresh();}
 S.done=S.done.filter(id=>MISSIONS.some(m=>m.id===id));
+// progress shared with the Syria map (same origin): prov['SYR-HI'].m = stars of missions done in order
+try{const MP=JSON.parse(localStorage.getItem('radaa.map.v1')||'null');const pr=MP&&MP.prov&&MP.prov['SYR-HI'];if(pr&&Array.isArray(pr.m))pr.m.forEach((st,i)=>{const m=MISSIONS[i];if(m&&!S.done.includes(m.id)){S.done.push(m.id);S.stars[m.id]=Math.max(1,st|0);}});}catch(e){}
 const saveS=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const isDone=id=>S.done.includes(id);
+const unlocked=i=>i===0||isDone(MISSIONS[i-1].id);
 const EMBED=(()=>{try{return window.parent!==window}catch(e){return true}})();
 
 // ================= engine =================
@@ -78,8 +88,8 @@ const R=new THREE.WebGLRenderer({canvas,antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));
 // size from the element itself (iOS iframes can report a wrong innerWidth/innerHeight)
 let VW=1,VH=1;function vp(){const c=document.documentElement;VW=c.clientWidth||innerWidth;VH=c.clientHeight||innerHeight;}vp();R.setSize(VW,VH,false);
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;R.outputColorSpace=THREE.SRGBColorSpace;
-const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0b1028,.0032);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0b1028,.0019);
 const cam=new THREE.PerspectiveCamera(45,VW/VH,1,4000);
 const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.maxPolarAngle=1.25;ctl.minDistance=40;ctl.maxDistance=1300;ctl.enablePan=true;ctl.screenSpacePanning=false;
 var inHub=false,refit=0;function onSize(){vp();if(inHub){clearTimeout(refit);refit=setTimeout(()=>{if(inHub){const hv=hubView();flyTo(hv.p,hv.t,.8);}},250);}cam.aspect=VW/VH;cam.fov=VW<VH?62:45;cam.updateProjectionMatrix();R.setSize(VW,VH,false);}onSize();addEventListener('resize',onSize);if(window.ResizeObserver)new ResizeObserver(onSize).observe(document.documentElement);if(window.visualViewport)visualViewport.addEventListener('resize',onSize);
@@ -118,7 +128,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,32,16),new THREE.ShaderMa
 scene.add(sky);
 {const p=[];for(let i=0;i<2000;i++){const th=rnd()*6.283,ph=Math.acos(.05+rnd()*.95);p.push(2800*Math.sin(ph)*Math.cos(th),2800*Math.cos(ph),2800*Math.sin(ph)*Math.sin(th));}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.3,sizeAttenuation:false,fog:false})));}
 const moon=new THREE.Mesh(new THREE.SphereGeometry(50,20,12),new THREE.MeshBasicMaterial({color:0xfff4d6,fog:false}));moon.position.set(-1200,800,-1800);scene.add(moon);
-scene.add(new THREE.HemisphereLight(0x6a84c8,0x1a1612,.65));
+scene.add(new THREE.HemisphereLight(0x7a92d8,0x2a2218,.95));
 const moonL=new THREE.DirectionalLight(0xa8bcff,1.1);moonL.position.set(-250,400,150);moonL.castShadow=true;moonL.shadow.mapSize.set(2048,2048);Object.assign(moonL.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:1200});scene.add(moonL);
 
 // terrain with hills and Krak hill in west
@@ -137,10 +147,12 @@ box(26,1.2,8,limestone,48+Math.sin(30*.012)*26,2,30);
 // ---------- city blocks with lit windows ----------
 const winTex=ctex(64,128,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);for(let y=8;y<h;y+=20)for(let x=6;x<w;x+=16){if(Math.random()<.6){g.fillStyle='#ffb050';g.fillRect(x,y,8,11);}}});
 const cityMats=[];
-function block(x,z,w,d,h){const bm=new THREE.MeshStandardMaterial({map:stoneTex,color:0xbfae90,roughness:.9,emissiveMap:winTex,emissive:0xffffff,emissiveIntensity:.04});cityMats.push(bm);const b=box(w,h,d,bm,x,h/2+H(x,z),z);return b;}
+function block(x,z,w,d,h){const bm=new THREE.MeshStandardMaterial({map:stoneTex,color:0xbfae90,roughness:.9,emissiveMap:winTex,emissive:0xffffff,emissiveIntensity:.7});cityMats.push(bm);const b=box(w,h,d,bm,x,h/2+H(x,z),z);return b;}
 const keep=[[0,0,48],[-80,30,46],[ -150,-110,70],[90,80,50],[165,-105,42],[-40,-175,30]];
-for(let i=0;i<260;i++){const x=(rnd()-.5)*520,z=(rnd()-.5)*520;if(keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r))continue;if(Math.abs(x-(48+Math.sin(z*.012)*26))<18)continue;if(Math.abs(z-48)<8&&x<60&&x>-200)continue;if(Math.hypot(x,z)>300)continue;block(x,z,6+rnd()*10,6+rnd()*10,4+rnd()*rnd()*22);}
-LIT.city={mats:cityMats.map(m=>[m,.04,1.4]),lights:[],v:0};
+for(let i=0;i<720;i++){const x=(rnd()-.5)*760,z=(rnd()-.5)*760;if(keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r))continue;if(Math.abs(x-(48+Math.sin(z*.012)*26))<18)continue;if(Math.abs(z-48)<8&&x<60&&x>-200)continue;if(Math.hypot(x,z)>370)continue;block(x,z,6+rnd()*10,6+rnd()*10,4+rnd()*rnd()*22);}
+LIT.city={mats:cityMats.map(m=>[m,.7,1.6]),lights:[],v:0};
+// street lamps: warm dots along the city grid
+{const g=new THREE.SphereGeometry(.9,8,6),m=new THREE.MeshBasicMaterial({color:0xffc070});const n=420,im=new THREE.InstancedMesh(g,m,n),o=new THREE.Object3D();let k=0;for(let i=0;i<4000&&k<n;i++){const x=(rnd()-.5)*700,z=(rnd()-.5)*700;if(Math.hypot(x,z)>360)continue;if(keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r*.8))continue;if(Math.abs(x-(48+Math.sin(z*.012)*26))<14)continue;o.position.set(x,H(x,z)+5,z);o.updateMatrix();im.setMatrixAt(k++,o.matrix);}im.count=k;scene.add(im);}
 // minarets & domes sprinkled
 for(const [x,z] of [[-40,-60],[30,-110],[-120,60],[120,-40]]){const y0=H(x,z);cyl(1.4,1.8,26,limestone,x,y0+13,z,12);sph(2.2,limestone,x,y0+27,z);sph(.8,litMat('city',0x40ff80,.1,2.5),x,y0+29.6,z);box(10,8,10,limestone,x+7,y0+4,z);const d=new THREE.Mesh(new THREE.SphereGeometry(5,20,12,0,6.283,0,Math.PI/2),limestone);add(d,x+7,y0+8,z);}
 
@@ -263,10 +275,10 @@ function hub(){
   clearLayer();status();applyLighting();ctl.enabled=true;
   const portrait=VW<VH;
   inHub=true;const hv=hubView();flyTo(hv.p,hv.t,2.2);
-  const pins=MISSIONS.map((m,i)=>{const st=isDone(m.id)?'done':'open';const lbl=h('span',{class:'pin-lbl'},m.place,S.stars[m.id]?h('em',{},' '+'★'.repeat(S.stars[m.id])):null);
-    const pin=h('button',{class:'pin '+st,onclick:()=>focus(m.id)},lbl,h('span',{class:'pin-dot'},h('span',{},st==='done'?'✓':String(i+1))));layer.append(pin);return[pin,SPOT[m.id]];});
+  const pins=MISSIONS.map((m,i)=>{const st=isDone(m.id)?'done':(unlocked(i)?'open':'locked');const lbl=h('span',{class:'pin-lbl'},m.title,S.stars[m.id]?h('em',{},' '+'★'.repeat(S.stars[m.id])):null);
+    const pin=h('button',{class:'pin '+st,onclick:()=>st==='locked'?toast('🔒 خلّص «'+MISSIONS[i-1].title+'» أول'):focus(m.id)},lbl,h('span',{class:'pin-dot'},h('span',{},st==='done'?'✓':String(i+1))));layer.append(pin);return[pin,SPOT[m.id]];});
   const all=S.done.length===MISSIONS.length;
-  layer.append(h('div',{class:'card hint'},all?h('h3',{},'🟢 حمص خضراء'):null,h('p',{},all?'دقّت الساعة، وانطلقت القطارات، وصمدت القلعة، ورجعت المعامل تدخّن. حمص مضيئة!':'اختر مكاناً على الخريطة. كل مهمة تعيد النور لجزء من حمص. يمكنك تدوير المنظر بإصبعك.')));
+  layer.append(h('div',{class:'card hint'},all?h('h3',{},'🟢 حمص خضراء'):null,h('p',{},all?'انطلقت القطارات ورجعت توربينات الزارة تدور. حمص مضيئة!':'اضغط الدائرة الحمراء لتبدأ.')));
   pinTick=()=>pins.forEach(([el,p])=>{const s=project(p);el.style.transform=`translate(${s.x}px,${s.y}px) translate(-50%,-100%)`;el.style.display=s.behind?'none':'';});ticks.add(pinTick);
 }
 
@@ -283,7 +295,7 @@ function hubView(){
       if(!sc.every(([x,y])=>x>SIDE&&x<VW-SIDE&&y-PH>60&&y<VH-BOT))continue;
       let ok=true;if(OV)for(let m=0;m<sc.length;m++)for(let n=m+1;n<sc.length;n++)if(Math.abs(sc[m][0]-sc[n][0])<OW&&Math.abs(sc[m][1]-sc[n][1])<OH)ok=false;
       if(!ok)continue;
-      const score=dist*(1+0.1*Math.abs(Math.sin((az-15)*Math.PI/360)));
+      const score=dist*(1+0.1*Math.abs(Math.sin((az-15)*Math.PI/360)))*(1+0.8*(1.15-el));
       if(!best||score<best.s)best={s:score,p:c.position.toArray(),t:t.toArray()};break;}}}
   return best||{p:[40,190,300],t:[-30,10,-10]};
 }
@@ -301,6 +313,7 @@ closeBtn.onclick=()=>{closeFrame();hub();};
 addEventListener('message',e=>{
   const d=e.data;if(!d||typeof d!=='object')return;
   if(e.source!==frame.contentWindow)return;
+  if(d.type==='radaa:back'&&current){closeFrame();hub();return;}
   if(d.type==='radaa:done'&&current){
     const id=current,stars=Math.max(1,Math.min(3,d.stars|0)),first=!isDone(id);
     if(first)S.done.push(id);S.stars[id]=Math.max(S.stars[id]||0,stars);saveS();closeFrame();
@@ -317,10 +330,10 @@ function celebrate(id,first){
 // ---------- story ----------
 function story(){
   clearLayer();cam.position.set(-300,260,-420);ctl.target.set(0,10,0);ctl.enabled=false;flyTo([40,190,300],[-30,10,-10],7);
-  const lines=[['2034','توقف كل شيء رقمي في سوريا دفعة واحدة. System Zero أطفأ المحافظات واحدة بعد أخرى.'],['حمص','قلب سوريا ومفترق طرقها. هنا تلتقي السكك والطرق والطاقة. إذا عادت حمص، يعود الطريق إلى دمشق.'],['مهمتك','مكانان في حمص مظلمان: سكة القطارات ومحطة الزارة الحرارية. أعد إليهما النور.']];
+  const lines=[['2034','بعد ما تطوّر الذكاء الاصطناعي، صنع عقلٌ آليّ فيروس «زيرو». أطفأ كل شيء رقمي في سوريا، وتوقّف البشر عن التفكير… إلا أنت.'],['حمص','قلب سوريا ومفترق طرقها. زيرو ترك هنا ألغازاً ليتأكد أنه ما بقي عقل بشري يفكّر.'],['مهمتك','حلّ ألغاز حمص بعقلك: سكة القطارات أولاً، ثم البرج الدخيل في محطة الزارة. كل لغز تحلّه يرجّع النور.']];
   let i=0;const title=h('div',{class:'big'}),text=h('p',{}),next=h('button',{class:'cta'},'التالي');
   const wrap=h('div',{class:'story'},h('div',{class:'card'},title,text,next,h('button',{class:'cta gh',onclick:go},'تخطَّ')));layer.append(wrap);
-  function show(){title.textContent=lines[i][0];text.textContent=lines[i][1];next.textContent=i<lines.length-1?'التالي':'ادخل حمص';}
+  function show(){title.textContent=lines[i][0];text.textContent=lines[i][1];next.textContent=i<lines.length-1?'التالي':'شغّل عقلك';}
   function go(){S.seenStory=true;saveS();hub();}
   next.onclick=()=>{if(++i>=lines.length)go();else show();};show();
 }
