@@ -92,7 +92,7 @@ view.scene.fog.near = 90; view.scene.fog.far = 360;
 // الخريطة: دبابيس مرقّمة (أحمر = متاحة، أخضر = منجزة) وبطاقة سفلية
 let pins = [], leaving = false;
 // ترتيب إجباري: 1 ← 2 ← … ← 6. العلامة التالية حمراء والباقي مقفل (‎?all للتجربة فقط)
-const ALL = /[?&]all\b/.test(location.search);
+const ALL = !/[?&]order\b/.test(location.search); /* للتجربة الآن: كل العلامات مفتوحة (‎?order يرجّع الترتيب الإجباري) */
 const nextN = () => { for (let n = 1; n <= 6; n++) if (!starsOf(n)) return n; return 0; };
 function hub() {
   layer.innerHTML = ''; overview();
@@ -101,7 +101,7 @@ function hub() {
     const pin = h('button', 'pin ' + st, `<span class="pin-dot">${s ? '✓' : st === 'locked' ? '🔒' : p.n}</span><span class="pin-lbl">${p.name}${s ? ' <em>' + '★'.repeat(s) + '</em>' : ''}</span>`);
     pin.onclick = () => { if (st !== 'locked') return enter(p); sfx('click'); const nx = pins[PLACES.findIndex(q => q.n === nextN())]; if (nx) { nx[0].classList.remove('nudge'); void nx[0].offsetWidth; nx[0].classList.add('nudge'); } }; layer.append(pin); return [pin, pinPt(p)];
   });
-  layer.append(allDone ? h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p>') : h('div', 'hub-card', '<p>اكبس العلامة الحمرا وابدأ</p>'));
+  layer.append(allDone ? h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p>') : h('div', 'hub-card', '<p>اختر أي علامة حمراء وابدأ</p>'));
 }
 function enter(p) {
   if (leaving) return; leaving = true; initAudio(); sfx('phase');
