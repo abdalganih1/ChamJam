@@ -8,13 +8,13 @@ import { initAudio, sfx, toggleMute } from './audio.js';
 import { startTelegraph } from './telegraph.js';
 import { startTunnels } from './tunnels.js';
 import { startGates } from './gates.js';
-import { startUmayyad } from './umayyad.js';
+import { startMosaic } from './mosaic.js';
 import { startQasioun } from './qasioun.js';
 
 const E = createEngine(document.getElementById('game'));
 const W = buildWorld(E);
 const UI = document.getElementById('ui');
-const START = { train: startTelegraph, tunnels: startTunnels, gates: startGates, umayyad: startUmayyad, qasioun: startQasioun };
+const START = { train: startTelegraph, tunnels: startTunnels, gates: startGates, umayyad: startMosaic, qasioun: startQasioun };
 let mission = null, hubTick = null;
 
 // ---------- شريط علوي ----------

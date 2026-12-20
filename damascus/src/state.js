@@ -7,7 +7,7 @@ export const REWARDS = {
   navchip: { name: 'شريحة الملاحة', from: 'إدلب', desc: 'من يحملها لا يضل في الأرض المفتوحة.' },
   olive:   { name: 'خلية الزيتون الشمسية', from: 'إدلب', desc: 'تختزن ما تعطيه الشمس لمن يحتاجه.' },
   whistle: { name: 'مفتاح التلغراف النحاسي', from: 'دمشق', desc: 'يتكلّم حين يصمت كل شيء.' },
-  falcon:  { name: 'صقر الساعة النحاسي', from: 'دمشق', desc: 'يعرف متى يحين الوقت، ولا يخطئ الكأس.' },
+  falcon:  { name: 'نجمة الفسيفساء الذهبية', from: 'دمشق', desc: 'تعرف متى يحين الوقت، ولا تضيّع الطريق.' },
   spool:   { name: 'بكرة الضوء', from: 'دمشق', desc: 'تعرف أن الباب الثاني أكرم من الأول.' },
   ring7:   { name: 'خاتم الأبواب السبعة', from: 'دمشق', desc: 'يجعل الواحد سبعة، إن عرف متى يمشي.' },
   core:    { name: 'قطعة من نواة زيرو', from: 'دمشق', desc: 'قلب الظلام بين يديك.' }
@@ -15,7 +15,7 @@ export const REWARDS = {
 
 export const MISSIONS = [
   { id: 'train',   title: 'تلغراف الحجاز',   place: 'تلغراف الحجاز',   reward: 'whistle' },
-  { id: 'umayyad', title: 'سر ساعة الجامع الأموي', place: 'ساعة الأموي', reward: 'falcon' },
+  { id: 'umayyad', title: 'نجمة الفسيفساء الضوئية', place: 'نجمة الأموي', reward: 'falcon' },
   { id: 'tunnels', title: 'أنفاق قاسيون',         place: 'أنفاق قاسيون',  reward: 'spool' },
   { id: 'qasioun', title: 'قلب الظلام على قاسيون', place: 'قمة قاسيون',    reward: 'core' },
   { id: 'gates',   title: 'أبواب دمشق السبعة',     place: 'الأبواب السبعة', reward: 'ring7' }

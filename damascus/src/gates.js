@@ -295,7 +295,7 @@ export function startGates(ctx) {
       // تسجيل
       while (S.rec.length / 2 <= S.t / DT_REC + 1e-6) S.rec.push(S.pos.x, S.pos.y);
       const left = ROUND_T - S.t;
-      if (S.falcon && left < 6 && !S.beeped) { S.beeped = true; sfx('ok', 0.6, 1.5); banner('🦅 6 ثوانٍ!', '', 1); }
+      if (S.falcon && left < 6 && !S.beeped) { S.beeped = true; sfx('ok', 0.6, 1.5); banner('⭐ 6 ثوانٍ!', '', 1); }
       $('time').textContent = Math.ceil(left); $('time').classList.toggle('low', left < 6);
       if (S.t >= ROUND_T) endRound();
     }
@@ -323,7 +323,7 @@ export function startGates(ctx) {
 
   return {
     onReward(id) {
-      if (id === 'falcon') { S.falcon = true; return { ok: true, text: 'الصقر يعرف الوقت: سيصفر قبل نهاية الجولة بست ثوانٍ.' }; }
+      if (id === 'falcon') { S.falcon = true; return { ok: true, text: 'النجمة تعرف الوقت: ستلمع قبل نهاية كل جولة بست ثوانٍ.' }; }
       return null;
     },
     stop() {
