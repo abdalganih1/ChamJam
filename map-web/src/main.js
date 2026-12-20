@@ -566,7 +566,7 @@ function startArena(iso, idx) {
   const real = gameFor(iso, idx);
   if (real) {
     closePanel();
-    openGame(real, `${P[iso].g.name} · ${m.t}`, (stars) => { finishMission(iso, idx, stars); if (!isl || !isl.active) openPanel(iso); });
+    openGame(real, `${P[iso].g.name} · ${m.t}`, (stars) => { finishMission(iso, idx, stars); if (!isl || !isl.active) openPanel(iso); }, { replay: idx < S.prov[iso].m.length });
     return;
   }
   Object.assign(AR, { on: true, iso, idx, ang: Math.random() * 6, speed: 2.2 + idx * 0.5 + (P[iso].g.main || 3) * 0.25, zone: Math.random() * Math.PI * 2, w: 0.95 - idx * 0.08, inner: 0.26, stopped: false });

@@ -54,12 +54,13 @@ export function createDirector(ctx) {
     });
   }
   function open(g) {
+    const replay = !!doneMap[g.path];
     openGame(g, `${P[g.gov].g.name} · ${g.title}`, (stars) => {
       doneMap[g.path] = Math.max(doneMap[g.path] || 0, stars); try { localStorage.setItem(DONE_KEY, JSON.stringify(doneMap)); } catch (e) {}
       const pin = pins.find((p) => p.g === g);
       if (isl.active === g.gov) isl.refresh(stationsFor(g.gov));
       if (pin) { pin.el.classList.add('done'); pin.el.querySelector('.ok').textContent = '★'.repeat(doneMap[g.path]); ctx.celebrate && ctx.celebrate(pin.grp.position); }
-    });
+    }, { replay });
   }
   // ——— الدخول ثلاثي الأبعاد للمحافظة (نفس كود خريطة اللاعب) ———
   function stationsFor(iso) {

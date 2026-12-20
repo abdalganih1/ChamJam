@@ -42,13 +42,14 @@ export function initGames(opts) {
   });
   $('#game-close').onclick = () => { sfx('click', 0.4); if (world) closeWorld(); else close(); };
   $('#game-manual').onclick = () => finish(3);
-  addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return; if (world) { if (e.data.type === 'radaa:back') closeWorld(); else if (e.data.type === 'radaa:done') world.onDone && world.onDone(e.data); return; } if (e.data.type === 'radaa:done') finish(Math.max(1, Math.min(3, +e.data.stars || 3))); else if (e.data.type === 'radaa:back' && cur && !cur.finished) close(); });
+  addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return; if (world) { if (e.data.type === 'radaa:back') closeWorld(); else if (e.data.type === 'radaa:done') world.onDone && world.onDone(e.data); return; } if (e.data.type === 'radaa:done') { if (cur && Date.now() - cur.t0 < 2500) return; finish(Math.max(1, Math.min(3, +e.data.stars || 3))); } else if (e.data.type === 'radaa:back' && cur && !cur.finished) close(); });
   addEventListener('storage', check);
 }
-export function openGame(g, title, onDone) {
-  resetReports();
+export function openGame(g, title, onDone, opts = {}) {
+  // إعادة لعب مهمة مخلّصة: ما منمسح علامة التبليغ، وإلا اللعبة بتبلّغ فوراً وبتسكّر قبل ما تنلعب
+  if (!opts.replay) resetReports();
   const url = gameUrl(g);
-  cur = { g, onDone, finished: false, base: g.track ? { ...readTrack(g.track), complete: readTrack(g.track).n >= g.track.levels } : null };
+  cur = { g, onDone, finished: false, t0: Date.now(), base: g.track ? { ...readTrack(g.track), complete: readTrack(g.track).n >= g.track.levels } : null };
   cur.timer = setInterval(check, 1500);
   $('#game-title').textContent = title; $('#game-new').href = url; $('#game-frame').src = url;
   $('#game-manual').hidden = !!(g.track || g.reports);
