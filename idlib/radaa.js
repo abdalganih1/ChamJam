@@ -10,6 +10,7 @@
   function get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
   function post(m) { if (EMB) try { m.governorate = 'idlib'; parent.postMessage(m, '*'); } catch (e) {} }
   function fromWorld() {
+    try { if (sessionStorage.getItem('idlib.fromWorld') === '1') return true; } catch (e) {} /* set by the world's enter(): document.referrer can be empty */
     try { var r = document.referrer.split(/[?#]/)[0]; if (!r) return false;
       return r === new URL('../index.html', location.href).href || r === new URL('../', location.href).href; } catch (e) { return false; } }
   document.addEventListener('click', function (e) {
