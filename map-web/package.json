@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node postbuild.mjs",
-    "deploy": "npm run build && npx wrangler pages deploy dist --project-name radaa-alzalam"
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name radaa-map"
   },
   "keywords": [],
   "author": "",
