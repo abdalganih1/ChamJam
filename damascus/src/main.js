@@ -1,0 +1,149 @@
+import './style.css';
+import * as THREE from 'three';
+import { createEngine } from './engine.js';
+import { buildWorld } from './world.js';
+import { h } from './ui.js';
+import * as ST from './state.js';
+import { initAudio, sfx, toggleMute } from './audio.js';
+import { startTrain } from './train.js';
+import { startUmayyad } from './umayyad.js';
+import { startQasioun } from './qasioun.js';
+
+const E = createEngine(document.getElementById('game'));
+const W = buildWorld(E);
+const UI = document.getElementById('ui');
+const START = { train: startTrain, umayyad: startUmayyad, qasioun: startQasioun };
+let mission = null, hubTick = null;
+
+// ---------- شريط علوي ----------
+const top = h('div', { class: 'topbar' },
+  h('div', { class: 'brand' }, h('b', {}, 'ردع الظلام'), h('span', { id: 'status' })),
+  h('div', { class: 'tb-btns' },
+    h('button', { id: 'invBtn', title: 'الحقيبة' }, '🎒'),
+    h('button', { id: 'muteBtn', title: 'الصوت' }, '🔊'),
+    h('button', { id: 'mapBtn', class: 'hidden', title: 'الخريطة' }, '🗺️')));
+const layer = h('div', { class: 'layer' });
+const drawer = h('div', { class: 'drawer hidden' });
+UI.append(layer, top, drawer);
+const $ = id => UI.querySelector('#' + id);
+$('muteBtn').onclick = () => { $('muteBtn').textContent = toggleMute() ? '🔇' : '🔊'; };
+$('mapBtn').onclick = () => hub();
+$('invBtn').onclick = () => toggleInv();
+document.addEventListener('pointerdown', () => initAudio(), { once: true });
+
+function status() {
+  const all = ST.allDone();
+  $('status').innerHTML = `<i class="dot ${all ? 'g' : 'r'}"></i>دمشق · ${ST.state.done.length}/3`;
+}
+
+// ---------- الحقيبة ----------
+function toggleInv(force) {
+  const open = force != null ? force : drawer.classList.contains('hidden');
+  drawer.classList.toggle('hidden', !open);
+  if (!open) return;
+  drawer.innerHTML = '';
+  const out = h('div', { class: 'inv-msg hidden' });
+  drawer.append(h('div', { class: 'drawer-head' }, h('b', {}, '🎒 حقيبة المكافآت'), h('button', { onclick: () => toggleInv(false) }, '✕')),
+    h('p', { class: 'muted' }, mission ? 'جرّب مكافأة هنا. الأوصاف غامضة، وليست كل مكافأة تفيد في كل مكان.' : 'المكافآت معك دائماً. استعملها داخل المهام.'), out,
+    h('div', { class: 'inv' }, ST.state.inventory.map(id => {
+      const r = ST.REWARDS[id];
+      return h('div', { class: 'item' }, h('b', {}, r.name), h('small', {}, 'من ' + r.from), h('div', { class: 'desc' }, '«' + r.desc + '»'),
+        mission ? h('button', {
+          onclick: () => {
+            const res = mission.onReward ? mission.onReward(id) : null;
+            out.className = 'inv-msg ' + (res && res.ok ? 'ok' : 'bad');
+            out.innerHTML = `<b>${r.name}:</b> ` + (res ? res.text : 'لا يحدث شيء هنا. ربما تحتاجها في مكان آخر.');
+            sfx(res && res.ok ? 'ok' : 'err', 0.5);
+          }
+        }, 'استخدم هنا') : null);
+    })));
+}
+
+// ---------- حالة الإضاءة في الخريطة ----------
+function applyHubLighting() {
+  const d = ST.isDone;
+  W.setLit('hejaz', d('train') ? 1 : 0.06);
+  W.setLit('umayyad', d('umayyad') ? 1 : 0.1);
+  W.umayyad.beam.material.opacity = d('umayyad') ? 0.45 : 0;
+  W.setLit('mountain', d('qasioun') ? 1.05 : 0);
+  W.setLit('city', d('qasioun') ? 1.05 : 0.04 + ST.state.done.length * 0.06);
+  W.setLit('sky', d('qasioun') ? 0.75 : 0);
+}
+
+// ---------- الخريطة (هب) ----------
+const SPOTS = { train: () => W.hejaz.group.position.clone().add(new THREE.Vector3(0, 30, 0)), umayyad: () => new THREE.Vector3(0, 66, -60), qasioun: () => W.towerTop.clone().add(new THREE.Vector3(0, 5, 0)) };
+function hub() {
+  stopMission(); status(); applyHubLighting();
+  $('mapBtn').classList.add('hidden');
+  layer.innerHTML = '';
+  const portrait = innerWidth < innerHeight;
+  E.camTo(portrait ? [135, 300, 600] : [80, 150, 330], portrait ? [120, 40, -160] : [40, 30, -170], 2.5);
+  const pins = ST.MISSIONS.map((m, i) => {
+    const st = ST.isDone(m.id) ? 'done' : ST.isOpen(m.id) ? 'open' : 'locked';
+    const pin = h('button', { class: 'pin ' + st, onclick: () => st === 'locked' ? toast(`🔒 ${m.place} مقفل. المهام بالترتيب: ابدأ بالعلامة الحمراء.`) : openMission(m.id) },
+      h('span', { class: 'pin-dot' }, st === 'done' ? '✓' : st === 'locked' ? '🔒' : String(i + 1)),
+      h('span', { class: 'pin-lbl' }, m.place, ST.state.stars[m.id] ? h('em', {}, ' ' + '★'.repeat(ST.state.stars[m.id])) : null));
+    layer.append(pin); return [pin, SPOTS[m.id]()];
+  });
+  const card = ST.allDone()
+    ? h('div', { class: 'hub-card good' }, h('h3', {}, '🟢 دمشق خضراء'), h('p', {}, 'وصل قطار الحجاز، ودقّت ساعة الأموي، وتحطمت النواة على قاسيون. لكن قطعة منها ما زالت تنبض في حقيبتك... ومحافظات أخرى ما زالت مظلمة.'),
+      h('div', { class: 'govs' }, ['إدلب', 'حلب', 'حماة', 'حمص', 'دمشق'].map(g => h('span', {}, h('i', { class: 'dot g' }), g))))
+    : h('div', { class: 'hub-card' }, h('p', {}, 'اضغط على العلامة الحمراء لتبدأ المهمة التالية.'));
+  layer.append(card);
+  hubTick = () => pins.forEach(([el, p]) => { const s = E.project(p); el.style.transform = `translate(${s.x}px, ${s.y}px)`; el.style.display = s.behind ? 'none' : ''; });
+  E.on(hubTick);
+}
+function toast(t) { const el = h('div', { class: 'toast' }, t); layer.append(el); setTimeout(() => el.remove(), 2600); }
+
+function stopMission() {
+  if (hubTick) { E.off(hubTick); hubTick = null; }
+  if (mission) { mission.stop(); mission = null; }
+  toggleInv(false);
+}
+
+function openMission(id) {
+  stopMission(); layer.innerHTML = ''; sfx('click');
+  $('mapBtn').classList.remove('hidden');
+  const m = ST.MISSIONS.find(x => x.id === id);
+  const hud = h('div', { class: 'mission-layer' });
+  layer.append(hud);
+  mission = START[id]({
+    E, W, hud,
+    complete(stars, text) {
+      const first = ST.complete(id, stars); status();
+      const r = ST.REWARDS[m.reward];
+      const box = h('div', { class: 'win-card' },
+        h('div', { class: 'win-title' }, 'اكتملت المهمة'),
+        h('div', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
+        h('p', {}, text),
+        first ? h('div', { class: 'reward' }, h('small', {}, '🎁 مكافأة جديدة'), h('b', {}, r.name), h('span', {}, '«' + r.desc + '»')) : null,
+        h('button', { class: 'cta', onclick: () => hub() }, ST.allDone() ? 'شاهد دمشق' : 'إلى الخريطة'));
+      hud.append(h('div', { class: 'center-start' }, box));
+    }
+  });
+}
+
+// ---------- القصة ----------
+function story() {
+  stopMission(); layer.innerHTML = ''; applyHubLighting();
+  E.camera.position.set(-500, 420, -1300); E.target.set(120, 200, -720);
+  E.camTo([-120, 260, -380], [120, 120, -700], 6).then(() => E.camTo([60, 150, 330], [30, 30, -170], 5));
+  const lines = [
+    ['2034', 'في ليلة عادية توقف كل شيء رقمي في سوريا دفعة واحدة: الهواتف، الحواسيب، الإشارات، شبكات الكهرباء.'],
+    ['System Zero', 'عطل غامض أطفأ المحافظات واحدة بعد أخرى. أعدت النور إلى إدلب وحلب وحماة وحمص... وكل الآثار تقود إلى دمشق.'],
+    ['دمشق', 'هنا قلب الظلام. لن تنفعك التقنية الحديثة، بل ما بناه الأجداد: قطار الحجاز، وساعة الأموي المائية، ونور ينعكس على صخور قاسيون.']
+  ];
+  let i = 0;
+  const title = h('div', { class: 'story-title' }), text = h('p', {}), next = h('button', { class: 'cta' }, 'التالي');
+  const card = h('div', { class: 'story-card' }, title, text, next, h('button', { class: 'skip', onclick: go }, 'تخطَّ'));
+  layer.append(card);
+  function show() { title.textContent = lines[i][0]; text.textContent = lines[i][1]; next.textContent = i < lines.length - 1 ? 'التالي' : 'ادخل دمشق'; card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); }
+  function go() { ST.state.seenStory = true; ST.save(); hub(); }
+  next.onclick = () => { sfx('click'); if (++i >= lines.length) go(); else show(); };
+  show();
+}
+
+status();
+ST.state.seenStory ? hub() : story();
+// زر إعادة البدء المخفي في الحقيبة
+window.__radaa = { reset: () => { ST.reset(); location.reload(); }, E, W, ST };

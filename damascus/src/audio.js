@@ -1,0 +1,47 @@
+// صوت بسيط عبر WebAudio: مؤثرات + موسيقى بمزج ناعم
+const FILES = {
+  click: 'click_002.ogg', ok: 'confirmation_002.ogg', drop: 'drop_002.ogg', err: 'error_004.ogg',
+  field: 'forceField_001.ogg', boom: 'explosionCrunch_000.ogg', zap: 'laserRetro_002.ogg', glitch: 'computerNoise_001.ogg',
+  win: 'sfx_success_chime_jingle.ogg', calm: 'music_calm_main_desert.ogg', tense: 'music_tense_drum_loop.ogg',
+};
+let ctx, master, buffers = {}, music = {}, muted = false;
+
+export async function initAudio() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+  await Promise.all(Object.entries(FILES).map(async ([k, f]) => {
+    try {
+      const r = await fetch('assets/audio/' + f);
+      buffers[k] = await ctx.decodeAudioData(await r.arrayBuffer());
+    } catch (e) { /* متصفح لا يدعم ogg */ }
+  }));
+  for (const k of ['calm', 'tense']) {
+    if (!buffers[k]) continue;
+    const src = ctx.createBufferSource(); src.buffer = buffers[k]; src.loop = true;
+    const g = ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(master); src.start();
+    music[k] = g;
+  }
+  setMusic('calm');
+}
+
+export function sfx(name, vol = 0.6, rate = 1) {
+  if (!ctx || !buffers[name] || muted) return;
+  const s = ctx.createBufferSource(); s.buffer = buffers[name]; s.playbackRate.value = rate;
+  const g = ctx.createGain(); g.gain.value = vol; s.connect(g); g.connect(master); s.start();
+}
+
+export function setMusic(which) {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  for (const [k, g] of Object.entries(music)) {
+    g.gain.cancelScheduledValues(t);
+    g.gain.setTargetAtTime(k === which ? (k === 'calm' ? 0.32 : 0.45) : 0, t, 0.6);
+  }
+}
+
+export function toggleMute() {
+  muted = !muted;
+  if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.1);
+  return muted;
+}
