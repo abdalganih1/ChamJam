@@ -63,13 +63,11 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const KEY='chamjam.homs.world.v1';
 const MISSIONS=[
   {id:'rail',  file:'index.html',      place:'محطة حمص',        title:'القطارات الخارجة عن السيطرة', sci:'البرمجة والمنطق: إذا… وإلا', desc:'القطارات تحمل نوى الطاقة ولا تعرف كيف تتوقف. أدر الإشارات والمفرق، ثم برمج المحطة لتعمل وحدها.', reward:'متحكم منطقي قابل للبرمجة'},
-  {id:'heist', file:'time-heist.html', place:'ساحة الساعة',      title:'سرقة الزمن',                    sci:'السببية والتزامن',            desc:'حارس زيرو يحمل بطاقة البرج. استعمل قفاز الزمن لتوقعه، ثم زامن الساعة من الداخل واهرب.', reward:'نواة الزمن'},
-  {id:'krak',  file:'krak.html',       place:'قلعة الحصن',       title:'حصار قلعة الحصن',              sci:'التروس: السرعة مقابل القوة',  desc:'جيش زيرو يهاجم القلعة. اختر الترس المناسب لكل بوابة وأغلقها في اللحظة الصحيحة.', reward:'ترس الحصن'},
   {id:'tower', file:'tower/index.html', place:'محطة الزارة',   title:'البرج الدخيل',                  sci:'المنطق: الصادق والكاذب',       desc:'زيرو زرع برج تحكم دخيلاً في محطة الزارة الحرارية فتوقفت التوربينات. اكشف الدخيل وافصله.', reward:'مفتاح الشبكة'},
-  {id:'hasya', file:'hasya.html',      place:'معامل حسياء',      title:'المعمل المجنون',                sci:'النسب والتناسب',              desc:'خطوط الإنتاج تخربطت. حمّل كل شاحنة بالنسبة المطلوبة قبل أن تنقلب.', reward:'ميزان حسياء'}
 ];
 const fresh=()=>({done:[],stars:{},seenStory:false});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{});}catch(e){S=fresh();}
+S.done=S.done.filter(id=>MISSIONS.some(m=>m.id===id));
 const saveS=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const isDone=id=>S.done.includes(id);
 const EMBED=(()=>{try{return window.parent!==window}catch(e){return true}})();
@@ -241,7 +239,7 @@ Promise.all(['tree_fat','tree_cone','tree_palm'].map(n=>new Promise(r=>gl.load('
 const BEAM={};
 function beam(id,pos,h=160){const m=new THREE.Mesh(new THREE.CylinderGeometry(2.5,6,h,16,1,true),new THREE.MeshBasicMaterial({color:0x40ff90,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.set(pos.x,pos.y+h/2,pos.z);scene.add(m);BEAM[id]=m;}
 const SPOT={heist:new THREE.Vector3(0,30,0),rail:new THREE.Vector3(-80,20,24),krak:new THREE.Vector3(-150,ky+30,-110),hasya:new THREE.Vector3(110,22,95),swarm:new THREE.Vector3(165,H(165,-105)+26,-105),tower:new THREE.Vector3(-40,H(-40,-175)+64,-175)};
-beam('heist',new THREE.Vector3(0,0,0));beam('rail',new THREE.Vector3(-80,0,20));beam('krak',new THREE.Vector3(-150,ky,-110));beam('hasya',new THREE.Vector3(110,0,95));beam('tower',new THREE.Vector3(-40,H(-40,-175),-175));
+beam('rail',new THREE.Vector3(-80,0,20));beam('tower',new THREE.Vector3(-40,H(-40,-175),-175));
 const VIEW={heist:[[50,45,70],[0,14,0]],rail:[[-30,40,110],[-80,6,26]],krak:[[-80,ky+60,-20],[-150,ky+8,-110]],hasya:[[160,50,170],[110,8,95]],swarm:[[215,H(165,-105)+45,-45],[165,H(165,-105)+8,-105]],tower:[[0,H(-40,-175)+55,-100],[-40,H(-40,-175)+28,-175]]};
 function applyLighting(){
   for(const m of MISSIONS){setLit(m.id,isDone(m.id)?1:0);BEAM[m.id].material.opacity=isDone(m.id)?.22:0;}
@@ -319,7 +317,7 @@ function celebrate(id,first){
 // ---------- story ----------
 function story(){
   clearLayer();cam.position.set(-300,260,-420);ctl.target.set(0,10,0);ctl.enabled=false;flyTo([40,190,300],[-30,10,-10],7);
-  const lines=[['2034','توقف كل شيء رقمي في سوريا دفعة واحدة. System Zero أطفأ المحافظات واحدة بعد أخرى.'],['حمص','قلب سوريا ومفترق طرقها. هنا تلتقي السكك والطرق والطاقة. إذا عادت حمص، يعود الطريق إلى دمشق.'],['مهمتك','أماكن حمص مظلمة: المحطة، والساحة، والقلعة، ومحطة الزارة، والمعامل. أعد إليها النور.']];
+  const lines=[['2034','توقف كل شيء رقمي في سوريا دفعة واحدة. System Zero أطفأ المحافظات واحدة بعد أخرى.'],['حمص','قلب سوريا ومفترق طرقها. هنا تلتقي السكك والطرق والطاقة. إذا عادت حمص، يعود الطريق إلى دمشق.'],['مهمتك','مكانان في حمص مظلمان: محطة القطار ومحطة الزارة الحرارية. أعد إليهما النور.']];
   let i=0;const title=h('div',{class:'big'}),text=h('p',{}),next=h('button',{class:'cta'},'التالي');
   const wrap=h('div',{class:'story'},h('div',{class:'card'},title,text,next,h('button',{class:'cta gh',onclick:go},'تخطَّ')));layer.append(wrap);
   function show(){title.textContent=lines[i][0];text.textContent=lines[i][1];next.textContent=i<lines.length-1?'التالي':'ادخل حمص';}
@@ -327,7 +325,7 @@ function story(){
   next.onclick=()=>{if(++i>=lines.length)go();else show();};show();
 }
 // deep links #m1..#m4 open a mission directly
-const HASH={m1:'rail',m2:'heist',m3:'krak',m4:'hasya',m6:'tower'};
+const HASH={m1:'rail',m2:'tower',m6:'tower'};
 loop();
 document.getElementById('loading').remove();
 status();applyLighting();
