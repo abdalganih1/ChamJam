@@ -96,7 +96,7 @@ const M = [
   { ic: '🌾', t: 'سهل الغاب', src: 'play.html#m2', rw: { ic: '🔑', t: 'مفتاح التوزيع المائي' } },
   { ic: '⚡', t: 'محطة محردة', src: 'play.html#m3', rw: { ic: '🧲', t: 'وشيعة محردة' } },
   { ic: '🏛️', t: 'أفاميا', src: 'play.html#m4', rw: { ic: '💾', t: 'ذاكرة روبوت أفاميا' } },
-  { ic: '🍮', t: 'مطبخ حلاوة الجبن', src: '../hama-kitchen/index.html', rw: { ic: '📜', t: 'سرّ وصفة حلاوة الجبن' } },
+  { ic: '🍮', t: 'حلاوة أبو صبحي', src: 'sweets.html', rw: { ic: '📜', t: 'سرّ وصفة حلاوة الجبن' } },
 ];
 let S = { stars: [0, 0, 0, 0, 0], seen: false };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.stars)) S = Object.assign(S, o); } catch (e) {}
@@ -571,7 +571,7 @@ function notifyParent(msg) { if (EMB) try { parent.postMessage(Object.assign({ g
 async function restore(i, stars) {
   const first = !S.stars[i];
   S.stars[i] = Math.max(S.stars[i] || 0, Math.max(1, Math.min(3, stars | 0))); save();
-  notifyParent({ type: 'radaa:done', stars: S.stars[i], mission: i + 1, ...(i === 4 ? { game: 'hama-kitchen' } : {}) });
+  notifyParent({ type: 'radaa:done', stars: S.stars[i], mission: i + 1, ...(i === 4 ? { game: 'hama-sweets' } : {}) });
   focus = i; refreshUI();
   await camTo(placePose(i), 1.4);
   play('sfx_success_chime_jingle', .8);
