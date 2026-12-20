@@ -1,0 +1,115 @@
+<body>
+<div id="bgfx"></div>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+
+<div id="boot">
+  <svg class="bt-logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0b1330" stroke="rgba(60,240,255,.35)"/><path d="M13 17h15a15 15 0 0 1 0 30H13z" fill="none" stroke="#3cf0ff" stroke-width="4"/><path d="M43 32h9" stroke="#3cf0ff" stroke-width="4" stroke-linecap="round"/><circle class="pulse" cx="54" cy="32" r="4" fill="#fff"/><rect x="17" y="30" width="4.5" height="12" rx="1" fill="#ffcf4a"/><rect x="24" y="23" width="4.5" height="19" rx="1" fill="#ffcf4a"/><rect class="pulse" x="31" y="33" width="4.5" height="9" rx="1" fill="#ff5fc8"/></svg>
+  <div class="bits">01001101 01000100</div>
+  <div id="bootTxt">تُضاء المدينة…</div>
+</div>
+
+<!-- HOME -->
+<section class="screen" id="home">
+  <div class="top pe">
+    <a class="back" href="../index.html" id="toNizal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>إدلب</a>
+    <div class="grp">
+      <button class="ibtn" id="bStats" aria-label="الإحصاءات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+      <button class="ibtn" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+    </div>
+  </div>
+  <div class="logo">
+    <div class="bitrow">0 1 0 0 1 1 0 1</div>
+    <h1>عقل إيبلا</h1>
+    <div class="tag">ابنِ عقل الأرشيف من البوابات المنطقية… <b>وأضئ مدن إدلب</b></div>
+    <div class="stats"><span class="pill">⚡ المراحل <b id="hsDone">0</b>/<b id="hsTot">8</b></span><span class="pill">⭐ <b id="hsStars">0</b></span><span class="pill">🏙️ <b id="hsLit">0%</b> مضاءة</span></div>
+  </div>
+  <div class="mid"><div class="dlabels" id="dLabels"></div></div>
+  <div class="bottom pe">
+    <button class="btn cy" id="bPlay"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span class="bcol"><span id="bPlayT">ابدأ البناء</span><small id="bPlayS">المرحلة ١ — أول ضوء في سراقب</small></span></button>
+    <div class="row3">
+      <button class="btn glass" id="bLevels"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V9l5-4 5 4v12M13 21V3h8v18M2 21h20"/></svg>المدن</button>
+      <button class="btn glass" id="bBook"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h5"/></svg>الاختراعات</button>
+      <button class="btn glass" id="bLab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>المختبر</button>
+    </div>
+    <button class="btn glass" id="bHow" style="min-height:46px;font-size:15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>كيف ألعب؟</button>
+  </div>
+</section>
+
+<!-- PLAY -->
+<section class="screen" id="play">
+  <div class="hud pe">
+    <button class="ibtn" id="pBack" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="ttl"><h2 id="pTitle">—</h2><small id="pSub">—</small></div>
+    <button class="ibtn" id="pHint" aria-label="تلميح"><svg viewBox="0 0 24 24" fill="none" stroke="#ffcf4a" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+    <button class="ibtn" id="pMenu" aria-label="القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <button class="goal pe" id="pGoal"><span class="gi" id="pGi">⚡</span><span id="pGoalT">—</span><span class="gl">الدرس</span></button>
+  <div id="boardArea"></div>
+  <div class="side pe">
+    <div id="tt">
+      <div class="tth"><h4 id="ttH">جدول الحقيقة</h4><small id="ttS"></small><button class="xbtn ttx" id="ttX" aria-label="إغلاق"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="ttb" id="ttB"></div>
+    </div>
+    <div class="dock">
+      <div class="r1">
+        <button class="ttbtn" id="ttBtn"><span class="tdots" id="ttDots"></span><span class="tl"><b id="ttBtnT">جدول الحقيقة</b><small id="ttBtnS">اضغط لعرضه</small></span></button>
+        <div class="cnt" id="pCnt"><b id="pCntV">0</b><span id="pCntP">الأفضل ٠</span></div>
+        <button class="btn cy" id="verify"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>تحقّق</button>
+      </div>
+      <div class="pal" id="pal"></div>
+    </div>
+  </div>
+</section>
+
+<!-- selection toolbar & dial -->
+<div id="selbar" class="hide"><span class="nm" id="selNm"></span><button id="selInfo" aria-label="معلومات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button><button class="del" id="selDel" aria-label="حذف"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+<div id="dialPop" class="hide"><h5 id="dialH">اختر العدد</h5><div class="dg" id="dialG"></div><div class="bn" id="dialB"></div></div>
+<svg class="ghost hide" id="ghost" viewBox="0 0 64 48"></svg>
+
+<!-- levels sheet -->
+<div class="sheet" id="shLv"><div class="panel"><div class="grab"></div>
+  <div class="sh-h"><h2>أحياء المدينة</h2><button class="xbtn" data-close="shLv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="chips" id="lvChips"></div>
+  <div class="sh-b scroll" id="lvBody"></div>
+</div></div>
+
+<!-- notebook -->
+<div class="sheet" id="shBook"><div class="panel"><div class="grab"></div>
+  <div class="sh-h"><h2>دفتر الاختراعات</h2><button class="xbtn" data-close="shBook"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sh-b scroll" id="bookBody"></div>
+</div></div>
+
+<!-- settings -->
+<div class="sheet" id="shSet"><div class="panel"><div class="grab"></div>
+  <div class="sh-h"><h2>الإعدادات</h2><button class="xbtn" data-close="shSet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sh-b scroll">
+    <button class="opt" id="oSnd"><span class="oi">🔊</span><span><b>الأصوات</b><small>نقرات وشرارات وموسيقى الفوز</small></span><i class="tog" id="tSnd"></i></button>
+    <button class="opt" id="oVib"><span class="oi">📳</span><span><b>الاهتزاز</b><small>عند التوصيل والنجاح</small></span><i class="tog" id="tVib"></i></button>
+    <button class="opt" id="oPerf"><span class="oi">⚡</span><span><b>وضع الأداء</b><small>يطفئ التوهّج ويخفّف الرسوم للأجهزة الأبطأ</small></span><i class="tog" id="tPerf"></i></button>
+    <button class="opt" id="oTut"><span class="oi">🎓</span><span><b>أعد الدرس التفاعلي</b><small>جولة موجّهة في أول مرحلتين</small></span></button>
+    <button class="opt" id="oReset"><span class="oi">🗑️</span><span><b>امسح التقدّم</b><small>تعود المدينة مظلمة من جديد</small></span></button>
+  </div>
+</div></div>
+
+<!-- stats -->
+<div class="sheet" id="shStats"><div class="panel"><div class="grab"></div>
+  <div class="sh-h"><h2>إحصاءاتك</h2><button class="xbtn" data-close="shStats"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sh-b scroll" id="statsBody"></div>
+</div></div>
+
+<!-- guide -->
+<div class="sheet" id="shHow"><div class="panel"><div class="grab"></div>
+  <div class="sh-h"><h2>كيف ألعب؟</h2><button class="xbtn" data-close="shHow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sh-b"><div class="gpages" id="gPages"></div><div class="gdots" id="gDots"></div>
+    <div class="acts" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button class="btn glass" id="gPrev" style="min-height:48px">السابق</button><button class="btn cy" id="gNext" style="min-height:48px">التالي</button></div>
+  </div>
+</div></div>
+
+<!-- modals -->
+<div class="modal" id="mLesson"><div class="card" id="lessonCard"></div></div>
+<div class="modal" id="mResult"><div class="card" id="resultCard"></div></div>
+<div class="modal" id="mGen"><div class="card" id="genCard"></div></div>
+
+<div id="toast"></div>
+<div id="tut" class="hide"><div class="ring hide" id="tRing"></div><div class="hand hide" id="tHand">👆</div><div class="bub" id="tBub"><div class="who"><i>🤖</i>بِتّو — دليلك في المدينة</div><p id="tTxt"></p><div class="tacts"><button id="tSkip">تخطَّ الدرس</button><button class="nx hide" id="tNext">فهمت</button></div></div></div>
