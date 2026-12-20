@@ -85,7 +85,7 @@ const Game = {
     const u = this.unlockedIdx(), L = LEVELS[u];
     const all = done === LEVELS.length;
     $('bPlayT').textContent = done === 0 ? 'ابدأ البناء' : all ? 'المدينة مضاءة! أعد أي مرحلة' : 'تابع البناء';
-    $('bPlayS').textContent = all ? 'جرّب المختبر الحر بكل اختراعاتك' : 'المرحلة ' + AR(u + 1) + ' — ' + L.n;
+    $('bPlayS').textContent = all ? 'اختار المرحلة اللي بدك ياها' : 'المرحلة ' + AR(u + 1) + ' — ' + L.n;
     // district labels
     const host = $('dLabels'); host.innerHTML = '';
     CHAPTERS.forEach((c, ci) => {
@@ -711,7 +711,7 @@ function palUp(e) {
 window.addEventListener('pointerup', palUp); window.addEventListener('pointercancel', palUp);
 
 // ---------- buttons
-$('bPlay').onclick = () => { SND.unlock(); SND.tap(); const done = LEVELS.every((L, i) => Game.solved(i)); if (done) Game.play('lab'); else Game.play(Game.unlockedIdx()); };
+$('bPlay').onclick = () => { SND.unlock(); SND.tap(); const done = LEVELS.every((L, i) => Game.solved(i)); if (done) Game.openLevels(0); else Game.play(Game.unlockedIdx()); };
 $('bLevels').onclick = () => { SND.tap(); Game.openLevels(); };
 $('bLab').onclick = () => { SND.tap(); Game.play('lab'); };
 $('bBook').onclick = () => { SND.tap(); openBook(); };
