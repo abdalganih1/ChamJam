@@ -227,7 +227,7 @@ async function buildMap() {
 const loader = new GLTFLoader();
 const glbCache = {};
 function loadGLB(path) {
-  if (!glbCache[path]) glbCache[path] = new Promise((res) => loader.load('assets/models/' + path, (g) => res(g.scene), undefined, () => res(null)));
+  if (!glbCache[path]) glbCache[path] = new Promise((res) => loader.load('assets/models/' + path.replace(/\.glb$/, '.gltf.json'), (g) => res(g.scene), undefined, () => res(null)));
   return glbCache[path].then((s) => (s ? s.clone(true) : null));
 }
 function fitHeight(obj, h) {
