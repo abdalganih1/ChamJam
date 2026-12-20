@@ -655,10 +655,10 @@ const Board = (function () {
     }
     return best;
   };
-  B.pickComp = function (sx, sy) {
+  B.pickComp = function (sx, sy, mg) {
     const p = boardPt(sx, sy, 0.3); if (!p) return null;
-    let hit = null;
-    for (const g of C.comps) { const [w, d] = BL.foot(g); if (p.x >= g.x - 0.05 && p.x <= g.x + w + 0.05 && p.z >= g.z - 0.05 && p.z <= g.z + d + 0.05) hit = g; }
+    let hit = null, hd = 1e9; const m = mg == null ? 0.05 : mg;
+    for (const g of C.comps) { const [w, d] = BL.foot(g); if (p.x >= g.x - m && p.x <= g.x + w + m && p.z >= g.z - m && p.z <= g.z + d + m) { const dd = (p.x - g.x - w / 2) ** 2 + (p.z - g.z - d / 2) ** 2; if (dd < hd) { hd = dd; hit = g; } } }
     return hit;
   };
   B.pickWire = function (sx, sy, rad) {

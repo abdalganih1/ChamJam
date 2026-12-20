@@ -63,7 +63,8 @@ const Game = {
     const r = $('boardArea').getBoundingClientRect(), tt = $('tt');
     let h = r.height;
     if (tt.classList.contains('on') && getComputedStyle(tt).position === 'absolute') h = Math.max(140, r.height - tt.offsetHeight - 6);
-    return { x: r.left, y: r.top, w: r.width, h };
+    const bt = $('btools'), tw = bt && bt.offsetWidth ? bt.offsetLeft + bt.offsetWidth + 6 : 0; // keep the tool column clear
+    return { x: r.left + tw, y: r.top, w: r.width - tw, h };
   },
   ttShow(on) {
     const tt = $('tt'); if (tt.classList.contains('on') === !!on) return;
@@ -242,7 +243,12 @@ const Game = {
     const tt = /^(CLK|DIAL)$/.test(t) ? 'IN' : t === 'NUM' ? 'OUT' : t;
     const [w, d] = BL.foot({ t: tt }); const W = this.B.W, H = this.B.H;
     const cx = W / 2 - w / 2, cz = H / 2 - d / 2; let best = null, bd = 1e9;
-    for (let x = 0; x <= W - w; x++) for (let z = 0; z <= H - d; z++) { if (!this.free(tt, x, z)) continue; const dd = (x - cx) ** 2 * 0.6 + (z - cz) ** 2; if (dd < bd) { bd = dd; best = { x, z }; } }
+    // a tapped part goes to the free spot nearest the middle that keeps a clear gap (room for wires) around every other part
+    const roomy = (x, z, px, pz) => { if (!this.free(tt, x, z)) return false; for (const g of this.C.comps) { const [w2, d2] = BL.foot(g); if (x < g.x + w2 + px && g.x < x + w + px && z < g.z + d2 + pz && g.z < z + d + pz) return false; } return true; };
+    for (const [px, pz] of [[2, 1], [1, 1], [1, 0], [0, 0]]) {
+      for (let x = 0; x <= W - w; x++) for (let z = 0; z <= H - d; z++) { if (!roomy(x, z, px, pz)) continue; const dd = (x - cx) ** 2 * 0.6 + (z - cz) ** 2; if (dd < bd) { bd = dd; best = { x, z }; } }
+      if (best) return best;
+    }
     return best;
   },
   moveComp(g, x, z) { if (g.x === x && g.z === z) return false; if (!this.free(g.t, x, z, g.id)) return false; g.x = x; g.z = z; Board.sync(); return true; },
@@ -589,8 +595,12 @@ cv.addEventListener('pointerdown', e => {
   if (ptrs.size > 2) return;
   hideDial();
   const x = e.clientX, y = e.clientY, R = touchR(e);
-  const pin = Board.pickPin(x, y, R);
+  let pin = Board.pickPin(x, y, R);
   const comp = Board.pickComp(x, y);
+  if (pin && comp) {
+    const pd2 = Math.hypot(pin.s.x - x, pin.s.y - y), movable = !(comp.fixed && !Game.L.sandbox) && !comp.lock;
+    if (pin.g.id !== comp.id ? pd2 > 10 : (movable && pd2 > 13)) pin = null;
+  }
   // prefer comp body over pin only when the pin is far and comp is hit
   if (Game.L.prog) { if (comp && comp.t === 'IN') { mode = 'press'; md = { g: comp, x, y, ox: 0, oz: 0, moved: false }; } else { mode = 'pan'; md = { x, y, lx: x, ly: y, moved: false }; } return; }
   if (pin) {
@@ -624,9 +634,9 @@ cv.addEventListener('pointermove', e => {
     Board.zoom(d / md.d, mx, my); Board.pan(md.mx, md.my, mx, my); md.d = d; md.mx = mx; md.my = my; return;
   }
   if (mode === 'wire') {
-    const R = touchR(e) * 1.3;
+    const R = touchR(e) * 1.7;
     const f = md.from;
-    const snap = Board.pickPin(x, y, R, (g, side, i) => side !== f.side && !(g.id === f.g.id && side === f.side));
+    const snap = bodySnap(x, y, f) || Board.pickPin(x, y, R, (g, side, i) => side !== f.side && g.id !== f.g.id);
     const bp = Board.boardPt(x, y, 0.24);
     Board.tempWire(f, bp ? V3(bp.wx, 0.24, bp.wz) : Board.pinW(f.g, f.side, f.i), snap);
     Board.hover(snap);
@@ -634,7 +644,10 @@ cv.addEventListener('pointermove', e => {
   }
   if (mode === 'press') {
     if (!md.moved && Math.hypot(x - md.x, y - md.y) > 7) {
-      if ((md.g.fixed && !Game.L.sandbox) || md.g.lock) { mode = 'pan'; md = { x, y, lx: px, ly: py, moved: true }; if (e.pointerType === 'mouse') Board.pan(px, py, x, y); return; }
+      if ((md.g.fixed && !Game.L.sandbox) || md.g.lock) {
+        if (BL.pinCount(md.g)[1] > 0 && md.g.t !== 'OUT') { hideSel(); mode = 'wire'; md = { from: { g: md.g, side: 'out', i: 0 }, x, y, moved: true }; SND.pick(); return; }
+        mode = 'pan'; md = { x, y, lx: px, ly: py, moved: true }; if (e.pointerType === 'mouse') Board.pan(px, py, x, y); return;
+      }
       md.moved = true; Game.snapshot(); md.start = { x: md.g.x, z: md.g.z }; hideSel(); SND.pick();
     }
     if (md.moved) { const p = Board.boardPt(x, y, 0.3); if (p) { const nx = Math.round(p.x - md.ox), nz = Math.round(p.z - md.oz); if (Game.moveComp(md.g, nx, nz)) SND.tick(0); } }
@@ -642,6 +655,16 @@ cv.addEventListener('pointermove', e => {
   }
   if (mode === 'pan') { if (Math.hypot(x - md.x, y - md.y) > 6) md.moved = true; if (md.moved && e.pointerType === 'mouse') Board.pan(px, py, x, y); } // touch: one finger never moves the board, two fingers pan/zoom
 });
+function bodySnap(x, y, f) {
+  const g = Board.pickComp(x, y, 0.55); if (!g || g.id === f.g.id) return null;
+  const [ni, no] = BL.pinCount(g);
+  if (f.side === 'out') {
+    if (!ni) return null; let best = null, bd = 1e12;
+    for (let i = 0; i < ni; i++) { const s = Board.pinScreen(g, 'in', i); const dd = (s.x - x) ** 2 + (s.y - y) ** 2 + (g.ins[i] ? 1e8 : 0); if (dd < bd) { bd = dd; best = { g, side: 'in', i, s }; } }
+    return best;
+  }
+  if (!no) return null; return { g, side: 'out', i: 0, s: Board.pinScreen(g, 'out', 0) };
+}
 function endPtr(e) {
   if (!ptrs.has(e.pointerId)) return;
   ptrs.delete(e.pointerId);
@@ -697,26 +720,36 @@ window.addEventListener('pointermove', e => {
   if (!pd || e.pointerId !== pd.id) return;
   const dx = e.clientX - pd.x0, dy = e.clientY - pd.y0;
   if (!pd.moved) {
-    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 0.8) { pd.moved = true; ghostEl.innerHTML = partSVG(palTT(pd.t)).replace(/^<svg[^>]*>|<\/svg>$/g, ''); ghostEl.classList.remove('hide'); SND.pick(); }
-    else if (Math.abs(dx) > 10) { $('pal').scrollLeft = pd.scrollX - dx; return; }
-    else return;
+    const pal = $('pal'), canX = pal.scrollWidth > pal.clientWidth + 2;
+    if (pd.scroll) { pal.scrollLeft = pd.scrollX - dx; return; }
+    if (Math.hypot(dx, dy) < 8) return;
+    if (canX && Math.abs(dx) > Math.abs(dy) * 1.5) { pd.scroll = true; pal.scrollLeft = pd.scrollX - dx; return; }
+    pd.moved = true; ghostEl.innerHTML = partSVG(palTT(pd.t)).replace(/^<svg[^>]*>|<\/svg>$/g, ''); ghostEl.classList.remove('hide'); SND.pick();
   }
-  const r = $('boardArea').getBoundingClientRect();
-  const over = e.clientY < r.bottom - 4 && e.clientY > r.top;
+  const r = $('boardArea').getBoundingClientRect(), sr = $('pal').closest('.side').getBoundingClientRect();
+  const inSide = e.clientX > sr.left && e.clientX < sr.right && e.clientY > sr.top && e.clientY < sr.bottom;
+  const over = !inSide && e.clientY < r.bottom - 4 && e.clientY > r.top && e.clientX > r.left && e.clientX < r.right;
   ghostEl.style.left = e.clientX + 'px'; ghostEl.style.top = e.clientY + 'px';
   ghostEl.classList.toggle('gone', over);
   if (over) {
     const tt = palTT(pd.t), [w, d] = BL.foot({ t: tt });
     const p = Board.boardPt(e.clientX, e.clientY - 30, 0.2);
-    if (p) { const gx = Math.round(p.x - w / 2), gz = Math.round(p.z - d / 2); pd.gx = gx; pd.gz = gz; pd.ok = Game.free(tt, gx, gz) && Game.canAdd(pd.t); Board.ghost(tt, gx, gz, pd.ok); pd.over = true; }
+    if (p) { const s = nearFree(tt, Math.round(p.x - w / 2), Math.round(p.z - d / 2)); pd.ok = !!s && Game.canAdd(pd.t); if (s) { pd.gx = s.x; pd.gz = s.z; Board.ghost(tt, pd.gx, pd.gz, pd.ok); } else Board.ghost(null); pd.over = true; }
   } else { Board.ghost(null); pd.over = false; }
 });
+// the nearest free cell to where the finger is (a drop on a busy spot slides to the closest empty one)
+function nearFree(tt, gx, gz) {
+  for (let r = 0; r <= 4; r++) { let best = null, bd = 1e9;
+    for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) { if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue; if (Game.free(tt, gx + dx, gz + dz)) { const dd = dx * dx + dz * dz; if (dd < bd) { bd = dd; best = { x: gx + dx, z: gz + dz }; } } }
+    if (best) return best; }
+  return null;
+}
 function palUp(e) {
   if (!pd || e.pointerId !== pd.id) return;
   const t = pd.t;
   Board.ghost(null); ghostEl.classList.add('hide'); ghostEl.classList.remove('gone');
   if (!pd.moved) {
-    if (Math.abs(e.clientX - pd.x0) < 10) {
+    if (!pd.scroll && Math.hypot(e.clientX - pd.x0, e.clientY - pd.y0) < 10) {
       const s = Game.findSpot(t); if (s) Game.addComp(t, s.x, s.z); else { SND.bad(); UI.toast('لا مكان فارغ على اللوحة'); }
     }
   } else if (pd.over && pd.ok) { Game.addComp(t, pd.gx, pd.gz); }
