@@ -38,3 +38,8 @@
   `parent.postMessage({type:'radaa:done', stars:1..3, gov:'SYR-HM', mission:N}, '*')`.
 - بدون رقم مهمة: تُلعب الأربع بالترتيب، وفي شاشة «النور» الأخيرة زر «عُد إلى الخريطة» يرسل متوسط النجوم مع `mission:'all'`.
 - زر «الخريطة» في الأعلى يظهر فقط حين تكون الصفحة داخل الخريطة.
+
+## ghost.html — شبح قلعة حماة (mission 1)
+- 100% procedural canvas 2D (no external images/models/audio). Sound = WebAudio synth. Emoji are system fonts.
+- Stages: square + witnesses → lamp distance vs shadow size (m = (Xwall−xLamp)/(xObj−xLamp)) → 3 mirror rooms (true reflection d' = d − 2(d·n)n) → PIR motion-sensor corridor (raycast cones, motion meter) → finale (move toy toward wall).
+- Deep links: #intro #shadow #mirror1..3 #sensor #final. On the end card "↩ الخريطة" posts radaa:done {stars, mission:1, governorate:'hama', game:'hama-ghost'}.
