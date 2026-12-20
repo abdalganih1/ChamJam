@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ردع الظلام: دمشق</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>ردع الظلام · دمشق</h1>
+    <div class="sub" id="status"></div>
+  </div>
+  <div class="row">
+    <button id="btnHub">المهام</button>
+    <button id="btnReset" title="ابدأ دمشق من جديد">↺ من جديد</button>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+
+<script src="js/state.js"></script>
+<script src="js/souq.js"></script>
+<script src="js/gates.js"></script>
+<script src="js/qasioun.js"></script>
+<script>
+(function () {
+  const h = DM.h, app = document.getElementById('app');
+  const MOUNT = { souq: DM.missionSouq, gates: DM.missionGates, qasioun: DM.missionQasioun };
+  let current = null;
+
+  function govColor() {
+    if (DM.allDone()) return ['var(--green)', 'خضراء: رُدع الظلام عنها'];
+    return ['var(--red)', 'حمراء: متاحة الآن'];
+  }
+  function status() {
+    const [c, t] = govColor();
+    document.getElementById('status').innerHTML =
+      `<span class="map-dot" style="background:${c}"></span>${t} · المهام المنجزة ${DM.state.done.length}/${DM.MISSIONS.length}`;
+  }
+  function clear() { if (current && current.destroy) current.destroy(); current = null; app.innerHTML = ''; window.scrollTo(0, 0); }
+
+  function story() {
+    clear();
+    app.append(h('div', { class: 'card story' },
+      h('div', { class: 'year' }, '2034'),
+      h('p', {}, 'في ليلة عادية من عام 2034 توقف كل شيء رقمي في سوريا دفعة واحدة: الهواتف، الحواسيب، إشارات المرور، شبكات الكهرباء الذكية. سُمّي العطل "System Zero".'),
+      h('p', {}, 'محافظة بعد أخرى أعدت النور: إدلب، حلب، حماة، حمص. وفي كل مرة كنت تجد أثراً يقود جنوباً، إلى دمشق.'),
+      h('p', {}, 'دمشق هي الأصعب. هنا زرع System Zero نواته في برج قاسيون، والمدينة القديمة غارقة في العتمة. ستعيد الأنظمة من الأبسط إلى الأعقد: الكهرباء أولاً، ثم الروبوتات، ثم البث الرقمي.'),
+      h('p', { class: 'muted' }, 'في حقيبتك مكافآت جمعتها من المحافظات السابقة. وصفها غامض، وعليك أن تقرر أين تفيد كل واحدة.'),
+      h('button', { class: 'primary', onclick: () => { DM.state.seenStory = true; DM.save(); hub(); } }, 'ادخل دمشق')));
+  }
+
+  function inventory(mission) {
+    const box = h('div', { class: 'card' }, h('h3', {}, '🎒 حقيبة المكافآت'));
+    const out = h('div', { class: 'msg hidden' });
+    const grid = h('div', { class: 'inv' });
+    DM.state.inventory.forEach(id => {
+      const r = DM.REWARDS[id];
+      const item = h('div', { class: 'item' }, h('b', {}, r.name), h('small', {}, `من ${r.from}`), h('div', {}, '«' + r.desc + '»'));
+      if (mission) item.append(h('button', {
+        onclick: () => {
+          const res = mission.onReward ? mission.onReward(id) : null;
+          if (res) DM.msg(out, `<b>${r.name}:</b> ${res.text}`, res.ok ? 'ok' : 'bad');
+          else DM.msg(out, `<b>${r.name}:</b> لا يحدث شيء هنا. ربما تحتاجها في مكان آخر.`, 'bad');
+        }
+      }, 'استخدم هنا'));
+      grid.append(item);
+    });
+    box.append(grid, out);
+    return box;
+  }
+
+  function hub() {
+    clear(); status();
+    const list = h('div', { class: 'missions' });
+    DM.MISSIONS.forEach((m, i) => {
+      const done = DM.state.done.includes(m.id), open = DM.isOpen(m.id);
+      const st = DM.state.stars[m.id];
+      list.append(h('div', { class: 'mission ' + (done ? 'done' : open ? 'open' : 'locked') },
+        h('span', { class: 'dot' }),
+        h('div', { class: 'grow' }, h('b', {}, `${i + 1}. ${m.title}`), h('div', { class: 'muted', style: 'font-size:13px' }, m.skill)),
+        st ? h('span', { class: 'stars' }, '★'.repeat(st)) : null,
+        h('button', { class: open && !done ? 'primary' : '', disabled: !open, onclick: () => mission(m.id) },
+          done ? 'أعد اللعب' : open ? 'ابدأ' : '🔒')));
+    });
+    app.append(h('div', { class: 'card' },
+      h('h3', {}, 'مهام دمشق'),
+      h('p', { class: 'muted' }, 'المهام بترتيب إجباري: كل مهمة تعيد نظاماً تحتاجه المهمة التالية.'),
+      list));
+    if (DM.allDone()) app.append(finale());
+    app.append(inventory(null));
+  }
+
+  function mission(id) {
+    clear();
+    const m = DM.MISSIONS.find(x => x.id === id);
+    const root = h('div');
+    const doneBox = h('div', { class: 'hidden' });
+    app.append(h('div', { class: 'row' }, h('button', { onclick: hub }, '→ رجوع'), h('h2', { style: 'margin:0' }, m.title)), root, doneBox);
+    current = MOUNT[id].mount(root, {
+      complete(stars) {
+        const first = !DM.state.done.includes(id);
+        DM.complete(id, stars); status();
+        const r = DM.REWARDS[m.reward];
+        doneBox.className = 'card';
+        doneBox.innerHTML = '';
+        doneBox.append(h('h3', {}, 'اكتملت المهمة'), h('div', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
+          first ? h('p', {}, `حصلت على مكافأة: `, h('b', {}, r.name), ` «${r.desc}»`) : null,
+          h('button', { class: 'primary', onclick: hub }, DM.allDone() ? 'شاهد دمشق' : 'إلى المهمة التالية'));
+        doneBox.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+    app.append(inventory(current));
+  }
+
+  function finale() {
+    return h('div', { class: 'card', style: 'border-color:var(--green)' },
+      h('h3', { style: 'color:var(--green)' }, '🟢 دمشق خضراء'),
+      h('p', {}, 'عاد النور إلى سوق الحميدية، وفُتحت الأبواب السبعة، وقاسيون يبث من جديد. لكن نواة System Zero التي انفصلت عن البرج ما زالت تنبض في يدك... والخريطة تكشف محافظات أخرى ما زالت مظلمة.'),
+      h('p', { class: 'muted' }, 'مكافآت دمشق الثلاث في حقيبتك. ليست كلها مفيدة في المحافظة التالية.'));
+  }
+
+  document.getElementById('btnHub').onclick = () => DM.state.seenStory ? hub() : story();
+  document.getElementById('btnReset').onclick = () => { DM.reset(); status(); story(); };
+  status();
+  DM.state.seenStory ? hub() : story();
+})();
+</script>
+</body>
+</html>
