@@ -57,7 +57,7 @@ export function createDirector(ctx) {
     });
   }
   function open(g) {
-    const url = 'games/' + g.path;
+    const url = 'games/' + g.path.replace(/index\.html$/, '').replace(/\.html$/, '');
     $('#game-title').textContent = `${P[g.gov].g.name} · ${g.title}`;
     $('#game-new').href = url; $('#game-frame').src = url; ov.classList.add('show'); sfx('ok', 0.5);
   }
