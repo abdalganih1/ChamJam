@@ -127,13 +127,13 @@ export function startUmayyad(ctx) {
     h('div', { class: 'hud-top' },
       h('div', { class: 'meter' }, h('div', { class: 'meter-lbl' }, 'ماء الساعة'), h('div', { class: 'meter-big', id: 'clk' }, '0'), h('div', { class: 'meter-sub' }, 'المطلوب ¼')),
       h('div', { class: 'hud-mid' }, h('div', { class: 'prog flood' }, h('i', { id: 'fl' })), h('div', { class: 'prog-lbl' }, '🌊 ارتفاع الماء في الصحن'))),
-    h('div', { class: 'goal-chip' }, '👆 اضغط الأنابيب لتدويرها · كل تفرّع يقسم الماء نصفين · التسريب يسرّع الفيضان'),
+    h('div', { class: 'goal-chip' }, '👆 دوّر الأنابيب · أوصل ¼'),
     h('div', { class: 'banner hidden', id: 'banner' }),
     h('div', { class: 'center-start', id: 'startBox' },
       h('div', { class: 'brief' },
         h('h2', {}, 'ساعة باب جيرون'),
-        h('p', {}, 'قبل 800 سنة بنى محمد الساعاتي عند باب جيرون ساعة مائية عجيبة: الماء يرفع عوّامة، فيُسقط صقران نحاسيان كرة في كأس مع كل ساعة.'),
-        h('p', {}, 'نقش على الجدار: «حين تدق الساعة بميزانها الصحيح، يُفتح سر مئذنة عيسى». لكن System Zero خلط أنابيب الصحن، والبحرة بدأت تفيض.'),
+        h('p', {}, 'ساعة الساعاتي المائية تعطلت والبحرة تفيض. أوصل ربع الماء للساعة قبل أن يغرق الصحن.'),
+        h('div', { class: 'chips' }, h('span', {}, '👆 دوّر الأنابيب'), h('span', {}, '½ كل تفرّع'), h('span', {}, '💧 التسريب يُغرق')),
         h('button', { class: 'cta', id: 'goBtn' }, '▶ ابدأ'))),
     h('div', { class: 'bottom-center' }, retry));
   hud.append(ui);
@@ -204,7 +204,7 @@ export function startUmayyad(ctx) {
       if (S.cine > 4.5 && !S.cam) { S.cam = true; E.camTo([30, 30, 60], [66, 70, -92], 3).then(() => E.camTo([90, 60, 30], [120, 200, -720], 3)); }
       if (S.cine > 10.5 && !S.done) {
         S.done = true; S.state = 'won';
-        complete(1 + (S.flood < 0.6 ? 1 : 0) + (F.leak <= 0.5 ? 1 : 0), 'دقّت الساعة اثنتي عشرة دقة، وانطلق من مئذنة عيسى عمود نور نحو السماء. تحت المئذنة لوحة نحاسية: «النواة صعدت إلى الجبل». الهدف التالي: قاسيون.');
+        complete(1 + (S.flood < 0.6 ? 1 : 0) + (F.leak <= 0.5 ? 1 : 0), 'دقّت الساعة، وأضاءت مئذنة عيسى. لوحة نحاسية تقول: «النواة صعدت إلى الجبل».');
       }
     }
     const fy = S.flood * 3.2; flood.position.y = fy; flood.visible = fy > 0.05;

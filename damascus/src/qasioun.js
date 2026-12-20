@@ -114,14 +114,14 @@ export function startQasioun(ctx) {
     h('div', { class: 'hud-top' },
       h('div', { class: 'bar-box' }, h('div', { class: 'bar-lbl' }, '💡 نور دمشق'), h('div', { class: 'prog' }, h('i', { id: 'city', class: 'gold' }))),
       h('div', { class: 'bar-box' }, h('div', { class: 'bar-lbl' }, '☠ قوة النواة'), h('div', { class: 'prog' }, h('i', { id: 'hp', class: 'red' })))),
-    h('div', { class: 'goal-chip' }, '👆 اسحب المرايا لتدويرها · زاوية السقوط = زاوية الانعكاس'),
+    h('div', { class: 'goal-chip' }, '👆 اسحب المرايا · وجّه الشعاع للنواة'),
     h('div', { class: 'angle-chip hidden', id: 'ang' }),
     h('div', { class: 'banner hidden', id: 'banner' }),
     h('div', { class: 'center-start', id: 'startBox' },
       h('div', { class: 'brief' },
         h('h2', {}, 'قلب الظلام'),
-        h('p', {}, 'فوق برج قاسيون تطفو نواة System Zero. درعها يدور، ومع كل نبضة تنزل موجة ظلام نحو دمشق وتطفئ أنوارها.'),
-        h('p', {}, 'بطارية قطار الحجاز شغّلت الكشّاف القديم. وجّه شعاعه بالمرايا ليعبر فتحات الدرع ويضرب النواة. ثلاث جولات.'),
+        h('p', {}, 'نواة System Zero فوق البرج تطفئ دمشق. وجّه شعاع الكشّاف بالمرايا عبر فتحات درعها.'),
+        h('div', { class: 'chips' }, h('span', {}, '👆 اسحب المرآة'), h('span', {}, '📐 السقوط = الانعكاس'), h('span', {}, '3 جولات')),
         h('button', { class: 'cta', id: 'goBtn' }, '▶ ابدأ المعركة'))),
     h('div', { class: 'bottom-center' }, retry));
   hud.append(ui);
@@ -228,7 +228,7 @@ export function startQasioun(ctx) {
         burst(core.position, 400, 60); E.shake(4); sfx('boom', 1); setTimeout(() => sfx('win', 0.9), 600);
         core.visible = halo.visible = tether.visible = false; shield.visible = false; coreLight.intensity = 0;
         banner('💥 تحطمت النواة! دمشق تضيء من جديد', 'good', 999); setMusic('calm');
-        E.camTo([60, 160, 40], [0, 10, -120], 6).then(() => setTimeout(() => complete(1 + (S.city >= 50 ? 1 : 0) + (S.retries ? 0 : 1), 'تحطمت نواة System Zero، وانطلق البث من قاسيون. أنوار دمشق تشتعل حياً بعد حي، من الجبل حتى الجامع الأموي ومحطة الحجاز، والفجر يطلع على المدينة.'), 1200));
+        E.camTo([60, 160, 40], [0, 10, -120], 6).then(() => setTimeout(() => complete(1 + (S.city >= 50 ? 1 : 0) + (S.retries ? 0 : 1), 'تحطمت النواة، وأضاءت دمشق حياً بعد حي حتى طلع الفجر.'), 1200));
       }
     }
     if (S.city <= 0) { S.state = 'lost'; S.retries++; S.city = 0; retry.classList.remove('hidden'); banner('انطفأت دمشق! أعد الجولة', 'bad', 999); sfx('err'); }

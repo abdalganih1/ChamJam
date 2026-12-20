@@ -44,10 +44,10 @@ function toggleInv(force) {
   drawer.innerHTML = '';
   const out = h('div', { class: 'inv-msg hidden' });
   drawer.append(h('div', { class: 'drawer-head' }, h('b', {}, '🎒 حقيبة المكافآت'), h('button', { onclick: () => toggleInv(false) }, '✕')),
-    h('p', { class: 'muted' }, mission ? 'جرّب مكافأة هنا. الأوصاف غامضة، وليست كل مكافأة تفيد في كل مكان.' : 'المكافآت معك دائماً. استعملها داخل المهام.'), out,
+    out,
     h('div', { class: 'inv' }, ST.state.inventory.map(id => {
       const r = ST.REWARDS[id];
-      return h('div', { class: 'item' }, h('b', {}, r.name), h('small', {}, 'من ' + r.from), h('div', { class: 'desc' }, '«' + r.desc + '»'),
+      return h('div', { class: 'item' }, h('b', {}, r.name), h('div', { class: 'desc' }, '«' + r.desc + '»'),
         mission ? h('button', {
           onclick: () => {
             const res = mission.onReward ? mission.onReward(id) : null;
@@ -73,6 +73,7 @@ function applyHubLighting() {
 // ---------- الخريطة (هب) ----------
 const SPOTS = { train: () => W.hejaz.group.position.clone().add(new THREE.Vector3(0, 30, 0)), umayyad: () => new THREE.Vector3(0, 66, -60), qasioun: () => W.towerTop.clone().add(new THREE.Vector3(0, 5, 0)) };
 function hub() {
+  if (updatePending) { location.reload(); return; }
   stopMission(); status(); applyHubLighting();
   $('mapBtn').classList.add('hidden');
   layer.innerHTML = '';
@@ -86,9 +87,9 @@ function hub() {
     layer.append(pin); return [pin, SPOTS[m.id]()];
   });
   const card = ST.allDone()
-    ? h('div', { class: 'hub-card good' }, h('h3', {}, '🟢 دمشق خضراء'), h('p', {}, 'وصل قطار الحجاز، ودقّت ساعة الأموي، وتحطمت النواة على قاسيون. لكن قطعة منها ما زالت تنبض في حقيبتك... ومحافظات أخرى ما زالت مظلمة.'),
+    ? h('div', { class: 'hub-card good' }, h('h3', {}, '🟢 دمشق خضراء'), h('p', {}, 'لكن قطعة من النواة ما زالت تنبض في حقيبتك...'),
       h('div', { class: 'govs' }, ['إدلب', 'حلب', 'حماة', 'حمص', 'دمشق'].map(g => h('span', {}, h('i', { class: 'dot g' }), g))))
-    : h('div', { class: 'hub-card' }, h('p', {}, 'كل المراحل مفتوحة: اختر أي علامة حمراء وابدأ.'));
+    : h('div', { class: 'hub-card' }, h('p', {}, 'اختر أي علامة حمراء وابدأ'));
   layer.append(card);
   hubTick = () => pins.forEach(([el, p]) => { const s = E.project(p); el.style.transform = `translate(${s.x}px, ${s.y}px)`; el.style.display = s.behind ? 'none' : ''; });
   E.on(hubTick);
@@ -115,7 +116,7 @@ function openMission(id) {
       const box = h('div', { class: 'win-card' },
         h('div', { class: 'win-title' }, 'اكتملت المهمة'),
         h('div', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
-        h('p', {}, text),
+        h('p', { class: 'win-text' }, text),
         first ? h('div', { class: 'reward' }, h('small', {}, '🎁 مكافأة جديدة'), h('b', {}, r.name), h('span', {}, '«' + r.desc + '»')) : null,
         h('button', { class: 'cta', onclick: () => deepLink && EMBED ? backToMap() : hub() }, deepLink && EMBED ? 'ارجع إلى خريطة سوريا' : ST.allDone() ? 'شاهد دمشق' : 'إلى خريطة دمشق'));
       // تكامل مع خريطة اللعبة الأساسية: نبلغ الصفحة الأم بانتهاء المهمة
@@ -124,6 +125,23 @@ function openMission(id) {
     }
   });
 }
+
+
+// ---------- تحديث تلقائي: إذا نزلت نسخة جديدة نعيد التحميل وحدنا ----------
+// نقرأ الصفحة نفسها بلا كاش ونقارن اسم ملف السكربت المبني (يتغير مع كل بناء).
+let updatePending = false;
+const myScript = (document.querySelector('script[type="module"][src]') || {}).src || '';
+async function checkUpdate() {
+  if (!/assets\/index-/.test(myScript)) return; // وضع التطوير
+  try {
+    const r = await fetch(location.href.split('#')[0], { cache: 'no-store' });
+    if (!r.ok) return;
+    const m = (await r.text()).match(/assets\/index-[\w-]+\.js/);
+    if (m && !myScript.includes(m[0])) { updatePending = true; if (!mission) location.reload(); }
+  } catch (e) {}
+}
+setInterval(checkUpdate, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 
 // ---------- التكامل مع خريطة اللعبة ----------
 // الرابط #m1 / #m2 / #m3 يفتح مهمة معيّنة مباشرة. عند الانتهاء نرسل للصفحة الأم:
@@ -155,9 +173,9 @@ function story() {
   E.camera.position.set(-500, 420, -1300); E.target.set(120, 200, -720);
   E.camTo([-120, 260, -380], [120, 120, -700], 6).then(() => E.camTo([60, 150, 330], [30, 30, -170], 5));
   const lines = [
-    ['2034', 'في ليلة عادية توقف كل شيء رقمي في سوريا دفعة واحدة: الهواتف، الحواسيب، الإشارات، شبكات الكهرباء.'],
-    ['System Zero', 'عطل غامض أطفأ المحافظات واحدة بعد أخرى. أعدت النور إلى إدلب وحلب وحماة وحمص... وكل الآثار تقود إلى دمشق.'],
-    ['دمشق', 'هنا قلب الظلام. لن تنفعك التقنية الحديثة، بل ما بناه الأجداد: قطار الحجاز، وساعة الأموي المائية، ونور ينعكس على صخور قاسيون.']
+    ['2034', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.'],
+    ['System Zero', 'عطل غامض أطفأ المحافظات، وكل الآثار تقود إلى دمشق.'],
+    ['دمشق', 'قلب الظلام. سلاحك ما بناه الأجداد: القطار والساعة والنور.']
   ];
   let i = 0;
   const title = h('div', { class: 'story-title' }), text = h('p', {}), next = h('button', { class: 'cta' }, 'التالي');

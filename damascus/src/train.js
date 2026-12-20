@@ -109,8 +109,8 @@ export function startTrain(ctx) {
     h('div', { class: 'center-start', id: 'startBox' },
       h('div', { class: 'brief' },
         h('h2', {}, 'القطار الهارب'),
-        h('p', {}, 'آخر قاطرة بخارية من خط الحجاز تحمل بطارية الطوارئ لدمشق، ومكابحها الذكية معطّلة. أمامك 70 ثانية قبل أن يغلق System Zero بوابات المحطة.'),
-        h('ul', {}, h('li', {}, '⚙️ ترس 1 قوة كبيرة، ترس 3 سرعة كبيرة'), h('li', {}, '⇅ حوّل السكة لتتفادى الصخور'), h('li', {}, '🛑 أوقف القطار في المنطقة الخضراء قبل الحاجز')),
+        h('p', {}, 'قطار بلا مكابح ذكية يحمل بطارية دمشق. أوقفه على رصيف المحطة خلال 70 ثانية.'),
+        h('div', { class: 'chips' }, h('span', {}, '⚙️ ترس 1 للصعود'), h('span', {}, '⇅ تفادَ الصخور'), h('span', {}, '🛑 قف في الأخضر')),
         h('button', { class: 'cta', id: 'goBtn' }, '▶ انطلق'))));
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
@@ -158,7 +158,7 @@ export function startTrain(ctx) {
     let k = 0; const lightUp = (dt) => { k = Math.min(1, k + dt * 0.5); W.setLit('hejaz', k); if (k >= 1) E.off(lightUp); };
     E.on(lightUp);
     E.setFollow(null);
-    E.camTo([300, 26, 175], [245, 10, 118], 3).then(() => setTimeout(() => complete(stars, `وصلت بطارية الطوارئ بعد ${S.t.toFixed(1)} ثانية، وأضاءت محطة الحجاز لأول مرة منذ بداية العطل.`), 600));
+    E.camTo([300, 26, 175], [245, 10, 118], 3).then(() => setTimeout(() => complete(stars, `وصلت البطارية بعد ${S.t.toFixed(0)} ثانية، وأضاءت محطة الحجاز.`), 600));
   }
 
   function step(dt, t) {
