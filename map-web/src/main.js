@@ -51,7 +51,7 @@ function freshState() {
 function load() {
   try { S = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { S = null; } if (!S || !S.prov) S = freshState();
   // عدد مهام المحافظات يتغيّر مع تطوير الألعاب: نقصّ الزائد من الحفظ القديم
-  for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; if (!GOV[k].main) { pv.st = 0; pv.m = []; pv.hacked = false; } }
+  for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; pv.hacked = false; if (!GOV[k].main) { pv.st = 0; pv.m = []; } }
 }
 function save() { localStorage.setItem(SAVE, JSON.stringify(S)); }
 load();
@@ -444,6 +444,7 @@ function syncAll(instant = true) {
   syncRoutes(); syncMotes(); renderHUD();
   groundMat.uniforms.uLit.value = litCount() / 14;
 }
+const iconChar = (n) => n.replace(/^ال/, '').trim()[0] || n[0];
 const litCount = () => Object.entries(S.prov).filter(([k, x]) => x.st === 2 && GOV[k].main).length;
 
 // انتقال بصري شعاعي من نقطة
@@ -633,7 +634,7 @@ function revealRewards(iso) {
     const wrap = $('#reveal-cards'); wrap.innerHTML = '';
     g.rewards.forEach((r, i) => {
       const c = document.createElement('div'); c.className = 'rcard';
-      c.innerHTML = `<div class="back">؟</div><div class="front"><div class="ti">${r.n[0]}</div><b>${r.n}</b><small>${r.d}</small></div>`;
+      c.innerHTML = `<div class="back">؟</div><div class="front"><div class="ti">${iconChar(r.n)}</div><b>${r.n}</b><small>${r.d}</small></div>`;
       c.onclick = () => { c.classList.add('flip'); sfx('ok', 0.4, 1 + i * 0.1); };
       setTimeout(() => { c.classList.add('flip'); sfx('ok', 0.4, 1 + i * 0.12); }, 600 + i * 450);
       wrap.appendChild(c);
@@ -659,12 +660,15 @@ async function liberate(iso) {
   await t;
   syncAll(false); p.nextProd = now + 4;
   if (iso === 'SYR-DI') { await finale(); return; }
+  // خط النور بينمدّ لحاله للمحافظة الجاية (مسار واحد، بلا سحب ولا تكلفة)، وبعدين منفوت عليها
   const nextMain = ROUTES.findIndex((r, i) => r.main && r.a === iso && routeAvailable(i));
   if (nextMain >= 0) {
-    const r = ROUTES[nextMain];
-    hint(`اسحب خط النور من ${GOV[r.a].name} إلى ${GOV[r.b].name} ✦ التكلفة: ${Object.entries(r.cost).map(([k, v]) => v + ' ' + RES[k].name).join(' + ')}`);
-    showDragHand(r.a, r.b);
-  } else hint('أحسنت! أعد المهام لتجمع خامات أكثر', 5000);
+    await wait(0.8);
+    const nb = ROUTES[nextMain].b;
+    await tryBuild(nextMain, true);
+    await wait(0.6);
+    if (!anyOverlay()) enterIsland(nb);
+  }
 }
 
 let handEl = null;
@@ -683,11 +687,11 @@ function hideDragHand() { if (handEl) { handEl.remove(); handEl = null; } }
 
 // ───────────────────────── بناء خط ─────────────────────────
 let building = false;
-async function tryBuild(i) {
+async function tryBuild(i, free) {
   if (i < 0 || building) return;
   const r = ROUTES[i];
   if (!routeAvailable(i)) return;
-  if (!canAfford(r.cost)) {
+  if (!free && !canAfford(r.cost)) {
     sfx('err', 0.5);
     for (const [k, v] of Object.entries(r.cost)) if ((S.res[k] || 0) < v) { const c = chip(k); if (c) { c.classList.remove('short'); void c.offsetWidth; c.classList.add('short'); } }
     const miss = Object.entries(r.cost).filter(([k, v]) => (S.res[k] || 0) < v).map(([k, v]) => `${v - (S.res[k] || 0)} ${RES[k].name}`).join(' و');
@@ -695,7 +699,7 @@ async function tryBuild(i) {
     return;
   }
   building = true; closePanel(); hideHint(); hideDragHand();
-  for (const [k, v] of Object.entries(r.cost)) S.res[k] -= v;
+  if (!free) for (const [k, v] of Object.entries(r.cost)) S.res[k] -= v;
   S.routes[i] = true; save(); renderHUD();
   const o = routeObjs[i]; o.mesh.visible = true; o.mat.uniforms.uState.value = 2; o.mat.uniforms.uProg.value = 0;
   const mid = o.curve.getPoint(0.5); flyTo(mid.x, mid.z, 14, 1.0);
@@ -707,7 +711,7 @@ async function tryBuild(i) {
   sfx('boom', 0.6); shockwave(p.cx, p.cz, 0xff3b4e, 4, 1.2); shake = 0.15;
   await transition(r.b, 1, p.cx, p.cz, 1.3);
   syncAll(false); building = false;
-  hint(`${p.g.name} متاحة الآن! اضغط عليها لتبدأ مهامها`, 5000);
+  if (!free) hint(`${p.g.name} متاحة الآن! اضغط عليها لتبدأ مهامها`, 5000);
 }
 
 // ───────────────────────── الإنتاج: فقاعات تُجمع ─────────────────────────
@@ -730,7 +734,8 @@ function tickProduction() {
 // ───────────────────────── هجوم الصفر ─────────────────────────
 const raid = { on: false, next: 0, t: 0, dur: 16, hp: 3, target: null, curve: null, segs: [], head: null, slow: 0 };
 const wormMat = new THREE.MeshStandardMaterial({ color: 0x150010, emissive: 0xb0106a, emissiveIntensity: 2.2, roughness: 0.3 });
-function scheduleRaid() { raid.next = now + rand(40, 65); }
+// هجمات الفيروس موقوفة: سهولة اللعب أولاً (تقرير التدقيق 11)
+function scheduleRaid() { raid.next = Infinity; }
 function startRaid(forceTarget) {
   const greens = Object.keys(S.prov).filter((k) => S.prov[k].st === 2 && !S.prov[k].hacked);
   if (!greens.length || raid.on) return;
@@ -888,7 +893,7 @@ $('#arena-stop').onclick = () => stopArena(false);
 $('#arena-skip').onclick = () => stopArena(true);
 $('#btn-bag').onclick = () => {
   const L = $('#bag-list');
-  L.innerHTML = S.tools.length ? S.tools.map((t, i) => `<button class="tool" data-i="${i}"><div class="ti">${t.n[0]}</div><b>${t.n}</b></button>`).join('') : '<p class="muted">الحقيبة فارغة. أنهِ محافظة لتحصل على أدواتها.</p>';
+  L.innerHTML = S.tools.length ? S.tools.map((t, i) => `<button class="tool" data-i="${i}"><div class="ti">${iconChar(t.n)}</div><b>${t.n}</b></button>`).join('') : '<p class="muted">الحقيبة فارغة. أنهِ محافظة لتحصل على أدواتها.</p>';
   const D = $('#bag-desc'); D.innerHTML = S.tools.length ? '<span class="muted">اضغط أداة لتقرأ وصفها.</span>' : '';
   L.querySelectorAll('.tool').forEach((b) => b.onclick = () => { const t = S.tools[+b.dataset.i]; L.querySelectorAll('.tool').forEach((x) => x.classList.toggle('sel', x === b)); D.innerHTML = `<b>${t.n}</b> <span class="from">من ${t.from}</span><br><span>«${t.d}»</span>`; sfx('click', 0.3); });
   $('#bag').classList.add('show'); sfx('click', 0.4);
@@ -940,7 +945,7 @@ async function enterIsland(iso) {
 }
 async function leaveIsland(quick) {
   if (!isl || !isl.active) return;
-  const iso = isl.active; await isl.exit(quick); isl.setVisible(false); document.body.classList.remove('on-island');
+  const iso = isl.active; await isl.exit(quick); isl.setVisible(false); document.body.classList.remove('on-island'); syncAll(false);
   if (!quick) { const p = P[iso]; flyTo(p.cx, p.cz, 14, 1.1); }
 }
 function enterCampaignWorld(iso, path) {
@@ -965,7 +970,13 @@ async function finale() {
   await flyTo(0, 0.5, 26, 2);
   for (const o of routeObjs) if (S.routes[o.i]) { o.mat.uniforms.uCol.value.set(0xffffff); }
   shockwave(P['SYR-DI'].cx, P['SYR-DI'].cz, 0xffffff, 30, 3.5); sfx('win', 0.9); shake = 0.4;
-  toast('العقل البشري هزم النظام صفر! تحرّرت المدن الخمس', 6000);
+  await wait(1.6); celebrateVictory();
+}
+
+function celebrateVictory() {
+  const v = $('#victory'); v.classList.add('show'); sfx('win', 0.9);
+  for (const k of ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI']) { const p = P[k]; setTimeout(() => { shockwave(p.cx, p.cz, 0x3dff9a, 6, 1.6); burst(new THREE.Vector3(p.cx, TOP + 0.6, p.cz), 0xffd36b, 60); }, 300 + Math.random() * 1200); }
+  $('#victory-ok').onclick = () => { v.classList.remove('show'); sfx('click', 0.4); };
 }
 
 // ───────────────────────── المقدمة: سقوط النور ─────────────────────────
@@ -998,7 +1009,7 @@ async function intro() {
   $('#intro-go').onclick = async () => {
     await initAudio().catch(() => {});
     $('#intro').classList.remove('show'); sfx('click', 0.5);
-    if (fresh) await fall(); else { await flyTo(-1.5, -0.5, 22, 1.8); }
+    if (fresh) await fall(); else { await flyTo(-1.5, -0.5, innerHeight > innerWidth ? 30 : 22, 1.8); }
     started = true; controls.enabled = true; scheduleRaid();
     const red = Object.keys(S.prov).find((k) => S.prov[k].st === 1);
     if (fresh) hint('اضغط على إدلب لتبدأ أول مهمة', 6000);
@@ -1025,7 +1036,7 @@ async function fall() {
   $('#labels').style.transition = 'opacity 1s'; $('#labels').style.opacity = 1;
   await wait(0.8);
   const I = P['SYR-ID'];
-  await flyTo(I.cx, I.cz + 1, 15, 1.8);
+  await flyTo(I.cx, I.cz + 1, innerHeight > innerWidth ? 24 : 15, 1.8);
   sfx('field', 0.7); shockwave(I.cx, I.cz, 0xff3b4e, 4, 1.4);
   await transition('SYR-ID', 1, I.cx, I.cz, 1.4);
   syncAll(false);
@@ -1065,7 +1076,7 @@ function loop(t = 0) {
   }
   for (const p of Object.values(P)) {
     const u = p.mat.uniforms; u.uTime.value = now;
-    const hv = p.iso === hoverIso ? 1 : 0; u.uHover.value += (hv - u.uHover.value) * 0.15;
+    const hv = p.iso === hoverIso && (DIRECTOR || (p.g.main && S.prov[p.iso].st > 0)) ? 1 : 0; u.uHover.value += (hv - u.uHover.value) * 0.15;
     const s = S.prov[p.iso].st;
     p.ring.scale.setScalar(s === 1 ? 1 + 0.25 * Math.sin(now * 5) : s === 0 && u.uAvail.value ? 1 + 0.15 * Math.sin(now * 3) : 1);
   }
@@ -1121,6 +1132,8 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
   }
   if (!DIRECTOR) isl = createIsland({ setTargetY: (y) => { targetY = y; }, scene, P, TOP, DEPTH, flyTo, sfx, controls, tween, easeOut, loadGLB, fitHeight, barBottom: true, backLabel: '↩ الخريطة', barExtra: routeBtn, camera, onBack: () => leaveIsland(), canEnter: (iso) => started && !anyOverlay() && !S.prov[iso].hacked && (S.prov[iso].st === 1 || S.prov[iso].st === 2), onZoomIn: (iso) => { hideHint(); return enterIsland(iso); } });
   if (!DIRECTOR) {
+    const pend = ROUTES.findIndex((r, i) => r.main && routeAvailable(i));
+    if (pend >= 0) { const g2 = () => { if (!started || anyOverlay() || building) return setTimeout(g2, 700); setTimeout(() => tryBuild(pend, true), 1200); }; g2(); }
     const ready = Object.keys(S.prov).find((k) => S.prov[k].st === 1 && S.prov[k].m.length >= GOV[k].missions.length);
     if (ready) { const tryGo = () => { if (!started || anyOverlay()) return setTimeout(tryGo, 700); setTimeout(async () => { await revealRewards(ready); await liberate(ready); }, 1500); }; tryGo(); }
   }

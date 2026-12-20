@@ -48,7 +48,7 @@ export function createIsland(ctx) {
     }
     if (st.state === 'cur') dio.pulse.push(ring);
     const lw = document.createElement('div'); lw.className = 'st-label'; const le = pinEl(st); lw.appendChild(le); le.style.animationDelay = (i * 0.12 + 0.3) + 's';
-    const lab = new CSS2DObject(lw); lab.position.set(0, 0.42, 0); base.add(lab);
+    const lab = new CSS2DObject(lw); lab.position.set(0, 0.42, 0); base.add(lab); lab.visible = !!dio.ready; dio.labels.push(lab);
     if (st.state === 'done') { const flag = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.1, 4), new THREE.MeshBasicMaterial({ color: 0x3dff9a })); flag.position.set(0.16, 0.12, 0); base.add(flag); }
     tween(0.7, (e) => { const k = e < 0.7 ? e / 0.7 * 1.15 : 1.15 - (e - 0.7) / 0.3 * 0.15; base.scale.setScalar(Math.max(0.001, k)); }, null, (x) => x);
     const key = Object.keys(MODEL).find((k) => (st.skill || '').startsWith(k)) || 'قائمة';
@@ -63,7 +63,7 @@ export function createIsland(ctx) {
   function buildStations(stations) {
     for (const s of dio.stations) { s.traverse((o) => { if (o.isCSS2DObject) o.element.remove(); }); scene.remove(s); }
     for (const o of dio.extra) scene.remove(o);
-    dio.stations = []; dio.extra = []; dio.spin = []; dio.pulse = []; dio.spark = null;
+    dio.stations = []; dio.extra = []; dio.spin = []; dio.pulse = []; dio.labels = []; dio.spark = null;
     stations.forEach((s, i) => makeStation(s, i));
     const path = stations.filter((s) => s.path !== false);
     const pts = path.map((s) => new THREE.Vector3(s.x, TOP + 0.1 + LIFT + 0.06, s.z));
@@ -88,7 +88,7 @@ export function createIsland(ctx) {
   async function enter(iso, stations, opts = {}) {
     if (dio) return;
     const P0 = P[iso];
-    dio = { iso, stations: [], extra: [], spin: [], pulse: [], opts };
+    dio = { iso, stations: [], extra: [], spin: [], pulse: [], labels: [], opts };
     sfx('field', 0.6, 1.2);
     for (const p of Object.values(P)) {
       if (p.iso === iso) continue;
@@ -122,7 +122,7 @@ export function createIsland(ctx) {
     if (opts.onWorld) $b('#isl-world').onclick = () => opts.onWorld();
     setTitle(opts.title || P0.g.name); setVisible(true);
     const me = dio; await flyTo(cx, cz, dio.view.dist, 1.6, yaw, 0.9);
-    if (dio === me) dio.ready = true;
+    if (dio === me) { dio.ready = true; for (const l of dio.labels) l.visible = true; }
   }
   function refresh(stations) { if (dio) buildStations(stations); }
   function stationPos(i) { const s = dio && dio.stations[i]; return s ? s.position.clone() : null; }

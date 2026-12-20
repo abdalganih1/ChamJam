@@ -52,17 +52,17 @@ export function openGame(g, title, onDone) {
   cur.timer = setInterval(check, 1500);
   $('#game-title').textContent = title; $('#game-new').href = url; $('#game-frame').src = url;
   $('#game-manual').hidden = !!(g.track || g.reports);
-  $('#game').classList.add('show'); sfx('ok', 0.5);
+  $('#game').classList.remove('world'); $('#game').classList.add('show'); sfx('ok', 0.5);
 }
 // بعض الألعاب تبلّغ عن الفوز مرة واحدة فقط (مثلاً idlib.reported)؛ نمسح العلامة لتبلّغ الخريطة من جديد
 function resetReports() { for (const k of (reg && reg.resetOnOpen) || []) { try { localStorage.removeItem(k); } catch (e) {} } }
 export const isGameOpen = () => !!cur;
 
-function closeWorld() { const w = world; world = null; $('#game').classList.remove('show'); $('#game-frame').src = 'about:blank'; w && w.onClose && w.onClose(); }
+function closeWorld() { const w = world; world = null; $('#game').classList.remove('show', 'world'); $('#game-frame').src = 'about:blank'; w && w.onClose && w.onClose(); }
 export function openWorld(path, title, onDone, onClose) {
   resetReports();
   world = { onDone, onClose }; cur = null;
   const url = gameUrl({ path });
   $('#game-title').textContent = title; $('#game-new').href = url; $('#game-frame').src = url;
-  $('#game-manual').hidden = true; $('#game').classList.add('show');
+  $('#game-manual').hidden = true; $('#game').classList.add('show', 'world');
 }
