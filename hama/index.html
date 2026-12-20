@@ -20,15 +20,16 @@ button{font-family:inherit;cursor:pointer}
 .dots i.on{background:#5be37d;border-color:#b7ffc8;box-shadow:0 0 10px #5be37d}
 .ib{min-width:44px;height:44px;border-radius:14px;border:1px solid #ffffff2a;background:#0d1220cc;color:#f4ead2;font-size:20px;backdrop-filter:blur(6px);padding:0 12px}
 #back{display:none;font-size:16px;font-weight:700}
-.pin{position:fixed;left:0;top:0;transform:translate(-50%,-100%);z-index:3;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:opacity .3s}
-.pin .b{width:54px;height:54px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;background:#1a1d27;border:3px solid #ff4a4a;box-shadow:0 0 0 0 #ff4a4a88}
-.pin .b span{transform:rotate(45deg);font-size:25px;display:grid;place-items:center}.pin .b svg{display:block}
-.pin .n{margin-top:6px;font-family:Lalezar;font-size:15px;background:#000a;border-radius:10px;padding:1px 8px;white-space:nowrap}
-.pin.next .b{animation:pulse 1.4s infinite}
-.pin.done .b{border-color:#5be37d;background:#143222}
-.pin .st{font-size:12px;letter-spacing:1px;color:#ffd35a;height:14px}
-@media (max-height:520px){.pin .b{width:40px;height:40px;border-width:2px}.pin .b span{font-size:19px}.pin .n{font-size:12px;margin-top:3px}.pin .st{font-size:10px;height:11px}.ttl{font-size:20px}.ib{height:38px;min-width:38px;font-size:17px}}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #ff4a4a99}100%{box-shadow:0 0 0 22px #ff4a4a00}}
+.pin{position:fixed;left:0;top:0;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:opacity .3s;background:none;border:0;color:#f3ecdf}
+.pin .dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:Lalezar;font-size:22px;border:3px solid #fff;background:#ff4b3e;color:#fff}
+.pin.next .dot{animation:pulse 1.4s infinite}
+.pin.done .dot{background:#2ecc71;box-shadow:0 0 18px #2ecc71}
+.pin.locked .dot{background:#333;border-color:#777}
+.pin .n{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.72);padding:3px 10px;border-radius:10px;font-weight:800;font-size:15px;white-space:nowrap}
+.pin .n svg{width:24px;height:24px}
+.pin .n em{color:#f6d27a;font-style:normal}
+@media (max-height:520px){.pin .dot{width:36px;height:36px;font-size:18px}.pin .n{font-size:13px}.pin .n svg{width:20px;height:20px}.ttl{font-size:20px}.ib{height:38px;min-width:38px;font-size:17px}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,75,62,.7)}70%{box-shadow:0 0 0 22px rgba(255,75,62,0)}100%{box-shadow:0 0 0 0 rgba(255,75,62,0)}}
 #card{position:fixed;bottom:18px;left:50%;transform:translate(-50%,160%);z-index:6;background:linear-gradient(#141a2bf0,#0b0f1af0);border:1px solid #ffffff22;border-radius:22px;padding:14px 18px;display:flex;align-items:center;gap:14px;transition:transform .45s cubic-bezier(.2,1.3,.4,1);box-shadow:0 10px 40px #000a;min-width:300px}
 #card.show{transform:translate(-50%,0)}
 #card .ic{font-size:44px}
@@ -46,6 +47,7 @@ button{font-family:inherit;cursor:pointer}
 .box .big{font-size:64px;filter:drop-shadow(0 0 20px #f33)}
 .box h1{font-family:Lalezar;font-weight:400;font-size:44px;margin:.2em 0;text-shadow:0 0 30px #f44}
 .box p{font-size:17px;opacity:.85;margin:.4em 0 1.2em}
+.full .box{max-height:100%;overflow:hidden}@media (max-height:420px){.box{padding:8px}.box .big{font-size:40px}.box h1{font-size:30px}.box p{font-size:14px;margin:.2em 0 .6em}.go{padding:8px 24px;font-size:18px}}
 .go{border:0;border-radius:18px;padding:14px 34px;font-size:22px;font-weight:800;background:linear-gradient(#ffd35a,#f0a019);color:#3b2400;box-shadow:0 6px 0 #9b5f00}
 #toast{position:fixed;top:70px;left:50%;transform:translate(-50%,-30px);opacity:0;z-index:8;background:#10261acc;border:1px solid #5be37d;border-radius:18px;padding:10px 18px;display:flex;align-items:center;gap:12px;transition:.5s;pointer-events:none;backdrop-filter:blur(6px)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -55,6 +57,12 @@ button{font-family:inherit;cursor:pointer}
 #bag span{width:42px;height:42px;border-radius:12px;background:#0d1220cc;border:1px solid #ffffff22;display:grid;place-items:center;font-size:22px}
 #hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:4;font-size:26px;opacity:.7;animation:sw 2.4s infinite;pointer-events:none}
 @keyframes sw{0%,100%{transform:translateX(-70%)}50%{transform:translateX(-30%)}}
+.story{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));inset-inline:14px;max-width:620px;margin:0 auto;z-index:30;background:linear-gradient(160deg,rgba(14,24,48,.88),rgba(6,10,22,.92));border:1px solid rgba(217,164,65,.6);border-radius:18px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6);transition:opacity .5s}
+.story.hide{opacity:0;pointer-events:none}
+.story-t{font-family:Lalezar;font-size:44px;color:#ff4b3e;line-height:1.1;text-shadow:0 0 20px rgba(255,60,60,.5)}
+.story p{font-size:17px;line-height:1.7;margin:8px 0 14px}
+.story .skip{position:absolute;top:14px;inset-inline-end:16px;background:none;border:1px solid #ffffff44;color:#f3ecdf;border-radius:10px;padding:4px 10px;font-size:14px}
+@media (max-height:520px){.story{padding:10px 16px;bottom:8px}.story-t{font-size:30px}.story p{font-size:15px;margin:4px 0 8px;line-height:1.5}.story .go{padding:8px 22px;font-size:18px}}
 #load{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#05070d;font-family:Lalezar;font-size:28px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -70,11 +78,11 @@ button{font-family:inherit;cursor:pointer}
 <div id="pins"></div>
 <div id="card"><button id="cx" aria-label="إغلاق">✕</button><div class="ic" id="cic"></div><div><h2 id="ctt"></h2><div class="st" id="cst"></div></div><button id="play" aria-label="العب">▶</button></div>
 <div id="bag"></div>
-<div id="hint">👆</div>
+<div id="hint" style="display:none"></div>
 <div id="toast"><div class="ic" id="tic"></div><div><small>مكافأة</small><b id="ttt"></b></div></div>
 <div id="ov"><iframe id="ifr" title="المهمة" allow="autoplay"></iframe></div>
 <button id="ovx" aria-label="إغلاق المهمة">✕</button>
-<div class="full hide" id="intro"><div class="box"><div class="big">🌑</div><h1>2034 · حماة مطفأة</h1><p>System Zero طفّى حماة 🌑</p><button class="go" id="igo">▶ ابدأ</button></div></div>
+<div class="story hide" id="intro"><div class="story-t" id="sT"></div><p id="sP"></p><button class="go" id="igo">التالي</button><button class="skip" id="sSkip">تخطَّ</button></div>
 <div class="full hide" id="fin"><div class="box"><div class="big" style="filter:drop-shadow(0 0 24px #5be37d)">☀️</div><h1 style="text-shadow:0 0 30px #5be37d">حماة عادت للنور</h1><p id="fst"></p><button class="go" id="fgo">🗺 الخريطة</button></div></div>
 <div id="load">حماة…</div>
 
@@ -91,21 +99,24 @@ const EMB = (() => { try { return window.parent !== window } catch (e) { return 
 const KEY = 'chamjam.hama.world.v2';
 
 // ---------- المهام ----------
+const FINAL_RW = { ic: '💾', t: 'ذاكرة روبوت أفاميا' };   // المكافآت الثلاث نفسها في الخريطة
 const M = [
-  { ic: '<svg viewBox="0 0 40 40" width="34" height="34"><ellipse cx="20" cy="31" rx="15" ry="3" fill="#0006"/><rect x="5" y="14" width="27" height="15" rx="7.5" fill="#efd391" stroke="#b8924a" stroke-width="1.2"/><path d="M8 17 Q18 14 28 17" stroke="#fff6d8" stroke-width="1.5" fill="none"/><ellipse cx="31" cy="21.5" rx="5" ry="7" fill="#fffdf6" stroke="#d9cfb8" stroke-width="1"/><circle cx="30" cy="19" r="1.3" fill="#8fb43e"/><circle cx="32.5" cy="22" r="1.1" fill="#8fb43e"/><circle cx="30.3" cy="24.5" r="1" fill="#8fb43e"/><circle cx="12" cy="15.5" r="1" fill="#7f9e36"/><circle cx="17" cy="15" r="1" fill="#7f9e36"/><circle cx="22" cy="15.3" r="1" fill="#7f9e36"/></svg>', t: 'حلاوة جبن سلورة', src: 'escape.html', rw: { ic: '🍥', t: 'قطعة حلاوة الجبن الناجية' } },
+  { ic: '<svg viewBox="0 0 40 40" width="34" height="34"><ellipse cx="20" cy="31" rx="15" ry="3" fill="#0006"/><rect x="5" y="14" width="27" height="15" rx="7.5" fill="#efd391" stroke="#b8924a" stroke-width="1.2"/><path d="M8 17 Q18 14 28 17" stroke="#fff6d8" stroke-width="1.5" fill="none"/><ellipse cx="31" cy="21.5" rx="5" ry="7" fill="#fffdf6" stroke="#d9cfb8" stroke-width="1"/><circle cx="30" cy="19" r="1.3" fill="#8fb43e"/><circle cx="32.5" cy="22" r="1.1" fill="#8fb43e"/><circle cx="30.3" cy="24.5" r="1" fill="#8fb43e"/><circle cx="12" cy="15.5" r="1" fill="#7f9e36"/><circle cx="17" cy="15" r="1" fill="#7f9e36"/><circle cx="22" cy="15.3" r="1" fill="#7f9e36"/></svg>', t: 'حلاوة جبن سلورة', src: 'escape.html', rw: { ic: '⚙️', t: 'ناظم سرعة الناعورة' } },
   { ic: '<svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="21" r="15" fill="#ffd36a" opacity=".28"/><path d="M12 22 Q12 10 20 10 Q28 10 28 22 Z" fill="#b9853a" stroke="#7a5420" stroke-width="1.2"/><rect x="11" y="21" width="18" height="9" rx="3" fill="#fff1b0" stroke="#7a5420" stroke-width="1.2"/><circle cx="20" cy="25.5" r="3.2" fill="#ffb627"/><rect x="18.8" y="5.5" width="2.4" height="5" rx="1" fill="#7a5420"/><circle cx="15.5" cy="18" r="1.6" fill="#2a1a0c"/><circle cx="24.5" cy="18" r="1.6" fill="#2a1a0c"/></svg>', t: 'سرب العاصي', src: 'swarm/index.html', rw: { ic: '🔑', t: 'مفتاح التوزيع المائي' } },
 ];
 let S = { stars: M.map(() => 0), seen: false };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.stars) && o.stars.length === M.length) S = Object.assign(S, o); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
 const nextIdx = () => S.stars.findIndex(s => !s);
+const locked = i => i > 0 && !S.stars[i - 1];   // المهام بالترتيب
 
 // ---------- الصوت ----------
 const SND = {};
 ['click_002', 'confirmation_002', 'sfx_success_chime_jingle', 'forceField_001'].forEach(k => { const a = new Audio('assets/audio/' + k + '.ogg'); a.preload = 'auto'; SND[k] = a; });
 let muted = false;
 const play = (k, v = .7) => { if (muted) return; const a = SND[k]; if (!a) return; try { const c = a.cloneNode(); c.volume = v; c.play().catch(() => {}); } catch (e) {} };
-const music = new Audio('assets/audio/music_calm_main_desert.ogg'); music.loop = true; music.volume = .35;
+let musicEl = null;
+const music = { get paused() { return !musicEl || musicEl.paused; }, pause() { if (musicEl) musicEl.pause(); }, play() { if (!musicEl) { musicEl = new Audio(); musicEl.preload = 'none'; musicEl.loop = true; musicEl.volume = .35; musicEl.src = 'assets/audio/music_calm_main_desert.ogg'; } return musicEl.play(); } };
 const musicOn = () => { if (!muted && music.paused) music.play().catch(() => {}); };
 addEventListener('pointerdown', musicOn, { once: true });
 $('mus').onclick = () => { muted = !muted; $('mus').textContent = muted ? '🔇' : '🔊'; if (muted) music.pause(); else music.play().catch(() => {}); };
@@ -471,7 +482,7 @@ const tmpC = new THREE.Color();
 let GL = 0;
 upd.push((dt, t) => {
   for (let i = 0; i < 5; i++) { const j = PIN.indexOf(i); LIT[i] += ((j >= 0 && S.stars[j] ? 1 : 0) - LIT[i]) * Math.min(1, dt * 1.2); }
-  const g = PIN.reduce((a, k) => a + LIT[k], 0) / PIN.length; GL = g;
+  const g0 = PIN.reduce((a, k) => a + LIT[k], 0) / PIN.length; GL = g0; const g = S.stars.every(Boolean) ? g0 * .55 : g0 * .08;
   skyU.top.value.copy(cNight.top).lerp(cDay.top, g); skyU.bot.value.copy(cNight.bot).lerp(cDay.bot, g);
   scene.fog.color.copy(cNight.fog).lerp(cDay.fog, g); scene.fog.density = lerp(.0012, .00042, g) * Math.min(1, 520 / Math.max(1, camera.position.distanceTo(target)));
   sun.color.copy(cNight.sun).lerp(cDay.sun, g); sun.intensity = lerp(.75, 2.6, g); hemi.intensity = lerp(.5, .85, g); STARS.material.opacity = 1 - g;
@@ -520,14 +531,16 @@ addEventListener('pointerup', () => { drag = null; });
 // ---------- الدبابيس ----------
 const pins = P.map((p, i) => {
   const el = document.createElement('div'); el.className = 'pin';
-  el.innerHTML = `<div class="st"></div><div class="b"><span>${M[i].ic}</span></div><div class="n">${i + 1} · ${M[i].t}</div>`;
-  el.onclick = e => { e.stopPropagation(); play('click_002'); openCard(i); };
+  el.innerHTML = `<div class="dot"></div><div class="n">${M[i].ic}<span>${M[i].t}</span><em></em></div>`;
+  el.onclick = e => { e.stopPropagation(); play('click_002'); if (locked(i)) { toastMsg('🔒', 'ابدأ بالعلامة الحمراء'); return; } openCard(i); };
   $('pins').appendChild(el); return el;
 });
 const dots = M.map(() => { const d = document.createElement('i'); $('dots').appendChild(d); return d; });
+function toastMsg(ic, t) { $('tic').textContent = ic; $('ttt').textContent = t; $('toast').querySelector('small').style.display = 'none'; $('toast').classList.add('show'); clearTimeout(toastMsg.t); toastMsg.t = setTimeout(() => { $('toast').classList.remove('show'); $('toast').querySelector('small').style.display = ''; }, 2400); }
 function refreshUI() {
   const nx = nextIdx();
-  pins.forEach((el, i) => { el.classList.toggle('done', !!S.stars[i]); el.classList.toggle('next', i === nx); el.querySelector('.st').textContent = S.stars[i] ? '★'.repeat(S.stars[i]) : ''; });
+  pins.forEach((el, i) => { const lk = locked(i); el.classList.toggle('done', !!S.stars[i]); el.classList.toggle('next', i === nx); el.classList.toggle('locked', lk);
+    el.querySelector('.dot').textContent = S.stars[i] ? '✓' : lk ? '🔒' : String(i + 1); el.querySelector('em').textContent = S.stars[i] ? ' ' + '★'.repeat(S.stars[i]) : ''; });
   dots.forEach((d, i) => d.classList.toggle('on', !!S.stars[i]));
   $('bag').innerHTML = M.map((m, i) => S.stars[i] ? `<span title="${m.rw.t}">${m.rw.ic}</span>` : '').join('');
 }
@@ -552,7 +565,7 @@ $('cx').onclick = () => { play('click_002'); closeCard(); };
 let ovOpen = false, cur = -1;
 function openMission(i) {
   cur = i; ovOpen = true; play('forceField_001', .5); music.pause();
-  $('ifr').src = M[i].src; $('ov').style.display = 'block'; $('ovx').style.display = 'block'; $('card').classList.remove('show');
+  $('ifr').src = M[i].src; $('ov').style.display = 'block'; $('card').classList.remove('show');
 }
 function closeMission() { ovOpen = false; $('ov').style.display = 'none'; $('ovx').style.display = 'none'; $('ifr').src = 'about:blank'; if (!muted) music.play().catch(() => {}); }
 $('play').onclick = () => openMission(focus);
@@ -580,7 +593,7 @@ addEventListener('message', e => {
 });
 function finale() {
   const tot = S.stars.reduce((a, b) => a + b, 0);
-  $('fst').textContent = '★ ' + tot + ' / ' + M.length * 3 + '   ' + M.map(m => m.rw.ic).join(' ');
+  $('fst').innerHTML = '★ ' + tot + ' / ' + M.length * 3 + '<br>' + [...M.map(m => m.rw), FINAL_RW].map(r => r.ic + ' ' + r.t).join('<br>');
   $('fgo').style.display = EMB ? '' : 'none';
   $('fin').classList.remove('hide'); play('confirmation_002');
 }
@@ -620,9 +633,18 @@ kitReady.finally(() => {
   const m = /^#m([1-2])$/.exec(location.hash);
   if (m) { openMission(+m[1] - 1); return; }
   camTo(overviewPose(), 2.6);
-  if (!S.seen && !S.stars.some(s => s)) { $('intro').classList.remove('hide'); }
+  if (!S.seen && !S.stars.some(s => s)) { storyShow(); $('intro').classList.remove('hide'); }
 });
-$('igo').onclick = () => { S.seen = true; save(); $('intro').classList.add('hide'); play('confirmation_002'); musicOn(); };
+const STORY = [
+  ['2034', 'الذكاء الاصطناعي صار أذكى من البشر، وصنع فيروس «النظام صفر».'],
+  ['النظام صفر', 'الناس بطّلوا يفكّروا، وحماة غرقت بالعتمة.'],
+  ['حماة', 'إنت آخر عقل بشري شغّال. حلّ تحدّياته وضوّي المدينة.']
+];
+let sI = 0;
+function storyShow() { $('sT').textContent = STORY[sI][0]; $('sP').textContent = STORY[sI][1]; $('igo').textContent = sI < STORY.length - 1 ? 'التالي' : 'ادخل حماة'; }
+function storyEnd() { S.seen = true; save(); $('intro').classList.add('hide'); play('confirmation_002'); musicOn(); }
+$('igo').onclick = () => { play('click_002'); if (++sI >= STORY.length) storyEnd(); else storyShow(); };
+$('sSkip').onclick = storyEnd;
 addEventListener('hashchange', () => { const m = /^#m([1-2])$/.exec(location.hash); if (m && !ovOpen) openMission(+m[1] - 1); });
 </script>
 </body>
