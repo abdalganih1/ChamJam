@@ -15,18 +15,16 @@
 </head>
 <body>
 <div id="wrap"><canvas id="cv"></canvas></div>
-<header id="top">
-  <button id="syria" class="pill" hidden>↩ سوريا</button>
-  <div class="title pill"><b>حلب</b><span id="prog">0/5</span></div>
-  <button id="snd" class="pill round">🔊</button>
-</header>
-<div id="card" class="glass" hidden>
-  <button class="nav" id="prev">›</button>
-  <div class="info"><div class="ic" id="cIc"></div><div><b id="cName"></b><small id="cStars"></small></div></div>
-  <button class="cta" id="enter">ادخل</button>
-  <button class="nav" id="next">‹</button>
+<div id="ui">
+  <div class="topbar">
+    <div class="brand"><b>ردع الظلام</b><span id="status"></span></div>
+    <div class="tb-btns">
+      <button id="snd" title="الصوت">🔊</button>
+      <button id="syria" hidden title="خريطة سوريا">↩ سوريا</button>
+    </div>
+  </div>
+  <div id="layer" class="layer"></div>
 </div>
-<div id="hint" class="glass" hidden>اضغط على مكان للدخول</div>
 <div id="loading"><div class="spin"></div></div>
 <script type="module" src="hub/hub.js"></script>
 </body>
