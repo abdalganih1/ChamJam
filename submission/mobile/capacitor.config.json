@@ -1,0 +1,8 @@
+{
+  "appId": "sy.technoenjaz.radaa",
+  "appName": "ردع الظلام",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}
