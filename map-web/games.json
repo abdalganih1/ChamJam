@@ -65,10 +65,7 @@
    "mid": "tunnels",
    "reports": true,
    "gives": "light_spool",
-   "uses": [
-    "fireflies",
-    "lie_detector"
-   ],
+   "uses": [],
    "plan": [
     "fireflies",
     "lie_detector"
@@ -127,12 +124,7 @@
    "mid": "gates",
    "reports": true,
    "gives": "ring7",
-   "uses": [
-    "citadel_stone",
-    "silent_step",
-    "logic_ctrl",
-    "souk_algo"
-   ],
+   "uses": [],
    "plan": [
     "citadel_stone",
     "silent_step",

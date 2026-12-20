@@ -50,6 +50,7 @@ function freshState() {
   return s;
 }
 const SOLO = 'radaa.map.solo';
+function drainEx(pv) { if (!pv || !pv.ex) return 0; let n = 0; while (pv.ex[pv.m.length] !== undefined) { pv.m.push(pv.ex[pv.m.length]); n++; } for (const i in pv.ex) if (+i < pv.m.length) { pv.m[i] = Math.max(pv.m[i], pv.ex[i]); delete pv.ex[i]; } return n; }
 const OLD_TOOLS = new Set(['ترس إيبلا النحاسي', 'خلية الزيتون الشمسية', 'شريحة الملاحة', 'الترس الذهبي', 'ملفّ النحاس الحلبي', 'شريحة الأزقّة', 'ناظم سرعة الناعورة', 'مفتاح التوزيع المائي', 'ذاكرة روبوت أفاميا', 'مفتاح الدارة', 'بوصلة القوافل', 'فانوس الحميدية', 'خريطة الأبواب السبعة', 'شظية نواة الصفر']);
 function load() {
   // اللعب الجماعي بيكتب حالته على نفس المفتاح (العوالم بتقراه)؛ الحفظ الفردي محفوظ جانباً ويرجع مع كل فتح للصفحة
@@ -63,6 +64,8 @@ function load() {
   // الغاء تلغراف الحجاز (طلب المستخدم 20:50): دمشق = أنفاق، أبواب، قاسيون
   if (!S.cut2) { S.cut2 = 1; const pv = S.prov['SYR-DI']; if (pv && pv.m.length) pv.m = pv.m.slice(1); S.tools = (S.tools || []).filter((t) => t.n !== 'مفتاح التلغراف'); }
   // عدد مهام المحافظات يتغيّر مع تطوير الألعاب: نقصّ الزائد من الحفظ القديم
+  // فوز مسجّل من عالم المحافظة بغير الترتيب (ex): بندخله بالترتيب
+  for (const k in S.prov) drainEx(S.prov[k]);
   for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; pv.hacked = false; if (!GOV[k].main) { pv.st = 0; pv.m = []; } }
 }
 function save() { localStorage.setItem(SAVE, JSON.stringify(S)); }
@@ -989,6 +992,8 @@ async function enterIsland(iso) {
   const s = S.prov[iso];
   routeBtn.hidden = !(s.st === 2 && ROUTES.some((r, i) => r.a === iso && routeAvailable(i)));
   const world = islRegistry.worlds && islRegistry.worlds[iso];
+  // طلب المستخدم 21:35: الضغط على محافظة بيفوّتك على عالمها مباشرة (بلا محطات الجزيرة)
+  if (world) { document.body.classList.remove('on-island'); return enterCampaignWorld(iso, world); }
   const st = campaignStations(iso);
   if (TEAM.on) setAt({ gov: iso, mission: null });
   await isl.enter(iso, st, { title: P[iso].g.name + ' · ' + (TEAM.on ? Object.keys(teamDone(iso)).length : s.m.length) + '/' + st.length, onWorld: world ? () => enterCampaignWorld(iso, world) : null });
@@ -1000,19 +1005,29 @@ async function leaveIsland(quick) {
   if (!quick) { const p = P[iso]; flyTo(p.cx, p.cz, 14, 1.1); }
 }
 function enterCampaignWorld(iso, path) {
-  const p = P[iso]; const pending = [];
+  const p = P[iso];
   sfx('field', 0.8, 0.8);
   flyTo(p.cx, p.cz, 1.2, 1.1, 0.6, 1.1).then(() => {
     if (TEAM.on) { setAt({ gov: iso, mission: null, world: true }); watchWorld(iso); }
     openWorld(path, 'عالم ' + p.g.name, (d) => {
-      const g = islRegistry.games.find((x) => x.gov === iso && x.mid !== undefined && x.mid === d.mission) || islRegistry.games.find((x) => x.gov === iso && x.mission === d.mission);
+      const g = islRegistry.games.find((x) => x.gov === iso && x.mid !== undefined && String(x.mid) === String(d.mission)) || islRegistry.games.find((x) => x.gov === iso && x.mission === d.mission);
       const idx = g && typeof g.mission === 'number' ? g.mission : -1;
-      if (idx >= 0 && idx < p.g.missions.length) { if (TEAM.on) teamFinish(iso, idx, Math.max(1, Math.min(3, +d.stars || 3))); else pending.push([idx, Math.max(1, Math.min(3, +d.stars || 3))]); }
+      const stars = Math.max(1, Math.min(3, +d.stars || 3));
+      if (idx < 0 || idx >= p.g.missions.length) return;
+      if (TEAM.on) { teamFinish(iso, idx, stars); return; }
+      // نحفظ الفوز فوراً (حتى لو اللاعب سكّر التطبيق جوّا العالم)، ونطبّقه بالترتيب لما يطلع
+      const s = S.prov[iso]; s.ex = s.ex || {}; s.ex[idx] = Math.max(s.ex[idx] || 0, stars); save();
     }, async () => {
       clearInterval(worldWatch);
-      await isl.exit(true); await enterIsland(iso);
-      pending.sort((a, b) => a[0] - b[0]);
-      for (const [idx, st] of pending) { if (idx <= S.prov[iso].m.length && S.prov[iso].st >= 1) await finishMission(iso, idx, st); }
+      if (isl && isl.active) { await isl.exit(true); isl.setVisible(false); }
+      document.body.classList.remove('on-island'); syncAll(false);
+      if (TEAM.on) setAt(null);
+      await flyTo(p.cx, p.cz, 14, 1.1);
+      const s = S.prov[iso], ex = s.ex || {};
+      // كل فوز جديد بالترتيب بيمرّ على finishMission (بطاقة الاكتشاف + التحرير)
+      while (ex[s.m.length] !== undefined && s.st >= 1 && s.m.length < p.g.missions.length) { const i = s.m.length, st = ex[i]; delete ex[i]; await finishMission(iso, i, st); }
+      for (const i in ex) if (+i < s.m.length) { s.m[i] = Math.max(s.m[i], ex[i]); delete ex[i]; }
+      save();
     });
   });
 }
