@@ -41,57 +41,6 @@
    "reports": true
   },
   {
-   "gov": "SYR-ID",
-   "title": "بستان الشمس",
-   "skill": "دارات",
-   "path": "idlib/orchard/index.html",
-   "at": [
-    36.88,
-    35.97
-   ],
-   "mission": 1,
-   "track": {
-    "key": "idlib.orchard.prog",
-    "field": "s",
-    "levels": 7
-   },
-   "reports": true
-  },
-  {
-   "gov": "SYR-ID",
-   "title": "روبوت البارة",
-   "skill": "برمجة",
-   "path": "idlib/bara/index.html",
-   "at": [
-    36.38,
-    35.86
-   ],
-   "mission": 2,
-   "track": {
-    "key": "idlib.bara.prog",
-    "field": "s",
-    "levels": 6
-   },
-   "reports": true
-  },
-  {
-   "gov": "SYR-ID",
-   "title": "بوابة إيبلا",
-   "skill": "موازنة",
-   "path": "idlib/ebla/index.html",
-   "at": [
-    36.86,
-    35.68
-   ],
-   "mission": 3,
-   "track": {
-    "key": "idlib.ebla.prog",
-    "field": "done",
-    "levels": 6
-   },
-   "reports": true
-  },
-  {
    "gov": "SYR-DI",
    "title": "قطار الحجاز",
    "skill": "تروس",
@@ -248,6 +197,19 @@
    "reports": true
   },
   {
+   "gov": "SYR-HI",
+   "title": "سرب حمص — المصفاة",
+   "skill": "برمجة",
+   "path": "homs/swarm/index.html",
+   "at": [
+    36.9,
+    34.78
+   ],
+   "mission": 4,
+   "mid": "swarm",
+   "reports": true
+  },
+  {
    "gov": "SYR-HL",
    "title": "ساعة باب الفرج",
    "skill": "تروس",
@@ -314,15 +276,15 @@
   },
   {
    "gov": "SYR-ID",
-   "title": "العقل",
+   "title": "عقل إيبلا",
    "skill": "منطق",
    "path": "idlib/bits/index.html",
    "at": [
-    36.62,
-    36.12
+    36.78,
+    35.82
    ],
-   "mid": 4,
-   "reports": true
+   "reports": true,
+   "mission": 1
   }
  ],
  "worlds": {
