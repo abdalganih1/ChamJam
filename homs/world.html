@@ -62,7 +62,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 // ================= state =================
 const KEY='chamjam.homs.world.v1';
 const MISSIONS=[
-  {id:'rail',  file:'index.html',      place:'محطة حمص',        title:'القطارات الخارجة عن السيطرة', sci:'البرمجة والمنطق: إذا… وإلا', desc:'القطارات تحمل نوى الطاقة ولا تعرف كيف تتوقف. أدر الإشارات والمفرق، ثم برمج المحطة لتعمل وحدها.', reward:'متحكم منطقي قابل للبرمجة'},
+  {id:'rail',  file:'index.html',      place:'سكة حمص',  title:'القطارات الخارجة عن السيطرة', sci:'البرمجة والمنطق: إذا… وإلا', desc:'القطارات تحمل نوى الطاقة ولا تعرف كيف تتوقف. أدر الإشارات والمفرق، ثم برمج المحطة لتعمل وحدها.', reward:'متحكم منطقي قابل للبرمجة'},
   {id:'tower', file:'tower/index.html', place:'محطة الزارة',   title:'البرج الدخيل',                  sci:'المنطق: الصادق والكاذب',       desc:'زيرو زرع برج تحكم دخيلاً في محطة الزارة الحرارية فتوقفت التوربينات. اكشف الدخيل وافصله.', reward:'مفتاح الشبكة'},
 ];
 const fresh=()=>({done:[],stars:{},seenStory:false});
@@ -317,7 +317,7 @@ function celebrate(id,first){
 // ---------- story ----------
 function story(){
   clearLayer();cam.position.set(-300,260,-420);ctl.target.set(0,10,0);ctl.enabled=false;flyTo([40,190,300],[-30,10,-10],7);
-  const lines=[['2034','توقف كل شيء رقمي في سوريا دفعة واحدة. System Zero أطفأ المحافظات واحدة بعد أخرى.'],['حمص','قلب سوريا ومفترق طرقها. هنا تلتقي السكك والطرق والطاقة. إذا عادت حمص، يعود الطريق إلى دمشق.'],['مهمتك','مكانان في حمص مظلمان: محطة القطار ومحطة الزارة الحرارية. أعد إليهما النور.']];
+  const lines=[['2034','توقف كل شيء رقمي في سوريا دفعة واحدة. System Zero أطفأ المحافظات واحدة بعد أخرى.'],['حمص','قلب سوريا ومفترق طرقها. هنا تلتقي السكك والطرق والطاقة. إذا عادت حمص، يعود الطريق إلى دمشق.'],['مهمتك','مكانان في حمص مظلمان: سكة القطارات ومحطة الزارة الحرارية. أعد إليهما النور.']];
   let i=0;const title=h('div',{class:'big'}),text=h('p',{}),next=h('button',{class:'cta'},'التالي');
   const wrap=h('div',{class:'story'},h('div',{class:'card'},title,text,next,h('button',{class:'cta gh',onclick:go},'تخطَّ')));layer.append(wrap);
   function show(){title.textContent=lines[i][0];text.textContent=lines[i][1];next.textContent=i<lines.length-1?'التالي':'ادخل حمص';}

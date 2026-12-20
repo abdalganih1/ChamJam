@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b0f1e">
-<title>ردع الظلام: محطة حمص</title>
+<title>ردع الظلام: سكة حمص</title>
 <meta name="claude:search" content="لعبة أركيد تعليمية بالعربية: يدير اللاعب محطة قطارات ليلية في ساحة مدينة قديمة، يغيّر الإشارات والمفرق ليمنع تصادم القطارات فوق جسر واحد ويوصل نوى الطاقة. في الجولة الأخيرة يكتب قواعد منطقية (إذا/وإلا) تدير الشبكة آلياً 30 ثانية. شبيهة بألعاب إدارة السكك والقطارات.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
@@ -53,7 +53,7 @@ p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
 </div></div>
 
 <div class="ov" id="menu"><div class="card">
-  <h2>محطة حمص: القطارات الخارجة عن السيطرة</h2>
+  <h2>سكة حمص: القطارات الخارجة عن السيطرة</h2>
   <p class="small">كل الجولات مفتوحة للتجربة</p>
   <div class="rounds" id="roundsBox"></div>
 </div></div>
@@ -470,7 +470,7 @@ function win(){
   paused=true;SFX.win();const stars=G.R.auto?3:Math.max(1,G.hearts);save['r'+G.ri]=Math.max(save['r'+G.ri]||0,stars);localStorage.setItem('homs_rail',JSON.stringify(save));
   G.light=1;
   const last=G.ri===ROUNDS.length-1;
-  document.getElementById('rT').textContent=last?'أضاءت محطة حمص! 🎉':'أحسنت يا نور!';
+  document.getElementById('rT').textContent=last?'أضاءت سكة حمص! 🎉':'أحسنت يا نور!';
   document.getElementById('rB').innerHTML=`<div style="font-size:34px;color:#ffcf4a;letter-spacing:4px">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`+
    (last?`<img class="rew" src="assets/card.png" alt=""><p><b style="color:#ffd27a">المكافأة: متحكم منطقي قابل للبرمجة</b></p><p class="small">"يفكّر بدلاً عنك حين تكثر الأشياء."</p>`:`<p>وصلت ${G.delivered} نوى طاقة، وحمص صارت أضوأ.</p>`);
   const b=document.getElementById('rBtns');b.innerHTML='';
