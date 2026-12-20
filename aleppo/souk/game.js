@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { LEVELS } from './levels.js';
+import { fitCard, idleHint, firstVisible } from '../siege/src/ux.js';
 import { bfs, dijkstra, astar, greedy, tour, find, pathCost, passable, cost } from './algo.js';
 
 const $ = s => document.querySelector(s);
@@ -145,7 +146,7 @@ canvas.addEventListener('pointerdown', e => { audio(); if (phase !== 'draw' || !
   if (idx >= 0) { me = me.slice(0, idx + 1); drawing = true; canvas.setPointerCapture(e.pointerId); drawMe(); return; }
   const l = me[me.length - 1]; if (Math.abs(l[0] - c[0]) + Math.abs(l[1] - c[1]) <= 3) { drawing = true; canvas.setPointerCapture(e.pointerId); extend(c); } });
 canvas.addEventListener('pointermove', e => { if (!drawing) return; const c = cellAt(e); if (c) extend(c); });
-const stop = () => { drawing = false; }; canvas.addEventListener('pointerup', stop); canvas.addEventListener('pointercancel', stop);
+const stop = () => { const was = drawing; drawing = false; if (was && phase === 'draw' && done()) { clearTimeout(window.__ar); window.__ar = setTimeout(() => { if (phase === 'draw' && done() && !drawing) race(); }, 450); } }; canvas.addEventListener('pointerup', stop); canvas.addEventListener('pointercancel', stop);
 function extend(c) {
   let guard = 0, changed = false;
   while (guard++ < 30) { const l = me[me.length - 1]; if (l[0] === c[0] && l[1] === c[1]) break;
@@ -207,13 +208,24 @@ function hud() { $('#mine b').textContent = pathCost(G, me); $('#bots b').textCo
 function layoutBtns() { $('#race').classList.toggle('ready', phase === 'draw' && done()); $('#race').disabled = phase !== 'draw'; $('#clear').disabled = phase !== 'draw'; }
 let toastT = 0; function toast(tx, cls = '') { const el = $('#toast'); el.textContent = tx; el.className = cls; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 1400); }
 function hideCover() { $('#cover').hidden = true; }
-function card(html) { $('#card').innerHTML = html; $('#cover').hidden = false; }
+function card(html) { $('#card').innerHTML = html; $('#cover').hidden = false; fitCard($('#card')); }
 function levelMenu() { if (phase === 'search' || phase === 'race') return; card(`<h2>سباق السوق</h2><div class="lvgrid">${LEVELS.map((l, i) => `<button data-i="${i}">${i + 1}<small>${'★'.repeat(save.stars[i] || 0) || '·'}</small></button>`).join('')}</div><button class="cta alt" id="close">✕</button>`); $('#card').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { SFX.click(); loadLevel(+b.dataset.i); }); $('#close').onclick = () => { SFX.click(); hideCover(); }; }
 $('#lvl').onclick = () => { audio(); SFX.click(); levelMenu(); };
 $('#back').onclick = () => goBack();
 $('#snd').onclick = () => { audio(); soundOn = !soundOn; $('#snd').textContent = soundOn ? '🔊' : '🔇'; };
 $('#clear').onclick = () => { SFX.click(); if (phase !== 'draw') return; me = [S0]; shopsG.forEach(g => g.userData.disc.scale.setScalar(1)); drawMe(); };
 $('#race').onclick = () => { audio(); race(); };
+$('#race').hidden = true; // السباق يبدأ لحاله أول ما يوصل طريقك
+// ضو بينبض بعد ٥ ثواني وقوف: الزر الجاي، أو الخانة الجاية على أقصر طريق، أو زر المسح إذا ضعت
+const hintM = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .05, 24), new THREE.MeshBasicMaterial({ color: '#ffd76a', transparent: true, opacity: 0, depthWrite: false })); scene.add(hintM); let hintT = 9;
+idleHint(() => {
+  if (!$('#cover').hidden) return firstVisible('#card .cta:not(.alt)') || firstVisible('#card .cta');
+  if (phase !== 'draw' || !opt) return null;
+  const onOpt = me.every((p, i) => opt.path[i] && opt.path[i][0] === p[0] && opt.path[i][1] === p[1]);
+  if (!onOpt) return $('#clear');
+  const n = opt.path[me.length]; if (!n) return null;
+  return () => { hintM.position.set(cx(n[0]), .12, cz(n[1])); hintT = 0; };
+});
 function notifyDone() { const tot = Math.max(1, Math.round(save.stars.reduce((a, b) => a + (b || 0), 0) / LEVELS.length)); localStorage.setItem('aleppo.souk.stars', String(tot)); if (EMBED) try { parent.postMessage({ type: 'radaa:done', stars: tot, game: 'aleppo', mission: 8, governorate: 'aleppo' }, '*'); } catch (e) { } }
 function goBack() { if (sessionStorage.getItem('aleppo.fromWorld') || !EMBED) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
 
@@ -233,6 +245,7 @@ function step(dt) {
 }
 let last = performance.now(), T = 0;
 function frame(now) {
+  { const dt0 = .016; hintT += dt0; hintM.material.opacity = hintT < 1.3 ? Math.sin(hintT / 1.3 * Math.PI) * .85 : 0; hintM.scale.setScalar(1 + hintT * .4); }
   const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt; step(dt);
   crowd.forEach(c => { c.p.position.y = .04 + Math.abs(Math.sin(T * 3 + c.ph)) * .05; c.p.rotation.y = Math.sin(T + c.ph) * .6; });
   shopsG.forEach(g => { const d = g.userData.disc; d.scale.lerp(new THREE.Vector3(1, 1, 1), dt * 2); d.material.emissiveIntensity = 1 + Math.sin(T * 4) * .4; });
@@ -246,5 +259,5 @@ PORTRAIT = innerHeight > innerWidth * 1.05;
 loadLevel(Math.min(LEVELS.length - 1, save.stars.filter(Boolean).length)); layout();
 cam.position.copy(camGoal.pos).add(new THREE.Vector3(0, 5, 5)); camLook.copy(camGoal.look);
 $('#loading').hidden = true; requestAnimationFrame(frame); window.ready = true;
-window.__souk = { snap: () => { cam.position.copy(camGoal.pos); camLook.copy(camGoal.look); cam.lookAt(camLook); }, load: loadLevel, start: hideCover, setPath: p => { me = p; drawMe(); }, opt: () => opt.path, robot: () => robot, race, adv: s => { for (let i = 0; i < s * 60; i++) step(1 / 60); }, st: () => ({ phase, me: pathCost(G, me), bot: pathCost(G, robot.path), opt: pathCost(G, opt.path) }), extend };
+window.__souk = { lift: () => { drawing = true; stop(); }, snap: () => { cam.position.copy(camGoal.pos); camLook.copy(camGoal.look); cam.lookAt(camLook); }, load: loadLevel, start: hideCover, setPath: p => { me = p; drawMe(); }, opt: () => opt.path, robot: () => robot, race, adv: s => { for (let i = 0; i < s * 60; i++) step(1 / 60); }, st: () => ({ phase, me: pathCost(G, me), bot: pathCost(G, robot.path), opt: pathCost(G, opt.path) }), extend };
 setInterval(async () => { try { const r = await fetch('../siege/version.txt?' + Date.now(), { cache: 'no-store' }); const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && phase !== 'race' && phase !== 'search') location.reload(); } catch (e) { } }, 60000);

@@ -7,6 +7,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { LEVELS } from './levels.js';
+import { fitCard, idleHint, firstVisible } from '../siege/src/ux.js';
 
 const $ = s => document.querySelector(s);
 const EMBED = window.parent !== window;
@@ -368,7 +369,7 @@ function paintImg(cv, grid, color, isTarget) { if (!cv) return; const g = cv.get
 function drawTarget() { const cv = $('#tgt'); cv.height = Math.round(cv.width / N * Lv.img.length); paintImg(cv, imgGrid(Lv), Lv.color, true); const lg = $('#tgtBox .legend'); if (lg) lg.remove(); if (Lv.bits) $('#tgtBox').insertAdjacentHTML('beforeend', legendHTML()); }
 let toastT = 0; function toast(tx, cls = '') { const el = $('#toast'); el.textContent = tx; el.className = cls; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 1200); }
 function hideCover() { $('#cover').hidden = true; }
-function card(html) { $('#card').innerHTML = html; $('#cover').hidden = false; }
+function card(html) { $('#card').innerHTML = html; $('#cover').hidden = false; fitCard($('#card')); }
 function finish() {
   ended = true; running = false;
   const acc = total ? Math.max(0, (hits - wrong - bugs) / total) : 0, st = acc >= .95 ? 3 : acc >= .8 ? 2 : acc >= .6 ? 1 : 0;
@@ -382,7 +383,7 @@ function finish() {
     ${st && last ? '<div class="reward"><small>🎁 مكافأة</small><b>بطاقة الجاكار المثقّبة</b><span>«ثقوبها تحفظ ما يتكرّر.»</span></div>' : ''}
     <div class="btns"><button class="cta alt" id="again">↺ مرة تانية</button>${st ? (last ? '<button class="cta" id="map">الخريطة</button>' : '<button class="cta" id="next">التالي</button>') : ''}</div>`);
     paintImg($('#cA'), imgGrid(Lv), Lv.color, true); paintImg($('#cB'), mine, Lv.color, false);
-    $('#again').onclick = () => { SFX.click(); loadLevel(LV); hideCover(); countdown(); };
+    $('#again').onclick = () => { SFX.click(); loadLevel(LV); hideCover(); if (progMode) openProg(); else countdown(); };
     if ($('#next')) $('#next').onclick = () => { SFX.click(); loadLevel(LV + 1); };
     if ($('#map')) $('#map').onclick = () => goBack();
   }, 900);
@@ -475,6 +476,17 @@ function gearUI() {
   b.hidden = false; b.classList.toggle('used', gearUsed);
 }
 if (window.RADAA_TOOLS && window.RADAA_TOOLS.ready) window.RADAA_TOOLS.ready.then(() => gearUI());
+// ضو بينبض بعد ٥ ثواني وقوف: زر البطاقة، أو الخانة الغلط بالبرنامج، أو حارة الثقب الجاي
+idleHint(() => {
+  if (!$('#cover').hidden) return firstVisible('#card .cta:not(.alt)') || firstVisible('#card .cta');
+  if (!$('#prog').hidden) { const T0 = progTarget(); for (let r = T0.length - 1; r >= 0; r--) for (let k = 0; k < N; k++) if (grid[r][k] !== T0[r][k]) {
+    if (Lv.bits && brush !== T0[r][k] && T0[r][k]) return $(`#prog .brushes button[data-v="${T0[r][k]}"]`);
+    return $(Lv.bits ? `#prog .pgrid button[data-p="${r}"][data-k="${k}"]` : `#prog .pgrid button[data-r="${r}"][data-k="${k}"]`); }
+    return $('#run'); }
+  if (!running) return null;
+  let bz = -1e9, bk = -1; rows.forEach((R, r) => { if (R.done) return; const z = rowZ(r); if (z > CZ || z < CZ - 6.5 * RS) return; R.cells.forEach((c, k) => { if ((c === 1 || (R.zero[k] && R.zshow && !R.cut[k])) && !R.punched[k] && z > bz) { bz = z; bk = k; } }); });
+  return bk < 0 ? null : () => { const l = loom.userData['lane' + bk]; if (l) l.material.opacity = .6; };
+}, 5000);
 
 // ================= وضع المبرمج: اللاعب يثقب البطاقة بنفسه، والنول ينفّذ حرفياً =================
 function openProg() {
@@ -482,9 +494,12 @@ function openProg() {
   const H = rows.length; grid = rows.map(() => Array(N).fill(0));
   const el = $('#prog'); el.hidden = false; document.body.classList.add('prog');
   el.innerHTML = `<div class="pgrid" style="--r:${H}">${rows.slice().reverse().map((R, ri) => { const r = H - 1 - ri; return R.cells.map((c, k) => `<button data-r="${r}" data-k="${k}">0</button>`).join(''); }).join('')}</div><button class="cta" id="run">▶ شغّل النول</button>`;
-  el.querySelectorAll('.pgrid button').forEach(b => b.onpointerdown = e => { e.preventDefault(); audio(); const r = +b.dataset.r, k = +b.dataset.k; grid[r][k] ^= 1; b.textContent = grid[r][k]; b.classList.toggle('on', !!grid[r][k]); if (grid[r][k]) tone(HIJAZ[k], .2, 'triangle', .12); else tone(200, .06, 'square', .04); });
+  el.querySelectorAll('.pgrid button').forEach(b => b.onpointerdown = e => { e.preventDefault(); audio(); const r = +b.dataset.r, k = +b.dataset.k; grid[r][k] ^= 1; b.textContent = grid[r][k]; autoRun(); b.classList.toggle('on', !!grid[r][k]); if (grid[r][k]) tone(HIJAZ[k], .2, 'triangle', .12); else tone(200, .06, 'square', .04); });
   $('#run').onclick = () => { SFX.click(); runProg(); };
 }
+// إذا صار البرنامج مطابق للصورة: النول يشتغل لحاله بلا زر
+function progTarget() { return Lv.bits ? picRows(Lv).slice().reverse() : rows.map(R => R.cells.map(c => c === 1 ? 1 : 0)); }
+function autoRun() { const T0 = progTarget(); if (grid.every((row, r) => row.every((v, k) => v === T0[r][k]))) { clearTimeout(window.__arun); window.__arun = setTimeout(() => { if (!$('#prog').hidden) { toast('✅ برنامجك مطابق!', 'good'); runProg(); } }, 500); } }
 function runProg() {
   if (Lv.bits) return runProgColor();
   $('#prog').hidden = true; document.body.classList.remove('prog');
@@ -505,7 +520,7 @@ function openProgColor() {
   setBrush(brush);
   el.querySelectorAll('.brushes button').forEach(b => b.onpointerdown = e => { e.preventDefault(); audio(); setBrush(+b.dataset.v); tone(300 + 120 * brush, .12, 'triangle', .1); });
   el.querySelectorAll('.pgrid button').forEach(b => b.onpointerdown = e => { e.preventDefault(); audio(); const p = +b.dataset.p, k = +b.dataset.k; grid[p][k] = grid[p][k] === brush ? 0 : brush; const v = grid[p][k];
-    b.textContent = bitsOf(v); b.style.background = v ? PAL[v] : ''; b.classList.toggle('on', !!v); if (v) tone(HIJAZ[k], .2, 'triangle', .12); else tone(200, .08, 'sine', .08); });
+    b.textContent = bitsOf(v); b.style.background = v ? PAL[v] : ''; autoRun(); b.classList.toggle('on', !!v); if (v) tone(HIJAZ[k], .2, 'triangle', .12); else tone(200, .08, 'sine', .08); });
   $('#run').onclick = () => { SFX.click(); runProg(); };
 }
 function runProgColor() {

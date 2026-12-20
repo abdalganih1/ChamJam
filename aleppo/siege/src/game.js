@@ -10,6 +10,7 @@ import { W, H, TICK, DEV, BOT, BOT_KEYS, BUILD_BUDGET, ARMY_BUDGET, ARMY_MAX, HO
 import { Editor, CLS_ICON, CLS_N, LANE_N, blockLabel, newId } from './ui/blocks.js';
 import { renderIcons } from './ui/icons.js';
 import * as AU from './ui/audio.js';
+import { fitCard, idleHint, firstVisible, visible } from './ux.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const Q = new URLSearchParams(location.search);
@@ -671,3 +672,14 @@ boot();
 setInterval(async () => {
   try { const r = await fetch('./version.txt?' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && (G.phase === 'setup' || G.phase === 'end')) location.reload(); } catch (e) { }
 }, 60000);
+
+// ===== سهولة الاستخدام: البطاقات تنعرض كاملة بأي شاشة، وضو بينبض بعد ٥ ثواني وقوف =====
+document.querySelectorAll('.screen .card').forEach(c => fitCard(c));
+idleHint(() => {
+  if (G.paused) return $('#bResume');
+  if (visible($('#end')) && !$('#end').hidden) return firstVisible('#end .cta');
+  if (G.phase === 'setup') return $('#setup').hidden ? null : $('#bStart');
+  if (G.phase === 'build') return (G.plan.devs || []).length < 2 ? firstVisible('#buildBar button') : (visible($('#bConfirm')) ? $('#bConfirm') : null);
+  if (G.phase === 'program') return planCount() ? (visible($('#bConfirm')) ? $('#bConfirm') : null) : firstVisible('#unitRow button');
+  return null;
+});
