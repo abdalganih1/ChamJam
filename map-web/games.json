@@ -41,7 +41,8 @@
         "key": "idlib.press.prog",
         "field": "done",
         "levels": 3
-      }
+      },
+      "reports": true
     },
     {
       "gov": "SYR-ID",
@@ -57,7 +58,8 @@
         "key": "idlib.orchard.prog",
         "field": "s",
         "levels": 7
-      }
+      },
+      "reports": true
     },
     {
       "gov": "SYR-ID",
@@ -73,7 +75,8 @@
         "key": "idlib.bara.prog",
         "field": "s",
         "levels": 6
-      }
+      },
+      "reports": true
     },
     {
       "gov": "SYR-ID",
@@ -89,17 +92,8 @@
         "key": "idlib.ebla.prog",
         "field": "done",
         "levels": 6
-      }
-    },
-    {
-      "gov": "SYR-ID",
-      "title": "كل مهام إدلب",
-      "skill": "قائمة",
-      "path": "idlib/index.html",
-      "at": [
-        36.62,
-        36.12
-      ]
+      },
+      "reports": true
     },
     {
       "gov": "SYR-DI",
@@ -281,9 +275,22 @@
       ],
       "mission": 3,
       "reports": true
+    },
+    {
+      "gov": "SYR-ID",
+      "title": "العقل",
+      "skill": "منطق",
+      "path": "idlib/bits/index.html",
+      "at": [
+        36.62,
+        36.12
+      ],
+      "mid": 4,
+      "reports": true
     }
   ],
   "worlds": {
-    "SYR-DI": "damascus/dist/index.html"
+    "SYR-DI": "damascus/dist/index.html",
+    "SYR-ID": "idlib/index.html"
   }
 }
