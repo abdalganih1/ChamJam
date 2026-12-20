@@ -117,10 +117,32 @@ function openMission(id) {
         h('div', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
         h('p', {}, text),
         first ? h('div', { class: 'reward' }, h('small', {}, '🎁 مكافأة جديدة'), h('b', {}, r.name), h('span', {}, '«' + r.desc + '»')) : null,
-        h('button', { class: 'cta', onclick: () => hub() }, ST.allDone() ? 'شاهد دمشق' : 'إلى الخريطة'));
+        h('button', { class: 'cta', onclick: () => backToMap(stars) }, EMBED ? 'ارجع إلى خريطة سوريا' : ST.allDone() ? 'شاهد دمشق' : 'إلى الخريطة'));
+      // تكامل مع خريطة اللعبة الأساسية: نبلغ الصفحة الأم بانتهاء المهمة
+      notifyDone(id, stars);
       hud.append(h('div', { class: 'center-start' }, box));
     }
   });
+}
+
+// ---------- التكامل مع خريطة اللعبة ----------
+// الرابط #m1 / #m2 / #m3 يفتح مهمة معيّنة مباشرة. عند الانتهاء نرسل للصفحة الأم:
+// parent.postMessage({ type: 'radaa:done', stars, mission, governorate: 'damascus' }, '*')
+const HASH_MAP = { m1: 'train', m2: 'umayyad', m3: 'qasioun' };
+let deepLink = HASH_MAP[(location.hash || '').slice(1)] || null;
+// نعتبر الصفحة مضمّنة في خريطة اللعبة فقط إذا فُتحت داخل إطار وبرابط مهمة (#m1..#m3)
+const EMBED = window.parent !== window && !!deepLink;
+function notifyDone(id, stars) {
+  if (!EMBED) return;
+  // في وضع المهمة الواحدة نرسل بعد كل مهمة، وإلا بعد إنهاء مهام دمشق الثلاث
+  {
+    const st = deepLink ? stars : Math.round(ST.MISSIONS.reduce((a, m) => a + (ST.state.stars[m.id] || 0), 0) / 3);
+    try { window.parent.postMessage({ type: 'radaa:done', stars: Math.max(1, Math.min(3, st)), mission: id, governorate: 'damascus' }, '*'); } catch (e) {}
+  }
+}
+function backToMap(stars) {
+  if (EMBED) { try { window.parent.postMessage({ type: 'radaa:back', governorate: 'damascus' }, '*'); } catch (e) {} }
+  hub();
 }
 
 // ---------- القصة ----------
@@ -144,6 +166,8 @@ function story() {
 }
 
 status();
-ST.state.seenStory ? hub() : story();
+if (deepLink) { ST.state.seenStory = true; applyHubLighting(); openMission(deepLink); }
+else ST.state.seenStory ? hub() : story();
+window.addEventListener('hashchange', () => { const m = HASH_MAP[location.hash.slice(1)]; if (m) { deepLink = m; openMission(m); } });
 // زر إعادة البدء المخفي في الحقيبة
 window.__radaa = { reset: () => { ST.reset(); location.reload(); }, E, W, ST };

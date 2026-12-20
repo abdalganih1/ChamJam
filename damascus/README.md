@@ -7,3 +7,9 @@ three.js + Vite. ثلاث مهام بترتيب إجباري داخل دمشق �
 
 - التطوير: `npm i && npx vite` · البناء: `npx vite build` (ينتج `dist/`).
 - الأصول وتعديلاتها موثقة في `ASSETS.md`.
+
+## التكامل مع خريطة اللعبة الأساسية
+- `index.html#m1` قطار الحجاز، `#m2` ساعة الأموي، `#m3` قاسيون: تفتح المهمة مباشرة (بدون قصة).
+- عند فتحها داخل إطار (iframe) برابط مهمة، وعند الفوز، ترسل الصفحة:
+  `parent.postMessage({ type: 'radaa:done', stars: 1..3, mission, governorate: 'damascus' }, '*')`
+  وزر «ارجع إلى خريطة سوريا» يرسل `{ type: 'radaa:back', governorate: 'damascus' }`.
