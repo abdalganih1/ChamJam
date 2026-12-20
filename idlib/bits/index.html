@@ -3010,13 +3010,13 @@ cv.addEventListener('pointermove', e => {
   }
   if (mode === 'press') {
     if (!md.moved && Math.hypot(x - md.x, y - md.y) > 7) {
-      if ((md.g.fixed && !Game.L.sandbox) || md.g.lock) { mode = 'pan'; md = { x, y, lx: px, ly: py, moved: true }; Board.pan(px, py, x, y); return; }
+      if ((md.g.fixed && !Game.L.sandbox) || md.g.lock) { mode = 'pan'; md = { x, y, lx: px, ly: py, moved: true }; if (e.pointerType === 'mouse') Board.pan(px, py, x, y); return; }
       md.moved = true; Game.snapshot(); md.start = { x: md.g.x, z: md.g.z }; hideSel(); SND.pick();
     }
     if (md.moved) { const p = Board.boardPt(x, y, 0.3); if (p) { const nx = Math.round(p.x - md.ox), nz = Math.round(p.z - md.oz); if (Game.moveComp(md.g, nx, nz)) SND.tick(0); } }
     return;
   }
-  if (mode === 'pan') { if (Math.hypot(x - md.x, y - md.y) > 6) md.moved = true; if (md.moved) Board.pan(px, py, x, y); }
+  if (mode === 'pan') { if (Math.hypot(x - md.x, y - md.y) > 6) md.moved = true; if (md.moved && e.pointerType === 'mouse') Board.pan(px, py, x, y); } // touch: one finger never moves the board, two fingers pan/zoom
 });
 function endPtr(e) {
   if (!ptrs.has(e.pointerId)) return;
