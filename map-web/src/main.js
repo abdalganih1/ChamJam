@@ -18,6 +18,8 @@ import { createDirector } from './director.js';
 import { initGames, loadRegistry, gameFor, openGame, openWorld } from './games.js';
 import { createIsland } from './island.js';
 const DIRECTOR = location.hash === '#director';
+// جودة تلقائية حسب قوة الجهاز (public/radaa-perf.js يُحمَّل قبل كل شيء)
+const PERF = window.RADAA_PERF || { tier: 3, lite: false, bloom: true, fps: 60, particles: 1 };
 addEventListener('hashchange', () => location.reload());
 initPWA();
 
@@ -56,7 +58,7 @@ load();
 
 // ───────────────────────── المشهد ─────────────────────────
 const canvas = $('#gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !PERF.lite, powerPreference: PERF.lite ? 'default' : 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -121,7 +123,7 @@ const provFS = `
   varying vec3 vW; varying vec3 vN;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p*=2.1;a*=.5;}return v;}
+  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<${PERF.lite ? 2 : 4};i++){v+=a*n(p);p*=2.1;a*=.5;}return v;}
   float hexl(vec2 p){ p*=2.2; vec2 r=vec2(1.,1.732); vec2 hh=r*.5; vec2 a=mod(p,r)-hh; vec2 b=mod(p-hh,r)-hh; vec2 g=dot(a,a)<dot(b,b)?a:b; vec2 q=abs(g); float e=max(q.x*.866+q.y*.5,q.y); return smoothstep(.40,.47,e); }
   vec3 st(float s, vec2 p){
     if(s<.5){
@@ -342,7 +344,7 @@ let shake = 0;
 // ───────────────────────── الحبيبات: رماد الصفر ويراعات النور ─────────────────────────
 let motes;
 function buildMotes() {
-  const N = 1400; const pos = new Float32Array(N * 3), seed = new Float32Array(N), state = new Float32Array(N), own = [];
+  const N = Math.round(1400 * PERF.particles); const pos = new Float32Array(N * 3), seed = new Float32Array(N), state = new Float32Array(N), own = [];
   let i = 0, guard = 0;
   while (i < N && guard < N * 30) {
     guard++;
@@ -1032,6 +1034,8 @@ function syncMotesAs(v) { if (!motes) return; const a = motes.geometry.attribute
 
 // ───────────────────────── الحلقة ─────────────────────────
 function onResize() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  if (motes) motes.material.uniforms.uPix.value = renderer.getPixelRatio();
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight);
   bloom.resolution.set(innerWidth / 2, innerHeight / 2);
@@ -1042,9 +1046,17 @@ addEventListener('resize', onResize);
 addEventListener('orientationchange', () => { onResize(); setTimeout(onResize, 300); setTimeout(onResize, 800); });
 if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
 let lastW = innerWidth, lastH = innerHeight;
+// إذا تبيّن أثناء اللعب أن الجهاز يتعب، محرّك الجودة ينزل درجة: نطبّقها فوراً
+addEventListener('radaa:quality', () => onResize());
+let lastFrame = 0;
 
 const tmpT = new THREE.Vector3();
-function loop() {
+function loop(t = 0) {
+  requestAnimationFrame(loop);
+  // اللعبة مفتوحة فوق الخريطة: لا نرسم الخريطة خلفها (كان الجهاز يرسم مشهدين معاً)
+  if (gameShown()) { clock.getDelta(); return; }
+  // الأجهزة الضعيفة جداً: 30 إطاراً ثابتة أنعم من 60 متقطّعة
+  if (PERF.fps < 60) { if (t - lastFrame < 1000 / PERF.fps - 4) return; lastFrame = t; }
   if (innerWidth !== lastW || innerHeight !== lastH) { lastW = innerWidth; lastH = innerHeight; onResize(); }
   const dt = Math.min(clock.getDelta(), 0.05); now += dt;
   for (let i = tweens.length - 1; i >= 0; i--) {
@@ -1072,11 +1084,12 @@ function loop() {
   controls.target.y = targetY;
   controls.update();
   if (shake > 0.001) { tmpT.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(shake); camera.position.add(tmpT); shake *= 0.9; }
-  composer.render();
+  if (PERF.bloom) composer.render(); else renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
   if (shake > 0.001) camera.position.sub(tmpT);
-  requestAnimationFrame(loop);
 }
+let gameEl = null;
+function gameShown() { gameEl = gameEl || document.getElementById('game'); return !!gameEl && gameEl.classList.contains('show'); }
 
 // ───────────────────────── منع تكبير الصفحة بالإصبعين (iOS) ─────────────────────────
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });

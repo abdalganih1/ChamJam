@@ -10,13 +10,19 @@ export async function initAudio() {
   if (ctx) return;
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
-  await Promise.all(Object.entries(FILES).map(async ([k, f]) => {
+  // الموسيقى الطويلة (98 ثانية) تُبثّ من عنصر <audio> بدل فكّها كاملة في الذاكرة (~35MB على الأجهزة الضعيفة)
+  try {
+    const el = new Audio('assets/audio/' + FILES.calm); el.loop = true; el.preload = 'auto'; el.crossOrigin = 'anonymous';
+    const g = ctx.createGain(); g.gain.value = 0; ctx.createMediaElementSource(el).connect(g); g.connect(master);
+    music.calm = g; el.play().catch(() => document.addEventListener('pointerdown', () => el.play().catch(() => {}), { once: true }));
+  } catch (e) {}
+  await Promise.all(Object.entries(FILES).filter(([k]) => k !== 'calm').map(async ([k, f]) => {
     try {
       const r = await fetch('assets/audio/' + f);
       buffers[k] = await ctx.decodeAudioData(await r.arrayBuffer());
     } catch (e) { /* متصفح لا يدعم ogg */ }
   }));
-  for (const k of ['calm', 'tense']) {
+  for (const k of ['tense']) {
     if (!buffers[k]) continue;
     const src = ctx.createBufferSource(); src.buffer = buffers[k]; src.loop = true;
     const g = ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(master); src.start();

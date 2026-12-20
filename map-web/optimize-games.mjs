@@ -1,0 +1,88 @@
+// يمرّ على ألعاب الثريدات بعد نسخها إلى dist/games ويجعلها خفيفة على الأجهزة الضعيفة،
+// بدون تعديل كود أي ثريد:
+//  1) يحقن radaa-perf.js أول شيء في كل صفحة (جودة تلقائية حسب قوة الجهاز)
+//  2) يربط الظلال والتوهّج (bloom) بقرار الجودة
+//  3) يستبدل three.js من jsdelivr بنسخة محلية مصغّرة (أسرع، وتعمل دون اتصال)
+//  4) يجعل خطوط Google غير معطِّلة للعرض
+import { readdirSync, statSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'fs';
+import { join, relative, dirname, posix, resolve } from 'path';
+
+const DIST = resolve('dist');
+const GAMES = join(DIST, 'games');
+const files = [];
+(function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); } })(GAMES);
+
+// ── three.js المحلي: نسخ الملفات المطلوبة فقط مع اعتمادياتها
+const T160 = resolve('node_modules/three160');
+const VEND = join(DIST, 'vendor/three160');
+const copied = new Set();
+function copyAddon(rel) { // rel مثل postprocessing/UnrealBloomPass.js
+  if (copied.has(rel)) return true;
+  const src = join(T160, 'examples/jsm', rel);
+  if (!existsSync(src)) return false;
+  copied.add(rel);
+  const out = join(VEND, 'jsm', rel); mkdirSync(dirname(out), { recursive: true });
+  let code = readFileSync(src, 'utf8');
+  for (const m of code.matchAll(/(?:from|import)\s*['"](\.{1,2}\/[^'"]+)['"]/g)) {
+    if (!copyAddon(posix.normalize(posix.join(posix.dirname(rel), m[1])))) return false;
+  }
+  writeFileSync(out, patchCode(code));
+  return true;
+}
+let threeReady = false;
+function ensureThree() {
+  if (threeReady) return; threeReady = true;
+  mkdirSync(VEND, { recursive: true });
+  copyFileSync(join(T160, 'build/three.module.min.js'), join(VEND, 'three.module.min.js'));
+}
+
+function patchCode(code) {
+  return code
+    // ظلال: renderer.shadowMap.enabled = true  →  حسب الجهاز
+    .replace(/\.shadowMap\.enabled\s*=\s*(true|!0)(?![\w$.])/g, '.shadowMap.enabled=(self.__radaaShadows?self.__radaaShadows(!0):!0)')
+    // توهّج: داخل UnrealBloomPass نفسه، يتعطّل على الأجهزة الضعيفة (EffectComposer يتخطّى الممرّ المعطّل)
+    .replace(/this\.nMips\s*=\s*5(?![\d.])/g, 'this.nMips=5,(self.RADAA_PERF&&!self.RADAA_PERF.bloom&&(this.enabled=!1))');
+}
+
+const stats = { html: 0, js: 0, cdn: 0, fonts: 0, keptCdn: 0 };
+for (const f of files) {
+  const isHtml = f.endsWith('.html'), isJs = f.endsWith('.js') || f.endsWith('.mjs');
+  if (!isHtml && !isJs) continue;
+  if (/\/(test|tests|tools)\//.test(f)) continue;
+  let s = readFileSync(f, 'utf8'); const before = s;
+  s = patchCode(s);
+  if (isHtml) {
+    const rel = posix.relative(dirname(f).split('\\').join('/'), DIST.split('\\').join('/')) || '.';
+    // three@0.160 من jsdelivr → محلي (فقط إذا كل الإضافات المستوردة موجودة محلياً)
+    if (/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\//.test(s)) {
+      const addons = [...new Set([...s.matchAll(/three\/addons\/([\w/.-]+\.js)/g)].map((m) => m[1]))];
+      // صفحات تستورد ملفات JS خارجية: نفحص استيراداتها أيضاً
+      for (const m of s.matchAll(/<script[^>]+src=["']([^"':]+\.js)["']/g)) {
+        const p = join(dirname(f), m[1]); if (existsSync(p)) for (const a of readFileSync(p, 'utf8').matchAll(/three\/addons\/([\w/.-]+\.js)/g)) addons.push(a[1]);
+      }
+      for (const m of s.matchAll(/from\s*['"](\.{1,2}\/[^'"]+\.js)['"]/g)) {
+        const p = join(dirname(f), m[1]); if (existsSync(p)) for (const a of readFileSync(p, 'utf8').matchAll(/three\/addons\/([\w/.-]+\.js)/g)) addons.push(a[1]);
+      }
+      ensureThree();
+      if (addons.every(copyAddon)) {
+        s = s.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/build\/three\.module(\.min)?\.js/g, `${rel}/vendor/three160/three.module.min.js`)
+          .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/examples\/jsm\//g, `${rel}/vendor/three160/jsm/`);
+        stats.cdn++;
+      } else stats.keptCdn++;
+    }
+    // خطوط Google: لا تمنع ظهور الصفحة
+    s = s.replace(/<link([^>]*href=["']https:\/\/fonts\.googleapis\.com\/css2[^"']*["'][^>]*)>/g, (m, a) => {
+      if (/media=/.test(a) || !/stylesheet/.test(a)) return m; stats.fonts++;
+      return `<link${a.replace(/\s*\/$/, '')} media="print" onload="this.media='all'">`;
+    });
+    // محرّك الجودة أول شيء في الصفحة
+    if (!s.includes('radaa-perf.js')) {
+      const tag = `<script src="${rel}/radaa-perf.js"></script>`;
+      if (/<head[^>]*>/i.test(s)) s = s.replace(/<head[^>]*>/i, (m) => m + tag);
+      else if (/<html[^>]*>/i.test(s)) s = s.replace(/<html[^>]*>/i, (m) => m + tag);
+      else s = tag + s;
+    }
+  }
+  if (s !== before) { writeFileSync(f, s); isHtml ? stats.html++ : stats.js++; }
+}
+console.log('optimize:', JSON.stringify(stats), 'three addons:', copied.size);

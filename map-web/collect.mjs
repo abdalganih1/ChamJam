@@ -17,3 +17,5 @@ for (const s of reg.sources) {
 }
 reg.stamp = stamp; reg.built = new Date().toISOString();
 writeFileSync('dist/games.json', JSON.stringify(reg));
+// تخفيف الألعاب للأجهزة الضعيفة (جودة تلقائية، three محلي، خطوط غير معطِّلة)
+await import('./optimize-games.mjs');
