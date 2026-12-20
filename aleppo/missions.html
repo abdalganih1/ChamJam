@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ردع الظلام: حلب</title>
-<meta name="claude:search" content="لعبة تعليمية بالعربية من سلسلة ردع الظلام: أربع مهمات في حلب عام 2034 لإعادة النور بعد عطل System Zero. يضبط اللاعب تروس ساعة باب الفرج، ويوصل دوائر بيمارستان أرغون على إيقاع موسيقي، ويكبّر مقادير وصفات المطبخ الحلبي ويوازن عربة الصواني، ثم يبرمج روبوتاً يتسلل إلى قلعة حلب. ألغاز STEM بأسلوب مغامرة ليلية.">
+<meta name="claude:search" content="لعبة تعليمية بالعربية من سلسلة ردع الظلام: أربع مهمات في حلب عام 2034 لإعادة النور بعد فيروس النظام صفر. يضبط اللاعب تروس ساعة باب الفرج، ويوصل دوائر بيمارستان أرغون على إيقاع موسيقي، ويكبّر مقادير وصفات المطبخ الحلبي ويوازن عربة الصواني، ثم يبرمج روبوتاً يتسلل إلى قلعة حلب. ألغاز STEM بأسلوب مغامرة ليلية.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -43,7 +43,7 @@
 <!-- مهمة 1: الساعة -->
 <section id="m1" class="screen mission">
   <header class="bar">
-    <button class="back" data-back>الخريطة</button>
+    <button class="back" data-back aria-label="رجوع" title="رجوع">↩</button>
     <h2>ساعة باب الفرج</h2>
     <div class="timer"><span>ثقل الرقّاص</span><i><b id="m1Weight"></b></i></div>
   </header>
@@ -62,8 +62,8 @@
 <!-- مهمة 2: البيمارستان -->
 <section id="m2" class="screen mission">
   <header class="bar">
-    <button class="back" data-back>الخريطة</button>
-    <h2>ليلة الطرب في بيمارستان أرغون</h2>
+    <button class="back" data-back aria-label="رجوع" title="رجوع">↩</button>
+    <h2>ليلة البيمارستان</h2>
     <div class="timer"><span>اللحن</span><i><b id="m2Beat"></b></i></div>
   </header>
   <p class="brief" id="m2Brief" hidden></p>
@@ -77,8 +77,8 @@
 <!-- مهمة 3: السفرة -->
 <section id="m3" class="screen mission">
   <header class="bar">
-    <button class="back" data-back>الخريطة</button>
-    <h2>سفرة حلب الكبرى</h2>
+    <button class="back" data-back aria-label="رجوع" title="رجوع">↩</button>
+    <h2>مأدبة حلب الكبرى</h2>
     <div class="timer"><span>صبر الضيوف</span><i><b id="m3Patience"></b></i></div>
   </header>
   <p class="brief" id="m3Brief" hidden></p>
@@ -89,8 +89,8 @@
 <!-- مهمة 4: القلعة -->
 <section id="m4" class="screen mission">
   <header class="bar">
-    <button class="back" data-back>الخريطة</button>
-    <h2>اختراق قلعة حلب</h2>
+    <button class="back" data-back aria-label="رجوع" title="رجوع">↩</button>
+    <h2>روبوت القلعة</h2>
     <div class="stars" id="m4Stars"></div>
   </header>
   <p class="brief" id="m4Brief" hidden></p>
@@ -115,6 +115,7 @@
 <script src="vendor/GLTFLoader.js"></script>
 <script src="js/kit3d.js"></script>
 <script src="js/core.js"></script>
+<script src="js/fit.js"></script>
 <script src="js/tower.js"></script>
 <script src="js/m1-clock.js"></script>
 <script src="js/court3d.js"></script>

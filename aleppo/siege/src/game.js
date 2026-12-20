@@ -272,7 +272,7 @@ function startRun(i) {
   showOnly(['#siegeBar', '#siegeSide', '#capBars']); $('#phaseName').textContent = att === 1 ? '🛡 دفاعك' : '⚔ حصارك';
   $('#capBars .t0').hidden = att !== 0; $('#capBars .t1').hidden = att !== 1;
   view.focus(att === 1 ? 'own' : 'overview'); view.heroBase = att === 1 ? 'observe' : 'command'; view.pose(att === 1 ? 'surprise' : 'command', 2);
-  AU.music('siege'); AU.sfx('phase'); banner(att === 1 ? 'System Zero يهاجم حصنك!' : 'أسقط رايتهم!', att === 1 ? 'red' : 'tq');
+  AU.music('siege'); AU.sfx('phase'); banner(att === 1 ? 'النظام صفر يهاجم حصنك!' : 'أسقط رايتهم!', att === 1 ? 'red' : 'tq');
   G.acc = 0; G.killLog = []; G.aim = null; G.speed = 1; $('#bSpeed').textContent = '1×';
   siegeBar();
 }

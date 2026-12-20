@@ -10,14 +10,17 @@ const S = (() => { try { return JSON.parse(localStorage.getItem('chamjam-aleppo-
 const cleared = new Set(S.cleared || []);
 const siegeStars = +(localStorage.getItem('siege.stars') || 0);
 const textileStars = +(localStorage.getItem('aleppo.loom.stars') || 0);
-const starsOf = n => n === 5 ? siegeStars : n === 6 ? textileStars : cleared.has(n - 1) ? (n === 4 ? (S.stars || 3) : 3) : 0;
+// تقدّم الخريطة الموحدة أولاً (نفس الأصل): m.length = عدد المهام المخلّصة بالترتيب، m[i] = نجومها. بلا حفظ للخريطة نرجع لحفظ حلب.
+const MAPM = (() => { try { const m = JSON.parse(localStorage.getItem('radaa.map.v1') || 'null'); const a = m && m.prov && m.prov['SYR-HL'] && m.prov['SYR-HL'].m; return Array.isArray(a) ? a : null; } catch (e) { return null; } })();
+const starsOf = n => MAPM ? (n - 1 < MAPM.length ? Math.max(1, +MAPM[n - 1] || 0) : 0) : localStars(n);
+const localStars = n => n === 5 ? siegeStars : n === 6 ? textileStars : cleared.has(n - 1) ? (n === 4 ? (S.stars || 3) : 3) : 0;
 
 // الأماكن (إحداثيات العالم؛ أرض المدينة على ارتفاع −8 وساحة القلعة على 0)
 const PLACES = [
   { n: 1, name: 'ساعة باب الفرج', icon: '🕰️', color: '#e8c27a', pos: [-30, -8, 18], make: clockTower, top: 15, cam: { dist: 24, pitch: .42, yaw: -.35 } },
   { n: 2, name: 'ليلة البيمارستان', icon: '🎶', color: '#7ffcf0', pos: [31, -8, 16], make: bimaristan, top: 6, cam: { dist: 20, pitch: .62, yaw: .45 } },
-  { n: 3, name: 'المأدبة الحلبية', icon: '🍲', color: '#ffb36a', pos: [27, -8, -24], make: feastKhan, top: 6, cam: { dist: 20, pitch: .6, yaw: .9 } },
-  { n: 4, name: 'التسلل إلى القلعة', icon: '🤖', color: '#9fd8ff', pos: [-8, -8, 22], top: 7, cam: { dist: 24, pitch: .4, yaw: -.45 } },
+  { n: 3, name: 'مأدبة حلب الكبرى', icon: '🍲', color: '#ffb36a', pos: [27, -8, -24], make: feastKhan, top: 6, cam: { dist: 20, pitch: .6, yaw: .9 } },
+  { n: 4, name: 'روبوت القلعة', icon: '🤖', color: '#9fd8ff', pos: [-8, -8, 22], top: 7, cam: { dist: 24, pitch: .4, yaw: -.45 } },
   { n: 6, name: 'نول الصور', icon: '🧵', color: '#f2b632', pos: [-30, -8, -22], make: silkKhan, top: 6, cam: { dist: 20, pitch: .55, yaw: -.8 } },
   { n: 5, name: 'حصار العقول', icon: '⚔️', color: '#ff7a6a', pos: [0, 0, -1], top: 5, cam: { dist: 30, pitch: .78, yaw: 0 } }
 ];
@@ -42,8 +45,8 @@ const pinPt = p => new THREE.Vector3(p.pos[0], p.pos[1] + p.top, p.pos[2]);
 function fitCam() {
   const r = view.canvas.getBoundingClientRect(), w = r.width || innerWidth, hh = r.height || innerHeight, P = hh > w;
   const cam = view.cam.clone(); cam.aspect = w / hh; cam.fov = P ? 54 : 40; cam.updateProjectionMatrix();
-  const yaw = P ? -1.45 : 0, pitch = P ? .95 : .7, pts = PLACES.map(pinPt);
-  const top = (hh < 560 ? 56 : 80) + 30, bot = (hh < 560 ? 60 : 96) + 10, side = 64;
+  const yaw = P ? -1.45 : 0, pitch = P ? .8 : (hh < 560 ? .6 : .34), pts = PLACES.map(pinPt);
+  const top = (hh < 560 ? 56 : 80) + 30, bot = (hh < 560 ? 74 : 96) + 10, side = 64;
   const yTop = 1 - 2 * top / hh, yBot = -1 + 2 * bot / hh, xMax = 1 - 2 * side / w;
   const c = { tx: 0, tz: 0, ty: -6, dist: 60, yaw, pitch };
   const place = () => { const y = Math.sin(pitch) * c.dist, hz = Math.cos(pitch) * c.dist; cam.position.set(c.tx + Math.sin(yaw) * hz, y + c.ty + .8, c.tz + Math.cos(yaw) * hz); cam.lookAt(c.tx, c.ty, c.tz); cam.updateMatrixWorld(); };
@@ -61,17 +64,44 @@ function fitCam() {
 }
 function overview() { Object.assign(view.camT, fitCam()); view.lim.dist = Math.max(130, view.camT.dist * 1.2); view.scene.fog.near = Math.max(90, view.camT.dist * .9); view.scene.fog.far = Math.max(360, view.camT.dist * 3.2); }
 view.scene.fog.near = 90; view.scene.fog.far = 360;
+// ليل دمشق: سماء زرقاء ونجوم، ضوء قمر بارد، مدينة رمادية بنوافذ قليلة مضاءة تزيد مع التقدّم
+{
+  const base = view.frame.bind(view), lit = done / PLACES.length;
+  view.skyU.blue.value = 1; view.nightT = view.night = 1;
+  view.world.houseMat.color.set('#a3aec8'); view.world.houseMat.emissive.set('#ffc070');
+  { /* نوافذ قليلة مضاءة في البداية، وتزيد مع كل مهمة تنجزها */
+    const old = view.world.houseMat.emissiveMap, cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');
+    x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256); const n = 2 + Math.round(lit * 12), cells = [...Array(16).keys()].sort((a, b) => ((a * 7 + 3) % 16) - ((b * 7 + 3) % 16)).slice(0, n);
+    cells.forEach(i => { const r = i >> 2, k = i & 3; x.fillStyle = `hsl(${34 + (i * 5) % 10},95%,62%)`; x.beginPath(); x.roundRect(k * 64 + 24, r * 64 + 20, 16, 26, [8, 8, 1, 1]); x.fill(); });
+    const tx = new THREE.CanvasTexture(cv); if (old) { tx.wrapS = old.wrapS; tx.wrapT = old.wrapT; tx.repeat.copy(old.repeat); tx.colorSpace = old.colorSpace; }
+    view.world.houseMat.emissiveMap = tx; view.world.houseMat.needsUpdate = true;
+  }
+  /* حجر حلب الكلسي بالليل: نزيل البرتقالي عن المدينة والتل (بدون لمس الفوانيس والمعالم) */
+  const seen = new Set(), hsl = {};
+  view.world.root.traverse(o => { const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => { if (seen.has(m) || !m.color || m === view.world.houseMat) return; seen.add(m); if (m.emissiveIntensity > .5 && m.emissive && m.emissive.getHex()) return; m.color.getHSL(hsl); m.color.setHSL(.6, hsl.s * .25, Math.min(.7, hsl.l * .9)); }); });
+  view.renderer.toneMappingExposure = Math.min(view.renderer.toneMappingExposure || 1, 1);
+  view.frame = (dt, a) => {
+    base(dt, a);
+    view.sun.color.set('#a8bcff'); view.sun.intensity = 1.25;
+    view.hemi.color.set('#6a84c8'); view.hemi.groundColor.set('#141a2c'); view.hemi.intensity = .6;
+    view.scene.fog.color.set('#0a1020');
+    view.world.houseMat.emissiveIntensity = 1.6;
+  };
+}
 
 // الخريطة: دبابيس مرقّمة (أحمر = متاحة، أخضر = منجزة) وبطاقة سفلية
 let pins = [], leaving = false;
+// ترتيب إجباري: 1 ← 2 ← … ← 6. العلامة التالية حمراء والباقي مقفل (‎?all للتجربة فقط)
+const ALL = /[?&]all\b/.test(location.search);
+const nextN = () => { for (let n = 1; n <= 6; n++) if (!starsOf(n)) return n; return 0; };
 function hub() {
   layer.innerHTML = ''; overview();
   pins = PLACES.map(p => {
-    const s = starsOf(p.n), st = s ? 'done' : 'open';
-    const pin = h('button', 'pin ' + st, `<span class="pin-dot">${s ? '✓' : p.n}</span><span class="pin-lbl">${p.name}${s ? ' <em>' + '★'.repeat(s) + '</em>' : ''}</span>`);
-    pin.onclick = () => enter(p); layer.append(pin); return [pin, pinPt(p)];
+    const s = starsOf(p.n), st = s ? 'done' : (p.n === nextN() || ALL) ? 'open' : 'locked';
+    const pin = h('button', 'pin ' + st, `<span class="pin-dot">${s ? '✓' : st === 'locked' ? '🔒' : p.n}</span><span class="pin-lbl">${p.name}${s ? ' <em>' + '★'.repeat(s) + '</em>' : ''}</span>`);
+    pin.onclick = () => { if (st !== 'locked') return enter(p); sfx('click'); const nx = pins[PLACES.findIndex(q => q.n === nextN())]; if (nx) { nx[0].classList.remove('nudge'); void nx[0].offsetWidth; nx[0].classList.add('nudge'); } }; layer.append(pin); return [pin, pinPt(p)];
   });
-  layer.append(allDone ? h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p>') : h('div', 'hub-card', '<p>اختر أي علامة حمراء وابدأ</p>'));
+  layer.append(allDone ? h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p>') : h('div', 'hub-card', '<p>اكبس العلامة الحمرا وابدأ</p>'));
 }
 function enter(p) {
   if (leaving) return; leaving = true; initAudio(); sfx('phase');
@@ -93,7 +123,7 @@ function story() {
   Object.assign(view.camT, { tx: 0, tz: 0, ty: -2, dist: 60, pitch: .35, yaw: .2 });
   const lines = [
     ['2034', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.'],
-    ['System Zero', 'فيروس صنعه ذكاء اصطناعي خارق، ومن يومها نسي البشر كيف يفكّرون.'],
+    ['النظام صفر', 'فيروس صنعه ذكاء اصطناعي خارق، ومن يومها نسي البشر كيف يفكّرون.'],
     ['حلب', 'عقلك آخر عقل بشري يعمل. حلّ ألغاز حلب وحرّر قلعتها.']
   ];
   let i = 0;

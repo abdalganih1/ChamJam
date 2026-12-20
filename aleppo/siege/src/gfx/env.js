@@ -9,23 +9,24 @@ const R = (() => { let s = 99; return () => { s = (s * 16807) % 2147483647; retu
 const std = (o) => new THREE.MeshStandardMaterial(o);
 
 export function buildSky(scene) {
-  const uni = { night: { value: 0 }, sunDir: { value: new THREE.Vector3(-0.75, 0.12, -0.65).normalize() } };
+  const uni = { night: { value: 0 }, blue: { value: 0 }, sunDir: { value: new THREE.Vector3(-0.75, 0.12, -0.65).normalize() } };
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: uni,
     vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); vec4 p = projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position = p.xyww; }',
-    fragmentShader: `uniform float night; uniform vec3 sunDir; varying vec3 vp;
+    fragmentShader: `uniform float night; uniform float blue; uniform vec3 sunDir; varying vec3 vp;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
       void main(){
         float y = vp.y; float s = max(dot(vp, sunDir), 0.);
         vec3 top = mix(vec3(.13,.17,.38), vec3(.02,.03,.09), night);
         vec3 mid = mix(vec3(.55,.35,.55), vec3(.07,.07,.18), night);
         vec3 hor = mix(vec3(1.,.58,.33), vec3(.22,.12,.2), night);
+        top = mix(top, vec3(.01,.02,.07), blue); mid = mix(mid, vec3(.03,.06,.17), blue); hor = mix(hor, vec3(.09,.13,.27), blue);
         vec3 col = mix(hor, mid, smoothstep(-.02,.18,y)); col = mix(col, top, smoothstep(.15,.7,y));
         col += vec3(1.,.55,.25) * pow(s, 8.) * (1.-night*.8) * .8 + vec3(1.,.8,.5) * pow(s, 400.) * (1.-night);
         // نجوم
-        vec2 g = floor(vp.xz / (vp.y + 1.2) * 240.); float st = step(.997, h(g)) * smoothstep(.05,.4,y) * (night*.9+.1);
+        vec2 g = floor(vp.xz / (vp.y + 1.2) * 240.); float st = step(.997, h(g)) * smoothstep(.05,.4,y) * (night*.9+.1) * (1.+blue*.6);
         col += vec3(st);
-        if (y < 0.) col = mix(col, vec3(.08,.06,.09), smoothstep(0.,-.1,y));
+        if (y < 0.) col = mix(col, mix(vec3(.08,.06,.09), vec3(.03,.04,.08), blue), smoothstep(0.,-.1,y));
         gl_FragColor = vec4(col,1.);
       }`
   });

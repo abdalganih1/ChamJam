@@ -75,7 +75,7 @@ export function powerGrid(st, team) {
 }
 
 // ---------- إنشاء مباراة ----------
-export function createMatch({ seed = 1, plans, tools = [[], []], names = ['أنت', 'System Zero'] }) {
+export function createMatch({ seed = 1, plans, tools = [[], []], names = ['أنت', 'النظام صفر'] }) {
   const st = { seed, R: rng(seed), tick: 0, t: 0, devs: [], units: [], ev: [], log: [], over: false, res: null, uid: 1, did: 1,
     hold: [0, 0], best: [0, 0], total: [0, 0], cmd: [CMD_MAX / 2, CMD_MAX / 2], tools: tools.map(t => t.map(k => ({ k, left: k === 'analyzer' ? 1 : 2 }))),
     plans, names, grid: [null, null], know: [0, 1].map(() => ({ traps: new Set(), fake: new Set(), gens: new Set(), danger: new Float32Array(N), seenTrap: new Set() })),

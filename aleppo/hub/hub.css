@@ -55,3 +55,7 @@ button { font: inherit; color: var(--ink); background: var(--navy); border: 1px 
   .pin-dot { width: 36px; height: 36px; font-size: 18px; } .pin-lbl { font-size: 13px; }
 }
 @media (orientation: landscape) and (max-height: 560px) { .hub-card { max-width: 340px; } }
+.pin.locked .pin-dot { background: #3a3f4e; border-color: #8a90a0; font-size: 18px; }
+.pin.locked .pin-lbl { opacity: .6; }
+.pin.nudge .pin-dot { animation: nudge .6s 2; }
+@keyframes nudge { 30% { transform: scale(1.35); } 60% { transform: scale(.9); } }
