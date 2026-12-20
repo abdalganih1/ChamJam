@@ -25,8 +25,18 @@ export async function initAudio() {
   setMusic('calm');
 }
 
+// بديل مركّب إذا لم تتوفر ملفات الصوت
+const SYN = { click: [520, 0.05, 'triangle'], ok: [880, 0.25, 'sine'], drop: [300, 0.12, 'sine'], err: [140, 0.35, 'sawtooth'], field: [200, 0.5, 'sine'], boom: [60, 0.6, 'sawtooth'], zap: [1200, 0.06, 'square'], glitch: [90, 0.3, 'square'], win: [660, 0.6, 'sine'] };
+function synth(name, vol, rate) {
+  const d = SYN[name]; if (!d || !ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = d[2]; o.frequency.value = d[0] * rate;
+  g.gain.setValueAtTime(vol * 0.15, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + d[1]);
+  o.connect(g); g.connect(master); o.start(); o.stop(ctx.currentTime + d[1]);
+}
 export function sfx(name, vol = 0.6, rate = 1) {
-  if (!ctx || !buffers[name] || muted) return;
+  if (!ctx || muted) return;
+  if (!buffers[name]) return synth(name, vol, rate);
   const s = ctx.createBufferSource(); s.buffer = buffers[name]; s.playbackRate.value = rate;
   const g = ctx.createGain(); g.gain.value = vol; s.connect(g); g.connect(master); s.start();
 }
