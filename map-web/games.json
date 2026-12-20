@@ -81,8 +81,8 @@
   },
   {
    "gov": "SYR-HM",
-   "title": "الناعورة",
-   "skill": "تروس",
+   "title": "شبح قلعة حماة",
+   "skill": "منطق",
    "path": "hama/index.html#m1",
    "at": [
     36.75,
@@ -94,7 +94,7 @@
   },
   {
    "gov": "SYR-HM",
-   "title": "سباق الماء",
+   "title": "سهل الغاب",
    "skill": "نِسَب",
    "path": "hama/index.html#m2",
    "at": [
@@ -107,7 +107,7 @@
   },
   {
    "gov": "SYR-HM",
-   "title": "ليلة محردة",
+   "title": "محطة محردة",
    "skill": "دارات",
    "path": "hama/index.html#m3",
    "at": [
@@ -120,7 +120,7 @@
   },
   {
    "gov": "SYR-HM",
-   "title": "هروب أفاميا",
+   "title": "أفاميا",
    "skill": "برمجة",
    "path": "hama/index.html#m4",
    "at": [
@@ -133,7 +133,7 @@
   },
   {
    "gov": "SYR-HM",
-   "title": "مطبخ حلاوة الجبن",
+   "title": "حلاوة أبو صبحي",
    "skill": "نِسَب",
    "path": "hama/index.html#m5",
    "at": [

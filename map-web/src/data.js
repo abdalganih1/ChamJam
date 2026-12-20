@@ -69,11 +69,11 @@ export const GOV = {
     landmark: [{ f: 'wooden_wheel_noria.glb', h: 0.8, dx: 0, dz: 0, spin: true, ry: 1.57 },
       { f: 'wooden_wheel_noria.glb', h: 0.55, dx: 0.45, dz: 0.15, spin: true, ry: 1.57 }],
     missions: [
-      { t: 'الناعورة', s: 'gears' },
-      { t: 'سباق الماء', s: 'ratio' },
-      { t: 'ليلة محردة', s: 'circuit' },
-      { t: 'هروب أفاميا', s: 'code' },
-      { t: 'مطبخ حلاوة الجبن', s: 'ratio' },
+      { t: 'شبح قلعة حماة', s: 'logic' },
+      { t: 'سهل الغاب', s: 'ratio' },
+      { t: 'محطة محردة', s: 'circuit' },
+      { t: 'أفاميا', s: 'code' },
+      { t: 'حلاوة أبو صبحي', s: 'ratio' },
     ],
     rewards: [
       { n: 'ناظم سرعة الناعورة', d: 'يهدّئ ما يدور بسرعة… أو يوقظ ما نام.' },
