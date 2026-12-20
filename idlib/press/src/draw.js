@@ -291,7 +291,7 @@ var Draw = {
       var oo = L.outs.filter(function (o) { return o.p === p.i; });
       var name = p.k === 'm' ? 'المحرّك' : oo.length ? DEVN[oo[0].kind] : '';
       if (p.k === 'm' && oo.length) name = 'المحرّك + ' + DEVN[oo[0].kind];
-      var y = self.Y(p.y - top); if (y < 12) y = self.Y(p.y + top);
+      var y = self.Y(p.y - top); if (y < 12 || (B3 && p.k === 'o' && self.Y(p.y + top) < self.H - 10)) y = self.Y(p.y + top);
       if (name) self.label(c, self.X(p.x), y, name, p.k === 'm' ? '#ffb59c' : DEVC[oo[0].kind]);
     });
     // live rpm numbers
