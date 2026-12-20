@@ -81,7 +81,7 @@
   },
   {
    "gov": "SYR-HM",
-   "title": "هروب حلاوة الجبن",
+   "title": "حلاوة جبن سلورة",
    "skill": "منطق",
    "path": "hama/index.html#m1",
    "at": [
@@ -104,45 +104,6 @@
    "mission": 1,
    "reports": true,
    "mid": 2
-  },
-  {
-   "gov": "SYR-HM",
-   "title": "محطة محردة",
-   "skill": "دارات",
-   "path": "hama/index.html#m3",
-   "at": [
-    36.57,
-    35.26
-   ],
-   "mission": 2,
-   "reports": true,
-   "mid": 3
-  },
-  {
-   "gov": "SYR-HM",
-   "title": "أفاميا",
-   "skill": "برمجة",
-   "path": "hama/index.html#m4",
-   "at": [
-    36.4,
-    35.42
-   ],
-   "mission": 3,
-   "reports": true,
-   "mid": 4
-  },
-  {
-   "gov": "SYR-HM",
-   "title": "حلاوة أبو صبحي",
-   "skill": "نِسَب",
-   "path": "hama/index.html#m5",
-   "at": [
-    36.98,
-    35.05
-   ],
-   "reports": true,
-   "mission": 4,
-   "mid": 5
   },
   {
    "gov": "SYR-HI",
