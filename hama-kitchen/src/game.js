@@ -534,13 +534,23 @@ function boot() {
   let busy = false;
   const fitProg = () => {
     if (busy) return; busy = true;
-    pg.classList.remove('d1', 'd2');
-    if (pg.clientHeight > 40 && pg.scrollHeight > pg.clientHeight + 2) { pg.classList.add('d1');
-      if (pg.scrollHeight > pg.clientHeight + 2) pg.classList.add('d2'); }
+    const play = document.getElementById('play'), root = pg.querySelector('.list');
+    pg.classList.remove('d1', 'd2', 'fl'); play.classList.remove('ns', 'p1', 'st', 'rot');
+    if (root) { root.style.transform = ''; root.style.width = ''; }
+    const over = () => pg.clientHeight > 40 && pg.scrollHeight > pg.clientHeight + 2;
+    const steps = [[pg, 'd1'], [pg, 'fl'], [pg, 'd2'], [play, 'ns'], [play, 'p1']].concat([[play, 'st']]);
+    for (const [el, c] of steps) { if (!over()) break; el.classList.add(c); }
+    // آخر حل: تصغير البرنامج كله ليتسع (لا يقل عن 60٪)
+    if (over() && root) { const k = Math.max(.6, (pg.clientHeight - 8) / pg.scrollHeight); root.style.width = (100 / k) + '%'; root.style.transformOrigin = 'top right'; root.style.transform = 'scale(' + k.toFixed(3) + ')';
+      const k2 = Math.max(.6, (pg.clientHeight - 8) / (root.getBoundingClientRect().height + 16)); if (k2 < k) { root.style.width = (100 / k2) + '%'; root.style.transform = 'scale(' + k2.toFixed(3) + ')'; } }
+    // بالعرض على شاشة قصيرة: إن بقي البرنامج أطول من المكان نطلب تدوير الجهاز بدل التمرير
+    if (over() && root && root.getBoundingClientRect().height > pg.clientHeight + 2 && innerWidth > innerHeight) play.classList.add('rot');
+    pg.scrollTop = 0;
     requestAnimationFrame(() => { busy = false; });
   };
   new MutationObserver(() => requestAnimationFrame(fitProg)).observe(pg, { childList: true, subtree: true });
   addEventListener('resize', () => setTimeout(fitProg, 80));
+  const sto = document.getElementById('story'); if (sto) sto.addEventListener('click', () => { if (document.getElementById('play').classList.contains('ns')) sto.classList.toggle('open'); });
 })();
   if (/[?&]dbg=1/.test(location.search)) Object.assign(window, { Game, View, Ed, KE, FOOD, LEVELS, LV, CHAPTERS, prepLevel, Prog, Stats, Settings, Tutor, Maker, Unplug, show, store, closeSheets, Cards, Drag, showLesson, showHints, Guide, Home, Hud, Secret });
 }

@@ -461,11 +461,38 @@ html,body{overflow:hidden;overscroll-behavior:none}
 #prog.d1 .card .stp{height:22px}#prog.d1 .card .stp button{height:20px;width:22px}
 #prog.d1 .blk .body{padding-top:3px;padding-bottom:3px;min-height:28px}
 #prog.d1 .blk .cap{height:6px}
+#prog.d1 .ph{min-height:22px;font-size:11px;border-width:1.5px}
+#prog.d1 .blk .els{font-size:12px;padding:0 8px}
 #prog.d2 .card{min-height:23px;font-size:11.5px}
 #prog.d2 .card .ci{width:16px;height:16px}
 #prog.d2 .card .chipk,#prog.d2 .card .stp{height:19px}
 #prog.d2 .list,#prog.d2 .blk .body{gap:2px}
 #prog.d2{padding-top:4px;padding-bottom:4px}
+/* وضع «التفاف»: البطاقات تصطف جنب بعضها وتلتف كسطور الكتابة بدل عمود طويل */
+#prog.fl .list,#prog.fl .blk .body{flex-direction:row;flex-wrap:wrap;align-items:center;row-gap:4px;column-gap:0}
+#prog.fl .list>.card,#prog.fl .body>.card{flex:0 0 auto;margin:0 2px;max-width:100%}
+#prog.fl .blk{flex:1 1 100%;margin:1px 0}
+#prog.fl .blk>.card{flex:none}
+#prog.fl .gapz{width:0;height:auto!important;align-self:stretch}
+#prog.fl .cur{width:6px;height:auto;align-self:stretch;margin:0 1px}
+#prog.fl .cur::before{left:1px;right:auto;top:0;bottom:0;width:4px;height:auto}
+#prog.fl .cur::after{right:auto;left:-3px;top:-6px}
+#prog.fl .ph{flex:1 1 100%}
+#prog.fl .card .tools{margin-inline-start:4px}
+/* خطوات إضافية لإفساح مكان للبرنامج الطويل */
+#play.ns #story{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:none;padding:3px 10px;font-size:12px;cursor:pointer;position:relative}
+#play.ns #story span{overflow:hidden;text-overflow:ellipsis}
+#play.ns #story.open{white-space:normal;position:absolute;inset-inline:10px;z-index:30;box-shadow:0 10px 30px rgba(91,52,30,.3)}
+#play.p1 #pal{grid-template-rows:auto}
+#play.st #stage{height:clamp(120px,20vh,200px)}
+#prog .scaler{transform-origin:top right}
+.rotq{display:none;position:absolute;inset:0;z-index:60;background:rgba(255,246,236,.96);place-items:center;text-align:center}
+#play.rot .rotq{display:grid}
+.rotq div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rotq .ph1{font-size:54px;animation:rotph 1.6s ease-in-out infinite}
+.rotq b{font-family:var(--head);font-size:24px}
+.rotq small{color:var(--mute);font-size:14px}
+@keyframes rotph{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
 /* النوافذ المنبثقة */
 .sheet .pane{max-height:96dvh;padding:14px 14px calc(12px + var(--safe-b))}
 .pane h3{font-size:21px}
@@ -477,7 +504,11 @@ html,body{overflow:hidden;overscroll-behavior:none}
   .pw{flex-direction:row-reverse}
   .pbar{padding-top:4px;padding-bottom:4px}
   #stage{flex:1;height:auto;margin:0 0 8px 8px}
-  #side{flex:0 0 min(420px,52vw);padding-top:0;gap:5px}
+  #side{flex:0 0 min(520px,58vw);padding-top:0;gap:5px;min-width:0;max-width:min(520px,58vw)}
+  #side>*{min-width:0;max-width:100%}
+  #play.st #stage{height:auto}
+  #play.st #side{flex-basis:min(660px,70vw);max-width:min(660px,70vw)}
+  #play .pbar small{display:none}
   #story{font-size:12px;line-height:1.4;max-height:3.2em;overflow:hidden}
   #home .wrap{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;max-width:none;align-content:start;column-gap:18px;padding-bottom:10px}
   #home .topline{grid-column:1/-1}
@@ -627,6 +658,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 
 <!-- ============ PLAY ============ -->
 <section id="play" class="screen">
+  <div class="rotq" aria-live="polite"><div><span class="ph1">📱</span><b>لفّ الموبايل بالطول</b><small>البرنامج طويل ويحتاج الشاشة بالطول</small></div></div>
   <div class="pbar">
     <button class="ibtn" id="pBack" aria-label="رجوع"><svg class="ico"><use href="#i-back"/></svg></button>
     <button class="ibtn" id="pLesson" aria-label="الدرس"><svg class="ico"><use href="#i-book"/></svg></button>
@@ -2284,12 +2316,14 @@ const Drag = {
       for (const s of Ed.slotEls) {
         if (st.node && (s.list === st.node.b || s.list === st.node.e || this.inside(s.list, st.node))) continue;
         const r = s.el.getBoundingClientRect(); if (!r.width && s.el.style.display === 'none') continue;
-        const cy = r.height ? r.top + r.height / 2 : r.top, d = Math.abs(y - cy) + Math.abs(Math.min(0, x - r.left)) * .2;
+        const cy = r.height ? r.top + r.height / 2 : r.top, dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0, d = Math.abs(y - cy) * (r.width < 8 ? .8 : 1) + (r.width < 8 ? dx * .6 : Math.abs(Math.min(0, x - r.left)) * .2);
         if (d < bd) { bd = d; best = { s, r }; }
       }
       if (best) {
         st.slot = best.s; const r = best.r;
-        dl.style.display = 'block'; dl.style.top = (r.top - box.top + (r.height ? r.height / 2 : -3)) + 'px'; dl.style.right = (box.right - r.right) + 'px'; dl.style.left = Math.max(8, r.left - box.left + 20) + 'px';
+        dl.style.display = 'block';
+        if (r.width < 8 && r.height > 8) { dl.style.top = (r.top - box.top) + 'px'; dl.style.height = r.height + 'px'; dl.style.width = '5px'; dl.style.left = (r.left - box.left - 2) + 'px'; dl.style.right = 'auto'; }
+        else { dl.style.height = ''; dl.style.width = ''; dl.style.top = (r.top - box.top + (r.height ? r.height / 2 : -3)) + 'px'; dl.style.right = (box.right - r.right) + 'px'; dl.style.left = Math.max(8, r.left - box.left + 20) + 'px'; }
       }
     }
     if (!st.slot) dl.style.display = 'none';
@@ -2859,13 +2893,23 @@ function boot() {
   let busy = false;
   const fitProg = () => {
     if (busy) return; busy = true;
-    pg.classList.remove('d1', 'd2');
-    if (pg.clientHeight > 40 && pg.scrollHeight > pg.clientHeight + 2) { pg.classList.add('d1');
-      if (pg.scrollHeight > pg.clientHeight + 2) pg.classList.add('d2'); }
+    const play = document.getElementById('play'), root = pg.querySelector('.list');
+    pg.classList.remove('d1', 'd2', 'fl'); play.classList.remove('ns', 'p1', 'st', 'rot');
+    if (root) { root.style.transform = ''; root.style.width = ''; }
+    const over = () => pg.clientHeight > 40 && pg.scrollHeight > pg.clientHeight + 2;
+    const steps = [[pg, 'd1'], [pg, 'fl'], [pg, 'd2'], [play, 'ns'], [play, 'p1']].concat([[play, 'st']]);
+    for (const [el, c] of steps) { if (!over()) break; el.classList.add(c); }
+    // آخر حل: تصغير البرنامج كله ليتسع (لا يقل عن 60٪)
+    if (over() && root) { const k = Math.max(.6, (pg.clientHeight - 8) / pg.scrollHeight); root.style.width = (100 / k) + '%'; root.style.transformOrigin = 'top right'; root.style.transform = 'scale(' + k.toFixed(3) + ')';
+      const k2 = Math.max(.6, (pg.clientHeight - 8) / (root.getBoundingClientRect().height + 16)); if (k2 < k) { root.style.width = (100 / k2) + '%'; root.style.transform = 'scale(' + k2.toFixed(3) + ')'; } }
+    // بالعرض على شاشة قصيرة: إن بقي البرنامج أطول من المكان نطلب تدوير الجهاز بدل التمرير
+    if (over() && root && root.getBoundingClientRect().height > pg.clientHeight + 2 && innerWidth > innerHeight) play.classList.add('rot');
+    pg.scrollTop = 0;
     requestAnimationFrame(() => { busy = false; });
   };
   new MutationObserver(() => requestAnimationFrame(fitProg)).observe(pg, { childList: true, subtree: true });
   addEventListener('resize', () => setTimeout(fitProg, 80));
+  const sto = document.getElementById('story'); if (sto) sto.addEventListener('click', () => { if (document.getElementById('play').classList.contains('ns')) sto.classList.toggle('open'); });
 })();
   if (/[?&]dbg=1/.test(location.search)) Object.assign(window, { Game, View, Ed, KE, FOOD, LEVELS, LV, CHAPTERS, prepLevel, Prog, Stats, Settings, Tutor, Maker, Unplug, show, store, closeSheets, Cards, Drag, showLesson, showHints, Guide, Home, Hud, Secret });
 }

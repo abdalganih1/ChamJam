@@ -300,12 +300,14 @@ const Drag = {
       for (const s of Ed.slotEls) {
         if (st.node && (s.list === st.node.b || s.list === st.node.e || this.inside(s.list, st.node))) continue;
         const r = s.el.getBoundingClientRect(); if (!r.width && s.el.style.display === 'none') continue;
-        const cy = r.height ? r.top + r.height / 2 : r.top, d = Math.abs(y - cy) + Math.abs(Math.min(0, x - r.left)) * .2;
+        const cy = r.height ? r.top + r.height / 2 : r.top, dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0, d = Math.abs(y - cy) * (r.width < 8 ? .8 : 1) + (r.width < 8 ? dx * .6 : Math.abs(Math.min(0, x - r.left)) * .2);
         if (d < bd) { bd = d; best = { s, r }; }
       }
       if (best) {
         st.slot = best.s; const r = best.r;
-        dl.style.display = 'block'; dl.style.top = (r.top - box.top + (r.height ? r.height / 2 : -3)) + 'px'; dl.style.right = (box.right - r.right) + 'px'; dl.style.left = Math.max(8, r.left - box.left + 20) + 'px';
+        dl.style.display = 'block';
+        if (r.width < 8 && r.height > 8) { dl.style.top = (r.top - box.top) + 'px'; dl.style.height = r.height + 'px'; dl.style.width = '5px'; dl.style.left = (r.left - box.left - 2) + 'px'; dl.style.right = 'auto'; }
+        else { dl.style.height = ''; dl.style.width = ''; dl.style.top = (r.top - box.top + (r.height ? r.height / 2 : -3)) + 'px'; dl.style.right = (box.right - r.right) + 'px'; dl.style.left = Math.max(8, r.left - box.left + 20) + 'px'; }
       }
     }
     if (!st.slot) dl.style.display = 'none';
