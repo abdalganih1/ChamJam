@@ -6,13 +6,13 @@ export const REWARDS = {
   circkey: { name: 'مفتاح الدارة', from: 'حمص', desc: 'يكشف الطريق الذي يحمل أثقل حِمل.' },
   navchip: { name: 'شريحة الملاحة', from: 'إدلب', desc: 'من يحملها لا يضل في الأرض المفتوحة.' },
   olive:   { name: 'خلية الزيتون الشمسية', from: 'إدلب', desc: 'تختزن ما تعطيه الشمس لمن يحتاجه.' },
-  whistle: { name: 'صفّارة قطار الحجاز', from: 'دمشق', desc: 'صوتها يوقظ ما نام على السكة.' },
+  whistle: { name: 'مفتاح التلغراف النحاسي', from: 'دمشق', desc: 'يتكلّم حين يصمت كل شيء.' },
   falcon:  { name: 'صقر الساعة النحاسي', from: 'دمشق', desc: 'يعرف متى يحين الوقت، ولا يخطئ الكأس.' },
   core:    { name: 'قطعة من نواة System Zero', from: 'دمشق', desc: 'قلب الظلام بين يديك.' }
 };
 
 export const MISSIONS = [
-  { id: 'train',   title: 'قطار الحجاز الهارب',   place: 'محطة الحجاز',   reward: 'whistle' },
+  { id: 'train',   title: 'تلغراف الحجاز',   place: 'محطة الحجاز',   reward: 'whistle' },
   { id: 'umayyad', title: 'سر ساعة الجامع الأموي', place: 'الجامع الأموي', reward: 'falcon' },
   { id: 'qasioun', title: 'قلب الظلام على قاسيون', place: 'جبل قاسيون',    reward: 'core' }
 ];

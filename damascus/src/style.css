@@ -5,7 +5,8 @@
 html, body { margin: 0; height: 100%; background: #000; color: var(--ink); font-family: CairoLocal, Cairo, Tahoma, sans-serif; overflow: hidden; }
 #game { position: fixed; inset: 0; }
 #game canvas { display: block; touch-action: none; }
-.labels { position: absolute; inset: 0; pointer-events: none; }
+.labels { position: absolute; inset: 0; pointer-events: none; direction: ltr; }
+.labels > * { left: 0; top: 0; direction: rtl; }
 #ui { position: fixed; inset: 0; pointer-events: none; }
 #ui button { pointer-events: auto; font-family: CairoLocal, Cairo, sans-serif; cursor: pointer; }
 .hidden { display: none !important; }
@@ -159,3 +160,38 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
   .ctrls button { min-height: 46px; font-size: 15px; pointer-events: auto; }
 }
 @media (orientation: landscape) and (max-height: 560px) { .hub-card { max-width: 340px; } }
+
+/* تلغراف الحجاز */
+.tg-round { font-size: 14px; font-weight: 800; margin-bottom: 4px; text-shadow: 0 1px 4px #000; }
+.dot-s, .dash-s { display: inline-block; height: 10px; border-radius: 6px; background: var(--brass2); box-shadow: 0 0 6px rgba(246,210,122,.6); vertical-align: middle; }
+.dot-s { width: 10px; } .dash-s { width: 28px; }
+.code { display: inline-flex; gap: 4px; align-items: center; min-height: 12px; }
+.code em { font-style: normal; color: #9fd3ff; font-weight: 900; }
+.tg-word { position: absolute; top: max(118px, calc(env(safe-area-inset-top) + 110px)); left: 50%; transform: translateX(-50%); display: flex; gap: 10px; direction: rtl; }
+.tg-letter { display: flex; flex-direction: column; align-items: center; gap: 4px; background: rgba(6,12,26,.78); border: 1px solid rgba(217,164,65,.4); border-radius: 12px; padding: 6px 12px; min-width: 64px; }
+.tg-letter b { font-family: LalezarLocal, Lalezar, sans-serif; font-weight: 400; font-size: 30px; line-height: 1; }
+.tg-letter.cur { border-color: #9fd3ff; box-shadow: 0 0 14px rgba(74,163,255,.6); }
+.tg-letter.ok { border-color: var(--green); opacity: .65; } .tg-letter.ok .dot-s, .tg-letter.ok .dash-s { background: var(--green); }
+.tg-keywrap { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tg-entry { min-height: 14px; display: flex; gap: 5px; } .tg-entry.bad .dot-s, .tg-entry.bad .dash-s { background: var(--red); }
+.tg-key { position: relative; width: 112px; height: 112px; border-radius: 50% !important; padding: 0 !important; background: radial-gradient(circle at 40% 35%, #3a3a3a, #0d0d0d) !important; border: 4px solid var(--brass) !important; box-shadow: 0 6px 0 #6d4a14, 0 10px 30px rgba(0,0,0,.6); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tg-key.on { transform: translateY(5px); box-shadow: 0 1px 0 #6d4a14, 0 0 30px rgba(255,192,74,.7); }
+.tg-key svg { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); pointer-events: none; }
+.tg-key .ring-bg { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 6; }
+.tg-key .ring-fg { fill: none; stroke: var(--brass2); stroke-width: 6; stroke-dasharray: 276; stroke-dashoffset: 276; stroke-linecap: round; }
+.tg-key span { font-size: 34px; color: var(--brass2); pointer-events: none; }
+.tg-legend { display: flex; gap: 14px; font-size: 13px; font-weight: 700; background: rgba(0,0,0,.55); padding: 3px 12px; border-radius: 12px; }
+.tg-tag { display: flex; flex-direction: column; align-items: center; gap: 3px; background: rgba(60,6,6,.85); border: 1px solid #ff6b5e; border-radius: 10px; padding: 3px 8px; transform: translateY(-50%); }
+.tg-tag b { font-family: LalezarLocal, Lalezar, sans-serif; font-weight: 400; font-size: 20px; line-height: 1; color: #fff; }
+.tg-tag .dot-s, .tg-tag .dash-s { background: #ffb3ab; }
+.tg-tag.front { border-color: #fff; box-shadow: 0 0 16px #ff3b30; transform: translateY(-50%) scale(1.25); }
+.tg-tag.locked { opacity: .35; }
+@media (max-height: 560px) {
+  .tg-word { top: max(84px, calc(env(safe-area-inset-top) + 78px)); }
+  .tg-letter { padding: 3px 8px; min-width: 48px; } .tg-letter b { font-size: 22px; }
+  .tg-key { width: 84px; height: 84px; } .tg-key span { font-size: 26px; }
+  .tg-legend { font-size: 11px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .tg-keywrap { left: auto; transform: none; inset-inline-start: auto; right: max(16px, env(safe-area-inset-right)); }
+}

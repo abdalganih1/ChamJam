@@ -55,3 +55,14 @@ export function toggleMute() {
   if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.1);
   return muted;
 }
+
+// نغمة التلغراف المستمرة (طنين الجهاز) أثناء الضغط
+let toneOsc = null, toneGain = null;
+export function tone(on) {
+  if (!ctx) return;
+  if (!toneOsc) {
+    toneOsc = ctx.createOscillator(); toneOsc.type = 'sine'; toneOsc.frequency.value = 680;
+    toneGain = ctx.createGain(); toneGain.gain.value = 0; toneOsc.connect(toneGain); toneGain.connect(master); toneOsc.start();
+  }
+  toneGain.gain.setTargetAtTime(on && !muted ? 0.16 : 0, ctx.currentTime, 0.008);
+}

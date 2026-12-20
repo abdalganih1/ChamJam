@@ -5,14 +5,14 @@ import { buildWorld } from './world.js';
 import { h } from './ui.js';
 import * as ST from './state.js';
 import { initAudio, sfx, toggleMute } from './audio.js';
-import { startTrain } from './train.js';
+import { startTelegraph } from './telegraph.js';
 import { startUmayyad } from './umayyad.js';
 import { startQasioun } from './qasioun.js';
 
 const E = createEngine(document.getElementById('game'));
 const W = buildWorld(E);
 const UI = document.getElementById('ui');
-const START = { train: startTrain, umayyad: startUmayyad, qasioun: startQasioun };
+const START = { train: startTelegraph, umayyad: startUmayyad, qasioun: startQasioun };
 let mission = null, hubTick = null;
 
 // ---------- شريط علوي ----------
