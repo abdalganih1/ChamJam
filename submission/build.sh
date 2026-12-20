@@ -34,7 +34,7 @@ build_web() {
   cd "$REPO"; git fetch -q origin "$MAP_BRANCH"
   rm -rf "$WORK/map"; git worktree prune; git worktree add -f --detach "$WORK/map" "origin/$MAP_BRANCH" >/dev/null
   cd "$WORK/map/map-web"; npm ci --silent; npx vite build; node collect.mjs; node postbuild.mjs
-  python3 "$HERE/tools/sanitize_docs.py" "$DIST/games"
+  python3 "$HERE/tools/clean_package.py" "$DIST"
   mkdir -p "$OUT/Web"; rm -f "$OUT/Web/RadaaAlZalam-Web.zip"
   (cd "$DIST" && zip -qr "$OUT/Web/RadaaAlZalam-Web.zip" .)
 }
@@ -137,7 +137,7 @@ build_docs() {
       cp "$f" "$OUT/Assets-Sources/$(echo "${f#$DIST/games/}" | tr '/' '-')"; done
   fi
   mirror "$PF/music" "$OUT/Music"
-  python3 "$HERE/tools/sanitize_docs.py" "$OUT/Assets-Sources" "$OUT/Presentation"
+  python3 "$HERE/tools/clean_package.py" "$OUT/Assets-Sources" "$OUT/Assets-Blender" "$OUT/Music" "$OUT/Reports"
 }
 
 # ---------- 6) الكود المصدري الكامل ----------
@@ -149,8 +149,8 @@ build_source() {
   cp -r "$DIST/games" "$S/games"           # مصدر كل محافظة كما جُمع من فرعها
   find "$S/games" -name node_modules -prune -exec rm -rf {} +
   mkdir -p "$S/blender"; (cd "$REPO" && git fetch -q origin claude/project-thread-86deqs && git archive origin/claude/project-thread-86deqs blender | tar -x -C "$S") || true
-  mkdir -p "$S/submission"; cp -r "$HERE"/{build.sh,README.md,electron,mobile,docs} "$S/submission/"
-  mkdir -p "$S/submission/tools"; cp "$HERE"/tools/*.{mjs,py} "$S/submission/tools/"
+  mkdir -p "$S/native-wrappers"; cp -r "$HERE/electron" "$HERE/mobile" "$S/native-wrappers/"   # غلاف ويندوز وأندرويد/آيفون
+  python3 "$HERE/tools/clean_package.py" "$S"
   mkdir -p "$OUT/Source"; rm -f "$OUT/Source/RadaaAlZalam-Source.zip"
   (cd "$WORK/source" && zip -qr "$OUT/Source/RadaaAlZalam-Source.zip" RadaaAlZalam-Source)
 }

@@ -54,7 +54,7 @@
 | `Web/` | رابط اللعب + `RadaaAlZalam-Web.zip` (النسخة الكاملة لأي خادم) |
 | `Source/` | الكود المصدري الكامل |
 | `Presentation/` | العرض التقديمي PowerPoint وPDF ونص المقدّمين |
-| `Assets-Blender/` | كل نموذج: .blend و.glb وسكربته وفيديو بنائه |
+| `Assets-Blender/` | كل نموذج: ملف .blend و.glb وفيديو بنائه |
 | `Assets-Sources/` | مصادر الأصول وتراخيصها |
 | `Reports/` | تقارير التدقيق مع اللقطات |
 | `Music/` | أبحاث الألحان والموسيقى الخلفية |
