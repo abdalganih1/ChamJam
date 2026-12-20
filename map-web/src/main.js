@@ -14,6 +14,9 @@ import { icon } from './icons.js';
 import { initAudio, sfx, setMusic, toggleMute } from './audio.js';
 import './style.css';
 import { initPWA } from './pwa.js';
+import { createDirector } from './director.js';
+const DIRECTOR = location.hash === '#director';
+addEventListener('hashchange', () => location.reload());
 initPWA();
 
 // ───────────────────────── أدوات عامة ─────────────────────────
@@ -356,7 +359,7 @@ function buildMotes() {
         if(aState<.5){ p.y=.25+t*3.; p.x+=sin(uTime*.7+aSeed*30.)*.15; vA=sin(t*3.1416)*.8; }
         else if(aState<1.5){ p.y=.3+t*2.; vA=sin(t*3.1416)*.9; }
         else { p.y=.35+aSeed*1.2+sin(uTime*1.3+aSeed*20.)*.12; p.x+=sin(uTime*.5+aSeed*10.)*.25; p.z+=cos(uTime*.4+aSeed*13.)*.25; vA=(.5+.5*sin(uTime*3.+aSeed*50.)); }
-        vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=(aState>1.5?7.:5.)*uPix*(8./-mv.z); }`,
+        vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=min((aState>1.5?7.:5.)*uPix*(8./-mv.z), 7.*uPix); }`,
     fragmentShader: `varying float vS; varying float vA; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,.0,d)*vA;
       vec3 c=vS<.5?vec3(.6,.15,1.):vS<1.5?vec3(1.4,.2,.25):vec3(1.6,1.3,.5); gl_FragColor=vec4(c*a,1.); }`,
   });
@@ -799,6 +802,7 @@ function anyOverlay() { return document.querySelector('.overlay.show') || buildi
 
 canvas.addEventListener('pointerdown', (e) => {
   if (!started || anyOverlay()) return;
+  if (DIRECTOR) { down = { x: e.clientX, y: e.clientY, t: now }; return; }
   setRay(e);
   if (raid.on) { if (ray.intersectObject(raid.head).length) { hitWorm(); controls.enabled = false; down = { x: e.clientX, y: e.clientY, t: now, worm: true }; return; } }
   const picks = Object.values(P).map((p) => p.pick);
@@ -851,7 +855,8 @@ window.addEventListener('pointerup', (e) => {
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
   if (moved < 8 && now - down.t < 0.5 && e.target === canvas) {
     setRay(e); const h = ray.intersectObjects(provMeshes)[0];
-    if (h) onProvince(h.object.userData.iso); else closePanel();
+    if (DIRECTOR) { if (h) director.click(h.object.userData.iso); }
+    else if (h) onProvince(h.object.userData.iso); else closePanel();
   }
   down = null;
 });
@@ -882,6 +887,7 @@ $('#d-win').onclick = async () => {
 };
 $('#d-raid').onclick = () => { $('#dir').classList.remove('show'); if (litCount() < 1) { toast('أضِئ محافظة واحدة على الأقل'); return; } startRaid(); };
 $('#d-all').onclick = () => { for (const k in S.prov) { S.prov[k].st = 2; S.prov[k].m = GOV[k].missions.map(() => 3); } ROUTES.forEach((r, i) => S.routes[i] = true); save(); syncAll(); $('#dir').classList.remove('show'); };
+$('#d-map').onclick = () => { location.hash = '#director'; };
 $('#d-reset').onclick = () => { localStorage.removeItem(SAVE); location.reload(); };
 
 // ───────────────────────── الخاتمة ─────────────────────────
@@ -895,6 +901,7 @@ async function finale() {
 
 // ───────────────────────── المقدمة: سقوط النور ─────────────────────────
 let started = false;
+let director = null;
 let mapReadyResolve; const mapReady = new Promise((r) => (mapReadyResolve = r));
 const INTRO = [
   ['سوريا، سنة 2034.', ''],
@@ -982,7 +989,8 @@ function loop() {
   if (motes) motes.material.uniforms.uTime.value = now;
   for (const s of spinners) s.rotation.x = now * 0.8;
   for (const w of swords) w.rotation.y = now * 0.4;
-  if (started) { tickProduction(); updateRaid(dt); }
+  if (started && !DIRECTOR) { tickProduction(); updateRaid(dt); }
+  if (DIRECTOR && director) director.tick(now);
   updateBursts(dt);
   if (AR.on) drawArena(dt);
   // حدود الحركة
@@ -1001,7 +1009,7 @@ function loop() {
 const vign = document.createElement('div'); vign.className = 'raid-vignette'; document.body.appendChild(vign);
 (async () => {
   requestAnimationFrame(loop);
-  intro();
+  if (DIRECTOR) $('#intro').classList.remove('show'); else intro();
   await buildMap();
   buildRoutes(); buildMotes();
   if (S.seen) syncAll(); else { syncRoutes(); renderHUD(); syncMotesAs(2); for (const p of Object.values(P)) { p.mat.uniforms.uFrom.value = 2; p.mat.uniforms.uTo.value = 2; } }
@@ -1011,5 +1019,12 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
   if (!S.seen) for (const p of Object.values(P)) { p.landmark.traverse((o) => { if (o.isMesh && o.userData.base) o.material.color.copy(o.userData.base.color); }); }
   $('#loading').textContent = '';
   mapReadyResolve();
+  if (DIRECTOR) {
+    director = createDirector({ scene, P, proj, TOP, flyTo, sfx, $ });
+    started = true; controls.enabled = true; for (const p of Object.values(P)) if (p.pillar) p.pillar.visible = false;
+    await director.start();
+    if (motes) { const at = motes.geometry.attributes.aState; motes.userData.own.forEach((iso, i) => { at.array[i] = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'].includes(iso) ? 2 : 0; }); at.needsUpdate = true; }
+    document.addEventListener('pointerdown', () => initAudio().catch(() => {}), { once: true });
+  }
   window.__radaa = { S, P, startRaid, finishMission, tryBuild, openPanel }; window.__cam = camera;
 })();

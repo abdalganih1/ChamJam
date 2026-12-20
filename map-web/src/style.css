@@ -180,3 +180,26 @@ button { font-family: inherit; color: inherit; }
 .install-sheet p { font-size: 17px; line-height: 1.9; }
 .install-sheet b.ios { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); background: rgba(255,255,255,.1); padding: 0 8px; border-radius: 8px; }
 #install-btn { margin-top: 10px; }
+/* خريطة المدير */
+#dir-bar { display: none; }
+body.director #dir-bar { display: flex; position: fixed; top: calc(10px + var(--safe-t)); left: 10px; right: calc(10px + var(--safe-r)); z-index: 25; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
+body.director #dir-bar > * { pointer-events: auto; }
+.dir-title { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); border-radius: 14px; padding: 6px 16px; text-align: center; margin-inline-end: auto; }
+.dir-title b { display: block; font-family: Lalezar, Cairo; font-weight: 400; font-size: 24px; line-height: 1.2; color: var(--gold); }
+.dir-title small { color: var(--muted); font-size: 13px; }
+#dir-bar a.btn { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; background: var(--glass); }
+body.director #hud, body.director #progress-ring, body.director #legend, body.director #hint { display: none; }
+.pin { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 14px; border: 1px solid rgba(255,255,255,.25); background: rgba(10,14,26,.88); color: #fff; font-family: inherit; cursor: pointer; transform: translateY(-70%); white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.5); min-height: 44px; animation: pinIn .4s backwards; }
+.pin:active { transform: translateY(-50%) scale(.95); }
+.pin i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #111; font-weight: 900; }
+.pin span { display: flex; flex-direction: column; text-align: right; }
+.pin b { font-size: 15px; } .pin small { font-size: 12px; color: var(--muted); }
+@keyframes pinIn { from { opacity: 0; transform: translateY(-30%); } }
+#game { background: #000; flex-direction: column; align-items: stretch; justify-content: stretch; z-index: 80; backdrop-filter: none; }
+#game.show { display: flex; }
+.game-top { display: flex; align-items: center; gap: 10px; padding: calc(6px + var(--safe-t)) calc(10px + var(--safe-r)) 6px 10px; background: #0b0e1a; border-bottom: 1px solid var(--line); }
+.game-top b { flex: 1; text-align: center; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-top a { text-decoration: none; display: inline-flex; align-items: center; }
+#game-frame { flex: 1; width: 100%; border: 0; background: #000; }
+@media (max-height: 500px) { .dir-title b { font-size: 19px; } .game-top .ghost { display: none; } }
+@media (max-height: 500px) { .pin small { display: none; } .pin b { font-size: 14px; } .pin i { width: 24px; height: 24px; } }

@@ -1,0 +1,141 @@
+{
+  "_help": "خريطة المدير: أضف أو احذف لعبة بسطر واحد. gov = رمز المحافظة، branch = فرع الثريد، dir = المجلد الذي يُنسخ من الفرع، path = صفحة اللعبة داخله، at = [خط الطول، خط العرض] لمكان النقطة (اختياري).",
+  "sources": [
+    {
+      "branch": "claude/project-thread-6bwtti",
+      "dir": "idlib"
+    },
+    {
+      "branch": "claude/project-thread-gu3csg",
+      "dir": "aleppo"
+    },
+    {
+      "branch": "claude/project-thread-wn1xbp",
+      "dir": "hama"
+    },
+    {
+      "branch": "claude/project-thread-wn1xbp",
+      "dir": "hama-kitchen"
+    },
+    {
+      "branch": "claude/project-thread-wkw2t5",
+      "dir": "homs"
+    },
+    {
+      "branch": "claude/project-thread-0czekl",
+      "dir": "damascus"
+    }
+  ],
+  "games": [
+    {
+      "gov": "SYR-ID",
+      "title": "معصرة الزيتون",
+      "skill": "تروس",
+      "path": "idlib/press/index.html",
+      "at": [
+        36.42,
+        35.6
+      ]
+    },
+    {
+      "gov": "SYR-ID",
+      "title": "بستان الشمس",
+      "skill": "دارات",
+      "path": "idlib/orchard/index.html",
+      "at": [
+        36.88,
+        35.97
+      ]
+    },
+    {
+      "gov": "SYR-ID",
+      "title": "روبوت البارة",
+      "skill": "برمجة",
+      "path": "idlib/bara/index.html",
+      "at": [
+        36.38,
+        35.86
+      ]
+    },
+    {
+      "gov": "SYR-ID",
+      "title": "بوابة إيبلا",
+      "skill": "موازنة",
+      "path": "idlib/ebla/index.html",
+      "at": [
+        36.86,
+        35.68
+      ]
+    },
+    {
+      "gov": "SYR-ID",
+      "title": "كل مهام إدلب",
+      "skill": "قائمة",
+      "path": "idlib/index.html",
+      "at": [
+        36.62,
+        36.12
+      ]
+    },
+    {
+      "gov": "SYR-HL",
+      "title": "مهام حلب الأربع",
+      "skill": "تروس · دارات · نِسَب · برمجة",
+      "path": "aleppo/index.html",
+      "at": [
+        37.16,
+        36.2
+      ]
+    },
+    {
+      "gov": "SYR-HM",
+      "title": "مهام حماة الأربع",
+      "skill": "تروس · نِسَب · دارات · برمجة",
+      "path": "hama/index.html",
+      "at": [
+        36.75,
+        35.13
+      ]
+    },
+    {
+      "gov": "SYR-HM",
+      "title": "مطبخ حلاوة الجبن",
+      "skill": "نِسَب",
+      "path": "hama-kitchen/index.html",
+      "at": [
+        36.35,
+        35.35
+      ]
+    },
+    {
+      "gov": "SYR-HI",
+      "title": "محطة حمص",
+      "skill": "منطق",
+      "path": "homs/index.html",
+      "at": [
+        36.72,
+        34.73
+      ]
+    },
+    {
+      "gov": "SYR-HI",
+      "title": "سرقة الزمن",
+      "skill": "مغامرة",
+      "path": "homs/time-heist.html",
+      "at": [
+        37.3,
+        34.55
+      ]
+    },
+    {
+      "gov": "SYR-DI",
+      "title": "مهام دمشق",
+      "skill": "دارات · برمجة · كل المهارات",
+      "path": "damascus/index.html",
+      "at": [
+        36.29,
+        33.51
+      ]
+    }
+  ]
+}

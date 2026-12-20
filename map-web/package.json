@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node postbuild.mjs",
-    "deploy": "npm run build && npx wrangler pages deploy dist --project-name radaa-map"
+    "deploy": "vite build && node collect.mjs && node postbuild.mjs && rm -rf /tmp/deploy/dist && mkdir -p /tmp/deploy && cp -r dist /tmp/deploy/ && cd /tmp/deploy && npx wrangler pages deploy dist --project-name radaa-map --branch main --commit-dirty=true",
+    "collect": "node collect.mjs && node postbuild.mjs"
   },
   "keywords": [],
   "author": "",
