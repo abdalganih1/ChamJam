@@ -132,11 +132,20 @@ const Tutor = {
 /* ---------------- game ---------------- */
 const BASE_MS = 430;
 const FAIL = { time: ['ما وصلوا', 'غيّر البرنامج وجرّب كمان مرة.'], fell: ['سقطت يراعات في الهاوية', 'حسّاس «الطريق سالك» يمنع السقوط: لا تتقدّم إلا إذا كان صحيحاً.'], burn: ['احترقت أشجار كثيرة', 'أسرع إلى النار، ولا تترك يراعات واقفة بلا عمل.'], ore: ['لم تعد البلّورات كافية', 'هل سقطت يراعات تحمل بلّورات؟']};
+/* ChamJam map tools (injected by the map; all optional): ebla_tablet adds the «إذا» block, jacquard_card adds a ready «كرّر» block */
+function withTools(L0) {
+  const T = window.RADAA_TOOLS; if (!T || !T.has) return L0;
+  const L = Object.assign({}, L0, { tools: L0.tools.slice(), conds: L0.conds.slice() });
+  if (T.has('ebla_tablet') && L.tools.indexOf('if') < 0) { L.tools.push('if'); if (L.conds.indexOf('wall') < 0) L.conds.push('wall'); }
+  if (T.has('jacquard_card') && L.tools.indexOf('rep') < 0) L.tools.push('rep');
+  return L;
+}
+if (window.RADAA_TOOLS && window.RADAA_TOOLS.ready) window.RADAA_TOOLS.ready.then(() => { if (Game.L && Game.mode === 'level' && !Game.running) Game.start(Game.idx); });
 const Game = {
   L: null, prog: [], W: null, running: false, speed: 1, next: 0, mode: 'level', follow: -1, hintI: 0, sol: false, finished: false,
   start(idx) {
     this.mode = 'level'; Arena.end(); View.fixAz = null;
-    const L = this.L = LEVELS[idx]; this.idx = idx; this.hintI = 0; this.sol = !!Prog.hint[L.id];
+    const L = this.L = withTools(LEVELS[idx]); this.idx = idx; this.hintI = 0; this.sol = !!Prog.hint[L.id];
     this.prog = SW.clean(Progs[L.id] || []);
     $('#gTitle').innerHTML = `<i class="lvno">${AR(idx + 1)}/${AR(LEVELS.length)}</i>${L.name}`; $('#gSub').textContent = L.goalTxt;
     $('#gHint').classList.toggle('hide', !!L.noHelp); $('#gLesson').classList.add('hide');
@@ -251,7 +260,7 @@ const Game = {
     for (let i = 0; i < 40; i++) setTimeout(() => View.parts.burst((Math.random() - .5) * W.w, .5, (Math.random() - .5) * W.h, [COL.amber, COL.cyan, COL.vio, COL.mint][i % 4], 6, 3, 1.2), i * 25);
     setTimeout(() => this.winSheet(W, st, blocks), 1300);
     // ChamJam map: a stage (chapter) counts as done when its last level is won
-    try { const chLs = LEVELS.filter(M => M.ch === L.ch); if (window.parent !== window && chLs[chLs.length - 1] === L && (!RADAA.ch || RADAA.ch - 1 === L.ch || L.idx === LEVELS.length - 1)) { const sts = chLs.map(M => Prog.done[M.id] || 1); const avg = Math.round(sts.reduce((a, b) => a + b, 0) / sts.length); Game.doneMsg = { type: 'radaa:done', stars: Math.max(1, Math.min(3, avg)), game: 'hama-swarm', governorate: 'hama', stage: L.ch + 1 }; } } catch (e) {}
+    try { const chLs = LEVELS.filter(M => M.ch === L.ch); if (window.parent !== window && chLs[chLs.length - 1].id === L.id && (!RADAA.ch || RADAA.ch - 1 === L.ch || L.idx === LEVELS.length - 1)) { const sts = chLs.map(M => Prog.done[M.id] || 1); const avg = Math.round(sts.reduce((a, b) => a + b, 0) / sts.length); Game.doneMsg = { type: 'radaa:done', stars: Math.max(1, Math.min(3, avg)), game: 'hama-swarm', governorate: 'hama', stage: L.ch + 1 }; } } catch (e) {}
   },
   winSheet(W, st, blocks) {
     const L = this.L;

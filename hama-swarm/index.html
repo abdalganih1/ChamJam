@@ -485,7 +485,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#1c2240 0%,#100f18 50%,#0d0b0
         
       </div>
     </div>
-    <div class="foot">ردع الظلام · حماة · 2034</div>
+    <div class="foot">ردع الظلام · حماة · 2044</div>
   </div></div>
 </section>
 
@@ -1255,6 +1255,14 @@ const View = {
     for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; const sp = new THREE.Mesh(new THREE.BoxGeometry(.08, 5, .08), wood); sp.position.set(Math.cos(a) * 2.5, Math.sin(a) * 2.5, (i % 2 ? .5 : -.5)); sp.rotation.z = a - Math.PI / 2; wheel.add(sp); const pd = new THREE.Mesh(new THREE.BoxGeometry(.5, .14, 1.2), wood); pd.position.set(Math.cos(a) * 5.05, Math.sin(a) * 5.05, 0); pd.rotation.z = a; wheel.add(pd); }
     wheel.add(new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 1.4, 12).rotateX(Math.PI / 2), wood));
     const pier = new THREE.Mesh(new THREE.BoxGeometry(2.2, 5.5, 2.6), stone); pier.position.set(1.6, -1.2, -1.3); nor.add(pier);
+    // fireflies riding the noria buckets
+    { const bk = M(0x4a3020), ff = new THREE.MeshBasicMaterial({ color: 0xffd060 });
+      for (let i = 0; i < 24; i += 3) { const a = i / 24 * Math.PI * 2; const b = new THREE.Mesh(new THREE.BoxGeometry(.5, .4, .7), bk); b.position.set(Math.cos(a) * 5.35, Math.sin(a) * 5.35, 0); wheel.add(b); const f = new THREE.Mesh(new THREE.SphereGeometry(.18, 10, 8), ff); f.position.set(Math.cos(a) * 5.35, Math.sin(a) * 5.35 + .3, 0); wheel.add(f); } }
+    // System Zero drones: red-eyed quadcopters that keep Hama dark; they flee when the swarm wins
+    { this.drones = []; const body = M(0x2a1416, { metalness: .6, roughness: .4 }), eye = new THREE.MeshBasicMaterial({ color: 0xff2a2a }), rot = M(0x111111);
+      for (let k = 0; k < 3; k++) { const d = new THREE.Group(); d.add(new THREE.Mesh(new THREE.BoxGeometry(.9, .25, .9), body)); const e = new THREE.Mesh(new THREE.SphereGeometry(.18, 10, 8), eye); e.position.set(0, -.12, .45); d.add(e);
+        for (const [x, z] of [[-.6, -.6], [.6, -.6], [-.6, .6], [.6, .6]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .04, 12), rot); r.position.set(x, .18, z); d.add(r); }
+        const l = new THREE.PointLight(0xff2020, 2, 6, 1.6); l.position.y = -.4; d.add(l); d.userData = { a: k * 2.1, r: 4.2 + k * .6, h: 2.4 + k * .4, y: 0 }; env.add(d); this.drones.push(d); } }
     this.noria = wheel;
     // aqueduct arches leading from the noria
     for (let i = 0; i < 7; i++) { const x = 7 + i * 2.6; const p = new THREE.Mesh(new THREE.BoxGeometry(.7, 4, 1.2), stone); p.position.set(x, -3.5, -8.9); env.add(p); const a = new THREE.Mesh(new THREE.TorusGeometry(.95, .3, 6, 16, Math.PI), stone); a.position.set(x + 1.3, -1.6, -8.9); env.add(a); }
@@ -1726,6 +1734,7 @@ const View = {
       }
     }
     if (this.noria) this.noria.rotation.z -= dt * (this.lit ? .25 : .03);
+    if (this.drones) this.drones.forEach((d, k) => { const u = d.userData; u.a += dt * (.35 + k * .08); u.y += ((this.lit ? 14 : 0) - u.y) * Math.min(1, dt * (this.lit ? .8 : 2)); d.position.set(Math.cos(u.a) * u.r, u.h + u.y + Math.sin(now * .002 + k) * .25, Math.sin(u.a) * u.r * .7 - 2); d.rotation.y = -u.a; d.visible = u.y < 13; });
     if (this.winMat) { const t = this.lit ? 1.4 : 0; this.winMat.emissiveIntensity += (t - this.winMat.emissiveIntensity) * Math.min(1, dt * 1.5); }
     // decor animation
     for (const g of this.decor.values()) {
@@ -2158,11 +2167,20 @@ const Tutor = {
 /* ---------------- game ---------------- */
 const BASE_MS = 430;
 const FAIL = { time: ['ما وصلوا', 'غيّر البرنامج وجرّب كمان مرة.'], fell: ['سقطت يراعات في الهاوية', 'حسّاس «الطريق سالك» يمنع السقوط: لا تتقدّم إلا إذا كان صحيحاً.'], burn: ['احترقت أشجار كثيرة', 'أسرع إلى النار، ولا تترك يراعات واقفة بلا عمل.'], ore: ['لم تعد البلّورات كافية', 'هل سقطت يراعات تحمل بلّورات؟']};
+/* ChamJam map tools (injected by the map; all optional): ebla_tablet adds the «إذا» block, jacquard_card adds a ready «كرّر» block */
+function withTools(L0) {
+  const T = window.RADAA_TOOLS; if (!T || !T.has) return L0;
+  const L = Object.assign({}, L0, { tools: L0.tools.slice(), conds: L0.conds.slice() });
+  if (T.has('ebla_tablet') && L.tools.indexOf('if') < 0) { L.tools.push('if'); if (L.conds.indexOf('wall') < 0) L.conds.push('wall'); }
+  if (T.has('jacquard_card') && L.tools.indexOf('rep') < 0) L.tools.push('rep');
+  return L;
+}
+if (window.RADAA_TOOLS && window.RADAA_TOOLS.ready) window.RADAA_TOOLS.ready.then(() => { if (Game.L && Game.mode === 'level' && !Game.running) Game.start(Game.idx); });
 const Game = {
   L: null, prog: [], W: null, running: false, speed: 1, next: 0, mode: 'level', follow: -1, hintI: 0, sol: false, finished: false,
   start(idx) {
     this.mode = 'level'; Arena.end(); View.fixAz = null;
-    const L = this.L = LEVELS[idx]; this.idx = idx; this.hintI = 0; this.sol = !!Prog.hint[L.id];
+    const L = this.L = withTools(LEVELS[idx]); this.idx = idx; this.hintI = 0; this.sol = !!Prog.hint[L.id];
     this.prog = SW.clean(Progs[L.id] || []);
     $('#gTitle').innerHTML = `<i class="lvno">${AR(idx + 1)}/${AR(LEVELS.length)}</i>${L.name}`; $('#gSub').textContent = L.goalTxt;
     $('#gHint').classList.toggle('hide', !!L.noHelp); $('#gLesson').classList.add('hide');
@@ -2277,7 +2295,7 @@ const Game = {
     for (let i = 0; i < 40; i++) setTimeout(() => View.parts.burst((Math.random() - .5) * W.w, .5, (Math.random() - .5) * W.h, [COL.amber, COL.cyan, COL.vio, COL.mint][i % 4], 6, 3, 1.2), i * 25);
     setTimeout(() => this.winSheet(W, st, blocks), 1300);
     // ChamJam map: a stage (chapter) counts as done when its last level is won
-    try { const chLs = LEVELS.filter(M => M.ch === L.ch); if (window.parent !== window && chLs[chLs.length - 1] === L && (!RADAA.ch || RADAA.ch - 1 === L.ch || L.idx === LEVELS.length - 1)) { const sts = chLs.map(M => Prog.done[M.id] || 1); const avg = Math.round(sts.reduce((a, b) => a + b, 0) / sts.length); Game.doneMsg = { type: 'radaa:done', stars: Math.max(1, Math.min(3, avg)), game: 'hama-swarm', governorate: 'hama', stage: L.ch + 1 }; } } catch (e) {}
+    try { const chLs = LEVELS.filter(M => M.ch === L.ch); if (window.parent !== window && chLs[chLs.length - 1].id === L.id && (!RADAA.ch || RADAA.ch - 1 === L.ch || L.idx === LEVELS.length - 1)) { const sts = chLs.map(M => Prog.done[M.id] || 1); const avg = Math.round(sts.reduce((a, b) => a + b, 0) / sts.length); Game.doneMsg = { type: 'radaa:done', stars: Math.max(1, Math.min(3, avg)), game: 'hama-swarm', governorate: 'hama', stage: L.ch + 1 }; } } catch (e) {}
   },
   winSheet(W, st, blocks) {
     const L = this.L;

@@ -35,6 +35,8 @@ p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
 @keyframes pulse{50%{box-shadow:0 0 14px #ffcf6e}}
 .rew{width:150px;filter:drop-shadow(0 0 20px rgba(255,200,80,.6));animation:float 2.4s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-8px) rotate(-3deg)}}
+#olive{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:4;display:none;padding:8px 18px;border-radius:999px;border:2px solid #b9d36e;background:linear-gradient(#6f8f2a,#3d5212);color:#f4ffd8;font:900 16px Cairo,sans-serif;box-shadow:0 4px 0 #26330a;cursor:pointer}
+#olive:disabled{opacity:.4}
 #rot{position:fixed;inset:0;z-index:9;background:#05070f;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 #rot .ph{font-size:70px;animation:spin 2s ease-in-out infinite}
 @keyframes spin{50%{transform:rotate(90deg)}}
@@ -47,8 +49,8 @@ p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
 
 <div class="ov on" id="intro"><div class="card">
   <h1>ردع الظلام</h1>
-  <p class="small">حمص · 2034</p>
-  <p>🚂 القطارات فقدت عقلها. امنع التصادم فوق <b>جسر العاصي</b>!</p>
+  <p class="small">حمص · 2044</p>
+  <p>🚂 القطارات فقدت عقلها. امنع التصادم فوق <b>جسر العاصي</b>!<br><span class="small">كابل سيلك لينك ماشي جنب السكة: رجّع القطارات، بيرجع النور للكابل.</span></p>
   <button class="btn" onclick="startGame()">ابدأ</button><button class="btn gh" onclick="radaaBack()">↩ رجوع</button>
 </div></div>
 
@@ -132,7 +134,7 @@ const SW={x:790,y:395,to:'TP'}; // TP = power, TS = souk
 let G=null;let save=JSON.parse(localStorage.getItem('homs_rail')||'{}');
 const ROUNDS=[
   {name:'الجولة 1: التشغيل اليدوي',short:'الإشارات والمفرق + زيرو المخرّب',goal:6,total:9,gap:[4.4,5.6],spd:[75,105],zero:true,auto:false},
-  {name:'الجولة 2: المبرمج',short:'برمج المحطة… وزيرو بيرمي براميل',goal:3,total:99,gap:[1.8,2.4],spd:[130,160],zero:true,auto:true,time:30}
+  {name:'الجولة 2: المحطة تشتغل وحدها',short:'علّم المحطة قواعدها… وزيرو بيرمي براميل',goal:3,total:99,gap:[1.8,2.4],spd:[130,160],zero:true,auto:true,time:30}
 ];
 let RULE={c1:null,a1:null,a2:null,c3:null,a3:null,a4:null};
 const OPT={c1:['مشغولاً','فارغاً'],a1:['حمراء','خضراء'],a2:['خضراء','حمراء'],c3:['نواة طاقة','برتقالاً'],a3:['محطة الكهرباء','السوق'],a4:['السوق','محطة الكهرباء']};
@@ -181,7 +183,7 @@ function updateTrains(dt){
       for(const o of G.trains){if(o===t||o.dead||o.line!==t.line||o.passed&&false)continue;
         if(o.route[0].seg===t.route[0].seg&&o.d>t.d){const gapD=o.passed?(o.d-o.len-20):(o.d-o.len-20);limit=Math.min(limit,gapD);}}
     }
-    t.v=Math.min(t.vmax,t.v+220*dt);
+    t.v=Math.min(t.vmax*(G.slow>0?.5:1),t.v+220*dt);
     let nd=t.d+t.v*dt;
     if(nd>=endD){
       const id=le.seg;let next=null;
@@ -241,7 +243,7 @@ function updateZero(dt){
   if(z.st==='act'){z.timer-=0;if(z.timer<=0||(z.timer-=dt*0)<=0){}
     z.act=(z.act||0)+dt;
     if(z.act>1){z.act=0;const s=SIG[z.target];SFX.zap();burst(s.x,s.y,'#ff3b3b',30,200);if(G.R.auto)pop(s.x,s.y-50,'زيرو رمى برميل 💣','#ff8080');else{s.green=true;pop(s.x,s.y-50,'زيرو خلّاها خضراء!','#ff8080');}
-      if(G.R.auto||Math.random()<.75){const segs=['BR','Am','Bm'];const sg=SEG[segs[Math.floor(Math.random()*3)]];const p=segAt(sg,rnd(.3,.7)*sg.len);G.barrels.push({x:p.x,y:p.y,gone:false,t:0});}
+      if(G.R.auto||Math.random()<.75){try{window.RADAA_ZERO&&RADAA_ZERO.glitch();}catch(e){}const segs=['BR','Am','Bm'];const sg=SEG[segs[Math.floor(Math.random()*3)]];const p=segAt(sg,rnd(.3,.7)*sg.len);G.barrels.push({x:p.x,y:p.y,gone:false,t:0});}
       z.st='out';z.tx=1380;z.ty=rnd(450,560);SFX.laugh();}
   }
 }
@@ -431,7 +433,7 @@ function update(dt){
   G.t+=dt;if(G.bubble.t>0)G.bubble.t-=dt;
   const R=G.R;
   G.nextSpawn-=dt;if(G.nextSpawn<=0&&G.spawned<R.total){spawnTrain();if(G.nextSpawn<=0)G.nextSpawn=rnd(R.gap[0],R.gap[1]);}
-  updateTrains(dt);checkCollisions();updateZero(dt);updateClean(dt);
+  G.slow=Math.max(0,(G.slow||0)-dt);updateTrains(dt);checkCollisions();updateZero(dt);updateClean(dt);
   if(R.auto){G.autoT-=dt;if(G.autoT<=0&&!G.over){G.over=true;if(G.delivered>=R.goal&&G.wrong===0)setTimeout(win,700);else setTimeout(()=>autoFail(G.wrong?'نظامك منع التصادم 👏 بس في قطارات راحت للمكان الغلط. راجع قاعدة المفرق.':'ما في تصادم، بس وصل قليل من الطاقة. هل الإشارات بتصير خضراء لما الجسر يفضى؟'),700);}}
   else{
     if(G.delivered>=R.goal&&!G.over){G.over=true;setTimeout(win,900);}
@@ -475,7 +477,7 @@ function win(){
   const last=G.ri===ROUNDS.length-1;
   document.getElementById('rT').textContent=last?'أضاءت سكة حمص! 🎉':'أحسنت يا نور!';
   document.getElementById('rB').innerHTML=`<div style="font-size:34px;color:#ffcf4a;letter-spacing:4px">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`+
-   (last?`<img class="rew" src="assets/card.png" alt=""><p><b style="color:#ffd27a">المكافأة: متحكم منطقي قابل للبرمجة</b></p><p class="small">"يفكّر بدلاً عنك حين تكثر الأشياء."</p>`:`<p>وصلت ${G.delivered} نوى طاقة، وحمص صارت أضوأ.</p>`);
+   (last?`<img class="rew" src="assets/card.png" alt=""><p><b style="color:#ffd27a">المكافأة: المتحكّم المنطقي</b></p><p class="small">"يفكّر بدلاً عنك حين تكثر الأشياء."</p>`:`<p>وصلت ${G.delivered} نوى طاقة، وحمص صارت أضوأ.</p>`);
   const b=document.getElementById('rBtns');b.innerHTML='';
   if(!last&&MISSION===null){const n=document.createElement('button');n.className='btn';n.textContent='الجولة التالية';n.onclick=()=>{SFX.click();openBrief(G.ri+1);};b.appendChild(n);}
   if(MISSION!==null||(EMB&&last))addBackBtn(b,stars);
@@ -501,5 +503,9 @@ if(MISSION!==null){document.getElementById('intro').classList.remove('on');openB
 window.__G=()=>G;window.__T={SIG,SW,RULE,newRound,ROUNDS};
 </script>
 <script>/* no-scroll rule: every overlay card shrinks to fit the screen */(function(){function fit(){document.querySelectorAll('.ov .card').forEach(function(c){if(!c.closest('.ov').classList.contains('on'))return;c.style.transform='';var s=Math.min(1,(innerHeight-16)/c.offsetHeight,(innerWidth-16)/c.offsetWidth);if(s<1)c.style.transform='scale('+s.toFixed(3)+')';});}addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300)});new MutationObserver(function(){requestAnimationFrame(fit)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});if(document.fonts)document.fonts.ready.then(fit);})();</script>
+<button id="olive">⚙️ ترس الزيتون</button>
+<script>(function(){var b=document.getElementById('olive');var has=function(){return !!(window.RADAA_TOOLS&&RADAA_TOOLS.has('olive_gear'));};var used=-1;
+setInterval(function(){var g=window.__G&&__G();var show=has()&&g&&!g.over&&!paused&&!document.querySelector('.ov.on');b.style.display=show?'block':'none';if(g&&used!==g)b.disabled=false;},300);
+b.onclick=function(){var g=__G();if(!g||g.over)return;g.slow=6;used=g;b.disabled=true;try{SFX.click();}catch(e){}};})();</script>
 </body>
 </html>
