@@ -60,11 +60,17 @@ const Game = (() => {
     notes.forEach((n, i) => tone(hijaz[n % 8], step * 1.6, 'triangle', .12, i * step));
   }
   // أصوات حزمة المشروع (Kenney, CC0) في assets/audio، والمركّب الصوتي احتياطاً
-  const SFX = {}, sfx = (name, vol = .6) => {
-    try { const a = (SFX[name] = SFX[name] || new Audio('assets/audio/' + name + '.ogg')).cloneNode(); a.volume = vol; const p = a.play(); if (p) p.catch(() => {}); return true; } catch (e) { return false; }
+  // إن تعذّر ملف الصوت (غير موجود أو محجوب) يُعزف البديل المركّب
+  const SFX = {}, bad = {}, sfx = (name, vol = .6, alt = null) => {
+    if (bad[name]) { if (alt) alt(); return; }
+    try {
+      const a = (SFX[name] = SFX[name] || new Audio('assets/audio/' + name + '.ogg')).cloneNode(); a.volume = vol;
+      const fb = () => { if (!bad[name]) { bad[name] = 1; if (alt) alt(); } };
+      a.onerror = fb; const p = a.play(); if (p) p.catch(e => { if (e && e.name !== 'NotAllowedError') fb(); });
+    } catch (e) { if (alt) alt(); }
   };
-  const fail = () => { if (!sfx('error_004')) { tone(180, .3, 'sawtooth', .12); tone(120, .5, 'sawtooth', .1, .15); } };
-  const ok = () => { if (!sfx('confirmation_002')) { tone(660, .1); tone(880, .15, 'sine', .15, .1); } };
+  const fail = () => sfx('error_004', .6, () => { tone(180, .3, 'sawtooth', .12); tone(120, .5, 'sawtooth', .1, .15); });
+  const ok = () => sfx('confirmation_002', .6, () => { tone(660, .1); tone(880, .15, 'sine', .15, .1); });
 
   // مؤقت يعتمد على الوقت الحقيقي
   function countdown(total, onTick, onEnd) {
