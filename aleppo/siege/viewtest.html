@@ -1,0 +1,22 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}#wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block}.labels{position:absolute;inset:0;pointer-events:none}.hpbar{position:absolute;left:0;top:0;width:32px;height:4px;background:#0008}.hpbar i{display:block;height:100%;background:#5ff2e0}.hpbar.t1 i{background:#ff4a3a}.elabel{position:absolute;left:0;top:0;color:#fff;font:12px sans-serif}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script></head>
+<body><div id="wrap"><canvas id="cv"></canvas></div>
+<script type="module">
+import { View } from './src/gfx/view.js';
+import { createMatch, step } from './src/sim/sim.js';
+import { aiPlan, aiTick } from './src/sim/ai.js';
+import { TICK } from './src/sim/rules.js';
+const q = new URLSearchParams(location.search);
+const v = window.v = new View(document.getElementById('cv'), { capture: true });
+const st = createMatch({ seed: 2, plans: [aiPlan(0, 3, 2), aiPlan(1, 2, 5)] });
+v.st = st; v.syncDevices(st.devs, st.know[0]);
+v.focus(q.get('cam') || 'overview'); v.camS = { ...v.camT };
+if (q.get('night')) v.nightT = v.night = +q.get('night');
+if (q.get('eng')) v.setEng(+q.get('eng'));
+let acc = 0, last = performance.now(); const until = +(q.get('t') || 0);
+while (st.t < until) { aiTick(st, 0, 3); aiTick(st, 1, 2); step(st); }
+window.ready = false;
+function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; if (q.get('run')) { acc += dt; while (acc >= TICK) { acc -= TICK; aiTick(st, 0, 3); aiTick(st, 1, 2); step(st); v.onEvents(st.ev, st); } } v.syncDevices(st.devs, st.know[0]); v.syncUnits(st.units, q.get('run') ? acc / TICK : 1); v.frame(dt, 1); requestAnimationFrame(loop); }
+requestAnimationFrame(loop); setTimeout(() => window.ready = true, 2500);
+</script></body></html>
