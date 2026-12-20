@@ -36,36 +36,68 @@
   }
   const fmt = r => (Math.round(r * 100) / 100).toString();
 
-  // ---------- واجهة HTML ----------
+  // ---------- واجهة بلا شرح: صينية تروس بأحجامها، وهدف مرسوم ----------
+  function gearSvg(t, color) {
+    const r = 10 + t * .9, ro = r + 4, ri = r - 3, sz = (ro + 2) * 2, c = sz / 2; let d = '';
+    for (let i = 0; i < t; i++) { const a = i * 2 * Math.PI / t, w = Math.PI / t;
+      [[ri, a - w * .56], [ro, a - w * .26], [ro, a + w * .26], [ri, a + w * .56]].forEach(([rr, aa], k) => d += (i + k ? 'L' : 'M') + (c + rr * Math.cos(aa)).toFixed(1) + ' ' + (c + rr * Math.sin(aa)).toFixed(1)); }
+    return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><path d="${d}Z" fill="${color}" stroke="#00000055"/><circle cx="${c}" cy="${c}" r="${Math.max(3, r * .22)}" fill="#1a1510"/></svg>`;
+  }
   function ui() {
     const st = STAGES[stage], items = inv();
     $('m1Steps').innerHTML = STAGES.map((_, i) => `<button data-s="${i}" aria-label="المرحلة ${i + 1}"><i class="${i < stage ? 'done' : i === stage ? 'cur' : ''}"></i></button>`).join('');
     $('m1Steps').querySelectorAll('button').forEach(b => b.onclick = () => { if (!running) setup(+b.dataset.s); });
-    $('m1Brief').textContent = st.brief;
-    $('m1Slots').innerHTML = st.use.map(i => st.fixed[i] != null
-      ? `<div class="slot fixed">${st.fixed[i]}<small>${NAMES[i]}</small></div>`
-      : `<button class="slot ${i === sel ? 'sel' : ''} ${pick[i] != null ? 'filled' : ''}" data-i="${i}">${pick[i] != null ? items[pick[i]].t : '؟'}<small>${NAMES[i]}</small></button>`).join('');
-    $('m1Inv').innerHTML = items.map((g, i) =>
-      `<button class="chip ${g.brass ? 'brass' : ''}" data-i="${i}" ${pick.includes(i) ? 'disabled' : ''}>${g.t}<small>${g.brass ? 'إيبلا' : g.cut ? 'مقطوع' : 'سنّاً'}</small></button>`).join('');
-    $('m1Cut').hidden = !st.cut;
-    $('m1Slots').querySelectorAll('button.slot').forEach(b => b.onclick = () => selectSlot(+b.dataset.i));
-    $('m1Inv').querySelectorAll('.chip').forEach(b => b.onclick = () => place(+b.dataset.i));
+    $('m1Inv').innerHTML = items.map((g, i) => `<button class="gchip ${pick.includes(i) ? 'used' : ''}" data-i="${i}" aria-label="${g.t} سنّاً">${gearSvg(g.t, g.brass ? '#e3ad3f' : g.cut ? '#d7c39a' : g.t <= 12 ? '#b3b8bc' : '#c9a050')}${g.t}</button>`).join('');
+    $('m1Cut').hidden = !st.cut; $('m1Inv').hidden = !items.length;
+    if (st.cut) $('m1CutGear').innerHTML = gearSvg(cutN, '#d7c39a') + cutN;
+    $('m1Inv').querySelectorAll('.gchip').forEach(b => b.onclick = () => {
+      const k = +b.dataset.i, at = pick.indexOf(k);
+      if (at >= 0) return selectSlot(at); // ترس مركّب: اضغطه لتفكّه
+      place(k);
+    });
   }
+  let cutN = 20, hudT0 = 0, solved = false;
   function selectSlot(i) {
     if (running) return;
-    if (sel === i && pick[i] != null) pick[i] = null;
-    sel = i; ui(); build();
+    if (pick[i] != null) { pick[i] = null; G.tone(200, .06, 'triangle', .08); }
+    sel = i; ui(); build(); evaluateLive();
   }
   function place(k) {
-    if (running || sel < 0) return;
-    pick[sel] = k; G.tone(260 + inv()[k].t * 5, .09, 'triangle', .1);
-    const st = STAGES[stage], nxt = st.use.find(i => st.fixed[i] == null && pick[i] == null);
-    if (nxt != null) sel = nxt;
-    ui(); build();
+    if (running) return;
+    const st = STAGES[stage];
+    const free = st.use.find(i => st.fixed[i] == null && pick[i] == null);
+    if (free == null) return;
+    pick[free] = k; sel = free; G.tone(260 + inv()[k].t * 5, .09, 'triangle', .1);
+    const nxt = st.use.find(i => st.fixed[i] == null && pick[i] == null); if (nxt != null) sel = nxt;
+    ui(); build(); evaluateLive();
+  }
+  // يقيّم بعد كل حركة: لا زر تشغيل
+  function evaluateLive() {
+    const c = check(), st = STAGES[stage]; hudT0 = performance.now();
+    if (c.err) return;
+    if (c.bad >= 0) { G.fail(); say('✕', 'bad'); return; }
+    if (Math.abs(c.ratio - st.target) < 1e-9) { running = true; setTimeout(win, 3000); }
   }
   function say(t, kind = '') {
     const el = $('m1Say'); el.textContent = t; el.className = 'speech on ' + kind;
-    clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), 4200);
+    clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), 1800);
+  }
+  // ساعة الهدف الصغيرة: العقرب البرتقالي يجب أن يقف على الخط الأخضر بعد دورة كاملة للعقرب الأسود
+  function drawGoal(now) {
+    const st = STAGES[stage], c = check(), p = ((now - hudT0) % 3000) / 3000;
+    const ok = !c.err && c.bad < 0, jam = !c.err && c.bad >= 0;
+    const ga = 360 / st.target, ha = ok ? p * 360 / c.ratio : 0, ma = p * 360;
+    const pt = (a, r) => [50 + Math.sin(a * Math.PI / 180) * r, 50 - Math.cos(a * Math.PI / 180) * r].map(v => v.toFixed(1)).join(' ');
+    const big = ga > 180 ? 1 : 0, hit = ok && Math.abs(c.ratio - st.target) < 1e-9;
+    $('m1Goal').innerHTML = `<circle cx="50" cy="50" r="44" fill="#efe4c8"/>
+      <path d="M50 50 L50 6 A44 44 0 ${big} 1 ${pt(ga, 44)} Z" fill="#34c27a" opacity=".28"/>
+      <line x1="50" y1="50" x2="${pt(ga, 44).split(' ')[0]}" y2="${pt(ga, 44).split(' ')[1]}" stroke="#1f9a5a" stroke-width="4"/>
+      <line x1="50" y1="50" x2="${pt(ma, 38).split(' ')[0]}" y2="${pt(ma, 38).split(' ')[1]}" stroke="#2a2116" stroke-width="2.5"/>
+      <line x1="50" y1="50" x2="${pt(ha, 28).split(' ')[0]}" y2="${pt(ha, 28).split(' ')[1]}" stroke="${jam ? '#e2483c' : '#d4793b'}" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="50" cy="50" r="4" fill="#2a2116"/>
+      ${jam ? '<text x="50" y="74" text-anchor="middle" font-size="26" fill="#e2483c" font-weight="800">✕</text>' : ''}
+      ${hit ? '<circle cx="50" cy="50" r="46" fill="none" stroke="#34c27a" stroke-width="5"/>' : ''}
+      <text x="50" y="108" text-anchor="middle" font-size="14" font-weight="800" fill="#e9dcc1" direction="ltr" unicode-bidi="bidi-override">÷ ${st.target}</text>`;
   }
 
   // ---------- مواد وأشكال ----------
@@ -283,6 +315,7 @@
     const swing = Math.sin(now / 1000 * Math.PI) * .12; // ضربة كل ثانية
     three.pend.rotation.z = swing; three.anchor.rotation.z = swing * .8;
     three.lamp.intensity = 1.05 + Math.sin(now / 90) * .06 + Math.random() * .05;
+    drawGoal(now);
     three.renderer.render(three.scene, three.cam);
     three.raf = requestAnimationFrame(frame);
   }
@@ -298,7 +331,7 @@
 
   // ---------- منطق المراحل ----------
   function setup(s) {
-    stage = s; pick = []; extra = []; running = false;
+    stage = s; pick = []; extra = []; running = false; hudT0 = performance.now(); cutN = 20;
     const st = STAGES[s]; sel = st.use.find(i => st.fixed[i] == null); if (sel == null) sel = -1;
     ui(); build();
     if (timer) timer.stop();
@@ -306,44 +339,26 @@
       G.fail();
       G.modal('وصل الثقل إلى الأرض', '<p>توقفت الآلة قبل أن تُضبط العقارب. لا بأس، جرّب هذه المرحلة مرة أخرى.</p>', 'أعد المحاولة', () => setup(stage));
     });
-    if (st.cut) { G.tone(140, .4, 'sawtooth', .2); say(G.state.hasBrass ? 'تشققت عجلة الساعات! في حقيبتك عجلة نحاسية من إيبلا...' : 'تشققت عجلة الساعات! احسب أسنانها واقطع واحدة جديدة.', 'bad'); }
+    if (st.cut) { G.tone(140, .4, 'sawtooth', .2); say('طَق!', 'bad'); }
   }
   function cutGear() {
     if (running) return;
-    const n = parseInt(($('m1CutN').value || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10);
-    if (!(n >= 6 && n <= 80)) { say('اكتب عدد أسنان بين 6 و80.', 'bad'); return; }
-    extra.push({ t: n, cut: true }); G.tone(900, .5, 'sawtooth', .05); G.tone(1100, .4, 'sawtooth', .04, .15);
-    timer.add(-6); say(`قُطع ترس جديد من ${n} سنّاً. ركّبه وجرّب.`);
-    sel = 3; ui(); build(); $('m1CutN').value = '';
+    extra.push({ t: cutN, cut: true }); G.tone(900, .5, 'sawtooth', .05); G.tone(1100, .4, 'sawtooth', .04, .15);
+    ui(); place(inv().length - 1);
   }
-  function run() {
-    if (running) return;
-    const c = check(), st = STAGES[stage];
-    if (c.err) { say('ركّب ترساً في كل خانة أولاً.', 'bad'); G.fail(); return; }
-    if (c.bad >= 0) {
-      const [a, b] = c.pairs[c.bad]; G.fail();
-      say(`${a} + ${b} = ${a + b} سنّاً، والمسافة بين المحورين تتسع لـ40 فقط. الترسان لن يتعشّقا.`, 'bad');
-      return;
-    }
-    running = true;
-    G.tone(220, 1.8, 'sine', .06);
-    const good = Math.abs(c.ratio - st.target) < 1e-9;
+  function win() {
+    timer.stop();
+    [0, .45, .9].forEach(d => G.tone(523, .7, 'sine', .22, d));
+    say('✓', 'good');
     setTimeout(() => {
-      running = false;
-      if (!good) { G.fail(); say(`التعشيق سليم، لكن العقرب صار أبطأ بـ${fmt(c.ratio)} مرات، ونحتاج ${st.target}.`, 'bad'); return; }
-      timer.stop();
-      [0, .45, .9].forEach(d => G.tone(523, .7, 'sine', .22, d));
-      say(st.target === 3 ? 'عجلة الدقائق تدور أبطأ بـ3 مرات، وتتعشق تماماً على المسمار.' : 'دنغ! عقرب الساعات يدور أبطأ بـ12 مرة بالضبط.', 'good');
-      setTimeout(() => {
-        if (stage < STAGES.length - 1) return setup(stage + 1);
-        const brass = pick.some(k => k != null && inv()[k].brass);
-        outside('دنغ... دنغ... عادت ساعة باب الفرج تدق، وأضاءت الساحة من حولها!', false);
-        Tower.setLit(1);
-        [0, .9, 1.8, 2.7].forEach(d => G.tone(392, 1.2, 'sine', .25, d));
-        setTimeout(() => G.complete(1, 'بوابات السوق تُفتح', `<p>دقّت ساعة باب الفرج بأوجهها الأربعة، وانفتحت بوابات السوق القديم.</p>${brass ? '<p>العجلة النحاسية من إيبلا وفّرت عليك قطع ترس جديد!</p>' : ''}
-          <div class="reward"><b>مكافأة: ${window.ALEPPO_REWARDS[0].vague}</b><small>أين ستفيدك؟ لن تعرف إلا بالتجربة.</small></div>`), 4200);
-      }, 1900);
-    }, 2400);
+      if (stage < STAGES.length - 1) return setup(stage + 1);
+      const brass = pick.some(k => k != null && inv()[k].brass);
+      outside('دنغ... دنغ... عادت ساعة باب الفرج تدق!', false);
+      Tower.setLit(1);
+      [0, .9, 1.8, 2.7].forEach(d => G.tone(392, 1.2, 'sine', .25, d));
+      setTimeout(() => G.complete(1, 'بوابات السوق تُفتح', `${brass ? '<p>العجلة النحاسية من إيبلا وفّرت عليك قطع ترس جديد!</p>' : ''}
+        <div class="reward"><b>مكافأة: ${window.ALEPPO_REWARDS[0].vague}</b></div>`), 4200);
+    }, 1400);
   }
 
   function outside(text, withBtn) {
@@ -359,16 +374,16 @@
     enter() {
       if (!window.THREE) { $('m1Brief').textContent = 'تعذّر تحميل محرك الرسوم ثلاثية الأبعاد.'; return; }
       init3d(); Tower.ensure(three.renderer); Tower.setLit(0, true);
-      outside('منذ ليلة System Zero توقفت ساعة باب الفرج، وأُقفلت معها بوابات السوق القديم. الآلية في غرفة أعلى البرج.', true);
+      outside('ساعة باب الفرج متوقفة منذ ليلة System Zero.', true);
       cancelAnimationFrame(three.raf); three.last = performance.now(); three.raf = requestAnimationFrame(frame);
     },
     leave() { if (timer) timer.stop(); if (three) cancelAnimationFrame(three.raf); }
   });
   document.addEventListener('DOMContentLoaded', () => {
-    $('m1Run').addEventListener('click', run);
     $('m1Enter').addEventListener('click', () => { G.tone(330, .3, 'triangle', .15); inside(); });
     $('m1CutBtn').addEventListener('click', cutGear);
-    $('m1Clear').addEventListener('click', () => { if (running) return; pick = []; const st = STAGES[stage]; sel = st.use.find(i => st.fixed[i] == null); if (sel == null) sel = -1; ui(); build(); });
+    $('m1CutMinus').addEventListener('click', () => { cutN = Math.max(6, cutN - 1); ui(); });
+    $('m1CutPlus').addEventListener('click', () => { cutN = Math.min(60, cutN + 1); ui(); });
     window.addEventListener('resize', () => { if ($('m1').classList.contains('on')) resize(); });
   });
 }

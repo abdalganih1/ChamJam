@@ -48,16 +48,14 @@
   </header>
   <div class="steps" id="m1Steps"></div>
   <div class="scene3d"><canvas id="m1Cv"></canvas><div class="speech" id="m1Say"></div>
+    <svg class="goal" id="m1Goal" viewBox="0 0 100 112" aria-label="الهدف: العقرب البرتقالي يقف على الخط الأخضر"></svg>
     <div class="outside" id="m1Out"><p id="m1OutText"></p><button class="btn big" id="m1Enter">ادخل البرج</button></div></div>
-  <p class="brief" id="m1Brief"></p>
-  <div id="m1Slots" class="slots"></div>
-  <div id="m1Inv" class="chips"></div>
-  <div id="m1Cut" class="cut" hidden><label>عدد أسنان العجلة الجديدة <input id="m1CutN" inputmode="numeric" maxlength="2"></label><button class="btn small" id="m1CutBtn">اقطع على المخرطة</button></div>
-  <div class="row"><button class="btn" id="m1Run">شغّل الساعة</button><button class="btn ghost" id="m1Clear">فكّ التروس</button></div>
-  <details class="learn"><summary>كيف تعمل التروس؟</summary>
-    <p>الثقل المعلّق يدير أسطوانة الآلة، والرقّاص مع المرساة يسمحان لها بالتقدّم سنّاً واحداً كل ضربة فيبقى الزمن منتظماً. قضيب نقل الحركة يحمل دوران محور الدقائق إلى القرص، وخلف القرص "طقم العقارب": ترس المدفع على محور الدقائق يدير عجلة الدقائق على مسمار ثابت، وعلى المسمار نفسه ترس صغير يدير عجلة الساعات التي تلتف حول محور الدقائق نفسه.</p>
-    <p>النسبة = أسنان المقود ÷ أسنان القائد، ونسب الزوجين تُضرب: 3 × 4 = 12. ولأن الزوجين يشتركان في المسافة نفسها بين المحورين (والمديول واحد)، يجب أن يكون مجموع أسنان كل زوج 40.</p>
-  </details>
+  <p class="brief" id="m1Brief" hidden></p>
+  <div id="m1Inv" class="tray"></div>
+  <div id="m1Cut" class="lathe" hidden>
+    <button class="lbtn" id="m1CutMinus" aria-label="أسنان أقل">−</button><span id="m1CutGear"></span><button class="lbtn" id="m1CutPlus" aria-label="أسنان أكثر">+</button>
+    <button class="btn small" id="m1CutBtn">اقطع</button>
+  </div>
 </section>
 
 <!-- مهمة 2: البيمارستان -->
