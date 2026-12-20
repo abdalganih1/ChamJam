@@ -34,6 +34,7 @@ build_web() {
   cd "$REPO"; git fetch -q origin "$MAP_BRANCH"
   rm -rf "$WORK/map"; git worktree prune; git worktree add -f --detach "$WORK/map" "origin/$MAP_BRANCH" >/dev/null
   cd "$WORK/map/map-web"; npm ci --silent; npx vite build; node collect.mjs; node postbuild.mjs
+  python3 "$HERE/tools/sanitize_docs.py" "$DIST/games"
   mkdir -p "$OUT/Web"; rm -f "$OUT/Web/RadaaAlZalam-Web.zip"
   (cd "$DIST" && zip -qr "$OUT/Web/RadaaAlZalam-Web.zip" .)
 }
@@ -128,7 +129,7 @@ build_docs() {
   rm -rf "$OUT/Videos"
   # أصول بلندر: كل نموذج مع سكربته و.blend و.glb وفيديو البناء
   mirror "$PF/blender-video" "$OUT/Assets-Blender"; find "$OUT/Assets-Blender" -name '*.blend1' -delete
-  mkdir -p "$OUT/Assets-Sources"
+  mkdir -p "$OUT/Assets-Sources"; cp "$HERE/docs/MUSIC_SOURCES.md" "$OUT/Assets-Sources/MUSIC_SOURCES.md"
   cp -f "$PF/reports/assets-sources-report.pdf" "$OUT/Assets-Sources/" 2>/dev/null || true
   for g in aleppo presentation; do cp -f "$PF/$g/ASSETS_SOURCES.md" "$OUT/Assets-Sources/ASSETS_SOURCES-$g.md" 2>/dev/null || true; done
   if [ -f "$DIST/index.html" ]; then
@@ -136,6 +137,7 @@ build_docs() {
       cp "$f" "$OUT/Assets-Sources/$(echo "${f#$DIST/games/}" | tr '/' '-')"; done
   fi
   mirror "$PF/music" "$OUT/Music"
+  python3 "$HERE/tools/sanitize_docs.py" "$OUT/Assets-Sources" "$OUT/Presentation"
 }
 
 # ---------- 6) الكود المصدري الكامل ----------
