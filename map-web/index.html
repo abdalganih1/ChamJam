@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="theme-color" content="#05060a" />
+<title>ردع الظلام — الخريطة الحيّة</title>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<div id="fx"></div>
+
+<!-- HUD -->
+<header id="hud">
+  <div id="res-bar"></div>
+  <div id="hud-left">
+    <button class="icon-btn" id="btn-bag" aria-label="حقيبة الأدوات"><svg viewBox="0 0 24 24"><path d="M8 7V5a4 4 0 0 1 8 0v2h3l1 14H4L5 7h3Zm2 0h4V5a2 2 0 0 0-4 0v2Z"/></svg><b id="bag-count">0</b></button>
+    <button class="icon-btn" id="btn-sound" aria-label="الصوت"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    <button class="icon-btn" id="btn-dir" aria-label="خريطة المدير"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 5 5.6.8-4 3.9.9 5.6L12 14.7 7.1 17.3l.9-5.6-4-3.9 5.6-.8z"/></svg></button>
+  </div>
+</header>
+<div id="progress-ring"><span id="lit-count">0</span><small>/14 مُضاءة</small></div>
+<div id="hint"></div>
+<div id="toast"></div>
+<div id="legend">
+  <span><i class="lg dark"></i>مظلمة 🔒</span>
+  <span><i class="lg red"></i>متاحة الآن ◉</span>
+  <span><i class="lg green"></i>مُضاءة ✓</span>
+</div>
+
+<!-- لوحة المحافظة -->
+<aside id="panel" class="glass">
+  <button class="close" data-close="panel" aria-label="إغلاق">✕</button>
+  <div id="panel-body"></div>
+</aside>
+
+<!-- ساحة التحدي (مؤقتة) -->
+<section id="arena" class="overlay">
+  <div class="arena-card glass">
+    <div class="arena-top"><span id="arena-skill" class="chip"></span><h2 id="arena-title"></h2></div>
+    <p class="arena-note">هنا تنفتح لعبة المهمة الحقيقية. للتجربة: أوقف المؤشّر داخل المنطقة الذهبية.</p>
+    <canvas id="arena-canvas" width="520" height="520"></canvas>
+    <div class="arena-actions">
+      <button class="btn primary big" id="arena-stop">أوقِف!</button>
+      <button class="btn ghost" id="arena-skip">فوز فوري (مدير)</button>
+    </div>
+  </div>
+</section>
+
+<!-- كشف المكافآت -->
+<section id="reveal" class="overlay">
+  <div class="reveal-wrap">
+    <h2 id="reveal-title"></h2>
+    <div id="reveal-cards"></div>
+    <button class="btn primary big" id="reveal-ok">أعِد النور!</button>
+  </div>
+</section>
+
+<!-- الحقيبة -->
+<section id="bag" class="overlay">
+  <div class="glass sheet">
+    <button class="close" data-close="bag" aria-label="إغلاق">✕</button>
+    <h2>حقيبة الأدوات</h2>
+    <p class="muted">كل أداة تبقى معك للأبد. أوصافها غامضة عمداً… أنت تقرّر أين تنفع.</p>
+    <div id="bag-list"></div>
+  </div>
+</section>
+
+<!-- المدير -->
+<section id="dir" class="overlay">
+  <div class="glass sheet">
+    <button class="close" data-close="dir" aria-label="إغلاق">✕</button>
+    <h2>خريطة المدير</h2>
+    <p class="muted">أدوات للتجربة فقط.</p>
+    <div class="dir-grid">
+      <button class="btn" id="d-res">+5 من كل خامة</button>
+      <button class="btn" id="d-win">أنهِ المحافظة الحالية</button>
+      <button class="btn" id="d-raid">أطلق هجوم الصفر</button>
+      <button class="btn" id="d-all">أضِئ كل شيء</button>
+      <button class="btn danger" id="d-reset">ابدأ من الصفر</button>
+    </div>
+    <p class="muted" style="font-size:12px;margin-top:16px;line-height:1.7">المصادر: حدود المحافظات geoBoundaries (CC BY 3.0 IGO) · Kenney Castle/Nature Kit وأصوات Kenney (CC0) · Poly Pizza: Quaternius (CC0)، Kay Lousberg (CC0)، Icawfype «Roman Arch»، Don Carson «Wagon Wheel»، Zsky «Persian scimitar»، Poly by Google «Oil pump» (CC BY 3.0) · موسيقى OpenGameArt: yd «Desert theme»، Fupi (CC0) · خطوط Cairo وLalezar (SIL OFL 1.1). التفاصيل في ASSETS_SOURCES.md.</p>
+  </div>
+</section>
+
+<!-- المقدمة -->
+<section id="intro" class="overlay show">
+  <div class="intro-wrap">
+    <div class="glitch" data-t="ردع الظلام">ردع الظلام</div>
+    <div id="intro-lines"></div>
+    <button class="btn primary big" id="intro-go">ابدأ المهمة</button>
+    <div class="loading" id="loading">تحميل الخريطة…</div>
+  </div>
+</section>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
