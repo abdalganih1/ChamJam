@@ -384,9 +384,8 @@ var Game = {
     $('#wSub').innerHTML = sub;
     var self = this; $('#wRow').innerHTML = L.outs.map(function (o, i) { var r = self.prpm[o.p] || 0; return '<span class="chip">' + DEVN[o.kind] + ' <b>' + (o.kind === 'winch' ? toAr(fmt(self.ltime[i])) + ' ث' : toAr(fmt(Math.abs(r))) + ' د/د') + '</b></span>'; }).join('');
     $('#wLearn').innerHTML = '<b>ماذا تعلّمت؟</b> ' + L.learn;
-    $('#wNext').classList.toggle('hide', L.idx >= LEVELS.length - 1);
-    if (L.idx < LEVELS.length - 1 && LEVELS[L.idx + 1].ch !== L.ch) $('#wNext').innerHTML = '<svg class="ico"><use href="#i-play"/></svg>الفصل التالي: ' + CH[LEVELS[L.idx + 1].ch].name;
-    else $('#wNext').innerHTML = '<svg class="ico"><use href="#i-play"/></svg>المرحلة التالية';
+    $('#wNext').classList.remove('hide'); /* always a big green «التالي»: next level, or after the last level out to the next game / the map */
+    $('#wNext').innerHTML = 'التالي <svg class="ico" style="transform:scaleX(-1)"><use href="#i-play"/></svg>';
     sheet('win');
   }
 };
@@ -551,7 +550,7 @@ var BG = {
   $('#gTipX').onclick = function () { $('#gTip').classList.add('off'); };
   $('#goBtn').onclick = function () { Sound.init(); Game.setRun(!Game.run); Tutor.event('run'); };
   $$('#spd button').forEach(function (b) { b.onclick = function () { Game.spd = +b.dataset.s; $$('#spd button').forEach(function (x) { x.classList.toggle('on', x === b); }); Sound.tap(); }; });
-  $('#wNext').onclick = function () { sheet('win', false); Game.load(LEVELS[Game.L.idx + 1]); };
+  $('#wNext').onclick = function () { sheet('win', false); if (Game.L.idx < LEVELS.length - 1) Game.load(LEVELS[Game.L.idx + 1]); else { Game.setRun(false, true); var a = document.querySelector('a.hub[href="../index.html"]'); if (a) a.click(); else location.href = '../index.html'; } };
   $('#wAgain').onclick = function () { sheet('win', false); Game.won = false; Game.setRun(false, true); };
   $('#wMap').onclick = function () { sheet('win', false); Game.setRun(false, true); show('map'); };
   // board input: tap, long-press to delete
