@@ -252,5 +252,7 @@ canvas,svg{direction:ltr}
 }
 @media (max-width:899px),(max-aspect-ratio:6/5){ .side{display:contents} }
 @media (max-height:700px) and (max-width:899px){ .tb{height:64px;width:58px}.tb canvas{width:36px;height:36px} .go{min-height:44px}.spd button{height:42px}.mot{height:44px} }
+/* performance on phones: no live blur behind panels (very costly over an animated canvas) */
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 </head>

@@ -478,8 +478,9 @@ var BG = {
     this.cv = $('#bgc'); this.c = this.cv.getContext('2d'); this.resize();
     for (var i = 0; i < 9; i++) this.g.push({ x: Math.random(), y: Math.random(), T: [8, 12, 16, 24, 32][i % 5], r: 20 + Math.random() * 60, a: Math.random() * 6, v: (Math.random() - 0.5) * 0.25 });
   },
-  resize: function () { var d = Math.min(2, devicePixelRatio || 1); this.cv.width = innerWidth * d; this.cv.height = innerHeight * d; this.d = d; },
+  resize: function () { var d = 1; this.cv.width = innerWidth * d; this.cv.height = innerHeight * d; this.d = d; this.drawn = false; },
   frame: function (dt) {
+    if (UI.cur === 'game' && this.drawn) return; this.drawn = UI.cur === 'game';
     var c = this.c, d = this.d, W = innerWidth, H = innerHeight; c.setTransform(d, 0, 0, d, 0, 0);
     var g = c.createRadialGradient(W / 2, H * 0.3, 0, W / 2, H * 0.4, Math.max(W, H)); g.addColorStop(0, '#132a44'); g.addColorStop(1, '#08121f'); c.fillStyle = g; c.fillRect(0, 0, W, H);
     if (UI.cur === 'game') return;

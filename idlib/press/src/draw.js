@@ -27,7 +27,7 @@ var Draw = {
   cv: null, c: null, dpr: 1, W: 0, H: 0, s: 20, ox: 0, oy: 0, cache: {}, base: null, parts: [],
   init: function (cv) { this.cv = cv; this.c = cv.getContext('2d'); },
   resize: function (L) {
-    var r = this.cv.getBoundingClientRect(); this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    var r = this.cv.getBoundingClientRect(); this.dpr = Math.min(1.5, window.devicePixelRatio || 1);
     this.W = Math.max(50, r.width); this.H = Math.max(50, r.height);
     this.cv.width = Math.round(this.W * this.dpr); this.cv.height = Math.round(this.H * this.dpr);
     if (L) { var pad = 14; this.s = Math.min((this.W - pad * 2) / L.w, (this.H - pad * 2) / L.h); this.ox = (this.W - L.w * this.s) / 2; this.oy = (this.H - L.h * this.s) / 2; }
@@ -177,7 +177,7 @@ var Draw = {
         var st = it.lock ? 'lk' : layer === 1 ? 'b1' : 'b0'; if (G.flash[k] && now < G.flash[k]) st = 'red';
         var spr = it.t === 'g' ? self.gear(it.T, st) : self.pulley(it.r, st);
         c.save(); c.translate(X, Y);
-        if (!Settings.perf) { c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = layer === 1 ? 14 : 8; c.shadowOffsetY = layer === 1 ? 6 : 3; }
+        if (!Settings.perf) { var so = layer === 1 ? 6 : 3; c.beginPath(); c.arc(so * .3, so, (it.t === 'g' ? GE.outerR(it) : it.r) * s * .98, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,.32)'; c.fill(); }  /* cheap shadow: no shadowBlur (very slow on phones) */
         c.rotate(a); c.drawImage(spr.cv, -spr.h, -spr.h, spr.h * 2, spr.h * 2); c.restore();
         if (G.pick && G.pick.k === k) { c.beginPath(); c.arc(X, Y, GE.outerR(it) * s + 4, 0, Math.PI * 2); c.strokeStyle = '#ffd23f'; c.lineWidth = 2.5; c.setLineDash([6, 4]); c.lineDashOffset = -now / 40; c.stroke(); c.setLineDash([]); }
       }
