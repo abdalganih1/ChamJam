@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { sfx, setMusic } from './audio.js';
 import { h } from './ui.js';
+import { zero, abilityBar } from './radaa.js';
 import * as TX from './textures.js';
 
 // ثلاث مراحل، عدد الأنفاق يزداد: 3 ثم 6 ثم 10. لكل مرحلة 3 مفارق وبكرة جديدة (كل محاولة تستهلك طولاً)
@@ -114,7 +115,7 @@ export function startTunnels(ctx) {
     h('div', { class: 'center-start', id: 'startBox' },
       h('div', { class: 'brief' },
         h('h2', {}, 'أنفاق قاسيون'),
-        h('p', {}, 'آخر قطعة من سيلك لينك تمرّ في قلب الجبل إلى أبراج البث. نفق واحد نافذ عند كل مفرق، وزيرو يعرف أيّها.'),
+        h('p', {}, '🎭 حكواتي مقهى النوفرة يحكيلك: ليف سيلك لينك لازم يعبر قلب الجبل. نفق واحد نافذ عند كل مفرق، وزيرو بيعرف أيّا.'),
         h('div', { class: 'chips' }, h('span', {}, '👆 اختر نفقاً'), h('span', {}, '🪨 زيرو يسدّ الباقي'), h('span', {}, '🤔 تبقى أم تغيّر؟')),
         h('button', { class: 'cta', id: 'goBtn' }, '▶ ابدأ'))));
   hud.append(ui);
@@ -124,6 +125,26 @@ export function startTunnels(ctx) {
 
   let S = { st: 0, j: 0, done: 0, left: 0, spool: STAGES[0].spool, phase: 'ready', stay: [0, 0], swap: [0, 0], showP: false };
   let C = null, prize = 0, mine = -1, other = -1;
+  const blocked = new Set(); // أنفاق كشفتها اليراعات
+  let sign = null;           // لافتة الحكواتي عند المفرق: { swap, true }
+  // أدوات الحقيبة: اليراعات تكشف نفقاً مسدوداً قبل اختيارك (نفس حركة زيرو)، وكاشف الكذب يجعل لافتة الحكواتي صادقة
+  const AB = abilityBar(ui, {
+    fireflies: { charges: 1, ready: () => S.phase === 'pick' && C && STAGES[S.st].n - blocked.size > 2, use: () => {
+      if (S.phase !== 'pick' || !C) return false;
+      const cand = C.mouths.map(m => m.i).filter(k => k !== prize && !blocked.has(k));
+      if (cand.length < 2) return false;
+      const k = cand[rnd(cand.length)]; blocked.add(k); sealMouth(k);
+      C.mouths[k].tag.querySelector('.tn-mark').textContent = '✨';
+      banner('✨ اليراعات رجعت: هاد مسدود', 'good', 1.6);
+    } },
+    lie_detector: { charges: 1, ready: () => S.phase === 'decide' && sign && !sign.checked, use: () => {
+      if (S.phase !== 'decide' || !sign || sign.checked) return false;
+      sign = { swap: other === prize, checked: true }; showSign();
+    } }
+  });
+  function showSign() {
+    say((sign.checked ? '🔍 صادق: ' : '🎭 الحكواتي: ') + (sign.swap ? '«غيّر!»' : '«خليك بنفقك!»') + (sign.checked ? '' : ' (يمكن يكذب)'));
+  }
   const wait = ms => new Promise(r => setTimeout(r, ms));
   let alive = true;
 
@@ -144,13 +165,15 @@ export function startTunnels(ctx) {
   }
   function newJunction() {
     const n = STAGES[S.st].n;
-    C = buildChamber(n); setLead(null);
+    C = buildChamber(n); setLead(null); blocked.clear(); sign = null;
     prize = rnd(n); mine = -1; other = -1;
     const [p, l] = camForChamber(n);
     E.setFollow(null); E.camera.position.copy(p).add(new THREE.Vector3(0, 0, 25)); E.camTo(p.toArray(), l.toArray(), 1.2);
     C.mouths.forEach(mo => { mo.tag.className = 'tn-tag pick'; });
     S.phase = 'pick'; hudUpd();
     say(S.j === 0 ? `المرحلة ${S.st + 1}: ${n} أنفاق` : 'اختر نفقاً');
+    if (S.j === 0) { AB.recharge('fireflies'); AB.recharge('lie_detector'); if (S.st > 0) zero.hit(S.st === 1 ? 'ست أنفاق هالمرة. حظك؟ أنا بكره الحظ.' : 'عشرة. خلّينا نشوف عقلك البشري.'); }
+    AB.refresh();
   }
   function onPick(e) {
     if (S.phase !== 'pick') return;
@@ -160,12 +183,12 @@ export function startTunnels(ctx) {
     if (mo) choose(mo.i);
   }
   async function choose(i) {
-    if (S.phase !== 'pick') return;
-    S.phase = 'zero'; mine = i; sfx('click');
+    if (S.phase !== 'pick' || blocked.has(i)) return;
+    S.phase = 'zero'; mine = i; sfx('click'); AB.refresh();
     C.mouths.forEach(mo => { mo.tag.className = 'tn-tag' + (mo.i === i ? ' mine' : ''); mo.tag.querySelector('.tn-mark').textContent = mo.i === i ? '🫵' : ''; });
     setLead(C.mouths[i].m.position.clone().setY(0.3), 0.85);
     await wait(450); if (!alive) return;
-    const others = C.mouths.map(m => m.i).filter(k => k !== mine);
+    const others = C.mouths.map(m => m.i).filter(k => k !== mine && !blocked.has(k));
     other = mine === prize ? others[rnd(others.length)] : prize;
     const seal = others.filter(k => k !== other).sort(() => Math.random() - 0.5);
     say('😏 زيرو: خليني ساعدك...');
@@ -173,9 +196,11 @@ export function startTunnels(ctx) {
     await wait(350); if (!alive) return;
     C.mouths[other].tag.className = 'tn-tag other';
     if (S.showP) { const n = STAGES[S.st].n; C.mouths[mine].tag.querySelector('.tn-mark').textContent = '🫵 1/' + n; C.mouths[other].tag.querySelector('.tn-mark').textContent = (n - 1) + '/' + n; }
-    say('بتضل على نفقك؟ ولا بتغيّر؟');
+    // لافتة الحكواتي: نصف المرات تصدق ونصفها تكذب (إلا مع كاشف الكذب)
+    const truth = Math.random() < 0.5; sign = { swap: truth ? other === prize : other !== prize, checked: false };
+    showSign();
     $('choice').classList.remove('hidden');
-    S.phase = 'decide';
+    S.phase = 'decide'; AB.refresh();
   }
   const falling = [];
   function sealMouth(k) {
@@ -186,7 +211,7 @@ export function startTunnels(ctx) {
   }
   async function decide(swap) {
     if (S.phase !== 'decide') return;
-    S.phase = 'reveal'; $('choice').classList.add('hidden'); say(''); sfx('click');
+    S.phase = 'reveal'; $('choice').classList.add('hidden'); say(''); sfx('click'); AB.refresh();
     if (swap) {
       C.mouths[mine].tag.className = 'tn-tag'; C.mouths[mine].tag.querySelector('.tn-mark').textContent = '';
       [mine, other] = [other, mine];
@@ -218,7 +243,7 @@ export function startTunnels(ctx) {
         banner(`✓ المرحلة ${S.st} · بكرة جديدة`, 'good', 1.6);
       }
     } else {
-      sfx('err', 0.6); E.shake(0.5); banner('🪨 مسدود! خسرت طول كابل', 'bad', 1.4);
+      sfx('err', 0.6); E.shake(0.5); banner('🪨 مسدود! خسرت طول كابل', 'bad', 1.4); zero.glitch();
       await wait(1500); if (!alive) return;
     }
     const need = STAGES[S.st].j - S.j;
@@ -226,7 +251,7 @@ export function startTunnels(ctx) {
     newJunction();
   }
   function fail() {
-    S.phase = 'over'; sfx('boom', 0.4);
+    S.phase = 'over'; sfx('boom', 0.4); zero.say('بدّلت؟ ولا خفت؟ أرقامك عم تفضحك.');
     const box = h('div', { class: 'center-start' }, h('div', { class: 'brief' },
       h('h2', {}, 'خلص الكابل 🧵'),
       h('p', {}, `بقيت: ${S.stay[0]} من ${S.stay[1]} · غيّرت: ${S.swap[0]} من ${S.swap[1]}`),
@@ -284,7 +309,7 @@ export function startTunnels(ctx) {
       return null;
     },
     stop() {
-      alive = false;
+      alive = false; AB.remove();
       E.off(step); canvas.removeEventListener('pointerdown', onPick); dropChamber();
       E.scene.remove(root); outside.forEach(o => E.scene.remove(o));
       W.hemi.intensity = saved.hemi; W.moonL.intensity = saved.moon; E.scene.fog.density = saved.fog;

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { sfx, setMusic, tone } from './audio.js';
 import { h } from './ui.js';
+import { zero, abilityBar } from './radaa.js';
 
 // شيفرة مورس العربية (الجدول المعتمد): . نقطة  - خط
 const MORSE = { 'ا': '.-', 'ب': '-...', 'ت': '-', 'ج': '.---', 'ح': '....', 'خ': '---', 'د': '-..', 'ر': '.-.', 'س': '...', 'ش': '----', 'ط': '..-', 'ع': '.-.-', 'ف': '..-.', 'ق': '--.-', 'ك': '-.-', 'ل': '.-..', 'م': '--', 'ن': '-.', 'و': '.--', 'ي': '..' };
@@ -130,7 +131,25 @@ export function startTelegraph(ctx) {
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
 
-  let S = { round: 0, state: 'ready', entry: '', letter: 0, hearts: 3, sent: 0, killed: 0, spawned: 0, spawnT: 0, slow: 1, play: null, holdT: 0, holding: false, flash: 0 };
+  let S = { round: 0, state: 'ready', entry: '', letter: 0, hearts: 3, sent: 0, killed: 0, spawned: 0, spawnT: 0, slow: 1, play: null, holdT: 0, holding: false, flash: 0, jacq: false, auto: 0 };
+  // أدوات الحقيبة: بطاقة الجاكار تكرّر الكلمة وحدها (الجولة 2)، والمتحكّم المنطقي يردّ على نبضات زيرو (الجولة 3)
+  const AB = abilityBar(ui, {
+    jacquard_card: { charges: 1, ready: () => S.round === 1 && S.state !== 'done', use: () => {
+      if (S.round !== 1) return false;
+      S.jacq = true; banner('🎴 البطاقة تحفظ ما تسمعه وتعيده', 'good', 1.8);
+      if (S.state === 'run' && !S.play) autoRepeat();
+    } },
+    logic_ctrl: { charges: 1, ready: () => S.round === 2 && S.state === 'run', use: () => {
+      if (S.round !== 2 || S.state !== 'run') return false;
+      S.auto = 3; banner('🤖 المتحكّم سيردّ على 3 نبضات', 'good', 1.8);
+    } }
+  });
+  function autoRepeat() {
+    if (S.round !== 1 || S.state !== 'run') return;
+    const code = MORSE[[...WORD2][S.letter]]; if (!code) return;
+    S.state = 'wait'; S.entry = code; setEntry();
+    setTimeout(() => { S.entry = ''; setEntry(); S.state = 'run'; fire(); }, 450);
+  }
 
   function banner(text, cls = '', dur = 1.6) {
     const b = $('banner'); b.className = 'banner ' + cls; b.textContent = text;
@@ -154,9 +173,10 @@ export function startTelegraph(ctx) {
     if (r === 2) {
       $('word').innerHTML = ''; S.hearts = 3; S.killed = 0; S.spawned = 0; S.spawnT = 1.5;
       T.zero.visible = true; setMusic('tense'); sfx('glitch', 0.6);
+      zero.hit('سلككم النحاسي؟ رح عبّيه فيروسات.');
       banner('زيرو يرسل فيروسات على السلك! أرسل شيفرتها قبل أن تصل', 'bad', 2.6);
     }
-    updateProg();
+    updateProg(); AB.refresh();
   }
   // الجولة 2: نبضة زرقاء تأتي من عمّان ثم يعزف الجهاز الحرف
   function incoming() {
@@ -240,7 +260,8 @@ export function startTelegraph(ctx) {
   function checkEnd() { if (S.state === 'run' && S.spawned >= WAVE3 && !pulses.some(q => q.kind === 'zero')) win(); }
   function lose() {
     S.state = 'wait'; sfx('boom', 0.5); E.shake(1);
-    banner('وصلت الفيروسات للمحطة! نعيد الجولة', 'bad', 2.2);
+    banner('وصلت الفيروسات للمحطة! نعيد الجولة', 'bad', 2.2); zero.say('قلتلك. النحاس ما بيقدر عليّ.');
+    if (AB) AB.recharge('logic_ctrl');
     [...pulses].forEach(killPulse);
     setTimeout(() => { S.state = 'run'; startRound(2); }, 2400);
   }
@@ -273,6 +294,7 @@ export function startTelegraph(ctx) {
   // ---------- الحلقة ----------
   const tmp = new THREE.Vector3();
   function step(dt, t) {
+    if ((S.abT = (S.abT || 0) + dt) > 0.3) { S.abT = 0; AB.refresh(); }
     // مؤشر الضغط: الحلقة تمتلئ، وعند العتبة يصير خطاً
     if (S.holding) {
       S.holdT += dt;
@@ -290,7 +312,7 @@ export function startTelegraph(ctx) {
       S.play.t += dt;
       const on = S.play.seq.some(([a, d]) => S.play.t >= a && S.play.t < a + d);
       if (on !== !!S.play.on) { S.play.on = on; tone(on); }
-      if (S.play.t >= S.play.end) { tone(false); S.play = null; S.state = 'run'; showWord(WORD2, S.letter + 1); }
+      if (S.play.t >= S.play.end) { tone(false); S.play = null; S.state = 'run'; showWord(WORD2, S.letter + 1); if (S.jacq) autoRepeat(); }
     }
 
     // الجولة الثالثة: نبضات زيرو تزحف نحو المحطة
@@ -324,7 +346,7 @@ export function startTelegraph(ctx) {
       if (p.u <= 0 && p.dir < 0) {
         if (p.kind === 'zero') {
           if (p.dead) continue;
-          killPulse(p); S.hearts--; sfx('err', 0.6); E.shake(0.8); W.setLit('hejaz', 0.0);
+          killPulse(p); S.hearts--; sfx('err', 0.6); E.shake(0.8); W.setLit('hejaz', 0.0); zero.glitch();
           setTimeout(() => S.state !== 'done' && W.setLit('hejaz', 0.06), 200);
           $('hearts').textContent = '❤'.repeat(Math.max(0, S.hearts)) + '♡'.repeat(3 - Math.max(0, S.hearts));
           S.entry = ''; setEntry();
@@ -349,6 +371,7 @@ export function startTelegraph(ctx) {
     if (S.round === 2) {
       const front = pulses.filter(p => p.kind === 'zero' && !p.dead).sort((a, b) => a.u - b.u)[0];
       pulses.forEach(p => p.el && p.el.classList.toggle('front', p === front));
+      if (S.auto > 0 && S.state === 'run' && front && front.u < 0.8) { S.auto--; S.entry = ''; setEntry(); fire(); if (!S.auto) AB.refresh(); }
     }
     T.beacon.scale.setScalar(1 + Math.sin(t * 4) * 0.08);
   }
@@ -373,7 +396,7 @@ export function startTelegraph(ctx) {
       return null;
     },
     stop() {
-      E.off(step); E.setFollow(null); tone(false);
+      E.off(step); E.setFollow(null); tone(false); AB.remove();
       window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKey);
       [...pulses].forEach(killPulse); E.scene.remove(T.g);
       setMusic('calm');

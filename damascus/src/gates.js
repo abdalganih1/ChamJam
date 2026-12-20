@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { sfx, setMusic } from './audio.js';
 import { h } from './ui.js';
+import { zero, abilityBar } from './radaa.js';
 import * as TX from './textures.js';
 
 const DT_REC = 0.1, SPEED = 6.5, PAD_R = 3.6, BODY_R = 1.4, REWIND_T = 1.4;
@@ -178,6 +179,49 @@ export function startGates(ctx) {
   const clones = [];
   const S = { round: 0, t: 0, phase: 'ready', pos: START.clone(), target: null, rec: [], fails: 0, stun: 0, rw: 0, tapped: false };
   const claimed = () => clones.map(c => c.gate);
+
+  // ---------- أدوات الحقيبة ----------
+  // حجر القلعة: يتلقّى ضربة درون واحدة كل جولة. الخطوة الصامتة: تُظهر مجال رؤية الدرونات ومسارها.
+  // المتحكّم المنطقي: روبوت ينتظر على اللوحة الزرقاء طول الجولة. خوارزمية السوق: ترسم أقصر طريق لأقرب باب فاضي.
+  const helpers = [];   // روبوتات المتحكّم على اللوحات
+  const sight = [];     // مجالات رؤية الدرونات
+  let pathLine = null, souk = false;
+  const AB = abilityBar(ui, {
+    citadel_stone: { charges: 1, passive: true },
+    silent_step: { charges: 1, ready: () => cfg.drones.length > 0, use: () => {
+      if (!cfg.drones.length) return false;
+      sight.forEach(o => o.visible = true); banner('👣 شايف وين بتشوف الدرونات', 'good', 1.6);
+    } },
+    logic_ctrl: { charges: 1, ready: () => cfg.shields.length > 0 && S.phase === 'ready' && !helpers.length, use: () => {
+      if (!cfg.shields.length || S.phase !== 'ready' || helpers.length) return false;
+      PLATES.forEach(P => { if (!cfg.shields.includes(P.opens)) return; const b = mkBody(0x9aa7ff, 0.9); b.position.set(P.x, 0.6, P.z); b.scale.setScalar(2.2); helpers.push({ b, x: P.x, z: P.z }); });
+      banner('🤖 المتحكّم واقف على اللوحة: الدرع مفتوح', 'good', 1.8);
+    } },
+    souk_algo: { charges: 1, ready: () => S.phase === 'ready' && !souk, use: () => {
+      if (S.phase !== 'ready' || souk) return false;
+      souk = true; drawPath(); banner('🧭 هاد أقصر طريق', 'good', 1.4);
+    } }
+  });
+  // مجال رؤية كل درون: قرص أحمر شفاف بنصف قطر الإصابة + خط مداره
+  DRONES.forEach((f, i) => {
+    const g = new THREE.Group(); g.visible = false; model.add(g);
+    const disc = add(g, new THREE.CircleGeometry(2.2 + BODY_R + 0.4, 32), new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.28, depthWrite: false }), 0, 0.9, 0);
+    disc.rotation.x = -Math.PI / 2;
+    const pts = []; for (let t = 0; t <= 30.01; t += 0.25) { const [x, z] = f(t); pts.push(new THREE.Vector3(x, 0.85, z)); }
+    const orbit = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0xff6a5a, dashSize: 1.2, gapSize: 1, transparent: true, opacity: 0.7 }));
+    orbit.computeLineDistances(); g.add(orbit); g.userData.disc = disc; g.userData.i = i;
+    sight.push(g);
+  });
+  function drawPath() {
+    if (pathLine) { model.remove(pathLine); pathLine = null; }
+    if (!souk) return;
+    const free = active.filter(i => !claimed().includes(i));
+    if (!free.length) return;
+    const near = free.map(i => [i, gatePos(GATES[i], 0.9)]).sort((a, b) => a[1].distanceTo(START) - b[1].distanceTo(START))[0];
+    const pts = [new THREE.Vector3(START.x, 1, START.y), new THREE.Vector3(near[1].x, 1, near[1].y)];
+    pathLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x3dff9a, dashSize: 1.5, gapSize: 1 }));
+    pathLine.computeLineDistances(); model.add(pathLine);
+  }
   const gidx = id => GATES.findIndex(g => g.id === id);
   function clonePos(c, t) {
     const n = c.path.length / 2, f = Math.max(0, Math.min(n - 1, t / DT_REC)), i = Math.floor(f), k = f - i, j = Math.min(n - 1, i + 1);
@@ -191,11 +235,14 @@ export function startGates(ctx) {
     $('undo').classList.toggle('hidden', !clones.length || S.phase !== 'ready');
   }
   function gateAt(x, z) { return active.find(i => gatePos(GATES[i], 0.9).distanceTo(new THREE.Vector2(x, z)) < PAD_R) ?? -1; }
-  function bodiesAt(t) { const b = clones.map(c => clonePos(c, t)); if (S.phase === 'run' || S.phase === 'rewind') b.push([S.pos.x, S.pos.y]); return b; }
+  function bodiesAt(t) { const b = clones.map(c => clonePos(c, t)); helpers.forEach(x => b.push([x.x, x.z])); if (S.phase === 'run' || S.phase === 'rewind') b.push([S.pos.x, S.pos.y]); return b; }
 
   function setupLevel() {
     cfg = LEVELS[LV]; active = cfg.gates.map(gidx);
     clones.splice(0).forEach(c => { model.remove(c.body); model.remove(c.line); });
+    helpers.splice(0).forEach(x => model.remove(x.b)); souk = false; drawPath();
+    AB.recharge('logic_ctrl'); AB.recharge('souk_algo');
+    sight.forEach(o => { if (!cfg.drones.includes(o.userData.i)) o.visible = false; });
     GATES.forEach((g, i) => {
       const on = active.includes(i);
       pads[i].visible = on; arrows[i].visible = on; beams[i].material.opacity = 0;
@@ -208,10 +255,13 @@ export function startGates(ctx) {
     S.round = 0;
     const intro = [null, '⚡ درون زيرو! ابعد عنه', '🟦 درع! نسخة على اللوحة الزرقا بتفتحه', 'السبعة كلهم!'];
     if (intro[LV]) banner(intro[LV], LV === 1 ? 'bad' : '', 3);
+    if (LV === 1) zero.hit('سبعة أبواب. وكل حركة بتعملها، أنا بحفظها.');
+    if (LV === 3) zero.hit('نسختك صارت تشتغل لحالها؟ هيك بلّشت أنا كمان.');
     readyRound();
   }
   function readyRound() {
     S.phase = 'ready'; S.t = 0; S.pos.copy(START); S.target = null; S.rec = []; S.stun = 0; targetMark.visible = false; S.beeped = false;
+    S.inv = 0; S.zapped = false; AB.recharge('citadel_stone'); drawPath(); AB.refresh();
     clockUpd(); dotsUpd();
     arrows.forEach((a, i) => { a.visible = active.includes(i) && !claimed().includes(i); });
     // تلميح اليد في أول جولة من أول مرحلة
@@ -219,7 +269,7 @@ export function startGates(ctx) {
     const box = h('div', { class: 'center-start gt-ready' }, h('button', { class: 'cta', onclick: () => { box.remove(); go(); } }, S.round === 0 ? '▶ ابدأ' : `▶ جولة ${S.round + 1}`));
     ui.append(box);
   }
-  function go() { S.phase = 'run'; sfx('click'); $('undo').classList.add('hidden'); }
+  function go() { S.phase = 'run'; sfx('click'); $('undo').classList.add('hidden'); AB.refresh(); }
   function clockUpd() {
     const left = Math.max(0, cfg.T - S.t);
     $('time').textContent = Math.ceil(left);
@@ -324,7 +374,7 @@ export function startGates(ctx) {
       if (k >= 1) { S.t = 0; rewindDone(); }
     }
     const t = S.t;
-    drones.forEach((d, i) => { const [x, z] = DRONES[i](t); d.position.set(x, 3 + Math.sin(time * 3 + i) * 0.4, z); d.rotation.y += dt * 2; });
+    drones.forEach((d, i) => { const [x, z] = DRONES[i](t); d.position.set(x, 3 + Math.sin(time * 3 + i) * 0.4, z); d.rotation.y += dt * 2; sight[i].userData.disc.position.set(x, 0.9, z); });
     const bodies = bodiesAt(t);
     plateM.forEach((p, i) => {
       if (!p.active) return;
@@ -337,6 +387,7 @@ export function startGates(ctx) {
     clones.forEach(c => { const [x, z] = clonePos(c, t); c.body.position.set(x, 0.6, z); });
     if (S.phase === 'run') {
       S.t = Math.min(cfg.T, S.t + dt);
+      if (S.inv > 0) S.inv -= dt;
       if (S.stun > 0) S.stun -= dt;
       else if (S.target) {
         const d = S.target.clone().sub(S.pos), L = d.length();
@@ -353,7 +404,9 @@ export function startGates(ctx) {
       }
       for (const [i, d] of drones.entries()) {
         if (!d.visible) continue;
-        if (Math.hypot(d.position.x - S.pos.x, d.position.z - S.pos.y) < 2.2 + BODY_R && S.stun <= 0) {
+        if (Math.hypot(d.position.x - S.pos.x, d.position.z - S.pos.y) < 2.2 + BODY_R && S.stun <= 0 && S.inv <= 0) {
+          if (AB.left('citadel_stone') > 0) { AB.recharge('citadel_stone', 0); AB.flash('citadel_stone'); S.inv = 1.2; sfx('drop', 0.6, 0.6); banner('🪨 الحجر تلقّى الضربة', 'good', 1); continue; }
+          if (!S.zapped) { S.zapped = true; zero.glitch(); }
           const away = new THREE.Vector2(S.pos.x - d.position.x, S.pos.y - d.position.z); if (away.lengthSq() < 0.01) away.set(1, 0);
           S.pos.add(away.setLength(6)); if (!inEllipse(S.pos.x, S.pos.y, 0.95)) S.pos.multiplyScalar(0.9);
           S.stun = 1.0; sfx('glitch', 0.6); E.shake(0.5); banner('⚡', 'bad', 0.6);
@@ -395,7 +448,7 @@ export function startGates(ctx) {
       return null;
     },
     stop() {
-      E.off(step); window.removeEventListener('radaa:orient', onOrient);
+      E.off(step); window.removeEventListener('radaa:orient', onOrient); AB.remove();
       canvas.removeEventListener('pointerdown', pd); canvas.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu);
       canvas.style.filter = '';
       labels.forEach(l => l.el.remove()); handEl.remove(); E.scene.remove(root);

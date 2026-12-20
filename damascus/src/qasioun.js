@@ -1,15 +1,21 @@
-// المهمة 3: قلب الظلام على قاسيون (3D)
-// نواة زيرو تطفو فوق البرج. مرايا على صخور طائرة توجّه شعاع كشّاف محطة الحجاز
-// عبر فتحات الدرع الدوّار. المنطق بإحداثيات مستوية (u,v) كما في النموذج السابق، والرسم ثلاثي الأبعاد.
+// المهمة الأخيرة: قمة قاسيون — المواجهة مع زيرو (3D)
+// نواة زيرو تطفو فوق البرج. كل أداة جمعها اللاعب في دمشق تكسر طبقة من درعها، بمرحلة قصيرة لكل أداة:
+//  1) مفتاح التلغراف: أرسل «نور» بشيفرة مورس، كل حرف يكسر قطعة من الدرع.
+//  2) بكرة الضوء: وجّه ضوء سيلك لينك بالمرايا عبر فتحات الدرع الدوّار (السقوط = الانعكاس).
+//  3) خاتم الأبواب السبعة: المس عيون زيرو الأربع وهي مفتوحة، فتضربها نسخك كلها بنفس الثانية.
+// النهاية: تنطفئ النواة (مكافأة «نواة زيرو المطفأة»).
 import * as THREE from 'three';
 import { sfx, setMusic } from './audio.js';
 import { h } from './ui.js';
+import { zero } from './radaa.js';
 
 const SRC = { x: 112, y: 398 }, CORE = { x: 560, y: 72 }, RING = 36, HALF = 30, SC = 0.2;
+const MORSE = { 'ن': '-.', 'و': '.--', 'ر': '.-.' };
+const WORD = 'نور';
 const PHASES = [
-  { mirrors: [[420, 360]], rocks: [], gaps: 3, gw: 60, spin: 0.6, pulse: 4.2, aim: [420, 360] },
-  { mirrors: [[430, 372], [250, 212]], rocks: [[488, 235, 28]], gaps: 2, gw: 50, spin: 0.9, pulse: 3.8, aim: [430, 372] },
-  { mirrors: [[330, 412], [650, 322], [420, 190]], rocks: [[440, 300, 30], [600, 200, 26]], gaps: 2, gw: 42, spin: 1.25, pulse: 3.3, aim: [330, 412] }
+  { kind: 'morse', tool: '📡', mirrors: [], rocks: [], gaps: 0, gw: 0, spin: 0.25, pulse: 6.0, goal: '📡 أرسل «نور» للنواة: • ضغطة قصيرة، — ضغطة طويلة' },
+  { kind: 'mirror', tool: '🧵', mirrors: [[430, 372], [250, 212]], rocks: [[488, 235, 28]], gaps: 2, gw: 56, spin: 0.8, pulse: 4.4, aim: [430, 372], goal: '🧵 اسحب المرايا · وجّه ضوء سيلك لينك للنواة' },
+  { kind: 'eyes', tool: '💍', mirrors: [], rocks: [], gaps: 4, gw: 30, spin: 0.35, pulse: 4.6, goal: '💍 المس كل عين حمرا وهي مفتوحة' }
 ];
 const ang = a => { a %= Math.PI * 2; return a < 0 ? a + Math.PI * 2 : a; };
 const adiff = (a, b) => { const d = ang(a - b); return d > Math.PI ? Math.PI * 2 - d : d; };
@@ -76,11 +82,13 @@ export function startQasioun(ctx) {
   // ---------- الجولة ----------
   let S = { city: 100, t: 0, retries: 0 };
   let phaseObjs = [];
+  const eyes = []; // عيون زيرو (المرحلة 3)
+  let camReady = false;
   function startPhase(p) {
-    phaseObjs.forEach(o => root.remove(o)); phaseObjs = [];
+    phaseObjs.forEach(o => root.remove(o)); phaseObjs = []; eyes.length = 0;
     while (shield.children.length) shield.remove(shield.children[0]);
     const P = PHASES[p];
-    Object.assign(S, { phase: p, P, hp: 100, city: Math.max(S.city, 60), rot: 0, pulseT: P.pulse, sel: -1, state: 'play', hitting: false, angleInfo: null });
+    Object.assign(S, { phase: p, P, hp: 100, city: Math.max(S.city, 60), rot: 0, pulseT: P.pulse, sel: -1, state: S.state === 'brief' ? 'brief' : 'play', hitting: false, angleInfo: null, letter: 0, entry: '', marked: 0 });
     S.mirrors = P.mirrors.map(([x, y], i) => ({ x, y, a: 0.3 + i * 1.1 }));
     // المرايا
     S.mirrorObjs = S.mirrors.map(m => {
@@ -99,13 +107,43 @@ export function startQasioun(ctx) {
       const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r * SC, 0), rockM); m.position.copy(to3(x, y)); m.castShadow = true;
       root.add(m); phaseObjs.push(m);
     });
-    const gw = P.gw * Math.PI / 180;
-    for (let k = 0; k < P.gaps; k++) {
-      const a0 = k * Math.PI * 2 / P.gaps + gw / 2, a1 = (k + 1) * Math.PI * 2 / P.gaps - gw / 2;
-      const seg = new THREE.Mesh(new THREE.TorusGeometry(RING * SC, 0.7, 8, 24, a1 - a0), shieldM);
-      seg.rotation.z = -a1; shield.add(seg);
+    if (P.kind === 'morse') {
+      // درع كامل من ثلاث قطع: كل حرف صحيح يكسر قطعة
+      for (let k = 0; k < 3; k++) {
+        const seg = new THREE.Mesh(new THREE.TorusGeometry(RING * SC, 0.9, 8, 24, Math.PI * 2 / 3 - 0.04), shieldM);
+        seg.rotation.z = -k * Math.PI * 2 / 3; shield.add(seg);
+      }
+    } else {
+      const gw = P.gw * Math.PI / 180;
+      for (let k = 0; k < P.gaps; k++) {
+        const a0 = k * Math.PI * 2 / P.gaps + gw / 2, a1 = (k + 1) * Math.PI * 2 / P.gaps - gw / 2;
+        const seg = new THREE.Mesh(new THREE.TorusGeometry(RING * SC, 0.7, 8, 24, a1 - a0), shieldM);
+        seg.rotation.z = -a1; shield.add(seg);
+      }
     }
-    banner(p === 0 ? 'الجولة 1 من 3' : 'الدرع تشقق! الجولة ' + (p + 1), 'info', 2);
+    if (P.kind === 'eyes') {
+      // أربع عيون حول النواة، كل عين تنفتح وتنغلق بإيقاعها
+      for (let k = 0; k < 4; k++) {
+        const a = Math.PI / 4 + k * Math.PI / 2, r = RING * SC + 4.5;
+        const g = new THREE.Group(); g.position.copy(core.position).add(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 1));
+        const lid = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 14), new THREE.MeshStandardMaterial({ color: 0x2a0a10, metalness: 0.6, roughness: 0.4 }));
+        const iris = new THREE.Mesh(new THREE.SphereGeometry(1.3, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff1844 }));
+        iris.position.z = 1.3; g.add(lid); g.add(iris);
+        const ghost = new THREE.Mesh(new THREE.SphereGeometry(2.8, 16, 12), new THREE.MeshBasicMaterial({ color: 0xf6d27a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+        g.add(ghost); root.add(g); phaseObjs.push(g);
+        eyes.push({ g, lid, iris, ghost, ph: k * 1.7 + Math.random(), w: 1.4 + k * 0.25, open: false, marked: false });
+      }
+    }
+    morseUI.classList.toggle('hidden', P.kind !== 'morse'); morseUpd();
+    ui.querySelector('.goal-chip').textContent = P.goal;
+    ui.querySelector('.goal-chip').classList.toggle('hidden', P.kind === 'morse');
+    if (camReady) setCam(P.kind);
+    stepsUpd();
+    if (S.state !== 'brief') {
+      banner(['المرحلة 1 من 3', 'الدرع انكسر! المرحلة 2', 'المرحلة الأخيرة!'][p], 'info', 2);
+      if (p === 1) zero.hit('ضو؟ أنا اللي بطفي الضو.');
+      if (p === 2) zero.hit('إذا طفّيتني… مين رح يفكّر عنهم؟');
+    }
   }
 
   // ---------- واجهة ----------
@@ -114,29 +152,70 @@ export function startQasioun(ctx) {
     h('div', { class: 'hud-top' },
       h('div', { class: 'bar-box' }, h('div', { class: 'bar-lbl' }, '💡 نور دمشق'), h('div', { class: 'prog' }, h('i', { id: 'city', class: 'gold' }))),
       h('div', { class: 'bar-box' }, h('div', { class: 'bar-lbl' }, '☠ قوة النواة'), h('div', { class: 'prog' }, h('i', { id: 'hp', class: 'red' })))),
-    h('div', { class: 'goal-chip' }, '👆 اسحب المرايا · وجّه الشعاع للنواة'),
+    h('div', { class: 'goal-chip' }, ''),
+    h('div', { class: 'qas-steps', id: 'steps' }),
     h('div', { class: 'angle-chip hidden', id: 'ang' }),
     h('div', { class: 'banner hidden', id: 'banner' }),
     h('div', { class: 'center-start', id: 'startBox' },
       h('div', { class: 'brief' },
-        h('h2', {}, 'قلب الظلام'),
-        h('p', {}, 'نواة زيرو فوق البرج تطفئ دمشق. وجّه شعاع الكشّاف بالمرايا عبر فتحات درعها.'),
-        h('div', { class: 'chips' }, h('span', {}, '👆 اسحب المرآة'), h('span', {}, '📐 السقوط = الانعكاس'), h('span', {}, '3 جولات')),
+        h('h2', {}, 'قمة قاسيون'),
+        h('p', {}, 'المواجهة الأخيرة: نواة زيرو فوق البرج. كل أداة جمعتها بدمشق بتكسر طبقة من درعها.'),
+        h('div', { class: 'chips' }, h('span', {}, '📡 مفتاح التلغراف'), h('span', {}, '🧵 بكرة الضوء'), h('span', {}, '💍 خاتم الأبواب')),
         h('button', { class: 'cta', id: 'goBtn' }, '▶ ابدأ المعركة'))),
     h('div', { class: 'bottom-center' }, retry));
+  // لوحة مورس للمرحلة الأولى
+  const morseUI = h('div', { class: 'qas-morse hidden' },
+    h('div', { class: 'qm-word', id: 'qmWord' }),
+    h('div', { class: 'qm-code', id: 'qmCode' }),
+    h('div', { class: 'qm-keys' },
+      h('button', { class: 'qm-k', onclick: () => morseIn('.') }, '•'),
+      h('button', { class: 'qm-k', onclick: () => morseIn('-') }, '—')));
+  ui.append(morseUI);
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
+  function stepsUpd() { $('steps').innerHTML = ''; PHASES.forEach((P, i) => $('steps').append(h('i', { class: i < S.phase ? 'done' : i === S.phase ? 'cur' : '' }, P.tool))); }
+  function morseUpd() {
+    const w = $('qmWord'); if (!w) return; w.innerHTML = '';
+    [...WORD].forEach((c, i) => w.append(h('b', { class: i < S.letter ? 'ok' : i === S.letter ? 'cur' : '' }, c)));
+    const code = MORSE[WORD[S.letter]] || '';
+    $('qmCode').innerHTML = '';
+    [...code].forEach((c, i) => $('qmCode').append(h('span', { class: i < (S.entry || '').length ? 'ok' : '' }, c === '.' ? '•' : '—')));
+  }
+  function morseIn(sym) {
+    if (S.state !== 'play' || S.P.kind !== 'morse') return;
+    const tgt = MORSE[WORD[S.letter]];
+    S.entry += sym; sfx('click', 0.5, sym === '.' ? 1.6 : 1.0);
+    if (!tgt.startsWith(S.entry)) { S.entry = ''; sfx('err', 0.4); E.shake(0.3); morseUpd(); return; }
+    if (S.entry === tgt) {
+      S.entry = ''; S.letter++; S.hp = 100 - S.letter * 34;
+      const seg = shield.children[shield.children.length - 1];
+      if (seg) { burst(seg.getWorldPosition(new THREE.Vector3()), 60, 22); shield.remove(seg); }
+      sfx('boom', 0.5, 1.4); E.shake(0.5);
+      if (S.letter >= WORD.length) S.hp = 0;
+    }
+    morseUpd();
+  }
   let bannerT = 0;
   function banner(t, kind, dur = 1.8) { const b = $('banner'); b.textContent = t; b.className = 'banner ' + (kind || ''); bannerT = dur; }
 
-  startPhase(0); S.state = 'brief';
-  $('goBtn').addEventListener('click', () => { $('startBox').classList.add('hidden'); S.state = 'play'; setMusic('tense'); sfx('field', 0.6); banner('الجولة 1 من 3', 'info', 2); });
+  S.state = 'brief'; startPhase(0);
+  $('goBtn').addEventListener('click', () => { $('startBox').classList.add('hidden'); S.state = 'play'; setMusic('tense'); sfx('field', 0.6); banner('المرحلة 1 من 3', 'info', 2); morseUpd(); });
 
   // سحب المرايا
   let drag = null;
   const to2 = p => ({ x: CORE.x + (p.x - T.x) / SC, y: CORE.y - (p.y - coreY) / SC });
   const onDown = e => {
     if (S.state !== 'play') return;
+    if (S.P.kind === 'eyes') {
+      const hit = E.pick(e, eyes.map(x => x.lid).concat(eyes.map(x => x.iris)));
+      const ey = hit && eyes.find(x => x.lid === hit.object || x.iris === hit.object);
+      if (!ey || ey.marked) return;
+      if (!ey.open) { sfx('err', 0.3); return; }
+      ey.marked = true; S.marked++; ey.ghost.material.opacity = 0.55; sfx('ok', 0.5, 1 + S.marked * 0.15);
+      banner('👥 ' + S.marked + '/4', 'good', 0.7);
+      if (S.marked >= 4) ringStrike();
+      return;
+    }
     const p3 = E.rayPlane(e, plane); if (!p3) return;
     const p = to2(p3);
     const i = S.mirrors.findIndex(m => Math.hypot(m.x - p.x, m.y - p.y) < 45);
@@ -154,6 +233,13 @@ export function startQasioun(ctx) {
   const onUp = () => { if (drag && !drag.moved) { S.mirrors[drag.i].a += Math.PI / 12; sfx('click', 0.4); } drag = null; };
   E.dom.addEventListener('pointerdown', onDown); E.dom.addEventListener('pointermove', onMove); E.dom.addEventListener('pointerup', onUp);
 
+  // 💍 الخاتم: كل النسخ تضرب عيونها بنفس الثانية
+  function ringStrike() {
+    S.state = 'strike';
+    banner('💍 كل النسخ بنفس الثانية!', 'good', 1.6);
+    eyes.forEach((ey, k) => setSeg(k, ey.g.position.clone(), core.position.clone()));
+    setTimeout(() => { eyes.forEach(ey => { burst(ey.g.position, 40, 18); ey.g.visible = false; }); S.hp = 0; S.state = 'play'; }, 700);
+  }
   function trace() {
     let p = { x: SRC.x, y: SRC.y };
     const aim = S.P.aim; let d = { x: aim[0] - p.x, y: aim[1] - p.y }; const n0 = Math.hypot(d.x, d.y); d.x /= n0; d.y /= n0;
@@ -190,7 +276,7 @@ export function startQasioun(ctx) {
   let finalT = 0;
   function step(dt, t) {
     S.t += dt; bannerT -= dt; if (bannerT <= 0 && S.state === 'play') $('banner').classList.add('hidden');
-    core.rotation.x += dt * 0.7; core.rotation.y += dt;
+    const spin = S.state === 'final' ? 0.15 : 1; core.rotation.x += dt * 0.7 * spin; core.rotation.y += dt * spin;
     const pul = 1 + 0.12 * Math.sin(t * 6); halo.scale.setScalar(pul);
     // شرر
     for (let i = 0; i < NP; i++) { if (spL[i] <= 0) { spP[i * 3 + 1] = -999; continue; } spL[i] -= dt * (S.state === 'final' ? 0.4 : 1.6); spP[i * 3] += spV[i].x * dt; spP[i * 3 + 1] += spV[i].y * dt; spP[i * 3 + 2] += spV[i].z * dt; }
@@ -204,15 +290,23 @@ export function startQasioun(ctx) {
       W.setLit('umayyad', Math.max(W.lit.umayyad || 0, Math.min(1, finalT / 3))); W.setLit('hejaz', 1);
       return;
     }
+    if (S.state === 'strike') return;
     if (S.state !== 'play') { segs.forEach(s => s.forEach(m => m.visible = false)); return; }
     S.rot += S.P.spin * dt; shield.rotation.z = -S.rot;
-    const b = trace(); S.hitting = b.result === 'core';
     segs.forEach(s => s.forEach(m => m.visible = false));
-    for (let i = 0; i < b.pts.length - 1 && i < segs.length; i++) setSeg(i, to3(b.pts[i].x, b.pts[i].y), to3(b.pts[i + 1].x, b.pts[i + 1].y));
-    const endP = to3(b.pts[b.pts.length - 1].x, b.pts[b.pts.length - 1].y);
-    if (S.hitting) { S.hp -= 42 * dt; burst(core.position, 3, 14); coreM.emissive.setHex(0xffffff); if (Math.random() < 0.12) sfx('zap', 0.25, 1 + Math.random() * 0.5); }
-    else coreM.emissive.setHex(0xff1844);
-    if (b.result === 'shield' || b.result === 'rock') burst(endP, 1, 6);
+    if (S.P.kind === 'mirror') {
+      const b = trace(); S.hitting = b.result === 'core';
+      for (let i = 0; i < b.pts.length - 1 && i < segs.length; i++) setSeg(i, to3(b.pts[i].x, b.pts[i].y), to3(b.pts[i + 1].x, b.pts[i + 1].y));
+      const endP = to3(b.pts[b.pts.length - 1].x, b.pts[b.pts.length - 1].y);
+      if (S.hitting) { S.hp -= 42 * dt; burst(core.position, 3, 14); coreM.emissive.setHex(0xffffff); if (Math.random() < 0.12) sfx('zap', 0.25, 1 + Math.random() * 0.5); }
+      else coreM.emissive.setHex(0xff1844);
+      if (b.result === 'shield' || b.result === 'rock') burst(endP, 1, 6);
+    } else { S.hitting = false; S.angleInfo = null; coreM.emissive.setHex(0xff1844); }
+    if (S.P.kind === 'eyes') eyes.forEach(ey => {
+      if (ey.marked) { ey.ghost.material.opacity = 0.45 + Math.sin(t * 6) * 0.15; ey.iris.scale.setScalar(0.3); return; }
+      ey.open = Math.sin(t * ey.w + ey.ph) > 0.2;
+      const k = ey.open ? 1 : 0.15; ey.iris.scale.lerp(new THREE.Vector3(k, k, k), Math.min(1, dt * 12));
+    });
     // نبضات
     S.pulseT -= dt;
     if (S.pulseT <= 0) { S.pulseT = S.P.pulse; const r = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 64), pulseM()); r.position.copy(core.position); r.scale.setScalar(RING * SC); root.add(r); pulses.push(r); sfx('glitch', 0.5); }
@@ -226,22 +320,31 @@ export function startQasioun(ctx) {
       else {
         S.state = 'final'; pulses.forEach(r => root.remove(r)); pulses.length = 0;
         burst(core.position, 400, 60); E.shake(4); sfx('boom', 1); setTimeout(() => sfx('win', 0.9), 600);
-        core.visible = halo.visible = tether.visible = false; shield.visible = false; coreLight.intensity = 0;
-        banner('💥 تحطمت النواة! دمشق تضيء من جديد', 'good', 999); setMusic('calm');
-        E.camTo([60, 160, 40], [0, 10, -120], 6).then(() => setTimeout(() => complete(1 + (S.city >= 50 ? 1 : 0) + (S.retries ? 0 : 1), 'تحطمت النواة، وأضاءت دمشق حياً بعد حي حتى طلع الفجر.'), 1200));
+        halo.visible = tether.visible = false; shield.visible = false; coreLight.intensity = 0;
+        coreM.emissive.setHex(0x3a5a7a); coreM.emissiveIntensity = 0.35; coreM.color.setHex(0x8899aa); // النواة باردة ساكنة
+        morseUI.classList.add('hidden'); ui.querySelector('.goal-chip').classList.add('hidden'); S.phase = 3; stepsUpd();
+        zero.hit('شو… هاد… التفكير؟');
+        banner('❄ انطفت نواة زيرو! سيلك لينك رجع يضوي', 'good', 999); setMusic('calm');
+        E.camTo([60, 160, 40], [0, 10, -120], 6).then(() => setTimeout(() => complete(1 + (S.city >= 50 ? 1 : 0) + (S.retries ? 0 : 1), 'انطفأت نواة زيرو، ورجع ضوء سيلك لينك يسري في كل سوريا.'), 1200));
       }
     }
-    if (S.city <= 0) { S.state = 'lost'; S.retries++; S.city = 0; retry.classList.remove('hidden'); banner('انطفأت دمشق! أعد الجولة', 'bad', 999); sfx('err'); }
+    if (S.city <= 0) { zero.say('دمشق إلي.'); S.state = 'lost'; S.retries++; S.city = 0; retry.classList.remove('hidden'); banner('انطفأت دمشق! أعد الجولة', 'bad', 999); sfx('err'); }
     $('city').style.width = Math.max(0, S.city) + '%'; $('hp').style.width = Math.max(0, S.hp) + '%';
     const ac = $('ang');
     if (S.angleInfo != null) { ac.classList.remove('hidden'); ac.textContent = `سقوط ${S.angleInfo}° = انعكاس ${S.angleInfo}°`; } else ac.classList.add('hidden');
   }
   E.on(step);
-  window.__mission = { S: () => S, SRC, CORE };
-  // الكاميرا أمام مستوى المعركة
-  const portrait = innerWidth < innerHeight;
-  const mid = to3(400, 260);
-  E.camTo([mid.x - 6, mid.y + 6, planeZ + (portrait ? 300 : 150)], [mid.x - 6, mid.y + 4, planeZ], 3.5);
+  window.__mission = { S: () => S, SRC, CORE, morseIn, eyes, ringStrike, MORSE, WORD };
+  // الكاميرا: أمام مستوى المرايا في مرحلة البكرة، وقريبة من النواة في المرحلتين الأخريين
+  function setCam(kind, dur = 2) {
+    const portrait = innerWidth < innerHeight;
+    if (kind === 'mirror') { const mid = to3(400, 260); return E.camTo([mid.x - 6, mid.y + 6, planeZ + (portrait ? 300 : 150)], [mid.x - 6, mid.y + 4, planeZ], dur); }
+    const c = core.position, y = portrait ? -4 : -2;
+    return E.camTo([c.x, c.y + y, c.z + (portrait ? 62 : 40)], [c.x, c.y + y, c.z], dur);
+  }
+  camReady = true; setCam(S.P.kind, 3.5);
+  const onOrient = () => { if (S.state !== 'final') setCam(S.P.kind, 1); };
+  window.addEventListener('radaa:orient', onOrient);
   W.setLit('city', 0.08);
 
   return {
@@ -255,6 +358,7 @@ export function startQasioun(ctx) {
       return null;
     },
     stop() {
+      window.removeEventListener('radaa:orient', onOrient);
       E.off(step); ['pointerdown', 'pointermove', 'pointerup'].forEach((ev, i) => E.dom.removeEventListener(ev, [onDown, onMove, onUp][i]));
       E.scene.remove(root); setMusic('calm');
     }
