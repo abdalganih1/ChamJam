@@ -210,6 +210,19 @@
    "reports": true
   },
   {
+   "gov": "SYR-HI",
+   "title": "البرج الدخيل",
+   "skill": "منطق",
+   "path": "homs/tower/index.html",
+   "at": [
+    36.55,
+    34.62
+   ],
+   "mission": 5,
+   "mid": "tower",
+   "reports": true
+  },
+  {
    "gov": "SYR-HL",
    "title": "ساعة باب الفرج",
    "skill": "تروس",
