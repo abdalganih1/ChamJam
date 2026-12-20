@@ -31,6 +31,7 @@ p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
 .rule{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:10px 0;padding:10px;border-radius:14px;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.25);font-size:16px;font-weight:700}
 .rule .kw{color:#7ff4ff}
 .chip{padding:5px 14px;border-radius:999px;border:2px solid #ffcf6e;background:#3a2a10;color:#ffe2a3;cursor:pointer;font:900 15px Cairo,sans-serif}
+.chip.idleHint{animation:ih .8s infinite;box-shadow:0 0 0 4px rgba(255,215,110,.6),0 0 24px #ffd76e}@keyframes ih{50%{transform:scale(1.15)}}
 .chip.q{border-style:dashed;color:#ffcf6e;background:transparent;animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 14px #ffcf6e}}
 .rew{width:150px;filter:drop-shadow(0 0 20px rgba(255,200,80,.6));animation:float 2.4s ease-in-out infinite}
@@ -263,6 +264,26 @@ function smoke(x,y){for(let i=0;i<14;i++)G.parts.push({x:x+rnd(-20,20),y,vx:rnd(
 function pop(x,y,txt,c,life=1.4){G.pops.push({x:Math.min(Math.max(x,160),1120),y,txt,c,life,max:life});}
 
 // ---------- input ----------
+let idleAt=performance.now();
+addEventListener('pointerdown',()=>{idleAt=performance.now();document.querySelectorAll('.idleHint').forEach(e=>e.classList.remove('idleHint'));},true);
+setInterval(()=>{if(performance.now()-idleAt<5000)return;const r=document.getElementById('rules');if(!r.classList.contains('on'))return;const k=nextChip();const el=k?document.querySelector('.chip[data-k="'+k+'"]'):null;if(el)el.classList.add('idleHint');},400);
+function hintTarget(){
+  if(!G||G.over||paused)return null;const z=G.zero;
+  if(G.R.zero&&(z.st==='in'||z.st==='act'))return{x:z.x,y:z.y-50};
+  const br=G.barrels.find(b=>!b.tag&&!b.gone);if(br)return{x:br.x,y:br.y-14};
+  if(G.R.auto)return null;
+  // next train to reach the switch going the wrong way
+  const toSw=G.trains.filter(t=>!t.dead&&t.passed&&['Am','Bm','BR'].includes(lastEntry(t).seg)).sort((a,b)=>b.d-a.d)[0];
+  if(toSw&&SW.to!==(toSw.cargo==='core'?'TP':'TS'))return{x:SW.x,y:SW.y};
+  const busy=bridgeBusy()||G.trains.some(t=>!t.dead&&t.passed&&['Am','Bm'].includes(lastEntry(t).seg));
+  for(const k of ['A','B']){const s=SIG[k];const waiting=G.trains.some(t=>!t.dead&&!t.passed&&t.line===k);
+    if(busy&&waiting&&s.green)return{x:s.x,y:s.y};if(!busy&&waiting&&!s.green)return{x:s.x,y:s.y};}
+  return null;
+}
+function drawIdleHint(){if(performance.now()-idleAt<5000)return;const h=hintTarget();if(!h)return;const t=performance.now()/1000,k=(t*1.4)%1;
+  ctx.save();ctx.strokeStyle=`rgba(255,215,110,${1-k})`;ctx.lineWidth=5;ctx.beginPath();ctx.arc(h.x,h.y,26+40*k,0,7);ctx.stroke();
+  ctx.fillStyle=`rgba(255,215,110,${.25+.2*Math.sin(t*8)})`;ctx.beginPath();ctx.arc(h.x,h.y,24,0,7);ctx.fill();
+  ctx.font='40px serif';ctx.textAlign='center';ctx.fillText('👆',h.x+8,h.y+52+6*Math.sin(t*7));ctx.restore();}
 cv.addEventListener('pointerdown',e=>{
   au();if(!G||G.over||paused)return;
   const x=(e.clientX*dpr-ox)/scale,y=(e.clientY*dpr-oy)/scale;
@@ -422,7 +443,7 @@ function frame(now){
     drawTrack(SEG.Ain);drawTrack(SEG.Bin);drawTrack(SEG.Am);drawTrack(SEG.Bm);drawBridge();drawTrack(SEG.BR);
     drawTrack(SEG.TP,live!=='TP');drawTrack(SEG.TS,live!=='TS');
     drawStations();drawSignal('A');drawSignal('B');drawSwitch();
-    drawTrains();drawChars();drawFX(paused?0:dt);
+    drawTrains();drawChars();drawFX(paused?0:dt);drawIdleHint();
     if(G.flash>0){ctx.fillStyle=`rgba(255,200,120,${G.flash})`;ctx.fillRect(0,0,W,H);G.flash-=dt;}
     drawHUD();
     ctx.restore();
@@ -465,11 +486,17 @@ function openBrief(i){
 }
 function openRules(hint){
   document.querySelectorAll('.chip').forEach(ch=>{const k=ch.dataset.k;ch.textContent=RULE[k]||'؟';ch.classList.toggle('q',!RULE[k]);
-    ch.onclick=()=>{const o=OPT[k];const idx=RULE[k]?(o.indexOf(RULE[k])+1)%o.length:0;RULE[k]=o[idx];ch.textContent=RULE[k];ch.classList.remove('q');SFX.click();};});
+    ch.onclick=()=>{const o=OPT[k];const idx=RULE[k]?(o.indexOf(RULE[k])+1)%o.length:0;RULE[k]=o[idx];ch.textContent=RULE[k];ch.classList.remove('q');SFX.click();rulesChanged();};});
   document.getElementById('ruleHint').textContent=hint||'🍊 البرتقال ما بيولّد كهرباء… مهما حاولنا';
   ov('rules');
 }
-function runAuto(){if(Object.values(RULE).some(v=>!v)){document.getElementById('ruleHint').textContent='في خانات فاضية! اضغط على كل علامة ؟';SFX.bad();return;}SFX.click();newRound(1);ov(null);paused=false;}
+function rulesOK(){const R=RULE;return((R.c1==='مشغولاً'&&R.a1==='حمراء'&&R.a2==='خضراء')||(R.c1==='فارغاً'&&R.a1==='خضراء'&&R.a2==='حمراء'))&&((R.c3==='نواة طاقة'&&R.a3==='محطة الكهرباء'&&R.a4==='السوق')||(R.c3==='برتقالاً'&&R.a3==='السوق'&&R.a4==='محطة الكهرباء'));}
+function nextChip(){const R=RULE;for(const k of ['c1','a1','a2','c3','a3','a4'])if(!R[k])return k;
+  const busyRed=R.c1==='مشغولاً';if(R.a1!==(busyRed?'حمراء':'خضراء'))return 'a1';if(R.a2!==(busyRed?'خضراء':'حمراء'))return 'a2';
+  const core=R.c3==='نواة طاقة';if(R.a3!==(core?'محطة الكهرباء':'السوق'))return 'a3';if(R.a4!==(core?'السوق':'محطة الكهرباء'))return 'a4';return null;}
+let autoGoT=0;
+function rulesChanged(){clearTimeout(autoGoT);if(rulesOK()){document.getElementById('ruleHint').textContent='✅ القواعد صح! المحطة رح تشتغل…';SFX.good&&SFX.good();autoGoT=setTimeout(()=>{if(document.getElementById('rules').classList.contains('on'))runAuto();},1100);}}
+function runAuto(){clearTimeout(autoGoT);if(Object.values(RULE).some(v=>!v)){document.getElementById('ruleHint').textContent='في خانات فاضية! اضغط على كل علامة ؟';SFX.bad();return;}SFX.click();newRound(1);ov(null);paused=false;}
 function autoFail(msg){paused=true;openRules('❌ '+msg);}
 function win(){
   paused=true;SFX.win();const stars=G.R.auto?3:Math.max(1,G.hearts);save['r'+G.ri]=Math.max(save['r'+G.ri]||0,stars);localStorage.setItem('homs_rail',JSON.stringify(save));

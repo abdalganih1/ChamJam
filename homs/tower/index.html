@@ -45,6 +45,7 @@
 .bot.caught .waves path{stroke:#ff4d4d;opacity:.9}
 @keyframes wv{50%{opacity:.2}}
 .bot .ant{animation:blink 1.4s infinite}.bot.caught .led{fill:#ff3030}.bot.cleared .led{fill:#555}@keyframes blink{50%{opacity:.25}}
+.idleHint{animation:ih .8s ease-in-out infinite!important;filter:drop-shadow(0 0 14px #ffd76e) drop-shadow(0 0 4px #fff)}@keyframes ih{50%{transform:scale(1.1)}}
 </style>
 </head>
 <body>
@@ -78,7 +79,7 @@ const LEVELS = [
   { n: 5, types: ['pair', 'point', 'side'], t: 70, intro: 'pair' },
   { n: 6, types: ['pair', 'point', 'side'], t: 80 },
 ];
-let tabletUsed = false;
+let tabletUsed = false, heard = new Set(), hinted = false, idleAt = performance.now();
 let L, lvIdx, spy, stmts, sel = -1, timeLeft, timer, lives, mistakes, busy;
 
 // ---- logic core ----
@@ -158,7 +159,7 @@ function render() {
   stmts.forEach((s, i) => {
     const b = document.createElement('div'); b.className = 'bot'; b.style.width = bw + 'px';
     b.innerHTML = `<div class="bubble" style="transform:scale(${vert ? Math.min(1.5, (bw - 4) / 32) : Math.min(1.25, bw / 62)});transform-origin:bottom center;margin-bottom:${vert ? 14 : 8}px">${bubbleHTML(s)}</div>${botSVG(COLORS[i], i + 1)}`;
-    b.onclick = () => { if (busy || b.classList.contains('cleared')) return; R.sfx.tap(); sel = sel === i ? -1 : i; refreshSel(); sayLine(sel); };
+    b.onclick = () => { if (busy || b.classList.contains('cleared')) return; R.sfx.tap(); sel = sel === i ? -1 : i; heard.add(i); refreshSel(); sayLine(sel); };
     crowd.appendChild(b);
   });
   refreshSel();
@@ -177,7 +178,7 @@ function hud() {
 function start(i) {
   lvIdx = i; L = LEVELS[i];
   const g = generate(L.n, L.types); spy = g.s; stmts = g.ss;
-  sel = -1; lives = 3; mistakes = 0; timeLeft = L.t; busy = false;
+  sel = -1; lives = 3; mistakes = 0; heard = new Set(); hinted = false; idleAt = performance.now(); timeLeft = L.t; busy = false;
   document.getElementById('lvl').textContent = (i + 1) + ' / ' + LEVELS.length;
   document.getElementById('glow').classList.remove('on');
   R.close('ov'); render(); hud(); sayLine(-1); tabletUsed = false; syncTablet(); window.ZARA && ZARA.reset();
@@ -201,7 +202,7 @@ async function accuse() {
     bots.forEach((x, i) => { if (i !== spy) x.querySelector('svg.body').style.transform = 'translateY(-14px)'; });
     document.getElementById('glow').classList.add('on'); lives = Math.max(lives, 1); drawCity(3); window.ZARA && ZARA.win(); R.sfx.win(); document.getElementById('crowd').classList.add('linked');
     await R.wait(900);
-    const stars = mistakes === 0 ? (timeLeft > L.t / 2 ? 3 : 2) : 1;
+    let stars = mistakes === 0 ? (timeLeft > L.t / 2 ? 3 : 2) : 1; if (hinted) stars = Math.min(stars, 2);
     R.save(KEY, lvIdx, stars);
     if (lvIdx === LEVELS.length - 1) { const d = R.load(KEY); const avg = Math.round(LEVELS.reduce((a, _, i) => a + (d[i] || 1), 0) / LEVELS.length); R.done('tower', Math.max(1, Math.min(3, avg))); }
     const last = lvIdx === LEVELS.length - 1;
@@ -254,6 +255,16 @@ document.getElementById('tablet').onclick = () => {
   v.className = 'verdict' + (sel === spy ? ' lie' : ''); v.textContent = sel === spy ? '📜 كذّاب' : '📜 صادق'; b.style.position = 'relative'; b.appendChild(v);
 };
 document.getElementById('catch').onclick = accuse;
+// idle helper: 5 s without a touch → pulse the next thing to press
+addEventListener('pointerdown', () => { idleAt = performance.now(); document.querySelectorAll('.idleHint').forEach(e => e.classList.remove('idleHint')); }, true);
+setInterval(() => {
+  if (performance.now() - idleAt < 5000 || busy || !stmts || document.querySelector('.overlay.on')) return;
+  const bots = [...document.getElementById('crowd').children];
+  let el;
+  if (sel >= 0) el = document.getElementById('catch');
+  else { const i = stmts.findIndex((_, k) => !heard.has(k) && !bots[k].classList.contains('cleared')); if (i >= 0) el = bots[i]; else if (performance.now() - idleAt > 9000) { el = bots[spy]; hinted = true; } }
+  if (el && !el.classList.contains('idleHint')) el.classList.add('idleHint');
+}, 400);
 document.getElementById('back').onclick = menu;
 addEventListener('resize', () => stmts && render());
 const m = location.hash.match(/#m(\d+)/);

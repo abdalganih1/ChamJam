@@ -1917,7 +1917,7 @@ const Editor = {
 
   /* ---------- program view ---------- */
   render() {
-    const body = $('#pbody'); this.map = new Map();
+    const body = $('#pbody'); this.map = new Map(); this.lmap = new Map();
     const wrap = document.createElement('div'); wrap.className = 'forever';
     const root = this.listEl(this.prog, 'اختر كتلة من الأسفل لتبدأ برنامج السرب');
     wrap.appendChild(root);
@@ -1929,7 +1929,7 @@ const Editor = {
     this.paintHeat();
   },
   listEl(list, ph) {
-    const el = document.createElement('div'); el.className = 'list' + (list.length ? '' : ' empty'); el.dataset.ph = ph || 'ضع الكتل هنا';
+    const el = document.createElement('div'); el.className = 'list' + (list.length ? '' : ' empty'); el.dataset.ph = ph || 'ضع الكتل هنا'; this.lmap.set(list, el);
     el.addEventListener('click', e => { if (e.target === el) this.setCursor(list, list.length); });
     const cur = () => { const c = document.createElement('div'); c.className = 'cur'; return c; };
     list.forEach((n, i) => {
@@ -2150,7 +2150,7 @@ const Tutor = {
     const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, big = r.width > 200 && r.height > 120;
     $('#tRing').style.cssText = `left:${cx}px;top:${cy}px;opacity:${big ? 0 : 1}`;
     $('#tHand').style.cssText = `left:${cx}px;top:${cy}px;opacity:${s.next || big ? 0 : 1}`;
-    const bub = $('#tBub'); bub.innerHTML = s.text + (s.next ? '<button class="nx">التالي</button>' : '');
+    const bub = $('#tBub'); bub.style.display = ''; bub.innerHTML = s.text + (s.next ? '<button class="nx">التالي</button>' : '');
     const bw = Math.min(290, innerWidth - 24); bub.style.maxWidth = bw + 'px';
     requestAnimationFrame(() => {
       const bh = bub.offsetHeight; let top = big ? r.top + 20 : (cy > innerHeight * .55 ? r.top - bh - 18 : r.bottom + 16);
@@ -2175,13 +2175,61 @@ function withTools(L0) {
   if (T.has('jacquard_card') && L.tools.indexOf('rep') < 0) L.tools.push('rep');
   return L;
 }
+/* idle helper: 5 s without a touch → a pulsing ring + hand on the next thing to press (no text) */
+const Idle = {
+  last: performance.now(), on: false,
+  sig(c) { return c ? c.k + (c.p || '') + (c.not ? '!' : '') + (c.v | 0) : ''; },
+  diff(P, S) {
+    for (let i = 0; i < S.length; i++) {
+      const p = P[i], s = S[i];
+      if (!p) return { add: s.o, list: P };
+      if (p.o !== s.o || (s.n && p.n !== s.n) || (s.t && p.t !== s.t)) return { wrong: p, list: P };
+      if (s.c && this.sig(p.c) !== this.sig(s.c)) return { cond: p };
+      if (s.e && !p.e) return { els: p };
+      if (s.b) { const r = this.diff(p.b, s.b); if (r) return r; }
+      if (s.e) { const r = this.diff(p.e, s.e); if (r) return r; }
+    }
+    if (P.length > S.length) return { wrong: P[S.length], list: P };
+    return null;
+  },
+  pair(P, S, n) { for (let i = 0; i < Math.min(P.length, S.length); i++) { if (P[i] === n) return S[i]; for (const k of ['b', 'e']) if (P[i][k] && S[i][k]) { const r = this.pair(P[i][k], S[i][k], n); if (r) return r; } } return null; },
+  target() {
+    const G = Game, E = Editor;
+    if (UI.cur !== 'game' || G.mode !== 'level' || G.running || G.finished || !G.L || Tutor.steps) return null;
+    if ($('#pick.on') && Picker.mode === 'cond') {
+      const s = this.pair(G.prog, SW.parse(G.L.sol), Picker.node), c = Picker.c;
+      if (s && s.c) { if (c.k !== s.c.k) return $(`#pkBody [data-k="${s.c.k}"]`); if ((c.p || '') !== (s.c.p || '')) return $(`#pkBody [data-p="${s.c.p}"]`); if (!!c.not !== !!s.c.not) return $(`#pkBody [data-not="${s.c.not ? 1 : 0}"]`); }
+      return $('#pkOk');
+    }
+    if ($('.sheet.on')) return null;
+    if (G.W && G.W.tick > 0) return $('#goBtn');
+    const d = this.diff(G.prog, SW.parse(G.L.sol));
+    if (!d) return $('#goBtn');
+    if (d.add) { if (E.cur && E.cur.list === d.list && !E.sel) return $(`#pal [data-op="${d.add}"]`) || $(`[data-op="${d.add}"]`); return E.lmap && E.lmap.get(d.list); }
+    const n = d.wrong || d.cond || d.els;
+    if (E.sel && E.sel.node === n) return $(d.wrong ? '[data-e="del"]' : d.cond ? '[data-e="cond"]' : '[data-e="else"]');
+    if (d.cond) { const el = E.map.get(n); return (el && el.querySelector('.opt')) || el; }
+    return E.map.get(n);
+  },
+  poke() { this.last = performance.now(); if (this.on) { this.on = false; if (!Tutor.steps) $('#tut').classList.add('hide'); } },
+  tick() {
+    if (performance.now() - this.last < 5000) return;
+    const el = this.target(); if (!el || !el.offsetParent) { if (this.on) this.poke(); return; }
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    $('#tut').classList.remove('hide'); $('#tBub').style.display = 'none';
+    $('#tRing').style.cssText = `left:${cx}px;top:${cy}px;opacity:1`; $('#tHand').style.cssText = `left:${cx}px;top:${cy}px;opacity:1`;
+    this.on = true;
+  }
+};
+document.addEventListener('pointerdown', () => Idle.poke(), true);
+setInterval(() => Idle.tick(), 400);
 if (window.RADAA_TOOLS && window.RADAA_TOOLS.ready) window.RADAA_TOOLS.ready.then(() => { if (Game.L && Game.mode === 'level' && !Game.running) Game.start(Game.idx); });
 const Game = {
   L: null, prog: [], W: null, running: false, speed: 1, next: 0, mode: 'level', follow: -1, hintI: 0, sol: false, finished: false,
   start(idx) {
     this.mode = 'level'; Arena.end(); View.fixAz = null;
     const L = this.L = withTools(LEVELS[idx]); this.idx = idx; this.hintI = 0; this.sol = !!Prog.hint[L.id];
-    this.prog = SW.clean(Progs[L.id] || []);
+    this.prog = Prog.done[L.id] ? [] : SW.clean(Progs[L.id] || []); clearTimeout(this.autoT);
     $('#gTitle').innerHTML = `<i class="lvno">${AR(idx + 1)}/${AR(LEVELS.length)}</i>${L.name}`; $('#gSub').textContent = L.goalTxt;
     $('#gHint').classList.toggle('hide', !!L.noHelp); $('#gLesson').classList.add('hide');
     $('#gHintN').textContent = AR(L.hints.length);
@@ -2208,6 +2256,11 @@ const Game = {
     if (this.mode === 'level') { Progs[this.L.id] = this.prog; store.set('progs', Progs); }
     else Arena.saveProg();
     if (this.W && (this.W.tick > 0 || this.running)) this.fresh(false);
+    clearTimeout(this.autoT);
+    if (this.mode === 'level' && this.prog.length) {
+      let ok = false; try { ok = SW.run(this.L, this.prog, { seed: this.seed() }).win; } catch (e) {}
+      if (ok) { const snap = JSON.stringify(this.prog); this.autoT = setTimeout(() => { if (!this.running && !this.finished && JSON.stringify(this.prog) === snap && !$('.sheet.on')) { Editor.sel = null; this.play(); } }, 650); }
+    }
   },
   stopIfRunning() { if (this.running || (this.W && this.W.tick > 0)) { this.fresh(false); } },
   toggle() {
@@ -2623,5 +2676,6 @@ function boot() {
   if (/[?&]dbg=1/.test(location.search)) Object.assign(window, { Game, View, Editor, Picker, SW, LEVELS, CHAPTERS, Arena, Net, Lobby, Tutor, Settings, Prog, Stats, THREE, UI, store, closeSheets, sheet });
 }
 boot();
+window.__swarm = { Game, Editor, Idle };
 </script>
 </body></html>

@@ -122,7 +122,7 @@ const Editor = {
 
   /* ---------- program view ---------- */
   render() {
-    const body = $('#pbody'); this.map = new Map();
+    const body = $('#pbody'); this.map = new Map(); this.lmap = new Map();
     const wrap = document.createElement('div'); wrap.className = 'forever';
     const root = this.listEl(this.prog, 'اختر كتلة من الأسفل لتبدأ برنامج السرب');
     wrap.appendChild(root);
@@ -134,7 +134,7 @@ const Editor = {
     this.paintHeat();
   },
   listEl(list, ph) {
-    const el = document.createElement('div'); el.className = 'list' + (list.length ? '' : ' empty'); el.dataset.ph = ph || 'ضع الكتل هنا';
+    const el = document.createElement('div'); el.className = 'list' + (list.length ? '' : ' empty'); el.dataset.ph = ph || 'ضع الكتل هنا'; this.lmap.set(list, el);
     el.addEventListener('click', e => { if (e.target === el) this.setCursor(list, list.length); });
     const cur = () => { const c = document.createElement('div'); c.className = 'cur'; return c; };
     list.forEach((n, i) => {
