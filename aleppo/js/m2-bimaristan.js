@@ -54,7 +54,7 @@
   function check() {
     const r = ROUNDS[round], ev = evaluate();
     if (ev.I > r.fuse + 1e-9) {
-      burnt = 6; G.fail(); assign = assign.map(() => '');
+      burnt = 6; G.sfx('explosionCrunch_000', .7); G.fail(); assign = assign.map(() => '');
       $('m2Court').classList.remove('burn'); void $('m2Court').offsetWidth; $('m2Court').classList.add('burn');
       return;
     }

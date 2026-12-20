@@ -67,7 +67,7 @@
     const st = STAGES[stage];
     const free = st.use.find(i => st.fixed[i] == null && pick[i] == null);
     if (free == null) return;
-    pick[free] = k; sel = free; G.tone(260 + inv()[k].t * 5, .09, 'triangle', .1);
+    pick[free] = k; sel = free; G.sfx('drop_002', .6);
     const nxt = st.use.find(i => st.fixed[i] == null && pick[i] == null); if (nxt != null) sel = nxt;
     ui(); build(); evaluateLive();
   }

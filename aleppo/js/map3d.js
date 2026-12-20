@@ -88,7 +88,7 @@ const Map3D = (() => {
     for (let x = -10; x <= 10; x += 1.25) for (let z = -9; z <= 9; z += 1.25) {
       if (spots.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < (sx > 0 && sz < 0 ? 4.6 : 2.7))) continue;
       if (Math.abs(x - z * .1) < .5 || Math.abs(z + x * .15) < .45) continue; // شارعان رئيسيان
-      if (Math.random() < .12) continue;
+      if (Math.random() < .12) { if (Math.random() < .6) Kit.model(S.scene, ['tree_palm', 'tree_fat', 'tree_cone'][Math.floor(Math.random() * 3)], { pos: [x, 0, z], h: Kit.rnd(.9, 1.5), rotY: Kit.rnd(0, 6) }); continue; }
       const h = Kit.rnd(.4, 1.2), w = Kit.rnd(.8, 1.1), d = Kit.rnd(.8, 1.1);
       const b = S.add(new THREE.BoxGeometry(w, h, d), houseMat[Math.random() < .5 ? 0 : 1], x + Kit.rnd(-.12, .12), h / 2, z + Kit.rnd(-.12, .12));
       const near = spots.map(([sx, sz], i) => ({ i, d: Math.hypot(x - sx, z - sz) })).sort((a, c) => a.d - c.d)[0].i;

@@ -82,6 +82,8 @@ const Feast3D = (() => {
     });
     // فوانيس فوق الفناء
     for (let k = 0; k < 4; k++) { const l = Kit.lantern(true); l.position.set(-2.5 + k * 1.8, 2.8, .2); l.userData.set(.8); l.children.forEach(c => { if (c.isPointLight) c.distance = 4; }); S.scene.add(l); }
+    // زهور من حزمة المشروع (Kenney Nature Kit) حول حوض الليمونة وفي الزاوية
+    [[-4.8, 3.3, 0], [-3.2, 3.3, 1], [4.7, 3.2, 2], [4.9, 2.5, 3]].forEach(([x, z, r]) => Kit.model(S.scene, r % 2 ? 'flower_redB' : 'flower_redA', { pos: [x, 0, z], h: .45, rotY: r }));
     return S;
   }
   function setTrays(placed) {

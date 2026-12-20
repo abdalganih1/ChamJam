@@ -71,6 +71,10 @@
     $('brassToggle').addEventListener('change', e => { G.state.hasBrass = e.target.checked; G.save(); drawMap(); });
     $('resetBtn').addEventListener('click', () => { G.reset(); drawMap(); });
     document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => G.show('map')));
-    if (G.state.introSeen) G.show('map'); else G.show('intro');
+    // فتح مهمة مباشرة من الرابط: index.html#m1 … #m4 (تستعمله خريطة اللعبة)
+    const deep = (location.hash.match(/^#(m[1-4])$/) || [])[1];
+    if (deep) { G.state.introSeen = true; G.save(); G.show(deep); }
+    else if (G.state.introSeen) G.show('map'); else G.show('intro');
+    window.addEventListener('hashchange', () => { const m = (location.hash.match(/^#(m[1-4])$/) || [])[1]; if (m) G.show(m); });
   });
 }

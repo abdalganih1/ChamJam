@@ -59,8 +59,12 @@ const Game = (() => {
     const hijaz = [293.7, 311.1, 370, 392, 440, 466.2, 523.3, 587.3];
     notes.forEach((n, i) => tone(hijaz[n % 8], step * 1.6, 'triangle', .12, i * step));
   }
-  const fail = () => { tone(180, .3, 'sawtooth', .12); tone(120, .5, 'sawtooth', .1, .15); };
-  const ok = () => { tone(660, .1); tone(880, .15, 'sine', .15, .1); };
+  // أصوات حزمة المشروع (Kenney, CC0) في assets/audio، والمركّب الصوتي احتياطاً
+  const SFX = {}, sfx = (name, vol = .6) => {
+    try { const a = (SFX[name] = SFX[name] || new Audio('assets/audio/' + name + '.ogg')).cloneNode(); a.volume = vol; const p = a.play(); if (p) p.catch(() => {}); return true; } catch (e) { return false; }
+  };
+  const fail = () => { if (!sfx('error_004')) { tone(180, .3, 'sawtooth', .12); tone(120, .5, 'sawtooth', .1, .15); } };
+  const ok = () => { if (!sfx('confirmation_002')) { tone(660, .1); tone(880, .15, 'sine', .15, .1); } };
 
   // مؤقت يعتمد على الوقت الحقيقي
   function countdown(total, onTick, onEnd) {
@@ -94,9 +98,15 @@ const Game = (() => {
     state.cleared = Array.from(new Set([...(state.cleared || []), n - 1]));
     if (state.done < n) state.done = n;
     save();
-    melody();
-    modal(title, html, 'العودة إلى الخريطة', () => show('map'));
+    sfx('sfx_success_chime_jingle', .7); setTimeout(melody, 900);
+    // داخل خريطة اللعبة (iframe): الرجوع إليها مع النجوم، كما في ألعاب إدلب
+    const embedded = window.parent && window.parent !== window;
+    const stars = n === 4 ? (state.stars || 3) : 3;
+    modal(title, html, embedded ? 'العودة إلى خريطة اللعبة' : 'العودة إلى الخريطة', () => {
+      if (embedded) { try { window.parent.postMessage({ type: 'radaa:done', stars, game: 'aleppo', mission: n }, '*'); } catch (e) {} }
+      show('map');
+    });
   }
 
-  return { get state() { return state; }, save, reset, $, show, on, modal, tone, drum, melody, fail, ok, countdown, bar, fitCanvas, complete };
+  return { get state() { return state; }, save, reset, $, show, on, modal, sfx, tone, drum, melody, fail, ok, countdown, bar, fitCanvas, complete };
 })();

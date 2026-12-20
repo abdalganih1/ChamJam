@@ -125,5 +125,38 @@ const Kit = (() => {
     const hub = new THREE.Path(); hub.absarc(0, 0, Math.max(.04, mod * .7), 0, Math.PI * 2, true); sh.holes.push(hub);
     const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 8 }); g.translate(0, 0, -depth / 2); return g;
   }
-  return { tex, stone, ablaq, wood, tiles, M, setup, moonLight, archWall, dome, lantern, particles, gear, rnd };
+  // نماذج حزمة المشروع (Kenney / Quaternius، CC0) من assets/models، موثقة في ASSETS_SOURCES.md
+  // التعديل الوحيد عند التحميل: مواد Nature Kit غير المضاءة (unlit) تتحول إلى مواد قياسية لتتفاعل مع ضوء الليل والظلال
+  const cache = {};
+  function load(name) {
+    if (!cache[name]) cache[name] = new Promise(res => {
+      if (!THREE.GLTFLoader) return res(null);
+      new THREE.GLTFLoader().load('assets/models/' + name + '.gltf.json', g => {
+        g.scene.traverse(o => {
+          if (!o.isMesh) return;
+          o.castShadow = o.receiveShadow = true;
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          const conv = mats.map(m => m.isMeshBasicMaterial ? new THREE.MeshStandardMaterial({ color: m.color, map: m.map, roughness: .9, metalness: 0, side: m.side }) : m);
+          o.material = Array.isArray(o.material) ? conv : conv[0];
+        });
+        res(g.scene);
+      }, undefined, () => res(null));
+    });
+    return cache[name];
+  }
+  // يضع نسخة بارتفاع محدد (h) أو بمقياس (scale) في المكان المطلوب
+  function model(parent, name, { pos = [0, 0, 0], h = null, scale = 1, rotY = 0, tint = null } = {}) {
+    const holder = new THREE.Group(); holder.position.set(...pos); holder.rotation.y = rotY; parent.add(holder);
+    load(name).then(src => {
+      if (!src) return;
+      const m = src.clone(true);
+      let k = scale;
+      if (h) { const b = new THREE.Box3().setFromObject(m); k = h / Math.max(.001, b.max.y - b.min.y); }
+      m.scale.setScalar(k);
+      if (tint) m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiply(new THREE.Color(tint)); } });
+      holder.add(m);
+    });
+    return holder;
+  }
+  return { load, model, tex, stone, ablaq, wood, tiles, M, setup, moonLight, archWall, dome, lantern, particles, gear, rnd };
 })();

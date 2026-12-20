@@ -141,7 +141,7 @@ if (typeof document !== 'undefined') {
       if (k >= frames.length) {
         clearInterval(playing); playing = null; activeIdx = -1;
         if (result === 'win') return win();
-        G.fail(); playing = 1;
+        if (result === 'laser') G.sfx('laserRetro_002', .6); G.fail(); playing = 1;
         setTimeout(() => { playing = null; frame = { ...S.start(), t: 0 }; if (window.THREE) Citadel3D.reset(); renderProg(); draw(); }, 1400);
       }
     }, 380);
@@ -170,7 +170,7 @@ if (typeof document !== 'undefined') {
       if (playing) return;
       const last = prog[prog.length - 1];
       if (last && last.c === b.dataset.c && last.n < 9) last.n++; else prog.push({ c: b.dataset.c, n: 1 });
-      G.tone(500, .04, 'square', .05); renderProg();
+      G.sfx('click_002', .5); renderProg();
     });
     $('m4Run').addEventListener('click', runProg);
     $('m4Clear').addEventListener('click', () => { if (playing) return; prog = []; frame = { ...S.start(), t: 0 }; renderProg(); draw(); });

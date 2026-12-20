@@ -115,7 +115,7 @@
       if (locked) return;
       const d = b.dataset.d;
       if (placed[d] != null) { delete placed[d]; selTray = nextFree(); }
-      else if (selTray != null) { placed[d] = selTray; G.tone(400, .06); selTray = nextFree(); }
+      else if (selTray != null) { placed[d] = selTray; G.sfx('drop_002', .6); selTray = nextFree(); }
       renderC();
     });
     renderC();

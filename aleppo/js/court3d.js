@@ -42,6 +42,8 @@ const Court3D = (() => {
     wires = new THREE.Group(); S.scene.add(wires);
     sparks = Kit.particles(80, '#ffd27a', .09); S.scene.add(sparks);
     const drops = Kit.particles(200, '#bfe8ff', .11); S.scene.add(drops); water.userData.drops = drops;
+    // زهور من حزمة المشروع (Kenney Nature Kit) في زوايا الفناء
+    [[-4.9, 4.1, 0], [-4.4, 4.3, 1], [4.9, 4.1, 2], [4.4, 4.3, 3]].forEach(([x, z, r]) => Kit.model(S.scene, r % 2 ? 'flower_redB' : 'flower_redA', { pos: [x, 0, z], h: .45, rotY: r }));
     return S;
   }
   function makeLoad(k) {

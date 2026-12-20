@@ -65,6 +65,10 @@ const Citadel3D = (() => {
     const ant = new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, .35, 4), Kit.M({ color: '#ccc' })); ant.position.set(.12, .5, -.12); robot.add(ant);
     const tip = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshBasicMaterial({ color: '#7cffb2' })); tip.position.set(.12, .68, -.12); robot.add(tip);
     robot.userData.body = rb;
+    // أبراج زوايا القلعة من حزمة المشروع (Kenney Castle Kit) بلون حجر حلبي
+    [[0, 0], [n - 1, 0], [0, n - 1], [n - 1, n - 1]].forEach(([x, y], k) => { const p = W(x, y);
+      Kit.model(S.scene, 'castle/tower-hexagon-base', { pos: [p.x, -.25, p.z], scale: 1.15, rotY: k, tint: '#f0dcb8' });
+      Kit.model(S.scene, 'castle/tower-hexagon-top', { pos: [p.x, -.25 + 1.31 * 1.15, p.z], scale: 1.15, rotY: k, tint: '#f0dcb8' }); });
     return S;
   }
   // اتجاهات المحاكاة: 0 شرق، 1 جنوب، 2 غرب، 3 شمال ← زاوية الدوران حول Y
