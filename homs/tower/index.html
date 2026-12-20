@@ -12,7 +12,9 @@
 .crowd{position:absolute;left:0;right:0;bottom:12%;top:6%;display:flex;justify-content:center;align-items:flex-end;direction:ltr;padding:0 6px}
 .bot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;transition:transform .2s}
 .bot svg.body{width:100%;height:auto;filter:drop-shadow(0 6px 6px #0009);transition:transform .25s}
-.bot.sel svg.body{transform:translateY(-8px);filter:drop-shadow(0 0 3px #ff4d4d) drop-shadow(0 0 10px #ff4d4d)}
+.bot.sel svg.body{transform:translateY(-14px) scale(1.06);filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px #ff4d4d) drop-shadow(0 0 14px #ff4d4d)}
+.bot.sel:before{content:'✂️';position:absolute;left:50%;bottom:13%;transform:translateX(-50%);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;background:linear-gradient(#ff7a6e,#d63a2f);border:3px solid #fff;box-shadow:0 0 18px #ff4d4d,0 4px 10px #0008;z-index:6;pointer-events:none;animation:cutp 1s ease-in-out infinite}
+@keyframes cutp{50%{transform:translateX(-50%) scale(1.12)}}
 .btn.big{font-size:19px;padding:13px 26px}
 .foot .btn.red{font-size:18px;padding:13px 26px}
 .bot.sel:after{content:"";position:absolute;bottom:-6px;width:70%;height:10px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 18px #ff4d4d;opacity:.9}
@@ -89,7 +91,9 @@ const LEVELS = [
   { n: 5, types: ['side', 'point'], t: 70, intro: 'side' },
 ];
 let tabletUsed = false, heard = new Set(), hinted = false, idleAt = performance.now();
-let L, lvIdx, spy, stmts, sel = -1, timeLeft, timer, lives, mistakes, busy;
+let L, lvIdx, spy, stmts, sel = -1, timeLeft, timer, lives, mistakes, busy, doneStars = 0;
+// last level won: tell the world once (from «التالي ←», or from ↩ if the player leaves another way)
+function finish() { if (doneStars) { const s = doneStars; doneStars = 0; R.done('tower', s); if (window.parent === window) R.back(); } else R.back(); }
 
 // ---- logic core ----
 function truth(st, i, h) {
@@ -170,7 +174,7 @@ function render() {
   stmts.forEach((s, i) => {
     const b = document.createElement('div'); b.className = 'bot'; b.style.width = bw + 'px';
     b.innerHTML = `<div class="bubble" style="transform:scale(${vert ? Math.min(1.5, (bw - 4) / 32) : short ? Math.min(1, bw / 62) : Math.min(1.25, bw / 62)});transform-origin:bottom center;margin-bottom:${vert ? 14 : 8}px">${bubbleHTML(s)}</div>${botSVG(COLORS[i], i + 1)}`;
-    b.onclick = () => { if (busy || b.classList.contains('cleared')) return; R.sfx.tap(); sel = sel === i ? -1 : i; heard.add(i); refreshSel(); sayLine(sel); };
+    b.onclick = () => { if (busy || b.classList.contains('cleared')) return; if (sel === i) { accuse(); return; } R.sfx.tap(); sel = i; heard.add(i); refreshSel(); sayLine(sel); };
     crowd.appendChild(b);
   });
   refreshSel();
@@ -215,11 +219,11 @@ async function accuse() {
     await R.wait(900);
     let stars = mistakes === 0 ? (timeLeft > L.t / 2 ? 3 : 2) : 1; if (hinted) stars = Math.min(stars, 2);
     R.save(KEY, lvIdx, stars);
-    if (lvIdx === LEVELS.length - 1) { const d = R.load(KEY); const avg = Math.round(LEVELS.reduce((a, _, i) => a + (d[i] || 1), 0) / LEVELS.length); R.done('tower', Math.max(1, Math.min(3, avg))); }
+    if (lvIdx === LEVELS.length - 1) { const d = R.load(KEY); const avg = Math.round(LEVELS.reduce((a, _, i) => a + (d[i] || 1), 0) / LEVELS.length); doneStars = Math.max(doneStars, Math.max(1, Math.min(3, avg))); }
     const last = lvIdx === LEVELS.length - 1;
     R.overlay('ov', `<h2>انفصل البرج الدخيل! ⚡</h2><p>دارت التوربينات وطلع البخار من أبراج التبريد</p><div class="stars">${R.starsHTML(stars)}</div>${last ? '<p>🎁 <b style="color:#ffd27a">كاشف الكذب</b></p>' : ''}
       <div class="row"><button class="btn ghost" onclick="start(${lvIdx})">↻</button>
-      ${last ? `<button class="btn big" onclick="R.back()">↩ الخريطة</button>` : `<button class="btn big" onclick="start(${lvIdx + 1})">التالي ←</button>`}</div>`);
+      ${last ? `<button class="btn big" onclick="finish()">التالي ←</button>` : `<button class="btn big" onclick="start(${lvIdx + 1})">التالي ←</button>`}</div>`);
   } else {
     const b = bots[sel]; R.sfx.bad(); R.shake(document.getElementById('stage'));
     b.classList.add('cleared');
@@ -236,7 +240,7 @@ async function escape() {
   b.style.transition = 'transform .8s, opacity .8s'; b.style.transform = 'translateY(-40px) scale(.6)'; b.style.opacity = '0';
   await R.wait(900);
   R.overlay('ov', `<h2>زيرو أطفأ المحطة! 😈</h2><p>البرج الدخيل كان رقم ${spy + 1}</p>
-    <div class="row"><button class="btn big" onclick="start(${lvIdx})">↻ جرّب مرة تانية</button><button class="btn ghost" onclick="R.back()">↩</button></div>`);
+    <div class="row"><button class="btn big" onclick="start(${lvIdx})">↻ جرّب مرة تانية</button><button class="btn ghost" onclick="finish()">↩</button></div>`);
 }
 function intro(kind, go) {
   const ex = { point: { k: 'point', j: 1, spy: true }, ok: { k: 'point', j: 2, spy: false }, side: { k: 'side', dir: 1 }, eq: { k: 'pair', j: 0, m: 2, same: true }, ne: { k: 'pair', j: 0, m: 2, same: false } };
@@ -276,7 +280,7 @@ setInterval(() => {
   else { const i = stmts.findIndex((_, k) => !heard.has(k) && !bots[k].classList.contains('cleared')); if (i >= 0) el = bots[i]; else if (performance.now() - idleAt > 9000) { el = bots[spy]; hinted = true; } }
   if (el && !el.classList.contains('idleHint')) el.classList.add('idleHint');
 }, 400);
-document.getElementById('back').onclick = () => R.back();
+document.getElementById('back').onclick = () => finish();
 addEventListener('resize', () => stmts && render());
 const m = location.hash.match(/#m(\d+)/);
 if (m) start(Math.min(LEVELS.length, +m[1]) - 1); else { const d = R.load(KEY); const i = LEVELS.findIndex((_, k) => !d[k]); start(i < 0 ? 0 : i); }
