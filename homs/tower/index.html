@@ -46,6 +46,16 @@
 @keyframes wv{50%{opacity:.2}}
 .bot .ant{animation:blink 1.4s infinite}.bot.caught .led{fill:#ff3030}.bot.cleared .led{fill:#555}@keyframes blink{50%{opacity:.25}}
 .idleHint{animation:ih .8s ease-in-out infinite!important;filter:drop-shadow(0 0 14px #ffd76e) drop-shadow(0 0 4px #fff)}@keyframes ih{50%{transform:scale(1.1)}}
+@media (orientation:portrait){.say{top:18px;bottom:auto}}
+@media (orientation:landscape) and (max-height:440px){
+.top{position:absolute;top:0;left:0;right:0;z-index:6;padding:4px 8px;pointer-events:none}.top>*{pointer-events:auto}
+.top .icon{width:34px;height:34px;font-size:17px}.top .pill{font-size:13px;padding:3px 9px}
+.stage .timer{top:auto;bottom:0;height:5px}
+.say{top:6px;bottom:auto;max-width:56%;font-size:13px;padding:4px 10px;line-height:1.4}
+.foot{left:auto;right:10px;bottom:8px}.foot .btn{padding:8px 12px;font-size:14px}
+.crowd{top:46px;bottom:6px;padding:0 140px 0 56px}
+.crowd:before{display:none}
+}
 </style>
 </head>
 <body>
@@ -153,12 +163,14 @@ function bubbleHTML(st) {
 function drawCity(lit) { if (window.ZARA) ZARA.set(lit); }
 function render() {
   const crowd = document.getElementById('crowd'), st = document.getElementById('stage');
-  const W = st.clientWidth, H = st.clientHeight;
-  const bw = Math.min((W - 20) / L.n, H * (W > H ? .26 : .36), 110);
-  crowd.innerHTML = ''; const vert = bw < 78; crowd.classList.toggle('v', vert);
+  const W = st.clientWidth, H = st.clientHeight, short = W > H && innerHeight <= 440;
+  const cs = getComputedStyle(crowd), CW = crowd.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), CH = crowd.clientHeight;
+  // a tower is ~1.55×bw tall plus its bubble (~50px): keep the whole thing inside the crowd box
+  const bw = short ? Math.max(34, Math.min((CW - 8) / L.n, (CH - 58) / 1.55, 110)) : Math.min((W - 20) / L.n, H * (W > H ? .26 : .36), 110);
+  crowd.innerHTML = ''; const vert = !short && bw < 78; crowd.classList.toggle('v', vert);
   stmts.forEach((s, i) => {
     const b = document.createElement('div'); b.className = 'bot'; b.style.width = bw + 'px';
-    b.innerHTML = `<div class="bubble" style="transform:scale(${vert ? Math.min(1.5, (bw - 4) / 32) : Math.min(1.25, bw / 62)});transform-origin:bottom center;margin-bottom:${vert ? 14 : 8}px">${bubbleHTML(s)}</div>${botSVG(COLORS[i], i + 1)}`;
+    b.innerHTML = `<div class="bubble" style="transform:scale(${vert ? Math.min(1.5, (bw - 4) / 32) : short ? Math.min(1, bw / 62) : Math.min(1.25, bw / 62)});transform-origin:bottom center;margin-bottom:${vert ? 14 : 8}px">${bubbleHTML(s)}</div>${botSVG(COLORS[i], i + 1)}`;
     b.onclick = () => { if (busy || b.classList.contains('cleared')) return; R.sfx.tap(); sel = sel === i ? -1 : i; heard.add(i); refreshSel(); sayLine(sel); };
     crowd.appendChild(b);
   });
@@ -270,5 +282,6 @@ addEventListener('resize', () => stmts && render());
 const m = location.hash.match(/#m(\d+)/);
 if (m) start(Math.min(LEVELS.length, +m[1]) - 1); else menu();
 </script>
+<script>/* no-scroll rule: every overlay card shrinks to fit */(function(){function fit(){document.querySelectorAll('.overlay.on .card').forEach(function(c){c.style.maxHeight='none';c.style.transform='';var k=Math.min(1,(innerHeight-12)/c.offsetHeight,(innerWidth-12)/c.offsetWidth);if(k<1)c.style.transform='scale('+k.toFixed(3)+')';});}addEventListener('resize',fit);new MutationObserver(function(){requestAnimationFrame(fit)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});})();</script>
 </body>
 </html>
