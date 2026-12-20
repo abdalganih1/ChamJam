@@ -117,7 +117,7 @@ function openMission(id) {
         h('div', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
         h('p', {}, text),
         first ? h('div', { class: 'reward' }, h('small', {}, '🎁 مكافأة جديدة'), h('b', {}, r.name), h('span', {}, '«' + r.desc + '»')) : null,
-        h('button', { class: 'cta', onclick: () => backToMap(stars) }, EMBED ? 'ارجع إلى خريطة سوريا' : ST.allDone() ? 'شاهد دمشق' : 'إلى الخريطة'));
+        h('button', { class: 'cta', onclick: () => deepLink && EMBED ? backToMap() : hub() }, deepLink && EMBED ? 'ارجع إلى خريطة سوريا' : ST.allDone() ? 'شاهد دمشق' : 'إلى خريطة دمشق'));
       // تكامل مع خريطة اللعبة الأساسية: نبلغ الصفحة الأم بانتهاء المهمة
       notifyDone(id, stars);
       hud.append(h('div', { class: 'center-start' }, box));
@@ -130,19 +130,23 @@ function openMission(id) {
 // parent.postMessage({ type: 'radaa:done', stars, mission, governorate: 'damascus' }, '*')
 const HASH_MAP = { m1: 'train', m2: 'umayyad', m3: 'qasioun' };
 let deepLink = HASH_MAP[(location.hash || '').slice(1)] || null;
-// نعتبر الصفحة مضمّنة في خريطة اللعبة فقط إذا فُتحت داخل إطار وبرابط مهمة (#m1..#m3)
-const EMBED = window.parent !== window && !!deepLink;
+// الصفحة مضمّنة داخل خريطة اللعبة (iframe)، مع رابط مهمة أو بدونه
+const EMBED = window.parent !== window;
 function notifyDone(id, stars) {
   if (!EMBED) return;
   // في وضع المهمة الواحدة نرسل بعد كل مهمة، وإلا بعد إنهاء مهام دمشق الثلاث
   {
-    const st = deepLink ? stars : Math.round(ST.MISSIONS.reduce((a, m) => a + (ST.state.stars[m.id] || 0), 0) / 3);
+    const st = stars;
     try { window.parent.postMessage({ type: 'radaa:done', stars: Math.max(1, Math.min(3, st)), mission: id, governorate: 'damascus' }, '*'); } catch (e) {}
   }
 }
-function backToMap(stars) {
+function backToMap() {
   if (EMBED) { try { window.parent.postMessage({ type: 'radaa:back', governorate: 'damascus' }, '*'); } catch (e) {} }
-  hub();
+  else hub();
+}
+if (EMBED) {
+  const b = h('button', { id: 'syriaBtn', title: 'خريطة سوريا', onclick: () => { stopMission(); backToMap(); } }, '↩ سوريا');
+  UI.querySelector('.tb-btns').append(b);
 }
 
 // ---------- القصة ----------
