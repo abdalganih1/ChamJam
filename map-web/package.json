@@ -1,10 +1,12 @@
 {
-  "name": "build",
+  "name": "radaa-map",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build": "vite build && node postbuild.mjs",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name radaa-alzalam"
   },
   "keywords": [],
   "author": "",

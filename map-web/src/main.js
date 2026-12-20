@@ -13,6 +13,8 @@ import { GOV, RES, ROUTES, SKILL } from './data.js';
 import { icon } from './icons.js';
 import { initAudio, sfx, setMusic, toggleMute } from './audio.js';
 import './style.css';
+import { initPWA } from './pwa.js';
+initPWA();
 
 // ───────────────────────── أدوات عامة ─────────────────────────
 const $ = (s) => document.querySelector(s);

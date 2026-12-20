@@ -176,3 +176,7 @@ button { font-family: inherit; color: inherit; }
   .reveal-wrap h2 { font-size: 28px; margin-bottom: 10px; }
   .plabel { font-size: 13px; }
 }
+.install-sheet { text-align: center; }
+.install-sheet p { font-size: 17px; line-height: 1.9; }
+.install-sheet b.ios { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); background: rgba(255,255,255,.1); padding: 0 8px; border-radius: 8px; }
+#install-btn { margin-top: 10px; }
