@@ -13,7 +13,7 @@ const textileStars = +(localStorage.getItem('aleppo.loom.stars') || 0);
 // تقدّم الخريطة الموحدة أولاً (نفس الأصل): m.length = عدد المهام المخلّصة بالترتيب، m[i] = نجومها. بلا حفظ للخريطة نرجع لحفظ حلب.
 const MAPM = (() => { try { const m = JSON.parse(localStorage.getItem('radaa.map.v1') || 'null'); const a = m && m.prov && m.prov['SYR-HL'] && m.prov['SYR-HL'].m; return Array.isArray(a) ? a : null; } catch (e) { return null; } })();
 const starsOf = n => { const d = ORDER.indexOf(n); return MAPM ? (d >= 0 && d < MAPM.length ? Math.max(1, +MAPM[d] || 0) : 0) : localStars(n); };
-const localStars = n => n === 5 ? siegeStars : n === 6 ? textileStars : n === 7 ? +(localStorage.getItem('aleppo.oud.stars') || 0) : cleared.has(n - 1) ? (n === 4 ? (S.stars || 3) : 3) : 0;
+const localStars = n => n === 5 ? siegeStars : n === 6 ? textileStars : n === 7 ? +(localStorage.getItem('aleppo.oud.stars') || 0) : n === 8 ? +(localStorage.getItem('aleppo.souk.stars') || 0) : cleared.has(n - 1) ? (n === 4 ? (S.stars || 3) : 3) : 0;
 
 // الأماكن (إحداثيات العالم؛ أرض المدينة على ارتفاع −8 وساحة القلعة على 0)
 const ALL_PLACES = [
@@ -21,12 +21,13 @@ const ALL_PLACES = [
   { n: 2, name: 'ليلة البيمارستان', icon: '🎶', color: '#7ffcf0', pos: [31, -8, 16], make: bimaristan, top: 6, cam: { dist: 20, pitch: .62, yaw: .45 } },
   { n: 3, name: 'مأدبة حلب الكبرى', icon: '🍲', color: '#ffb36a', pos: [27, -8, -24], make: feastKhan, top: 6, cam: { dist: 20, pitch: .6, yaw: .9 } },
   { n: 4, name: 'روبوت القلعة', icon: '🤖', color: '#9fd8ff', pos: [-8, -8, 22], top: 7, cam: { dist: 24, pitch: .4, yaw: -.45 } },
+  { n: 8, name: 'سباق السوق', icon: '🏁', color: '#7ffcff', pos: [27, -8, -24], make: feastKhan, top: 6, cam: { dist: 20, pitch: .6, yaw: .9 } },
   { n: 7, name: 'قدود العود', icon: '🎶', color: '#7ffcf0', pos: [31, -8, 16], make: bimaristan, top: 6, cam: { dist: 20, pitch: .62, yaw: .45 } },
   { n: 6, name: 'نول الصور', icon: '🧵', color: '#f2b632', pos: [-30, -8, -22], make: silkKhan, top: 6, cam: { dist: 20, pitch: .55, yaw: -.8 } },
   { n: 5, name: 'حصار العقول', icon: '⚔️', color: '#ff7a6a', pos: [0, 0, -1], top: 5, cam: { dist: 30, pitch: .78, yaw: 0 } }
 ];
 /* المستخدم (2026-12-20): الساعة والبيمارستان والمأدبة انشالت من العالم (الملفات باقية). الباقي مرقّم من جديد 1..3 */
-const OFF = [1, 2, 3, 7], ORDER = [4, 5, 6];
+const OFF = [1, 2, 3, 7], ORDER = [4, 5, 6, 8];
 const PLACES = ALL_PLACES.filter(p => !OFF.includes(p.n)); PLACES.forEach(p => p.d = ORDER.indexOf(p.n) + 1);
 const dOf = n => ORDER.indexOf(n) + 1;
 const view = new View($('#cv'), { lim: { x: 60, z: 55, dist: 130 }, clear: PLACES.filter(p => p.make).map(p => ({ x: p.pos[0], z: p.pos[2], r: 6 })) });
@@ -111,7 +112,7 @@ function hub() {
 function enter(p) {
   if (leaving) return; leaving = true; initAudio(); sfx('phase');
   sessionStorage.setItem('aleppo.fromWorld', '1');
-  const go = p.n === 5 ? 'siege/index.html' : p.n === 6 ? 'loom/index.html' : p.n === 7 ? 'oud/index.html' : 'missions.html#m' + p.n;
+  const go = p.n === 5 ? 'siege/index.html' : p.n === 6 ? 'loom/index.html' : p.n === 7 ? 'oud/index.html' : p.n === 8 ? 'souk/index.html' : 'missions.html#m' + p.n;
   Object.assign(view.camT, { tx: p.pos[0], tz: p.pos[2], ty: p.pos[1] + p.top * .45, dist: p.cam.dist * (view.portrait ? 1.3 : .9), pitch: p.cam.pitch, yaw: p.cam.yaw });
   layer.querySelectorAll('.pin').forEach(e => e.style.opacity = e === pins[PLACES.indexOf(p)][0] ? 1 : 0);
   setTimeout(() => { location.href = go; }, 1100);
