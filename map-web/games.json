@@ -65,7 +65,10 @@
    "reports": true,
    "mid": "train",
    "gives": "telegraph_key",
-   "uses": [],
+   "uses": [
+    "jacquard_card",
+    "logic_ctrl"
+   ],
    "plan": [
     "jacquard_card",
     "logic_ctrl"
@@ -93,7 +96,10 @@
    "mid": "tunnels",
    "reports": true,
    "gives": "light_spool",
-   "uses": [],
+   "uses": [
+    "fireflies",
+    "lie_detector"
+   ],
    "plan": [
     "fireflies",
     "lie_detector"
@@ -153,7 +159,12 @@
    "mid": "gates",
    "reports": true,
    "gives": "ring7",
-   "uses": [],
+   "uses": [
+    "citadel_stone",
+    "silent_step",
+    "logic_ctrl",
+    "souk_algo"
+   ],
    "plan": [
     "citadel_stone",
     "silent_step",
