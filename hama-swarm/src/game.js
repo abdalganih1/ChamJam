@@ -139,16 +139,16 @@ const Game = {
     const L = this.L = LEVELS[idx]; this.idx = idx; this.hintI = 0; this.sol = !!Prog.hint[L.id];
     this.prog = SW.clean(Progs[L.id] || []);
     $('#gTitle').innerHTML = `<i class="lvno">${AR(idx + 1)}/${AR(LEVELS.length)}</i>${L.name}`; $('#gSub').textContent = L.goalTxt;
-    $('#gHint').classList.remove('hide'); $('#gLesson').classList.add('hide');
+    $('#gHint').classList.toggle('hide', !!L.noHelp); $('#gLesson').classList.add('hide');
     $('#gHintN').textContent = AR(L.hints.length);
     $('#pLbl').textContent = 'برنامج اليراعات';
     $('#goBtn span').textContent = 'شغّل السرب';
     UI.show('game');
     Editor.set(this.prog, L);
     this.fresh(true);
-    this.tip(L.story, 4000);
+    if (L.story) this.tip(L.story, 4000);
     const firstOfCh = LEVELS.find(M => M.ch === L.ch) === L;
-    Tutor.maybe(L);
+    if (!L.noHelp) Tutor.maybe(L);
   },
   seed() { return this.L.rand ? (Math.random() * 1e9) | 0 : (this.L.seed || 7); },
   /* a new world at its starting state (shown while editing) */

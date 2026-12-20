@@ -25,8 +25,9 @@ const LEVELS = [
     learn: '' },
 
   { id: 'h3', ch: 0, name: 'سور الشرفة',
-    story: '«إذا» بتخلّي كل يراعة تقرّر لحالها.',
-    goalTxt: 'لفّ عند السور ووصّل للحلقة',
+    story: '',
+    goalTxt: '',
+    noHelp: true,
     map: ['##########', '#.......E#', '#........#', '#........#', '#^^^^....#', '##########'],
     goal: { k: 'exit' }, max: 60, tools: ['F', 'L', 'R', 'if'], conds: ['wall'], tgts: [],
     sol: '?wall.F{R}:{F}', parT: 14, parB: 3, bad: ['F', 'R', 'F R'],
