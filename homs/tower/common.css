@@ -22,7 +22,7 @@ body{position:fixed;inset:0;display:flex;flex-direction:column}
 .stars{font-size:34px;letter-spacing:4px;color:#ffcf4a;text-shadow:0 0 14px rgba(255,190,60,.55)}
 .stars .off{opacity:.2}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.levels{display:grid;grid-template-columns:repeat(5,54px);gap:8px;justify-content:center}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,64px);gap:8px;justify-content:center}
 @media (max-width:340px){.levels{grid-template-columns:repeat(5,48px);gap:6px}}
 .lv{height:58px;border-radius:14px;border:1px solid #ffffff26;background:#ffffff10;color:#fff;font:inherit;font-size:20px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
 .lv small{font-size:10px;color:#ffd77a;letter-spacing:1px}

@@ -83,11 +83,8 @@ const KEY = 'chamjam.homs.tower';
 const STATION = 'محطة الزارة الحرارية';
 const COLORS = ['#e8564b', '#3d8bfd', '#f2b632', '#9b59d6', '#1fb58f', '#ff7fb0', '#7f8c8d'];
 const LEVELS = [
-  { n: 3, types: ['point'], t: 60 },
-  { n: 5, types: ['point'], t: 60 },
-  { n: 5, types: ['side', 'point'], t: 65, intro: 'side' },
-  { n: 5, types: ['pair', 'point', 'side'], t: 70, intro: 'pair' },
-  { n: 6, types: ['pair', 'point', 'side'], t: 80 },
+  { n: 4, types: ['point'], t: 60 },
+  { n: 5, types: ['side', 'point'], t: 70, intro: 'side' },
 ];
 let tabletUsed = false, heard = new Set(), hinted = false, idleAt = performance.now();
 let L, lvIdx, spy, stmts, sel = -1, timeLeft, timer, lives, mistakes, busy;
