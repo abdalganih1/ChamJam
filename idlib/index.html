@@ -136,7 +136,7 @@ const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } 
 const M = [
   { id: 'press', name: 'معصرة الزيتون', sub: 'تروس ونسب سرعة', n: 3, key: 'idlib.press.prog', f: p => { const d = p.done || {}, o = {}; [1, 2, 3].forEach(i => { if (d[i]) o[i] = d[i]; }); return o; },
     story: 'النظام صفر أطفأ المعصرة القديمة. عشّق التروس لتعود العجّانة للدوران ويدور المولّد.', pos: [-6, 0, 4] },
-  { id: 'bits', name: 'عقل إيبلا', sub: 'بوابات منطقية', n: 8, key: 'idlib.bits.save', f: p => p.done || {},
+  { id: 'bits', name: 'عقل إيبلا', sub: 'بوابات منطقية', n: 3, key: 'idlib.bits.save', f: p => { const d = p.done || {}, o = {}; ['night', 'door', 'fire'].forEach(k => { if (d[k]) o[k] = d[k]; }); return o; }, /* only the 3 stages the game still has */
     story: 'المولّد يدور، لكن عقل أرشيف إيبلا صامت. ابنه من البوابات المنطقية لتضيء سراقب وأريحا.', pos: [6, 0, -3] }
 ];
 const REW = [['ترس إيبلا النحاسي', 'قديم جداً… لكنه يعرف كيف يعيد الوقت إلى مكانه.'], ['خلية الزيتون الشمسية', 'تشرب الضوء نهاراً، وتنتظر قلباً يحتاجها.'], ['شريحة الملاحة', 'تحفظ طريقاً ما. لا أحد يذكر إلى أين.']]; // same text as the Syria map (map-web/src/data.js)

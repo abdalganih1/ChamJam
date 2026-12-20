@@ -86,7 +86,7 @@ const M = [
   { id: 'orchard', name: 'بساتين إدلب', sub: 'دوائر كهربائية ومضخات', n: 7, ic: '٢', key: 'idlib.orchard.prog', f: p => p.s || {} },
   { id: 'bara', name: 'روبوت البارة', sub: 'برمجة روبوت بالأوامر والتكرار', n: 6, ic: '٣', key: 'idlib.bara.prog', f: p => p.s || {} },
   { id: 'ebla', name: 'بوابة إيبلا', sub: 'ميزان العزوم والأحمال', n: 6, ic: '٤', key: 'idlib.ebla.prog', f: p => p.done || {} },
-  { id: 'bits', name: 'عقل إيبلا', sub: 'بوابات منطقية تضيء سراقب وأريحا', n: 8, ic: '٥', key: 'idlib.bits.save', f: p => p.done || {} }
+  { id: 'bits', name: 'عقل إيبلا', sub: 'بوابات منطقية تضيء سراقب وأريحا', n: 3, ic: '٥', key: 'idlib.bits.save', f: p => { const d = p.done || {}, o = {}; ['night', 'door', 'fire'].forEach(k => { if (d[k]) o[k] = d[k]; }); return o; } }
 ];
 const REW = [['ترس إيبلا النحاسي', 'أسنانه لا تعرف التعب، صُنع لآلة ستتوقف في منتصف الطريق.'], ['خلية الزيتون الشمسية', 'تحفظ نور الشمس لمن يحتاج دفعة طاقة حين تنقطع الشبكة.'], ['شريحة ملاحة الروبوت', 'تحفظ طرقاً قديمة بين الأزقة، وتعرف كيف يدور الماء.']];
 function state() { return M.map(m => { const d = m.f(get(m.key)), v = Object.values(d).filter(x => x > 0); return { done: v.length, stars: v.reduce((a, b) => a + b, 0) }; }); }
