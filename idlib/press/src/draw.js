@@ -300,7 +300,14 @@ var Draw = {
       for (var p2 in G.prpm) {
         var r = G.prpm[p2]; if (Math.abs(r) < 0.05) continue; var P2 = L.pegs[p2], mr = 0;
         for (var l2 = 0; l2 < 3; l2++) { var it2 = items[GE.key(+p2, l2)]; if (it2) mr = Math.max(mr, GE.outerR(it2)); }
-        var tx = this.X(P2.x + mr * 0.7071 + 0.3), ty = this.Y(P2.y + mr * 0.7071 + 0.5), t = fmt(Math.abs(r));
+        /* the chip goes on the side of the gear that is farthest from every other gear (never on top of a meshing neighbour) */
+        var bd = [0.7071, 0.7071], bs = -1e9;
+        [[0.7071, 0.7071], [-0.7071, 0.7071], [1, 0], [-1, 0], [0.7071, -0.7071], [-0.7071, -0.7071]].forEach(function (d, di) {
+          var cx = P2.x + d[0] * (mr + 1.1), cy = P2.y + d[1] * (mr + 0.9), sc = -di * 0.01;
+          if (cx < 0.8 || cx > L.w - 0.8 || cy < 0.5 || cy > L.h - 0.5) sc -= 50;
+          var md = 1e9; for (var k3 in items) { var pq = Math.floor(k3 / 3); if (pq === +p2) continue; var Q = L.pegs[pq]; md = Math.min(md, Math.hypot(cx - Q.x, cy - Q.y) - GE.outerR(items[k3])); }
+          sc += Math.min(md, 3); if (sc > bs) { bs = sc; bd = d; } });
+        var tx = this.X(P2.x + bd[0] * (mr + 1.1)), ty = this.Y(P2.y + bd[1] * (mr + 0.9)), t = fmt(Math.abs(r));
         var w = c.measureText(t).width + 22; rr(c, tx - w / 2, ty - 8, w, 16, 8); c.fillStyle = 'rgba(4,10,18,.75)'; c.fill(); c.fillStyle = r > 0 ? '#b9fff6' : '#ffcfb8'; c.fillText(t, tx - 6, ty + 0.5);
         var ax = tx + w / 2 - 9; c.beginPath(); c.arc(ax, ty, 4, r > 0 ? -2.6 : -0.55, r > 0 ? 0.9 : 2.2, r < 0); c.strokeStyle = c.fillStyle; c.lineWidth = 1.5; c.stroke();
         var ea = r > 0 ? 0.9 : 2.2, ex = ax + 4 * Math.cos(ea), ey = ty + 4 * Math.sin(ea); c.beginPath(); c.arc(ex, ey, 1.8, 0, 7); c.fill();

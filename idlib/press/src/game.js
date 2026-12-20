@@ -346,10 +346,10 @@ var Game = {
         var row = j.rows[i];
         ok = self.run && settled && row.ok && !L.free;
         self.hold[i] = ok ? self.hold[i] + h : 0;
-        m = L.free ? Math.min(1, Math.abs(r) / 600) : Math.min(1, self.hold[i] / 0.6);
+        m = L.free ? Math.min(1, Math.abs(r) / 600) : Math.min(1, self.hold[i] / 0.3);
         val = self.run || st.rpm[o.p] != null ? toAr(fmt(Math.abs(self.run ? r : st.rpm[o.p] || 0))) + DI(r > 0.05 ? 1 : r < -0.05 ? -1 : 0) : '—';
         if (!self.run && st.rpm[o.p] != null && !st.stall && !st.jam) val = '≈' + toAr(fmt(Math.abs(st.rpm[o.p]))) + DI(st.rpm[o.p] > 0 ? 1 : -1);
-        ok = ok && self.hold[i] >= 0.6;
+        ok = ok && self.hold[i] >= 0.3;
         bad = self.run && settled && !row.ok && !L.free;
         if (self.run && settled) Prog.maxRpm = Math.max(Prog.maxRpm, Math.abs(r));
       }
@@ -357,7 +357,7 @@ var Game = {
       self.okPrev[i] = ok; all = all && ok;
       var el = $('#gl' + i); if (el) { el.classList.toggle('ok', ok); el.classList.toggle('bad', !!bad && !ok); el.style.setProperty('--m', m); $('#gv' + i).innerHTML = val; }
     });
-    if (all && !this.won && this.run && !L.free) { this.won = true; setTimeout(function () { self.win(); }, window.ROOM3D_OK ? 1500 : 600); }
+    if (all && !this.won && this.run && !L.free) { this.won = true; setTimeout(function () { self.win(); }, window.ROOM3D_OK ? 600 : 300); }
     if (!L.free && !this.won) { this.idle = (this.idle || 0) + dt; if (this.idle > 5) this.nudge(); else Nudge.hide(); } else Nudge.hide();
     Draw.frame({ L: L, S: S, ang: ang, pang: this.pang, prpm: this.prpm, run: this.run, flash: this.flash, valid: this.valid, sel: this.sel, pick: this.pick, beltFrom: this.beltFrom, ghosts: this.ghosts, lift: this.lift, stall: stall, dt: dt });
   },
@@ -540,7 +540,7 @@ var BG = {
   $$('.sheet').forEach(function (s) { s.addEventListener('click', function (e) { if (e.target === s && s.id !== 'win') s.classList.remove('on'); }); });
   $$('[data-set]').forEach(function (b) { b.onclick = function () { var k = b.dataset.set; Settings[k] = !Settings[k]; saveSettings(); b.classList.toggle('on', Settings[k]); Sound.tap(); if (k === 'perf') Draw.cache = {}; }; });
   $('#sTut').onclick = function () { store.del('tut'); Toast.show('سيظهر الدرس التعليمي في المرحلة الأولى'); };
-  $('#sWipe').onclick = function () { if (!confirm('مسح كل التقدّم؟')) return; Prog = { done: {}, best: {}, hints: 0, placed: 0, maxRpm: 0, maxKg: 0, runs: 0 }; saveProg(); store.del('tut'); CHAPTERS.forEach(function (c) { store.del('les.' + c.id); }); Toast.show('بدأت من جديد'); UI.home(); };
+  $('#sWipe').onclick = function () { var b = this; clearTimeout(b._t); if (!b._arm) { b._arm = 1; b.textContent = 'اضغط مرة ثانية للتأكيد'; b._t = setTimeout(function () { b._arm = 0; b.textContent = 'امسح'; }, 3000); return; } b._arm = 0; b.textContent = 'امسح'; Prog = { done: {}, best: {}, hints: 0, placed: 0, maxRpm: 0, maxKg: 0, runs: 0 }; saveProg(); store.del('tut'); CHAPTERS.forEach(function (c) { store.del('les.' + c.id); }); Toast.show('بدأت من جديد'); UI.home(); };
   $('#gBack').onclick = function () { Sound.tap(); Game.setRun(false, true); Tutor.end(); show(Game.L && Game.L.free ? 'home' : 'map'); };
   $('#gLesson').onclick = function () { UI.lesson(Game.L.ch); };
   $('#gHint').onclick = function () { Game.hint(); };

@@ -1042,7 +1042,14 @@ var Draw = {
       for (var p2 in G.prpm) {
         var r = G.prpm[p2]; if (Math.abs(r) < 0.05) continue; var P2 = L.pegs[p2], mr = 0;
         for (var l2 = 0; l2 < 3; l2++) { var it2 = items[GE.key(+p2, l2)]; if (it2) mr = Math.max(mr, GE.outerR(it2)); }
-        var tx = this.X(P2.x + mr * 0.7071 + 0.3), ty = this.Y(P2.y + mr * 0.7071 + 0.5), t = fmt(Math.abs(r));
+        /* the chip goes on the side of the gear that is farthest from every other gear (never on top of a meshing neighbour) */
+        var bd = [0.7071, 0.7071], bs = -1e9;
+        [[0.7071, 0.7071], [-0.7071, 0.7071], [1, 0], [-1, 0], [0.7071, -0.7071], [-0.7071, -0.7071]].forEach(function (d, di) {
+          var cx = P2.x + d[0] * (mr + 1.1), cy = P2.y + d[1] * (mr + 0.9), sc = -di * 0.01;
+          if (cx < 0.8 || cx > L.w - 0.8 || cy < 0.5 || cy > L.h - 0.5) sc -= 50;
+          var md = 1e9; for (var k3 in items) { var pq = Math.floor(k3 / 3); if (pq === +p2) continue; var Q = L.pegs[pq]; md = Math.min(md, Math.hypot(cx - Q.x, cy - Q.y) - GE.outerR(items[k3])); }
+          sc += Math.min(md, 3); if (sc > bs) { bs = sc; bd = d; } });
+        var tx = this.X(P2.x + bd[0] * (mr + 1.1)), ty = this.Y(P2.y + bd[1] * (mr + 0.9)), t = fmt(Math.abs(r));
         var w = c.measureText(t).width + 22; rr(c, tx - w / 2, ty - 8, w, 16, 8); c.fillStyle = 'rgba(4,10,18,.75)'; c.fill(); c.fillStyle = r > 0 ? '#b9fff6' : '#ffcfb8'; c.fillText(t, tx - 6, ty + 0.5);
         var ax = tx + w / 2 - 9; c.beginPath(); c.arc(ax, ty, 4, r > 0 ? -2.6 : -0.55, r > 0 ? 0.9 : 2.2, r < 0); c.strokeStyle = c.fillStyle; c.lineWidth = 1.5; c.stroke();
         var ea = r > 0 ? 0.9 : 2.2, ex = ax + 4 * Math.cos(ea), ey = ty + 4 * Math.sin(ea); c.beginPath(); c.arc(ex, ey, 1.8, 0, 7); c.fill();
@@ -1482,10 +1489,10 @@ var Game = {
         var row = j.rows[i];
         ok = self.run && settled && row.ok && !L.free;
         self.hold[i] = ok ? self.hold[i] + h : 0;
-        m = L.free ? Math.min(1, Math.abs(r) / 600) : Math.min(1, self.hold[i] / 0.6);
+        m = L.free ? Math.min(1, Math.abs(r) / 600) : Math.min(1, self.hold[i] / 0.3);
         val = self.run || st.rpm[o.p] != null ? toAr(fmt(Math.abs(self.run ? r : st.rpm[o.p] || 0))) + DI(r > 0.05 ? 1 : r < -0.05 ? -1 : 0) : '—';
         if (!self.run && st.rpm[o.p] != null && !st.stall && !st.jam) val = '≈' + toAr(fmt(Math.abs(st.rpm[o.p]))) + DI(st.rpm[o.p] > 0 ? 1 : -1);
-        ok = ok && self.hold[i] >= 0.6;
+        ok = ok && self.hold[i] >= 0.3;
         bad = self.run && settled && !row.ok && !L.free;
         if (self.run && settled) Prog.maxRpm = Math.max(Prog.maxRpm, Math.abs(r));
       }
@@ -1493,7 +1500,7 @@ var Game = {
       self.okPrev[i] = ok; all = all && ok;
       var el = $('#gl' + i); if (el) { el.classList.toggle('ok', ok); el.classList.toggle('bad', !!bad && !ok); el.style.setProperty('--m', m); $('#gv' + i).innerHTML = val; }
     });
-    if (all && !this.won && this.run && !L.free) { this.won = true; setTimeout(function () { self.win(); }, window.ROOM3D_OK ? 1500 : 600); }
+    if (all && !this.won && this.run && !L.free) { this.won = true; setTimeout(function () { self.win(); }, window.ROOM3D_OK ? 600 : 300); }
     if (!L.free && !this.won) { this.idle = (this.idle || 0) + dt; if (this.idle > 5) this.nudge(); else Nudge.hide(); } else Nudge.hide();
     Draw.frame({ L: L, S: S, ang: ang, pang: this.pang, prpm: this.prpm, run: this.run, flash: this.flash, valid: this.valid, sel: this.sel, pick: this.pick, beltFrom: this.beltFrom, ghosts: this.ghosts, lift: this.lift, stall: stall, dt: dt });
   },
@@ -1676,7 +1683,7 @@ var BG = {
   $$('.sheet').forEach(function (s) { s.addEventListener('click', function (e) { if (e.target === s && s.id !== 'win') s.classList.remove('on'); }); });
   $$('[data-set]').forEach(function (b) { b.onclick = function () { var k = b.dataset.set; Settings[k] = !Settings[k]; saveSettings(); b.classList.toggle('on', Settings[k]); Sound.tap(); if (k === 'perf') Draw.cache = {}; }; });
   $('#sTut').onclick = function () { store.del('tut'); Toast.show('سيظهر الدرس التعليمي في المرحلة الأولى'); };
-  $('#sWipe').onclick = function () { if (!confirm('مسح كل التقدّم؟')) return; Prog = { done: {}, best: {}, hints: 0, placed: 0, maxRpm: 0, maxKg: 0, runs: 0 }; saveProg(); store.del('tut'); CHAPTERS.forEach(function (c) { store.del('les.' + c.id); }); Toast.show('بدأت من جديد'); UI.home(); };
+  $('#sWipe').onclick = function () { var b = this; clearTimeout(b._t); if (!b._arm) { b._arm = 1; b.textContent = 'اضغط مرة ثانية للتأكيد'; b._t = setTimeout(function () { b._arm = 0; b.textContent = 'امسح'; }, 3000); return; } b._arm = 0; b.textContent = 'امسح'; Prog = { done: {}, best: {}, hints: 0, placed: 0, maxRpm: 0, maxKg: 0, runs: 0 }; saveProg(); store.del('tut'); CHAPTERS.forEach(function (c) { store.del('les.' + c.id); }); Toast.show('بدأت من جديد'); UI.home(); };
   $('#gBack').onclick = function () { Sound.tap(); Game.setRun(false, true); Tutor.end(); show(Game.L && Game.L.free ? 'home' : 'map'); };
   $('#gLesson').onclick = function () { UI.lesson(Game.L.ch); };
   $('#gHint').onclick = function () { Game.hint(); };
