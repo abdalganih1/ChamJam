@@ -49,7 +49,7 @@
   // ---------- الخريطة ----------
   function drawMap() {
     const s = G.state, svg = $('citySvg');
-    const status = i => i < s.done ? 'done' : i === s.done ? 'open' : 'locked';
+    const status = i => (s.cleared || []).includes(i) || i < s.done ? 'done' : 'open'; // للتقييم: كل المهمات مفتوحة
     const col = { done: '#34c27a', open: '#e2483c', locked: '#05070b' };
     let h = `<defs><radialGradient id="lit"><stop offset="0" stop-color="#34c27a" stop-opacity=".5"/><stop offset="1" stop-color="#34c27a" stop-opacity="0"/></radialGradient></defs>`;
     // أزقة المدينة القديمة
@@ -69,7 +69,7 @@
     });
     svg.innerHTML = h;
     svg.querySelectorAll('.node').forEach(n => {
-      const go = () => { const i = +n.dataset.i; if (i <= s.done && i < 4) G.show(MISSIONS[i].id); else if (i > s.done) { G.fail(); } };
+      const go = () => G.show(MISSIONS[+n.dataset.i].id);
       n.addEventListener('click', go);
       n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     });

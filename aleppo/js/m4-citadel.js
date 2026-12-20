@@ -149,6 +149,7 @@ if (typeof document !== 'undefined') {
   }
   G.on('m4', {
     enter() {
+      if (!G.state.code) { G.state.code = '4500'; G.save(); } // رمز المطبخ (للتقييم بلا ترتيب)
       view = G.fitCanvas($('m4Cv')); frame = { ...S.start(), t: 0 };
       $('m4Brief').textContent = 'قلب System Zero في قاعة العرش. برمج الروبوت ليعبر المدخل المنكسر وأشعة الليزر والحارس الآلي، ثم يفتح باب القاعة بالرمز الذي عرفته في المطبخ.';
       $('m4Stars').textContent = G.state.stars ? '★'.repeat(G.state.stars) : '';

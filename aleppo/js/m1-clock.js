@@ -1,47 +1,53 @@
-// المهمة 1: ساعة باب الفرج — مشهد 2.5D بـ three.js وصعوبة متدرجة
+// المهمة 1: ساعة باب الفرج — غرفة الآلية داخل البرج (2.5D، three.js)
+// الترتيب الهندسي كما في ساعات الأبراج: الثقل يدير أسطوانة الآلة ← الرقّاص والميزان ينظّمان السرعة
+// ← قضيب نقل الحركة يصعد إلى صندوق تروس مخروطية ← محور الدقائق يخترق القرص
+// ← خلف القرص "طقم العقارب": ترس المدفع (على محور الدقائق) ← عجلة الدقائق على مسمار ثابت
+// ← ترس صغير على المسمار نفسه ← عجلة الساعات على أنبوب متحد المركز مع محور الدقائق.
+// لأن عجلة الساعات تعود إلى مركز القرص، يجب أن تكون مسافة المحورين واحدة للزوجين: مجموع الأسنان = 40.
 {
   const G = Game, $ = G.$;
-  const LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
-  // كل مرحلة: خانات (رقم ثابت أو null للاختيار)، الهدف، التروس المتاحة
+  const SUM = 40, MOD = .1;
+  const NAMES = ['ترس المدفع', 'عجلة الدقائق', 'ترس الدقائق', 'عجلة الساعات'];
   const STAGES = [
-    { slots: [10, null], target: 3, inv: [15, 20, 30, 40], time: 100,
-      brief: 'ترس المحرّك صغير (10 أسنان). اختر الترس الذي يجعل العقرب يدور أبطأ بـ3 مرات.' },
-    { slots: [10, null], target: 4, inv: [20, 30, 40, 50], time: 100,
-      brief: 'أحسنت! الآن الوجه الثاني من البرج يحتاج دوراناً أبطأ بـ4 مرات.' },
-    { slots: [10, null, 10, null], target: 12, inv: [20, 30, 40, 60], time: 120,
-      brief: 'عقرب الساعات يحتاج أبطأ بـ12 مرة. فكّر: وجدتَ 3 ووجدتَ 4... و3 × 4 = 12! ركّب زوجين.' },
-    { slots: [10, null, 10, null, 10, null], optional: [5], target: 12, inv: [15, 16, 20, 25, 30], time: 140, twist: true,
-      brief: 'طَق! انكسر الترسان 40 و60 في الوجه الشمالي. استعمل ثلاثة أزواج من التروس الباقية، أو ابحث في حقيبتك عن قطعة تفيد (الخانة الأخيرة اختيارية).' }
+    { fixed: [10, null, null, null], use: [0, 1], target: 3, inv: [20, 30, 40], time: 120,
+      brief: 'ترس المدفع (10 أسنان) يدور مع محور الدقائق. اختر عجلة الدقائق: يجب أن تدور أبطأ بـ3 مرات، وأن تصل إلى المسمار الثابت. المسافة بين المحورين تتسع لـ40 سنّاً بالضبط (مجموع أسنان الترسين).' },
+    { fixed: [10, 30, null, null], use: [0, 1, 2, 3], target: 12, inv: [8, 10, 12, 28, 30, 32], time: 120,
+      brief: 'الزوج الأول يعطي 3. عقرب الساعات يحتاج 12، إذن الزوج الثاني يجب أن يعطي 4 (لأن 3 × 4 = 12). اختر ترس الدقائق وعجلة الساعات، ومجموعهما أيضاً 40 لأن عجلة الساعات تعود إلى مركز القرص.' },
+    { fixed: [null, null, null, null], use: [0, 1, 2, 3], target: 12, inv: [8, 10, 12, 28, 30, 32, 36], time: 140,
+      brief: 'الوجه الشمالي للبرج: طقم العقارب مفكوك بالكامل. ركّب الترسات الأربعة بحيث تكون النسبة 12 وكل زوج مجموعه 40.' },
+    { fixed: [10, 30, 8, null], use: [0, 1, 2, 3], target: 12, inv: [], time: 140, cut: true,
+      brief: 'طَق! عجلة الساعات تشققت ولا يوجد بديل في الصندوق. احسب عدد أسنانها المطلوب واقطع واحدة جديدة على مخرطة التروس، أو استعمل قطعة من حقيبتك.' }
   ];
-  let mode = 'out', stage = 0, pick = [], sel = 1, timer = null, three = null, running = false;
+  let mode = 'out', stage = 0, pick = [], sel = 1, timer = null, three = null, running = false, extra = [];
 
   const inv = () => {
-    const a = STAGES[stage].inv.map(t => ({ t, brass: false }));
-    if (STAGES[stage].twist && G.state.hasBrass) a.push({ t: 48, brass: true });
-    return a;
+    const st = STAGES[stage], a = st.inv.map(t => ({ t }));
+    if (st.cut && G.state.hasBrass) a.push({ t: 32, brass: true });
+    return a.concat(extra);
   };
-  const teethAt = i => STAGES[stage].slots[i] != null ? STAGES[stage].slots[i] : (pick[i] != null ? inv()[pick[i]].t : null);
-  function ratio() {
-    const st = STAGES[stage]; let r = 1;
-    for (let i = 0; i < st.slots.length; i += 2) {
-      const a = teethAt(i), b = teethAt(i + 1);
-      if (b == null) { if ((st.optional || []).includes(i + 1)) continue; return null; }
-      r *= b / a;
-    }
-    return r;
+  const teeth = i => STAGES[stage].fixed[i] != null ? STAGES[stage].fixed[i] : (pick[i] != null ? inv()[pick[i]].t : null);
+  function check() {
+    const u = STAGES[stage].use, t = u.map(teeth);
+    if (t.some(x => x == null)) return { err: 'empty' };
+    const pairs = [[t[0], t[1]]]; if (u.length > 2) pairs.push([t[2], t[3]]);
+    const bad = pairs.findIndex(([a, b]) => a + b !== SUM);
+    const ratio = pairs.reduce((r, [a, b]) => r * b / a, 1);
+    return { bad, ratio, pairs };
   }
   const fmt = r => (Math.round(r * 100) / 100).toString();
 
   // ---------- واجهة HTML ----------
   function ui() {
     const st = STAGES[stage], items = inv();
-    $('m1Steps').innerHTML = STAGES.map((_, i) => `<i class="${i < stage ? 'done' : i === stage ? 'cur' : ''}"></i>`).join('');
+    $('m1Steps').innerHTML = STAGES.map((_, i) => `<button data-s="${i}" aria-label="المرحلة ${i + 1}"><i class="${i < stage ? 'done' : i === stage ? 'cur' : ''}"></i></button>`).join('');
+    $('m1Steps').querySelectorAll('button').forEach(b => b.onclick = () => { if (!running) setup(+b.dataset.s); });
     $('m1Brief').textContent = st.brief;
-    $('m1Slots').innerHTML = st.slots.map((f, i) => f != null
-      ? `<div class="slot fixed">${f}<small>${LET[i]} · ${i ? 'على نفس المحور' : 'المحرّك'}</small></div>`
-      : `<button class="slot ${i === sel ? 'sel' : ''} ${pick[i] != null ? 'filled' : ''}" data-i="${i}">${pick[i] != null ? items[pick[i]].t : '؟'}<small>${LET[i]}${(st.optional || []).includes(i) ? ' · اختياري' : ''}</small></button>`).join('');
+    $('m1Slots').innerHTML = st.use.map(i => st.fixed[i] != null
+      ? `<div class="slot fixed">${st.fixed[i]}<small>${NAMES[i]}</small></div>`
+      : `<button class="slot ${i === sel ? 'sel' : ''} ${pick[i] != null ? 'filled' : ''}" data-i="${i}">${pick[i] != null ? items[pick[i]].t : '؟'}<small>${NAMES[i]}</small></button>`).join('');
     $('m1Inv').innerHTML = items.map((g, i) =>
-      `<button class="chip ${g.brass ? 'brass' : ''}" data-i="${i}" ${pick.includes(i) ? 'disabled' : ''}>${g.t}<small>${g.brass ? 'إيبلا' : 'سنّاً'}</small></button>`).join('');
+      `<button class="chip ${g.brass ? 'brass' : ''}" data-i="${i}" ${pick.includes(i) ? 'disabled' : ''}>${g.t}<small>${g.brass ? 'إيبلا' : g.cut ? 'مقطوع' : 'سنّاً'}</small></button>`).join('');
+    $('m1Cut').hidden = !st.cut;
     $('m1Slots').querySelectorAll('button.slot').forEach(b => b.onclick = () => selectSlot(+b.dataset.i));
     $('m1Inv').querySelectorAll('.chip').forEach(b => b.onclick = () => place(+b.dataset.i));
   }
@@ -51,130 +57,155 @@
     sel = i; ui(); build();
   }
   function place(k) {
-    if (running) return;
+    if (running || sel < 0) return;
     pick[sel] = k; G.tone(260 + inv()[k].t * 5, .09, 'triangle', .1);
-    const st = STAGES[stage];
-    const free = i => st.slots[i] == null && pick[i] == null;
-    let nxt = st.slots.findIndex((f, i) => free(i) && !(st.optional || []).includes(i));
-    if (nxt < 0) nxt = st.slots.findIndex((f, i) => free(i));
-    if (nxt >= 0) sel = nxt;
+    const st = STAGES[stage], nxt = st.use.find(i => st.fixed[i] == null && pick[i] == null);
+    if (nxt != null) sel = nxt;
     ui(); build();
   }
   function say(t, kind = '') {
     const el = $('m1Say'); el.textContent = t; el.className = 'speech on ' + kind;
-    clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), 3800);
+    clearTimeout(say.t); say.t = setTimeout(() => el.classList.remove('on'), 4200);
   }
 
-  // ---------- المشهد ثلاثي الأبعاد ----------
-  function stoneTexture(w, h, base, line, window_) {
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-    x.fillStyle = base; x.fillRect(0, 0, w, h);
-    const bh = 48, bw = 110;
-    for (let y = 0; y < h; y += bh) for (let i = -1; i < w / bw + 1; i++) {
-      const ox = i * bw + ((y / bh) % 2 ? bw / 2 : 0);
-      const v = 200 + Math.floor(Math.random() * 40);
-      x.fillStyle = `rgba(${v},${v - 18},${v - 50},${.08 + Math.random() * .1})`;
-      x.fillRect(ox + 2, y + 2, bw - 4, bh - 4);
-      x.strokeStyle = line; x.lineWidth = 3; x.strokeRect(ox, y, bw, bh);
-    }
-    if (window_) { // نافذة مقوّسة يدخل منها ضوء القمر
-      x.fillStyle = '#16233a'; x.beginPath();
-      const wx = w * .84, wy = h * .2, ww = 120, wh = 220;
-      x.moveTo(wx - ww / 2, wy + wh); x.lineTo(wx - ww / 2, wy + ww / 2); x.arc(wx, wy + ww / 2, ww / 2, Math.PI, 0); x.lineTo(wx + ww / 2, wy + wh); x.fill();
-      x.fillStyle = '#e9f1ff'; x.beginPath(); x.arc(wx + 18, wy + 70, 16, 0, 7); x.fill();
-      x.strokeStyle = '#3a3226'; x.lineWidth = 6; x.beginPath(); x.moveTo(wx, wy); x.lineTo(wx, wy + wh); x.moveTo(wx - ww / 2, wy + 130); x.lineTo(wx + ww / 2, wy + 130); x.stroke();
-    }
+  // ---------- مواد وأشكال ----------
+  function canvasTex(w, h, draw) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
   }
-  function faceTexture() {
-    const s = 512, c = document.createElement('canvas'); c.width = c.height = s; const x = c.getContext('2d');
-    x.fillStyle = '#efe4c8'; x.beginPath(); x.arc(s / 2, s / 2, s / 2 - 4, 0, 7); x.fill();
-    x.strokeStyle = '#2a2116'; x.lineWidth = 14; x.stroke();
-    x.lineWidth = 3; x.beginPath(); x.arc(s / 2, s / 2, s / 2 - 70, 0, 7); x.stroke();
-    x.fillStyle = '#2a2116'; x.font = '700 46px "Reem Kufi", serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    const nums = ['١٢', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠', '١١'];
-    nums.forEach((n, i) => { const a = i * Math.PI / 6 - Math.PI / 2; x.fillText(n, s / 2 + Math.cos(a) * (s / 2 - 40), s / 2 + Math.sin(a) * (s / 2 - 38)); });
-    for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30; const r1 = s / 2 - 72, r2 = r1 - (i % 5 ? 8 : 18); x.lineWidth = i % 5 ? 2 : 5; x.beginPath(); x.moveTo(s / 2 + Math.cos(a) * r1, s / 2 + Math.sin(a) * r1); x.lineTo(s / 2 + Math.cos(a) * r2, s / 2 + Math.sin(a) * r2); x.stroke(); }
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
-  }
-  function gearGeometry(teeth, M) {
-    const r = teeth * M / 2, ro = r + M * .9, ri = r - M * 1.1, sh = new THREE.Shape();
-    for (let i = 0; i < teeth; i++) {
-      const a = i * 2 * Math.PI / teeth, d = Math.PI / teeth;
-      const p = [[ri, a - d * .55], [ro, a - d * .28], [ro, a + d * .28], [ri, a + d * .55]];
-      p.forEach(([rr, aa], k) => (i === 0 && k === 0 ? sh.moveTo : sh.lineTo).call(sh, rr * Math.cos(aa), rr * Math.sin(aa)));
+  const stoneTex = (rep) => {
+    const t = canvasTex(512, 512, (x, w, h) => {
+      x.fillStyle = '#7d6a4d'; x.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 64) for (let i = -1; i < 4; i++) {
+        const ox = i * 160 + ((y / 64) % 2 ? 80 : 0), v = 150 + Math.random() * 45;
+        x.fillStyle = `rgb(${v},${v - 16},${v - 45})`; x.fillRect(ox + 3, y + 3, 154, 58);
+        for (let k = 0; k < 40; k++) { x.fillStyle = `rgba(40,30,20,${Math.random() * .18})`; x.fillRect(ox + Math.random() * 154, y + Math.random() * 58, 3, 3); }
+      }
+    });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t;
+  };
+  const woodTex = () => {
+    const t = canvasTex(512, 512, (x, w) => {
+      for (let i = 0; i < 8; i++) { const v = 70 + Math.random() * 25; x.fillStyle = `rgb(${v + 20},${v},${v - 20})`; x.fillRect(0, i * 64, w, 62); for (let k = 0; k < 14; k++) { x.strokeStyle = `rgba(30,18,8,${.1 + Math.random() * .2})`; x.beginPath(); x.moveTo(0, i * 64 + Math.random() * 60); x.bezierCurveTo(w / 3, i * 64 + Math.random() * 60, w * 2 / 3, i * 64 + Math.random() * 60, w, i * 64 + Math.random() * 60); x.stroke(); } }
+    });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t;
+  };
+  // القرص من الخلف: زجاج حليبي يضيئه القمر، والأرقام معكوسة لأننا نراها من الداخل
+  const dialBackTex = () => canvasTex(512, 512, (x, s) => {
+    x.translate(s, 0); x.scale(-1, 1);
+    const g = x.createRadialGradient(s / 2, s / 2, 20, s / 2, s / 2, s / 2); g.addColorStop(0, '#f4ecd6'); g.addColorStop(1, '#cfc2a0');
+    x.fillStyle = g; x.beginPath(); x.arc(s / 2, s / 2, s / 2 - 2, 0, 7); x.fill();
+    x.fillStyle = 'rgba(40,30,20,.45)'; x.font = '700 50px "Reem Kufi", serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    ['١٢', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠', '١١'].forEach((n, i) => { const a = i * Math.PI / 6 - Math.PI / 2; x.fillText(n, s / 2 + Math.cos(a) * (s / 2 - 48), s / 2 + Math.sin(a) * (s / 2 - 46)); });
+    x.strokeStyle = 'rgba(40,30,20,.35)'; x.lineWidth = 4; x.beginPath(); x.arc(s / 2, s / 2, s / 2 - 90, 0, 7); x.stroke();
+  });
+  function gearGeometry(t, M, depth = .16) {
+    const r = t * M / 2, ro = r + M * .95, ri = r - M * 1.2, sh = new THREE.Shape();
+    for (let i = 0; i < t; i++) {
+      const a = i * 2 * Math.PI / t, d = Math.PI / t;
+      [[ri, a - d * .56], [ro, a - d * .26], [ro, a + d * .26], [ri, a + d * .56]].forEach(([rr, aa], k) => (i === 0 && k === 0 ? sh.moveTo : sh.lineTo).call(sh, rr * Math.cos(aa), rr * Math.sin(aa)));
     }
-    const hub = new THREE.Path(); hub.absarc(0, 0, Math.max(.12, M * 1.2), 0, Math.PI * 2, true); sh.holes.push(hub);
-    if (teeth >= 20) { // فتحات تخفيف بين الأذرع
-      const n = teeth >= 40 ? 6 : 5, hr = (ri - M * 2.4) * .38, hd = (ri + M * 2.4) / 2;
-      for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n, h = new THREE.Path(); h.absarc(hd * Math.cos(a), hd * Math.sin(a), hr, 0, Math.PI * 2, true); sh.holes.push(h); }
+    const hub = new THREE.Path(); hub.absarc(0, 0, Math.max(.05, M * .7), 0, Math.PI * 2, true); sh.holes.push(hub);
+    if (t >= 24) { // أذرع العجلة
+      const n = t >= 32 ? 6 : 4, rIn = M * 2.2 + .05, rOut = ri - M * 1.1;
+      for (let k = 0; k < n; k++) {
+        const a0 = k * 2 * Math.PI / n + .22, a1 = (k + 1) * 2 * Math.PI / n - .22, h = new THREE.Path();
+        h.absarc(0, 0, rOut, a0, a1, false); h.absarc(0, 0, rIn, a1, a0, true); sh.holes.push(h);
+      }
     }
-    const g = new THREE.ExtrudeGeometry(sh, { depth: .28, bevelEnabled: true, bevelThickness: .04, bevelSize: .03, bevelSegments: 2, curveSegments: 10 });
-    g.translate(0, 0, -.14); return g;
+    const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: .015, bevelSize: .012, bevelSegments: 1, curveSegments: 12 });
+    g.translate(0, 0, -depth / 2); return g;
   }
+  const brassMat = (c = '#c8a052', rough = .32) => new THREE.MeshStandardMaterial({ color: c, metalness: .9, roughness: rough });
+  let ironMat, steelMat;
 
+  // ---------- بناء الغرفة ----------
+  let C, DIR;
   function init3d() {
     if (three) return;
+    ironMat = new THREE.MeshStandardMaterial({ color: '#2b2d30', metalness: .7, roughness: .5 });
+    steelMat = new THREE.MeshStandardMaterial({ color: '#9da3a8', metalness: .95, roughness: .25 });
+    C = new THREE.Vector3(0, 3.4, -2.4); DIR = new THREE.Vector3(.8, .6, 0);
     const cv = $('m1Cv');
     const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    const scene = new THREE.Scene(); scene.background = new THREE.Color('#0d0b10');
-    scene.fog = new THREE.Fog('#0d0b10', 30, 60);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color('#0c0a0d');
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 100);
-    cam.position.set(7, 5, 16); cam.lookAt(.6, .2, 0);
+    cam.position.set(8, 6.5, 14); cam.lookAt(.4, 1.6, -1);
+    const add = (geo, mat, x, y, z, parent = scene) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
 
-    // الجدار والأرض
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(26, 16), new THREE.MeshStandardMaterial({ map: stoneTexture(1024, 640, '#8c7553', '#4a3b28', true), roughness: .95 }));
-    wall.position.set(1, 1.5, -1.6); wall.receiveShadow = true; scene.add(wall);
-    const side = new THREE.Mesh(new THREE.PlaneGeometry(14, 16), new THREE.MeshStandardMaterial({ map: stoneTexture(640, 640, '#6f5c40', '#3b2f20'), roughness: 1 }));
-    side.rotation.y = Math.PI / 2; side.position.set(-11, 1.5, 5.4); side.receiveShadow = true; scene.add(side);
-    const floorTex = stoneTexture(512, 512, '#4a3d2b', '#2a2016'); floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(3, 2);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 14), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 1 }));
-    floor.rotation.x = -Math.PI / 2; floor.position.set(1, -4.6, 5.4); floor.receiveShadow = true; scene.add(floor);
-    // عارضة خشبية تحمل التروس
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(16, .5, .5), new THREE.MeshStandardMaterial({ color: '#5a3d22', roughness: .8 }));
-    beam.position.set(1.5, -1.3, -1.2); beam.castShadow = beam.receiveShadow = true; scene.add(beam);
-
-    // وجه الساعة
-    const face = new THREE.Group(); face.position.set(4.2, 3.3, -1.45); scene.add(face);
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, .2, 64), [
-      new THREE.MeshStandardMaterial({ color: '#3a2c1a', metalness: .4, roughness: .6 }),
-      new THREE.MeshStandardMaterial({ map: faceTexture(), roughness: .7 }),
-      new THREE.MeshStandardMaterial({ color: '#3a2c1a' })]);
-    disc.rotation.x = Math.PI / 2; disc.castShadow = true; face.add(disc);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.15, .12, 12, 64), new THREE.MeshStandardMaterial({ color: '#b98a3e', metalness: .9, roughness: .3 }));
-    ring.position.z = .1; face.add(ring);
-    const handMat = new THREE.MeshStandardMaterial({ color: '#1c150d', metalness: .5, roughness: .4 });
-    const mkHand = (len, w, z, mat = handMat) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(w, len, .06), mat); m.position.y = len / 2 - .15; m.castShadow = true; g.add(m); g.position.z = z; face.add(g); return g; };
-    const minute = mkHand(1.65, .09, .16), hour = mkHand(1.1, .16, .22, new THREE.MeshStandardMaterial({ color: '#d4793b', metalness: .6, roughness: .35 }));
-    const ghost = mkHand(1.1, .16, .19, new THREE.MeshBasicMaterial({ color: '#34c27a', transparent: true, opacity: .35 }));
-    const pin = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .3, 16), new THREE.MeshStandardMaterial({ color: '#b98a3e', metalness: .9, roughness: .3 }));
-    pin.rotation.x = Math.PI / 2; pin.position.z = .2; face.add(pin);
-
-    // ثقل الرقّاص والسلسلة
-    const weight = new THREE.Mesh(new THREE.CylinderGeometry(.45, .55, 1.3, 24), new THREE.MeshStandardMaterial({ color: '#3d3d44', metalness: .8, roughness: .35 }));
-    weight.castShadow = true; scene.add(weight);
-    const chain = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, 1, 6), new THREE.MeshStandardMaterial({ color: '#888', metalness: .9, roughness: .3 }));
-    scene.add(chain);
+    // الجدار الخلفي وفيه فتحة القرص، وجدار جانبي يغلق الزاوية
+    const wallShape = new THREE.Shape(); wallShape.moveTo(-7, -4); wallShape.lineTo(7, -4); wallShape.lineTo(7, 8); wallShape.lineTo(-7, 8); wallShape.lineTo(-7, -4);
+    const hole = new THREE.Path(); hole.absarc(C.x, C.y, 2.75, 0, Math.PI * 2, true); wallShape.holes.push(hole);
+    const wallGeo = new THREE.ShapeGeometry(wallShape, 48);
+    const uv = wallGeo.attributes.uv, wp = wallGeo.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (wp.getX(i) + 7) / 14, (wp.getY(i) + 4) / 12);
+    const wall = add(wallGeo, new THREE.MeshStandardMaterial({ map: stoneTex([2.2, 2]), roughness: .95 }), 0, 0, -2.7); wall.castShadow = false;
+    add(new THREE.PlaneGeometry(9, 12), new THREE.MeshStandardMaterial({ map: stoneTex([1.4, 2]), roughness: 1 }), -6, 2, 1.8).rotation.y = Math.PI / 2;
+    // إطار القرص والزجاج الحليبي يضيئه القمر من الخارج
+    add(new THREE.TorusGeometry(2.72, .14, 12, 72), ironMat, C.x, C.y, -2.62);
+    add(new THREE.CircleGeometry(2.66, 72), new THREE.MeshStandardMaterial({ map: dialBackTex(), emissive: '#d9cfae', emissiveIntensity: .32, roughness: .6 }), C.x, C.y, -2.66);
+    // ظلّا العقربين الخارجيين على الزجاج
+    const shadowMat = new THREE.MeshBasicMaterial({ color: '#1a140c', transparent: true, opacity: .55 });
+    const mkShadow = (len, w) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), shadowMat); m.position.y = len / 2 - .2; g.add(m); g.position.set(C.x, C.y, -2.64); scene.add(g); return g; };
+    const minShadow = mkShadow(2.1, .1), hrShadow = mkShadow(1.4, .2);
+    // المسمار الثابت لعجلة الدقائق على كتيفة حديدية مثبتة بإطار القرص
+    const stud = C.clone().add(DIR.clone().multiplyScalar(SUM * MOD / 2));
+    const arm = add(new THREE.BoxGeometry(.14, 2.2, .08), ironMat, stud.x + .5, stud.y + .85, -2.56); arm.rotation.z = -.55;
+    add(new THREE.CylinderGeometry(.05, .05, .9, 12), steelMat, stud.x, stud.y, -2.1).rotation.x = Math.PI / 2;
+    // محور الدقائق يمر من مركز القرص إلى صندوق التروس المخروطية
+    add(new THREE.CylinderGeometry(.06, .06, 1.9, 16), steelMat, C.x, C.y, -1.7).rotation.x = Math.PI / 2;
+    add(new THREE.BoxGeometry(.45, .45, .45), ironMat, C.x, C.y, -.55);
+    const bev1 = add(new THREE.ConeGeometry(.32, .25, 20, 1, true), brassMat(), C.x, C.y, -.95); bev1.rotation.x = -Math.PI / 2;
+    // قضيب نقل الحركة ينزل إلى الآلة
+    const rod = add(new THREE.CylinderGeometry(.05, .05, C.y + 1.4, 12), steelMat, C.x, (C.y - 1.4) / 2, -.55);
+    // أرضية خشبية
+    add(new THREE.PlaneGeometry(14, 9), new THREE.MeshStandardMaterial({ map: woodTex(), roughness: .9 }), 0, -3.2, 1.8).rotation.x = -Math.PI / 2;
+    // الآلة: إطار حديدي مسطح مع أسطوانة الثقل وعجلة كبرى وعجلة الميزان
+    const mv = new THREE.Group(); mv.position.set(.2, -2.2, .1); scene.add(mv);
+    add(new THREE.BoxGeometry(4.2, .16, .16), ironMat, 0, 0, -.55, mv); add(new THREE.BoxGeometry(4.2, .16, .16), ironMat, 0, 0, .55, mv);
+    [-2, 2].forEach(x => add(new THREE.BoxGeometry(.16, .16, 1.26), ironMat, x, 0, 0, mv));
+    [-2, 2].forEach(x => [-.55, .55].forEach(z => add(new THREE.BoxGeometry(.18, 1, .18), ironMat, x, -.55, z, mv)));
+    [-1.3, -.1, 1.1].forEach(x => [-.55, .55].forEach(z => add(new THREE.BoxGeometry(.1, .9, .1), ironMat, x, .5, z, mv)));
+    const barrel = add(new THREE.CylinderGeometry(.42, .42, .8, 28), new THREE.MeshStandardMaterial({ color: '#4b3a28', roughness: .8 }), -1.3, .75, 0, mv); barrel.rotation.x = Math.PI / 2;
+    const great = add(gearGeometry(48, .06, .08), brassMat('#b98f45'), -1.3, .75, .45, mv);
+    const second = add(gearGeometry(12, .06, .1), steelMat, -.1, .75, .45, mv);
+    const secWheel = add(gearGeometry(36, .06, .08), brassMat('#c8a052'), -.1, .75, -.42, mv);
+    const escPin = add(gearGeometry(10, .06, .1), steelMat, 1.1, .75, -.42, mv);
+    const escape = add(gearGeometry(30, .045, .06), brassMat('#d6b062', .25), 1.1, .75, .3, mv);
+    const bev2 = add(new THREE.ConeGeometry(.3, .22, 20, 1, true), brassMat(), -.2, 1.45, -.65, mv);
+    // المرساة والرقّاص الطويل
+    const anchor = new THREE.Group(); anchor.position.set(1.1, 1.45, .3); mv.add(anchor);
+    add(new THREE.BoxGeometry(1.1, .08, .06), steelMat, 0, 0, 0, anchor);
+    [-.5, .5].forEach(x => add(new THREE.BoxGeometry(.06, .45, .06), steelMat, x, -.22, 0, anchor));
+    const pend = new THREE.Group(); pend.position.set(1.1, 1.6, .7); mv.add(pend);
+    add(new THREE.CylinderGeometry(.03, .03, 4.6, 8), steelMat, 0, -2.3, 0, pend);
+    add(new THREE.CylinderGeometry(.42, .42, .2, 32), brassMat('#c49a4c', .2), 0, -4.55, 0, pend).rotation.x = Math.PI / 2;
+    // الثقل والكابل عبر بكرة في السقف
+    add(new THREE.CylinderGeometry(.25, .25, .12, 24), ironMat, -3.6, 6.2, .1).rotation.x = Math.PI / 2;
+    const weight = add(new THREE.CylinderGeometry(.42, .5, 1.3, 24), new THREE.MeshStandardMaterial({ color: '#3a3b40', metalness: .8, roughness: .35 }), -3.85, 0, .1);
+    const cableUp = add(new THREE.CylinderGeometry(.025, .025, 1, 6), steelMat, 0, 0, .1);
+    const cableDown = add(new THREE.CylinderGeometry(.025, .025, 1, 6), steelMat, -3.85, 0, .1);
 
     // الإضاءة
-    scene.add(new THREE.HemisphereLight('#ffe2b8', '#1a1420', .45));
-    const key = new THREE.DirectionalLight('#ffe7c4', .9); key.position.set(-6, 10, 10); key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -14, right: 14, top: 12, bottom: -12 }); scene.add(key);
-    const lamp = new THREE.PointLight('#ff9a3c', 1.2, 16, 2); lamp.position.set(-2, 2.5, 2.5); scene.add(lamp);
-    const lampGlobe = new THREE.Mesh(new THREE.SphereGeometry(.22, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffc46b' })); lampGlobe.position.copy(lamp.position); scene.add(lampGlobe);
-    const moon = new THREE.DirectionalLight('#8fb4ff', .35); moon.position.set(10, 6, 4); scene.add(moon);
+    scene.add(new THREE.HemisphereLight('#ffe7c7', '#140f18', .38));
+    const moon = new THREE.DirectionalLight('#b9c9ff', .55); moon.position.set(1, 5, -12); scene.add(moon);
+    const key = new THREE.DirectionalLight('#ffe2b8', .75); key.position.set(6, 10, 9); key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -10, right: 10, top: 10, bottom: -8 }); scene.add(key);
+    const lamp = new THREE.PointLight('#ff9a3c', 1.1, 14, 2); lamp.position.set(3.6, 5.2, 1.5); scene.add(lamp);
+    add(new THREE.SphereGeometry(.18, 14, 10), new THREE.MeshBasicMaterial({ color: '#ffc46b' }), 3.6, 5.2, 1.5);
+    add(new THREE.CylinderGeometry(.01, .01, 2.5, 4), ironMat, 3.6, 6.5, 1.5);
 
-    const gearsGroup = new THREE.Group(); scene.add(gearsGroup);
-    three = { renderer, scene, cam, gearsGroup, minute, hour, ghost, weight, chain, lamp, gears: [], t: 0, speed: .4, spin: 0, last: performance.now(), raf: 0, ray: new THREE.Raycaster() };
+    const work = new THREE.Group(); scene.add(work);
+    three = { renderer, scene, cam, work, minShadow, hrShadow, weight, cableUp, cableDown, lamp, pend, anchor, rod, bev1, bev2, barrel, great, second, secWheel, escPin, escape, stud, gears: [], t: 0, last: performance.now(), raf: 0, ray: new THREE.Raycaster() };
     cv.addEventListener('pointerdown', e => {
-      if (mode !== 'in') return;
+      if (mode !== 'in' || running) return;
       const r = cv.getBoundingClientRect(), v = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
       three.ray.setFromCamera(v, cam);
-      const hit = three.ray.intersectObjects(gearsGroup.children, true).find(h => h.object.userData.slot != null);
-      if (hit && STAGES[stage].slots[hit.object.userData.slot] == null) selectSlot(hit.object.userData.slot);
+      const hit = three.ray.intersectObjects(work.children, true).find(h => h.object.userData.slot != null);
+      if (hit && STAGES[stage].fixed[hit.object.userData.slot] == null) selectSlot(hit.object.userData.slot);
     });
     resize();
   }
@@ -183,124 +214,136 @@
     const cv = $('m1Cv'), w = cv.clientWidth, h = cv.clientHeight;
     three.renderer.setSize(w, h, false);
     Tower.resize(w, h);
-    const viewW = 19, viewH = viewW * h / w;
-    Object.assign(three.cam, { left: -viewW / 2, right: viewW / 2, top: viewH / 2, bottom: -viewH / 2 });
+    const ow = Math.max(13.2 * w / h, 12.5), oh = ow * h / w;
+    Object.assign(three.cam, { left: -ow / 2, right: ow / 2, top: oh / 2, bottom: -oh / 2 });
     three.cam.updateProjectionMatrix();
   }
 
-  // بناء التروس حسب اختيارات اللاعب
-  const MOD = .2;
+  // ---------- طقم العقارب حسب اختيار اللاعب ----------
   function build() {
     if (!three) return;
-    const grp = three.gearsGroup;
+    const grp = three.work;
     while (grp.children.length) { const o = grp.children.pop(); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
     const st = STAGES[stage], items = inv();
-    // تكبير/تصغير الوحدة لتتسع كل السلسلة
-    const ts = st.slots.map((_, i) => teethAt(i) || 22);
-    const xs = []; let xx = 0;
-    ts.forEach((t, i) => { if (i > 0 && i % 2 === 1) xx += (ts[i - 1] + t) / 2 + .2; xs.push(xx); });
-    const extent = Math.max(...ts.map((t, i) => xs[i] + t / 2)) + ts[0] / 2;
-    const M = Math.min(MOD, 13.2 / extent);
-    const y = -1.3; three.gears = [];
-    st.slots.forEach((_, i) => {
-      const t = teethAt(i), tt = t || 22, r = tt * M / 2;
-      const x = -6.2 + (ts[0] / 2 + xs[i]) * M;
-      const z = .1 + Math.floor(i / 2) * .36;
+    three.gears = [];
+    const zPlane = [-2.35, -2.35, -2.08, -2.08];
+    const t = [0, 1, 2, 3].map(teeth);
+    const d1 = t[0] && t[1] ? (t[0] + t[1]) * MOD / 2 : SUM * MOD / 2;
+    const s = C.clone().add(DIR.clone().multiplyScalar(d1));
+    const pos = [C, s, s, C];
+    st.use.forEach(i => {
+      const tt = t[i], p = pos[i];
+      const wrong = (i === 1 && tt && t[0] && t[0] + tt !== SUM) || ((i === 2 || i === 3) && t[2] && t[3] && t[2] + t[3] !== SUM);
       let mesh;
-      if (t) {
-        const brass = pick[i] != null && items[pick[i]].brass, fixed = st.slots[i] != null;
-        mesh = new THREE.Mesh(gearGeometry(t, M), new THREE.MeshStandardMaterial({
-          color: brass ? '#e0aa3e' : fixed ? '#9aa0a6' : (i % 4 === 1 ? '#c79a55' : '#b07a45'), metalness: .85, roughness: brass ? .22 : .38,
-          emissive: brass ? '#5a3a00' : '#000', emissiveIntensity: .4 }));
+      if (tt) {
+        const k = pick[i] != null ? items[pick[i]] : {};
+        mesh = new THREE.Mesh(gearGeometry(tt, MOD, i % 3 === 0 ? .12 : .1), new THREE.MeshStandardMaterial({
+          color: wrong ? '#c0503f' : k.brass ? '#e3ad3f' : k.cut ? '#d7c39a' : (i % 3 === 0 ? '#b3b8bc' : '#c9a050'),
+          metalness: .88, roughness: k.brass ? .2 : .32, emissive: wrong ? '#3a0a05' : '#000000' }));
         mesh.castShadow = mesh.receiveShadow = true;
       } else {
-        mesh = new THREE.Mesh(new THREE.TorusGeometry(r, .07, 8, 48), new THREE.MeshBasicMaterial({ color: i === sel ? '#d4793b' : '#e9dcc1', transparent: true, opacity: .55 }));
-        const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshBasicMaterial({ color: i === sel ? '#d4793b' : '#e9dcc1', transparent: true, opacity: .12 }));
-        disc.userData.slot = i; mesh.add(disc);
+        const r = (i % 3 === 0 ? 10 : 30) * MOD / 2, col = i === sel ? '#d4793b' : '#e9dcc1';
+        mesh = new THREE.Mesh(new THREE.TorusGeometry(r, .035, 8, 48), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .85 }));
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .15 }));
+        disc.userData.slot = i; mesh.add(disc); mesh.userData.pulse = i === sel;
       }
-      mesh.userData.slot = i;
-      mesh.position.set(x, y, z); grp.add(mesh);
-      // محور
-      const ax = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .9, 12), new THREE.MeshStandardMaterial({ color: '#555', metalness: .9, roughness: .3 }));
-      ax.rotation.x = Math.PI / 2; ax.position.set(x, y, -.3); grp.add(ax);
-      if (i === sel && !t) { mesh.userData.pulse = true; }
-      three.gears.push({ mesh, t: tt, i, empty: !t });
+      mesh.userData.slot = i; mesh.position.set(p.x, p.y, zPlane[i]); grp.add(mesh);
+      three.gears.push({ mesh, i, t: tt || 20, empty: !tt });
     });
-    // سرعات نسبية
-    let w = 1; three.gears.forEach((g, i) => {
-      if (i === 0) g.w = 1; else if (i % 2 === 1) g.w = -three.gears[i - 1].w * three.gears[i - 1].t / g.t; else g.w = three.gears[i - 1].w;
-      g.phase = i % 2 ? Math.PI / g.t : 0;
-    });
-    const r = ratio();
-    three.ghost.rotation.z = -2 * Math.PI / st.target;
+    if (st.use.includes(3)) { const pipe = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .5, 16), brassMat()); pipe.rotation.x = Math.PI / 2; pipe.position.set(C.x, C.y, -2.25); grp.add(pipe); }
+    if (t[0] && t[1] && t[0] + t[1] !== SUM) { // خط أحمر: العجلة لا تصل إلى المسمار
+      const a = three.stud, g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x, a.y, -2.2), new THREE.Vector3(s.x, s.y, -2.2)]);
+      grp.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: '#ff5a4a' })));
+    }
+  }
+  function speeds() {
+    const t = [0, 1, 2, 3].map(teeth), w = [1, 0, 0, 0];
+    if (t[0] && t[1]) w[1] = -t[0] / t[1];
+    w[2] = w[1];
+    if (t[2] && t[3]) w[3] = -w[2] * t[2] / t[3];
+    return w;
   }
   function frame(now) {
     if (!three) return;
     const dt = Math.min(.05, (now - three.last) / 1000); three.last = now;
     if (mode === 'out') { Tower.render(three.renderer, now, dt); three.raf = requestAnimationFrame(frame); return; }
-    const sp = running ? 2 * Math.PI / 2.2 : .25;
-    three.t += dt * sp;
+    three.t += dt * (running ? 2 * Math.PI / 2.4 : .35);
+    const w = speeds(), th = three.t;
     three.gears.forEach(g => {
-      if (g.empty) { g.mesh.rotation.z += dt * .6; if (g.mesh.userData.pulse) g.mesh.scale.setScalar(1 + Math.sin(now / 200) * .05); }
-      else g.mesh.rotation.z = three.t * g.w * 1 + g.phase;
+      if (g.empty) { if (g.mesh.userData.pulse) g.mesh.scale.setScalar(1 + Math.sin(now / 180) * .06); return; }
+      g.mesh.rotation.z = th * w[g.i] + (g.i % 2 ? Math.PI / g.t : 0);
     });
-    // العقارب: الدقائق مع المحرّك، والساعات بحسب النسبة
-    three.minute.rotation.z = -three.spin * 2 * Math.PI;
-    const r = ratio();
-    three.hour.rotation.z = r ? -three.spin * 2 * Math.PI / r : 0;
-    if (running) three.spin = Math.min(1, three.spin + dt / 2.2);
-    three.ghost.visible = true;
-    three.lamp.intensity = 1.1 + Math.sin(now / 90) * .08 + Math.random() * .05;
+    // من داخل البرج يظهر ظل العقرب وهو يدور بعكس اتجاه عقارب الساعة
+    three.minShadow.rotation.z = th;
+    const c = check();
+    three.hrShadow.rotation.z = (!c.err && c.bad < 0) ? th * Math.abs(STAGES[stage].use.length > 2 ? w[3] : w[1]) + .9 : .9;
+    three.rod.rotation.y = th; three.bev1.rotation.y = th; three.bev2.rotation.y = th;
+    three.barrel.rotation.y = -th / 8; three.great.rotation.z = -th / 8; three.second.rotation.z = th / 2; three.secWheel.rotation.z = th / 2;
+    three.escPin.rotation.z = -th * 1.8; three.escape.rotation.z = -Math.floor(now / 1000) * (2 * Math.PI / 30);
+    const swing = Math.sin(now / 1000 * Math.PI) * .12; // ضربة كل ثانية
+    three.pend.rotation.z = swing; three.anchor.rotation.z = swing * .8;
+    three.lamp.intensity = 1.05 + Math.sin(now / 90) * .06 + Math.random() * .05;
     three.renderer.render(three.scene, three.cam);
     three.raf = requestAnimationFrame(frame);
   }
   function setWeight(frac) {
     if (!three) return;
-    const topY = 6.2, y = -3.8 + 9 * frac;
-    three.weight.position.set(-7.9, y, .6);
-    three.chain.scale.y = Math.max(.01, topY - y - .65); three.chain.position.set(-7.9, (topY + y + .65) / 2, .6);
+    const top = 6.2, y = -2.6 + 7.6 * frac;
+    three.weight.position.y = y;
+    three.cableDown.scale.y = Math.max(.01, top - y - .65); three.cableDown.position.y = (top + y + .65) / 2;
+    const a = new THREE.Vector3(-1.1, -1.45, .1), b = new THREE.Vector3(-3.35, 6.2, .1);
+    three.cableUp.position.copy(a.clone().add(b).multiplyScalar(.5)); three.cableUp.scale.y = a.distanceTo(b);
+    three.cableUp.rotation.z = Math.atan2(-(b.x - a.x), b.y - a.y);
   }
 
   // ---------- منطق المراحل ----------
   function setup(s) {
-    stage = s; pick = []; running = false; if (three) three.spin = 0;
-    const st = STAGES[s]; sel = st.slots.findIndex(f => f == null);
+    stage = s; pick = []; extra = []; running = false;
+    const st = STAGES[s]; sel = st.use.find(i => st.fixed[i] == null); if (sel == null) sel = -1;
     ui(); build();
     if (timer) timer.stop();
     timer = G.countdown(st.time, (l, t) => { G.bar($('m1Weight'), l / t); setWeight(l / t); }, () => {
       G.fail();
-      G.modal('وصل الثقل إلى الأرض', '<p>توقفت الساعة قبل أن تضبطها. لا بأس، جرّب هذه المرحلة مرة أخرى.</p>', 'أعد المحاولة', () => setup(stage));
+      G.modal('وصل الثقل إلى الأرض', '<p>توقفت الآلة قبل أن تُضبط العقارب. لا بأس، جرّب هذه المرحلة مرة أخرى.</p>', 'أعد المحاولة', () => setup(stage));
     });
-    if (st.twist) { G.tone(140, .4, 'sawtooth', .2); say(G.state.hasBrass ? 'انكسر ترسان! لكن في حقيبتك قطعة نحاسية لامعة...' : 'انكسر ترسان! فكّر في ثلاثة أزواج.', 'bad'); }
+    if (st.cut) { G.tone(140, .4, 'sawtooth', .2); say(G.state.hasBrass ? 'تشققت عجلة الساعات! في حقيبتك عجلة نحاسية من إيبلا...' : 'تشققت عجلة الساعات! احسب أسنانها واقطع واحدة جديدة.', 'bad'); }
+  }
+  function cutGear() {
+    if (running) return;
+    const n = parseInt(($('m1CutN').value || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10);
+    if (!(n >= 6 && n <= 80)) { say('اكتب عدد أسنان بين 6 و80.', 'bad'); return; }
+    extra.push({ t: n, cut: true }); G.tone(900, .5, 'sawtooth', .05); G.tone(1100, .4, 'sawtooth', .04, .15);
+    timer.add(-6); say(`قُطع ترس جديد من ${n} سنّاً. ركّبه وجرّب.`);
+    sel = 3; ui(); build(); $('m1CutN').value = '';
   }
   function run() {
     if (running) return;
-    const r = ratio(), st = STAGES[stage];
-    if (r == null) { say('ركّب ترساً في كل خانة أولاً.', 'bad'); G.fail(); return; }
-    running = true; three.spin = 0;
-    G.tone(220, 1.6, 'sine', .06);
-    const good = Math.abs(r - st.target) < 1e-9;
+    const c = check(), st = STAGES[stage];
+    if (c.err) { say('ركّب ترساً في كل خانة أولاً.', 'bad'); G.fail(); return; }
+    if (c.bad >= 0) {
+      const [a, b] = c.pairs[c.bad]; G.fail();
+      say(`${a} + ${b} = ${a + b} سنّاً، والمسافة بين المحورين تتسع لـ40 فقط. الترسان لن يتعشّقا.`, 'bad');
+      return;
+    }
+    running = true;
+    G.tone(220, 1.8, 'sine', .06);
+    const good = Math.abs(c.ratio - st.target) < 1e-9;
     setTimeout(() => {
       running = false;
-      if (!good) {
-        G.fail();
-        say(r < st.target ? `العقرب يدور أبطأ بـ${fmt(r)} مرات فقط. نحتاج ${st.target}: اختر ترساً أكبر.` : `العقرب صار أبطأ بـ${fmt(r)} مرات، وهذا أكثر من اللازم. نحتاج ${st.target}: اختر ترساً أصغر.`, 'bad');
-        setTimeout(() => { if (!running && three) three.spin = 0; }, 1500);
-        return;
-      }
+      if (!good) { G.fail(); say(`التعشيق سليم، لكن العقرب صار أبطأ بـ${fmt(c.ratio)} مرات، ونحتاج ${st.target}.`, 'bad'); return; }
       timer.stop();
       [0, .45, .9].forEach(d => G.tone(523, .7, 'sine', .22, d));
-      say(`دنغ! دنغ! العقرب يدور أبطأ بـ${st.target} مرات بالضبط.`, 'good');
+      say(st.target === 3 ? 'عجلة الدقائق تدور أبطأ بـ3 مرات، وتتعشق تماماً على المسمار.' : 'دنغ! عقرب الساعات يدور أبطأ بـ12 مرة بالضبط.', 'good');
       setTimeout(() => {
         if (stage < STAGES.length - 1) return setup(stage + 1);
         const brass = pick.some(k => k != null && inv()[k].brass);
         outside('دنغ... دنغ... عادت ساعة باب الفرج تدق، وأضاءت الساحة من حولها!', false);
         Tower.setLit(1);
         [0, .9, 1.8, 2.7].forEach(d => G.tone(392, 1.2, 'sine', .25, d));
-        setTimeout(() => G.complete(1, 'بوابات السوق تُفتح', `<p>دقّت ساعة باب الفرج بأوجهها الأربعة، وانفتحت بوابات السوق القديم.</p>${brass ? '<p>القطعة النحاسية من إدلب وفّرت عليك زوجاً كاملاً من التروس!</p>' : ''}
+        setTimeout(() => G.complete(1, 'بوابات السوق تُفتح', `<p>دقّت ساعة باب الفرج بأوجهها الأربعة، وانفتحت بوابات السوق القديم.</p>${brass ? '<p>العجلة النحاسية من إيبلا وفّرت عليك قطع ترس جديد!</p>' : ''}
           <div class="reward"><b>مكافأة: ${window.ALEPPO_REWARDS[0].vague}</b><small>أين ستفيدك؟ لن تعرف إلا بالتجربة.</small></div>`), 4200);
-      }, 1800);
-    }, 2300);
+      }, 1900);
+    }, 2400);
   }
 
   function outside(text, withBtn) {
@@ -316,7 +359,7 @@
     enter() {
       if (!window.THREE) { $('m1Brief').textContent = 'تعذّر تحميل محرك الرسوم ثلاثية الأبعاد.'; return; }
       init3d(); Tower.ensure(three.renderer); Tower.setLit(0, true);
-      outside('منذ ليلة System Zero توقفت ساعة باب الفرج، وأُقفلت معها بوابات السوق القديم. الآلية في داخل البرج.', true);
+      outside('منذ ليلة System Zero توقفت ساعة باب الفرج، وأُقفلت معها بوابات السوق القديم. الآلية في غرفة أعلى البرج.', true);
       cancelAnimationFrame(three.raf); three.last = performance.now(); three.raf = requestAnimationFrame(frame);
     },
     leave() { if (timer) timer.stop(); if (three) cancelAnimationFrame(three.raf); }
@@ -324,7 +367,8 @@
   document.addEventListener('DOMContentLoaded', () => {
     $('m1Run').addEventListener('click', run);
     $('m1Enter').addEventListener('click', () => { G.tone(330, .3, 'triangle', .15); inside(); });
-    $('m1Clear').addEventListener('click', () => { if (running) return; pick = []; sel = STAGES[stage].slots.findIndex(f => f == null); ui(); build(); });
+    $('m1CutBtn').addEventListener('click', cutGear);
+    $('m1Clear').addEventListener('click', () => { if (running) return; pick = []; const st = STAGES[stage]; sel = st.use.find(i => st.fixed[i] == null); if (sel == null) sel = -1; ui(); build(); });
     window.addEventListener('resize', () => { if ($('m1').classList.contains('on')) resize(); });
   });
 }

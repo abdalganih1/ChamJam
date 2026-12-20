@@ -158,3 +158,10 @@ button{font:inherit;color:inherit}
 .outside[hidden]{display:none}
 #m1.out .slots,#m1.out .chips,#m1.out .row,#m1.out .brief,#m1.out .learn,#m1.out .steps,#m1.out .timer,#m1.out .speech{display:none}
 #m1.out .scene3d{aspect-ratio:3/4;max-height:72vh}
+
+.cut{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;background:var(--night2);border-radius:12px;padding:10px}
+.cut input{font:inherit;font-size:16px;width:80px;min-height:44px;border-radius:10px;border:1.5px solid var(--stone2);background:#0b0f18;color:var(--ink);text-align:center;margin-inline-start:8px}
+.cut[hidden]{display:none}
+.steps button{flex:1;height:22px;border:0;background:transparent;padding:8px 0;cursor:pointer}
+.steps button i{display:block;height:6px;border-radius:4px;background:#ffffff1c}
+.steps button i.done{background:var(--green)}.steps button i.cur{background:var(--copper)}

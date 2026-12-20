@@ -91,6 +91,7 @@ const Game = (() => {
     return { c, w: r.width, h: r.height };
   }
   function complete(n, title, html) {
+    state.cleared = Array.from(new Set([...(state.cleared || []), n - 1]));
     if (state.done < n) state.done = n;
     save();
     melody();
