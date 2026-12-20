@@ -78,6 +78,13 @@
     document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => G.show('map')));
     // فتح مهمة مباشرة من الرابط: index.html#m1 … #m4 (تستعمله خريطة اللعبة)
     const deep = (location.hash.match(/^#(m[1-4])$/) || [])[1];
+    const fromWorld = sessionStorage.getItem('aleppo.fromWorld') === '1', embedded = window.parent && window.parent !== window;
+    window.__leaveMissions = () => {
+      if (fromWorld) { location.href = 'index.html'; return true; }
+      if (deep && embedded) { try { window.parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) {} return true; }
+      if (!deep) { location.href = 'index.html'; return true; }
+      return false;
+    };
     if (deep) { G.state.introSeen = true; G.save(); G.show(deep); }
     else if (G.state.introSeen) G.show('map'); else G.show('intro');
     window.addEventListener('hashchange', () => { const m = (location.hash.match(/^#(m[1-4])$/) || [])[1]; if (m) G.show(m); });

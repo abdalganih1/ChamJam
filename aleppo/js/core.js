@@ -11,6 +11,8 @@ const Game = (() => {
   let current = 'intro';
   const screenHooks = {};
   function show(id) {
+    // داخل عالم حلب أو الخريطة الموحدة: الرجوع يكون إليهما لا إلى خريطة المهمات القديمة
+    if (id === 'map' && window.__leaveMissions && window.__leaveMissions()) return;
     if (screenHooks[current] && screenHooks[current].leave) screenHooks[current].leave();
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
     current = id;

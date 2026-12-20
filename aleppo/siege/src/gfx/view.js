@@ -29,7 +29,7 @@ const GradeShader = {
 
 export class View {
   constructor(canvas, opts = {}) {
-    this.canvas = canvas; this.low = !!opts.low;
+    this.canvas = canvas; this.low = !!opts.low; this.lim = opts.lim || { x: 16, z: 10, dist: 60 };
     const R = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.capture });
     this.dpr = Math.min(window.devicePixelRatio || 1, this.low ? 1.25 : 1.75); R.setPixelRatio(this.dpr);
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .85; R.outputColorSpace = THREE.SRGBColorSpace;
@@ -46,7 +46,7 @@ export class View {
     Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 14, bottom: -14, near: 1, far: 70 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .03;
     S.add(sun, sun.target);
     this.rim = new THREE.DirectionalLight('#7b8cff', .45); this.rim.position.set(12, 8, 14); S.add(this.rim);
-    this.world = buildWorld(S);
+    this.world = buildWorld(S, opts);
     // النوى
     this.cores = [0, 1].map(t => { const c = core(t); c.position.set(cx(CORE[t].x), 0, cz(CORE[t].z)); S.add(c); return c; });
     // المخترع واقف على السور الجنوبي الغربي
@@ -85,7 +85,7 @@ export class View {
       if (!p) return; const prev = { ...p }; p.x = e.clientX; p.y = e.clientY;
       if (ptrs.size === 2) {
         const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x);
-        if (pinch0) { this.camT.dist = THREE.MathUtils.clamp(this.camT.dist * pinch0.d / d, 8, 60); this.camT.yaw += (ang - pinch0.a); }
+        if (pinch0) { this.camT.dist = THREE.MathUtils.clamp(this.camT.dist * pinch0.d / d, 8, this.lim.dist); this.camT.yaw += (ang - pinch0.a); }
         pinch0 = { d, a: ang }; return;
       }
       if (this.dragLock) return;
@@ -93,11 +93,11 @@ export class View {
       if (last && (last.b === 2 || e.shiftKey)) { this.camT.yaw -= dx * .006; this.camT.pitch = THREE.MathUtils.clamp(this.camT.pitch + dy * .004, .5, 1.1); return; }
       const k = this.camT.dist * .0022, cy = Math.cos(this.camT.yaw), sy = Math.sin(this.camT.yaw);
       this.camT.tx -= (dx * cy + dy * sy * 1.2) * k; this.camT.tz -= (-dx * sy + dy * cy * 1.2) * k;
-      this.camT.tx = THREE.MathUtils.clamp(this.camT.tx, -16, 16); this.camT.tz = THREE.MathUtils.clamp(this.camT.tz, -10, 14);
+      this.camT.tx = THREE.MathUtils.clamp(this.camT.tx, -this.lim.x, this.lim.x); this.camT.tz = THREE.MathUtils.clamp(this.camT.tz, -this.lim.z, this.lim.z + 4);
     });
     const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null; const d = this.downAt; if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8 && performance.now() - d.t < 450 && this.onTap) this.onTap(e); this.downAt = null; };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    el.addEventListener('wheel', e => { e.preventDefault(); this.camT.dist = THREE.MathUtils.clamp(this.camT.dist * (1 + Math.sign(e.deltaY) * .1), 8, 60); }, { passive: false });
+    el.addEventListener('wheel', e => { e.preventDefault(); this.camT.dist = THREE.MathUtils.clamp(this.camT.dist * (1 + Math.sign(e.deltaY) * .1), 8, this.lim.dist); }, { passive: false });
     el.addEventListener('contextmenu', e => e.preventDefault());
   }
   focus(kind, p) {
@@ -112,11 +112,11 @@ export class View {
   }
   updateCam(dt) {
     const s = this.camS, t = this.camT, k = 1 - Math.pow(.002, dt);
-    for (const key of ['tx', 'tz', 'dist', 'yaw', 'pitch']) s[key] += (t[key] - s[key]) * k;
+    for (const key of ['tx', 'tz', 'dist', 'yaw', 'pitch', 'ty']) { if (t[key] === undefined) t[key] = key === 'ty' ? -.8 : 0; if (s[key] === undefined) s[key] = t[key]; s[key] += (t[key] - s[key]) * k; }
     const y = Math.sin(s.pitch) * s.dist, h = Math.cos(s.pitch) * s.dist;
     const sh = this.shake > 0 ? (Math.random() - .5) * this.shake * .25 : 0; this.shake = Math.max(0, this.shake - dt * 3);
-    this.cam.position.set(s.tx + Math.sin(s.yaw) * h + sh, y, s.tz + Math.cos(s.yaw) * h + sh);
-    this.cam.lookAt(s.tx, -.8, s.tz);
+    this.cam.position.set(s.tx + Math.sin(s.yaw) * h + sh, y + s.ty + .8, s.tz + Math.cos(s.yaw) * h + sh);
+    this.cam.lookAt(s.tx, s.ty, s.tz);
   }
   pick(e) {
     const r = this.canvas.getBoundingClientRect(), v = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
@@ -197,9 +197,9 @@ export class View {
   syncUnits(units, alpha) {
     const seen = new Set();
     for (const u of units) {
-      let m = this.unitMeshes.get(u.id);
-      if (!m) { m = robot(u.cls, u.team); m.traverse(o => { if (o.isMesh) o.castShadow = true; }); this.scene.add(m); this.unitMeshes.set(u.id, m); m.userData.hb = this.hpBar(u.team); m.userData.dead = 0; }
-      seen.add(u.id);
+      const key = u.id + ':' + u.cls + ':' + u.team; let m = this.unitMeshes.get(key);
+      if (!m) { m = robot(u.cls, u.team); m.traverse(o => { if (o.isMesh) o.castShadow = true; }); this.scene.add(m); this.unitMeshes.set(key, m); m.userData.hb = this.hpBar(u.team); m.userData.dead = 0; m.userData.uid = u.id; }
+      seen.add(key);
       const hidden = this.st && u.team !== this.viewTeam && !u.dead && !isVisibleTo(this.st, this.viewTeam, u) && !(u.revealed > 0);
       m.visible = !hidden || m.userData.dead > 0;
       const x = (u.px ?? u.x) + (u.x - (u.px ?? u.x)) * alpha, z = (u.pz ?? u.z) + (u.z - (u.pz ?? u.z)) * alpha;
@@ -233,7 +233,7 @@ export class View {
   // ---------- أحداث المحاكاة إلى مؤثرات ----------
   onEvents(evs, st) {
     const U = id => st.units.find(u => u.id === id), Dm = id => this.devMeshes.get('d' + id), D = id => st.devs.find(d => d.id === id);
-    const um = id => this.unitMeshes.get(id);
+    const um = id => { for (const m of this.unitMeshes.values()) if (m.userData.uid === id) return m; return null; };
     for (const e of evs) {
       if (e.e === 'zap') { const d = Dm(e.d), u = um(e.u); if (d && u) { const a = d.position.clone(); a.y = 1.0; const b = u.position.clone(); b.y = .55; this.fx.bolt(a, b, PAL[d.userData.d.team].light); } }
       if (e.e === 'surge') { const d = Dm(e.d); if (d) { this.fx.ring(d.position, PAL[d.userData.d.team].accent, 3.2, .7); (e.hits || []).forEach(id => { const u = um(id); if (u) { const a = d.position.clone(); a.y = 1; const b = u.position.clone(); b.y = .5; this.fx.bolt(a, b, '#cff', .5); this.fx.nuts(b, 6); this.fx.mark(u, '!'); } }); this.shake = .6; } }
@@ -277,7 +277,7 @@ export class View {
       st.devs.forEach(d => { if (d.team === 0 && DEV[d.k].pow > 0 && d.hp > 0) lab(cx(d.x), 1.25, cz(d.z), d.pw ? '⚡' : '✕', d.pw ? 'ok' : 'bad'); });
     }
     if (this.engMode === 2 && this.engLane) LANE_KEYS.forEach(k => { const m = laneMid(k); const v = this.engLane[k]; lab(cx(m.x), .9, cz(m.z), `${k === 'N' ? 'شمال' : k === 'M' ? 'وسط' : 'نفق'} <b>${isFinite(v) ? v.toFixed(1) : '∞'}</b>`, 'lane'); });
-    if (this.engMode === 3) st.units.forEach(u => { if (u.team === 0 && !u.dead) { const m = this.unitMeshes.get(u.id); if (m) lab(m.position.x, 1.25, m.position.z, (this.blockName ? this.blockName(u) : (u.intent && u.intent.t)) || '', 'prog'); } });
+    if (this.engMode === 3) st.units.forEach(u => { if (u.team === 0 && !u.dead) { const m = this.unitMeshes.get(u.id + ':' + u.cls + ':' + u.team); if (m) lab(m.position.x, 1.25, m.position.z, (this.blockName ? this.blockName(u) : (u.intent && u.intent.t)) || '', 'prog'); } });
   }
   // ---------- الإطار ----------
   frame(dt, alpha = 1) {

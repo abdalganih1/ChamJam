@@ -155,3 +155,5 @@ h1{margin:0;font-size:clamp(20px,4.5vmin,34px);color:var(--brass2);text-shadow:0
 .seekw{flex:1;position:relative;display:flex;align-items:center;padding-top:14px}.seekw input{width:100%}
 #rMarks{position:absolute;top:0;left:8px;right:8px;height:14px}#rMarks i{position:absolute;transform:translateX(-50%);font-style:normal;font-size:11px;line-height:14px}
 .squadopts button.on{border-color:var(--tq);box-shadow:0 0 8px #5ff2e077}
+.why{color:#cfe;font-size:.9em}.res2{display:flex;gap:8px;justify-content:center}.rc{flex:1;max-width:200px;border:1px solid #c9a05255;border-radius:12px;padding:6px;background:#0a1830}.rc b{display:block;font-size:1.6em;color:#fff}.rc small{display:block;color:#9fb4cc;font-size:.75em}.rc.win{border-color:var(--tq);box-shadow:0 0 14px #5ff2e055}.rc.win b{color:var(--tq)}
+.flow{font-size:.85em;color:#e8c27a}

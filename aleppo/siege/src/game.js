@@ -191,15 +191,36 @@ function enterSiege() {
     if (editor.errs.length && G.timeLeft > 0) { G.edTarget = k; armyUI(); loadEditor(); toast('⚠️ ' + editor.errs[0].msg, 'bad', 2600); AU.sfx('bad'); return false; }
   }
   if (!G.plan.army.length) { toast('أضف روبوتاً واحداً على الأقل', 'bad'); AU.sfx('bad'); return false; }
-  G.phase = 'siege'; G.timeLeft = PHASE_T.siege;
-  const plan = JSON.parse(JSON.stringify(G.plan));
-  G.planAtStart = JSON.parse(JSON.stringify(plan)); G.log = []; G.stats = newStats(); G.alt = null;
-  G.st = createMatch({ seed: G.seed, plans: [plan, G.enemy], tools: [G.tools, []] });
+  // على طريقة «برج الحصار»: جولتان. أولاً يهاجم System Zero حصنك، ثم يهاجم جيشك حصنه. الأسرع في إسقاط الراية يفوز.
+  G.runs = []; G.alt = null; hideCtx(); view.preview(null); view.showGrid(false);
+  startRun(0); return true;
+}
+function startRun(i) {
+  const att = i === 0 ? 1 : 0, mine = JSON.parse(JSON.stringify(G.plan)), en = JSON.parse(JSON.stringify(G.enemy));
+  if (att === 1) mine.army = []; else en.army = [];
+  const run = { i, att, plans: [JSON.parse(JSON.stringify(mine)), JSON.parse(JSON.stringify(en))], log: [], stats: newStats(), seed: G.seed + i, tools: [G.tools, []] };
+  G.runs[i] = run; G.run = run; G.planAtStart = run.plans[0]; G.log = run.log; G.stats = run.stats;
+  G.st = createMatch({ seed: run.seed, plans: [mine, en], tools: run.tools });
+  G.phase = 'siege'; G.timeLeft = PHASE_T.siege; G.flagFall = [0, 0];
+  if (Q.has('ff')) { while (!G.st.over) { aiTick(G.st, 1, G.level); step(G.st); collect(G.st, run.stats); } }
   view.st = G.st; view.viewTeam = 0; view.blockName = u => { const id = (u.active || [])[u.active.length - 1]; const b = id && findBlock(G.st.plans[0].programs[u.cls] || [], id); return b ? '▶ ' + blockLabel(b) : (u.held ? '⏸' : ''); };
-  showOnly(['#siegeBar', '#siegeSide', '#capBars']); $('#phaseName').textContent = 'الحصار';
-  view.focus('overview'); view.heroBase = 'command'; view.pose('command', 3); AU.music('siege'); AU.sfx('phase'); banner('الحصار!', 'red');
+  // نعيد بناء مجسّمات الوحدات والأجهزة للجولة الجديدة
+  view.syncUnits([], 1); view.syncDevices([], null);
+  showOnly(['#siegeBar', '#siegeSide', '#capBars']); $('#phaseName').textContent = att === 1 ? '🛡 دفاعك' : '⚔ حصارك';
+  $('#capBars .t0').hidden = att !== 0; $('#capBars .t1').hidden = att !== 1;
+  view.focus(att === 1 ? 'own' : 'overview'); view.heroBase = att === 1 ? 'observe' : 'command'; view.pose(att === 1 ? 'surprise' : 'command', 2);
+  AU.music('siege'); AU.sfx('phase'); banner(att === 1 ? 'System Zero يهاجم حصنك!' : 'أسقط رايتهم!', att === 1 ? 'red' : 'tq');
   G.acc = 0; G.killLog = []; G.aim = null; G.speed = 1; $('#bSpeed').textContent = '1×';
-  siegeBar(); return true;
+  siegeBar();
+}
+function finishRun() {
+  const st = G.st, r = G.run; r.st = st;
+  r.fell = st.res.winner === r.att && st.res.how === 'capture'; r.t = r.fell ? st.res.t : null; r.dmg = Math.min(1, st.res.best[r.att] / HOLD_WIN);
+  G.phase = 'between'; showOnly(['#capBars']); hidePick(); G.aim = null; aimTag();
+  const mine = r.att === 0;
+  if (r.fell) { G.flagFall[1 - r.att] = 1; AU.sfx(mine ? 'win' : 'lose'); banner(mine ? `سقطت رايتهم في ${Math.round(r.t)}ث!` : `سقطت رايتك في ${Math.round(r.t)}ث`, mine ? 'tq' : 'red'); view.pose(mine ? 'celebrate' : 'frustrated', 3); }
+  else { AU.sfx(mine ? 'lose' : 'win'); banner(mine ? 'صمد حصنهم' : 'صمد حصنك!', mine ? 'red' : 'tq'); view.pose(mine ? 'frustrated' : 'celebrate', 3); }
+  setTimeout(() => { if (G.phase !== 'between') return; if (r.i === 0) startRun(1); else endMatch(); }, 3000);
 }
 function findBlock(list, id) { for (const b of list) { if (b.id === id) return b; for (const s of ['then', 'else', 'body']) if (b[s]) { const r = findBlock(b[s], id); if (r) return r; } } return null; }
 const ACT_ICON = { redirect: '🔀', trap: '💥', gate: '🚪', decoy: '🎭', repair: '🔧', power: '⚡', rule: '📝', reinf: '➕' };
@@ -208,11 +229,12 @@ function siegeBar() {
   const st = G.st, cmd = st.cmd[0];
   $('#cmdPips').innerHTML = Array.from({ length: CMD_MAX }, (_, i) => `<i class="${i < Math.floor(cmd) ? 'on' : ''}"></i>`).join('');
   const has = k => G.plan.devs.some(d => d.k === k);
-  const acts = Object.keys(ACTS).filter(k => !(k === 'trap' && !has('trap')) && !(k === 'gate' && !has('gate')) && !(k === 'decoy' && !has('decoy')));
+  const DEF = ['gate', 'trap', 'decoy', 'repair', 'power', 'rule'], ATK = ['redirect', 'reinf'];
+  const acts = Object.keys(ACTS).filter(k => (G.run.att === 1 ? DEF : ATK).includes(k)).filter(k => !(k === 'trap' && !has('trap')) && !(k === 'gate' && !has('gate')) && !(k === 'decoy' && !has('decoy')));
   $('#acts').innerHTML = acts.map(k => `<button class="act${ACTS[k].cost > cmd ? ' off' : ''}${G.aim === k ? ' on' : ''}" data-k="${k}"><b class="c">${ACTS[k].cost}</b><div class="em">${ACT_ICON[k]}</div><span>${ACT_SHORT[k]}</span></button>`).join('')
-    + st.tools[0].filter(t => t.k !== 'analyzer' || t.left > 0).map(t => `<button class="act tool${t.left ? '' : ' off'}${G.aim === 'tool:' + t.k ? ' on' : ''}" data-t="${t.k}"><b class="c">${t.left}</b><div class="em">${TOOL_ICON[t.k]}</div><span>${TOOLS[t.k].n.split(' ')[0]}</span></button>`).join('');
+    + st.tools[0].filter(t => (G.run.att === 0 || t.k === 'swarm') && (t.k !== 'analyzer' || t.left > 0)).map(t => `<button class="act tool${t.left ? '' : ' off'}${G.aim === 'tool:' + t.k ? ' on' : ''}" data-t="${t.k}"><b class="c">${t.left}</b><div class="em">${TOOL_ICON[t.k]}</div><span>${TOOLS[t.k].n.split(' ')[0]}</span></button>`).join('');
   $$('#acts .act').forEach(b => b.onclick = () => b.dataset.t ? toolPress(b.dataset.t) : actPress(b.dataset.k));
-  $('#bLaunch').classList.toggle('wait', !st.units.some(u => u.team === 0 && u.held && !u.dead));
+  $('#bLaunch').hidden = G.run.att !== 0; $('#bLaunch').classList.toggle('wait', !st.units.some(u => u.team === 0 && u.held && !u.dead));
   G.barKey = barKey();
 }
 const barKey = () => G.st ? Math.floor(G.st.cmd[0]) + '|' + G.aim + '|' + G.st.tools[0].map(t => t.left).join() + '|' + G.st.units.some(u => u.team === 0 && u.held && !u.dead) : '';
@@ -313,7 +335,7 @@ function decisionText(st, u) {
 }
 // إعادة بناء المباراة حتى نبضة معينة، ثم (اختيارياً) تعديل البرامج ومتابعة المحاكاة حتى النهاية
 function resimulate(untilTick, patch) {
-  const st = createMatch({ seed: G.seed, plans: [JSON.parse(JSON.stringify(G.planAtStart)), aiPlan(1, G.level, G.seed)], tools: [G.tools, []] });
+  const R0 = G.run, st = createMatch({ seed: R0.seed, plans: JSON.parse(JSON.stringify(R0.plans)), tools: R0.tools });
   const S = newStats(); let li = 0; const log = G.log;
   while (!st.over) {
     if (st.tick === untilTick && patch) { patch(st); }
@@ -352,10 +374,17 @@ function onEvents(evs) {
 function devTeam(id) { const d = G.st.devs.find(x => x.id === id); return d ? d.team : -1; }
 
 // ---------- النهاية ----------
+function better(m, t) { // 0: أنا، 1: الخصم، -1: تعادل (نفس قاعدة «برج الحصار»)
+  if (m.t != null && t.t != null) return Math.abs(m.t - t.t) < .05 ? -1 : m.t < t.t ? 0 : 1;
+  if (m.t != null) return 0; if (t.t != null) return 1;
+  return Math.abs(m.dmg - t.dmg) < .005 ? -1 : m.dmg > t.dmg ? 0 : 1;
+}
 function endMatch() {
-  const st = G.st, res = st.res, win = res.winner === 0;
+  const theirs = G.runs[0], mine = G.runs[1], b = better(mine, theirs), win = b === 0;
+  G.st = mine.st; G.run = mine; G.stats = mine.stats; G.log = mine.log; G.planAtStart = mine.plans[0];
+  const st = G.st;
   G.phase = 'end'; showOnly(['#capBars']); AU.music(win ? 'win' : 'calm'); AU.sfx(win ? 'win' : 'lose');
-  const stars = win ? 1 + (res.best[1] < 2 ? 1 : 0) + (res.t < 90 ? 1 : 0) : 0;
+  const stars = win ? 1 + (theirs.t == null ? 1 : 0) + (mine.t != null && mine.t < 60 ? 1 : 0) : 0;
   if (win) {
     // تسلسل النصر: يزول الفساد، تنطفئ روبوتات الخصم، تتحول النواة الحمراء إلى زمرد، تضيء القلعة والمدينة، ترتفع الكاميرا ويحتفل المخترع
     st.units.forEach(u => { if (u.team === 1) { u.face = 'off'; u.moving = false; } });
@@ -363,24 +392,35 @@ function endMatch() {
     for (let k = 0; k < 6; k++) setTimeout(() => view.fx.ring({ x: cx(CORE[1].x), z: cz(CORE[1].z) }, '#2fe0a0', 3 + k * 2, 1.4), k * 260);
     try { const best = +(localStorage.getItem('siege.stars') || 0); localStorage.setItem('siege.stars', Math.max(best, stars)); localStorage.setItem('aleppo.chip.strategy', '1'); } catch (e) { }
     if (EMBED) parent.postMessage({ type: 'radaa:done', stars, game: 'aleppo', mission: 5, governorate: 'aleppo' }, '*');
-  } else { view.heroBase = 'frustrated'; view.pose('frustrated', 4); view.focus(res.winner === 1 ? 'own' : 'overview'); }
+  } else { view.heroBase = 'frustrated'; view.pose('frustrated', 4); view.focus('overview'); }
+  const why = win ? (mine.t != null && theirs.t != null ? 'أسقطتَ رايتهم أسرع منهم' : mine.t != null ? 'أسقطتَ رايتهم وصمد حصنك' : 'صمد الحصنان، لكنك اقتربت من رايتهم أكثر')
+    : b === 1 ? (mine.t != null && theirs.t != null ? 'أسقطوا رايتك أسرع منك' : theirs.t != null ? 'أسقطوا رايتك وصمد حصنهم' : 'صمد الحصنان، لكنهم اقتربوا من رايتك أكثر') : 'حصاران متكافئان تماماً!';
+  const card = (h, r, w) => `<div class="rc${w ? ' win' : ''}"><small>${h}</small><b>${r.t != null ? Math.round(r.t) + 'ث' : Math.round(r.dmg * 100) + '٪'}</b><small>${r.t != null ? 'سقطت الراية' : 'صمد الحصن'}</small></div>`;
   setTimeout(() => {
-    $('#endTitle').textContent = win ? 'تم تحرير نواة قلعة حلب' : res.winner === 1 ? 'سقطت النواة… حاول بخطة أخرى' : 'تعادل! أعد المحاولة';
+    $('#endTitle').textContent = win ? 'تم تحرير نواة قلعة حلب' : b === 1 ? 'هزيمة… جرّب خطة أخرى' : 'تعادل!';
+    $('#endWhy').textContent = why;
+    $('#endRes').innerHTML = card('⚔ حصارك', mine, win) + card('🛡 حصار ' + AI_LEVELS[G.level].n, theirs, b === 1);
     $('#endStars').textContent = win ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
     $('#reward').hidden = !win;
-    $('#endStats').innerHTML = statsHTML(st, G.stats);
+    $('#endStats').innerHTML = statsHTML2(theirs, mine);
     $('#end').hidden = false;
   }, win ? 3800 : 1800);
+}
+function statsHTML2(d, a) {
+  const D = statsOf(d.st, d.stats), A = statsOf(a.st, a.stats), badges = [];
+  if (D.perfect || A.perfect) badges.push('🌟 الفخ المثالي'); if (D.fooled) badges.push('🎭 سيد الخداع'); if (D.res >= 90) badges.push('🔌 شبكة صامدة'); if (A.saved === A.total && A.total) badges.push('🛡️ لا خسائر'); if (A.lanes >= 3) badges.push('🧭 مستكشف الطرق'); if (A.rules + D.rules >= 8) badges.push('🧩 مبرمج ذكي'); if (d.t == null) badges.push('🏰 حصن منيع');
+  return `<span title="فخاخ ناجحة في دفاعك">💥 ${D.traps}</span><span title="صمود شبكتك">🔌 ${D.res}%</span><span title="ثواني أجهزة بلا كهرباء">⛔ ${D.noPow}ث</span><span title="كفاءة الطاقة">⚡ ${D.eff}%</span><span title="روبوتات نجت في حصارك">🤖 ${A.saved}/${A.total}</span><span title="قواعد برمجية نُفّذت">🧩 ${A.rules + D.rules}</span><span title="طرق جرّبها جيشك">🧭 ${A.lanes}/3</span>` + (badges.length ? '<div style="width:100%"></div>' + badges.map(x => `<span style="border-color:#5ff2e0;color:#bffcf4">${x}</span>`).join('') : '');
 }
 function resetCores() { view.cores.forEach(c => c.traverse(o => { if (o.isMesh && o.userData.orig) { o.material = o.userData.orig; } })); }
 function emeraldCore() {
   view.cores[1].traverse(o => { if (o.isMesh && o.material && o.material.emissive) { o.userData.orig = o.userData.orig || o.material; const m = o.material.clone(); if (m.emissive.getHSL({}).s > .3 || m.emissiveIntensity > .5) { m.emissive.set('#2fe0a0'); m.color.set('#1fbf88'); } o.material = m; } });
   const L = view.cores[1].children.find(o => o.isPointLight); if (L) L.color.set('#2fe0a0');
 }
-$('#bAgain').onclick = () => { $('#end').hidden = true; $('#replayBar').hidden = true; $('#setup').hidden = false; $('#hud').hidden = true; showOnly([]); G.phase = 'setup'; view.nightT = 0; G.cityTarget = 0; resetCores(); AU.music('calm'); setupScreen(); view.focus('cinema'); };
-$('#bMap').onclick = $('#bExit').onclick = () => { if (EMBED) parent.postMessage({ type: 'radaa:back', game: 'aleppo' }, '*'); else location.href = '../index.html'; };
+$('#bAgain').onclick = () => { $('#end').hidden = true; $('#replayBar').hidden = true; $('#setup').hidden = false; $('#hud').hidden = true; showOnly([]); G.phase = 'setup'; view.nightT = 0; G.cityTarget = 0; G.flagFall = [0, 0]; resetCores(); AU.music('calm'); setupScreen(); view.focus('cinema'); };
+$('#bMap').onclick = $('#bExit').onclick = () => { if (sessionStorage.getItem('aleppo.fromWorld') === '1' || !EMBED) location.href = '../index.html'; else parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); };
 // إعادة العرض: من لقطات المحاكاة المسجّلة
-$('#bReplay').onclick = () => { const st = G.st; if (!st || !st.rec.length) return; $('#end').hidden = true; $('#replayBar').hidden = false; G.replay = { i: 0, play: true, acc: 0 }; $('#rSeek').max = st.rec.length - 1; $('#rPlay').textContent = '⏸'; replayMarks(); view.focus('overview'); toast('🔍 اضغط على روبوت لترى قراره', '', 2600); };
+$('#bReplay').onclick = () => openReplay(1); $('#bReplay0').onclick = () => openReplay(0);
+function openReplay(i) { const R0 = G.runs[i]; G.run = R0; G.st = R0.st; G.stats = R0.stats; G.log = R0.log; G.planAtStart = R0.plans[0]; view.st = G.st; view.syncDevices(G.st.devs, G.st.know[0]); const st = G.st; if (!st || !st.rec.length) return; $('#end').hidden = true; $('#replayBar').hidden = false; G.replay = { i: 0, play: true, acc: 0 }; $('#rSeek').max = st.rec.length - 1; $('#rPlay').textContent = '⏸'; replayMarks(); view.focus('overview'); toast('🔍 اضغط على روبوت لترى قراره', '', 2600); }
 $('#rPlay').onclick = () => { G.replay.play = !G.replay.play; $('#rPlay').textContent = G.replay.play ? '⏸' : '▶'; };
 $('#rBack').onclick = () => { G.replay.i = Math.max(0, G.replay.i - 20); };
 $('#rSeek').oninput = e => { G.replay.i = +e.target.value; };
@@ -437,11 +477,31 @@ function runAlt() {
   if (editor.errs.length) { toast('⚠️ ' + editor.errs[0].msg, 'bad'); AU.sfx('bad'); return; }
   const alt = G.altPlan, T = G.altTick;
   const { st: s2, S: S2 } = resimulate(T, st => { st.plans[0].programs = JSON.parse(JSON.stringify(alt.programs)); st.plans[0].base = JSON.parse(JSON.stringify(alt.base)); st.brains[0] = { whens: {}, prev: {}, ifKey: null, ifFrame: null, ifDone: {}, seq: null }; st.units.forEach(u => { if (u.team === 0) u.brain = { whens: {}, prev: {}, ifKey: null, ifFrame: null, ifDone: {}, seq: null }; }); });
-  const o = G.st.res, a = s2.res, name = r => r.winner === 0 ? '✔ فوز' : r.winner === 1 ? '✖ خسارة' : '= تعادل';
+  const o = G.st.res, a = s2.res, att = G.run.att, name = r => (r.winner === att && r.how === 'capture') ? `🏳️ سقطت الراية ${Math.round(r.t)}` : '🏰 صمد الحصن';
   const x0 = statsOf(G.st, G.stats), x1 = statsOf(s2, S2);
   closeAlt(); G.replay = null; $('#replayBar').hidden = true; $('#end').hidden = false;
-  $('#endStats').innerHTML = `<div style="width:100%;color:#e8c27a">⏪ من ${Math.round(T * TICK)}ث</div><span>الأصل: ${name(o)} ${Math.round(o.t)}ث</span><span style="border-color:#5ff2e0">البديل: ${name(a)} ${Math.round(a.t)}ث</span><div style="width:100%"></div><span>🤖 ${x0.saved} → ${x1.saved}</span><span>💥 ${x0.traps} → ${x1.traps}</span><span>🧩 ${x0.rules} → ${x1.rules}</span><span>⚡ ${x0.eff}% → ${x1.eff}%</span>`;
-  AU.sfx(a.winner === 0 ? 'cap' : 'alarm');
+  $('#endStats').innerHTML = `<div style="width:100%;color:#e8c27a">⏪ من ${Math.round(T * TICK)}ث</div><span>الأصل: ${name(o)}</span><span style="border-color:#5ff2e0">البديل: ${name(a)}</span><div style="width:100%"></div><span>🤖 ${x0.saved} → ${x1.saved}</span><span>💥 ${x0.traps} → ${x1.traps}</span><span>🧩 ${x0.rules} → ${x1.rules}</span><span>⚡ ${x0.eff}% → ${x1.eff}%</span>`;
+  AU.sfx((a.winner === 0) === (att === 0) ? 'cap' : 'alarm');
+}
+
+// ---------- رايتا الحصنين: تنزل مع تقدّم السيطرة وتسقط عند الاستيلاء ----------
+const flags = [0, 1].map(t => {
+  const g = new THREE.Group(); g.position.set(cx(CORE[t].x) + (t ? -.55 : .55), 0, cz(CORE[t].z) - .55);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, 2.4, 8), new THREE.MeshStandardMaterial({ color: '#c99a3a', metalness: .85, roughness: .3 })); pole.position.y = 1.2; g.add(pole);
+  const top = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), pole.material); top.position.y = 2.42; g.add(top);
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(.7, .45, 8, 4), new THREE.MeshStandardMaterial({ color: t ? '#b0201a' : '#14a89a', emissive: t ? '#600' : '#064', emissiveIntensity: .6, side: THREE.DoubleSide, roughness: .7 }));
+  cloth.position.set(t ? -.36 : .36, 2.1, 0); g.add(cloth); g.userData = { cloth, fall: 0 }; view.scene.add(g); return g;
+});
+function updateFlags(dt) {
+  const st = G.st; view.flagT = (view.flagT || 0) + dt;
+  flags.forEach((f, t) => {
+    const c = f.userData.cloth, p = c.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i) + .35; p.setZ(i, Math.sin(view.flagT * 5 + x * 8 + t) * .05 * x * 2); } p.needsUpdate = true;
+    const att = 1 - t, prog = st && (G.phase === 'siege' || G.phase === 'between') && G.run && G.run.att === att ? Math.min(1, st.hold[att] / HOLD_WIN) : 0;
+    c.position.y += ((2.1 - prog * 1.6) - c.position.y) * Math.min(1, dt * 6);
+    const fall = G.flagFall && G.flagFall[t] ? 1 : 0; f.userData.fall += (fall - f.userData.fall) * Math.min(1, dt * 2.5);
+    f.rotation.z = (t ? -1 : 1) * f.userData.fall * 1.45;
+  });
 }
 
 // ---------- الإيقاف ----------
@@ -508,10 +568,11 @@ function loop(now) {
       AU.setIntensity(Math.min(1, (G.st.hold[0] + G.st.hold[1]) / 3 + G.st.t / 240));
       if (G.ruleOpen) editor.setLive(G.st.baseAgent ? G.st.baseAgent[0].active : []);
       hud();
-      if (G.st.over) endMatch();
+      if (G.st.over) finishRun();
     }
-    if (G.phase === 'end' && G.st) { if (G.replay) replayFrame(dt); else view.syncUnits(G.st.units, 1); view.syncDevices(G.st.devs, G.st.know[0]); }
+    if ((G.phase === 'end' || G.phase === 'between') && G.st) { if (G.replay) replayFrame(dt); else view.syncUnits(G.st.units, 1); view.syncDevices(G.st.devs, G.st.know[0]); }
   }
+  updateFlags(dt);
   view.cityLit = (view.cityLit || 0) + ((G.cityTarget || 0) - (view.cityLit || 0)) * Math.min(1, dt * .6);
   timerUI();
   view.frame(G.paused ? 0 : dt * (G.phase === 'siege' && G.slow > 0 ? .4 : 1));

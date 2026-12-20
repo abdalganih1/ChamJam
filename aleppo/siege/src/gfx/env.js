@@ -89,7 +89,8 @@ export function lantern(scale = 1) {
   g.scale.setScalar(scale); g.userData.glass = glass; return g;
 }
 
-export function buildWorld(scene) {
+export function buildWorld(scene, opts = {}) {
+  const clear = opts.clear || [];
   const root = new THREE.Group(); scene.add(root);
   const stoneT = T.ashlar(), stoneT2 = T.ashlar({ key: 'ash2', rows: 5, cols: 4, base: [200, 176, 138] }), ablaq = T.ashlar({ key: 'ablaq', rows: 6, cols: 3, ablaq: true });
   const stone = std({ map: stoneT.map, normalMap: stoneT.normalMap, normalScale: new THREE.Vector2(.9, .9), roughness: .9, color: '#e2c9a8' });
@@ -221,6 +222,7 @@ export function buildWorld(scene) {
   for (let k = 0; k < 2600; k++) {
     const a = R() * Math.PI * 2, r = 27 + Math.pow(R(), .8) * 100;
     const x = Math.cos(a) * r, z = Math.sin(a) * r * .85;
+    if (clear.some(c => Math.hypot(x - c.x, z - c.z) < c.r)) continue;
     if (x < gx + 2 && x > gx - 14 && z > 8 && z < 30 && Math.abs((x - gx) + (z - 9) * .6) < 4) continue; // طريق الجسر
     houses.push({ x, z, w: .9 + R() * 1.3, d: .9 + R() * 1.3, h: .7 + R() * 1.1 + (r < 45 ? R() * .5 : 0), rot: Math.round(R() * 4) * Math.PI / 2 + (R() - .5) * .2 });
   }

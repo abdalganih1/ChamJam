@@ -116,7 +116,7 @@ export function aiPlan(team, level, seed = 7) {
   for (const d of devs.filter(x => x.k === 'gen')) for (const [dx, dz] of [[dir, 0], [0, 1], [0, -1]]) if (planCost(devs) + DEV.wall.cost <= BUILD_BUDGET && R() < 0.5) tryAdd(team, devs, 'wall', d.x + dx, d.z + dz);
   // الجيش والبرامج
   const armies = {
-    rookie: [['speed'], ['speed'], ['speed'], ['speed'], ['speed'], ['shield']],
+    rookie: [['speed'], ['speed'], ['speed'], ['shield']],
     engineer: [['shield'], ['engineer'], ['speed'], ['speed'], ['scout'], ['disruptor']],
     deceiver: [['scout', 'N'], ['speed', 'N'], ['speed', 'N'], ['shield', 'M'], ['engineer', 'M'], ['disruptor', 'S'], ['speed', 'S']],
     commander: [['shield', 'M'], ['engineer', 'M'], ['disruptor', 'M'], ['scout', 'S'], ['speed', 'S'], ['speed', 'N'], ['speed', 'N']]

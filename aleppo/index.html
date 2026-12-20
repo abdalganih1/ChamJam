@@ -1,129 +1,33 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ردع الظلام: حلب</title>
-<meta name="claude:search" content="لعبة تعليمية بالعربية من سلسلة ردع الظلام: أربع مهمات في حلب عام 2034 لإعادة النور بعد عطل System Zero. يضبط اللاعب تروس ساعة باب الفرج، ويوصل دوائر بيمارستان أرغون على إيقاع موسيقي، ويكبّر مقادير وصفات المطبخ الحلبي ويوازن عربة الصواني، ثم يبرمج روبوتاً يتسلل إلى قلعة حلب. ألغاز STEM بأسلوب مغامرة ليلية.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a1428">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>ردع الظلام: عالم حلب</title>
+<script>
+// روابط الخريطة الموحدة: #m1..#m4 مهمات حلب، #m5 حصار العقول (تُفتح مباشرة دون المرور بالعالم)
+(function () { var m = (location.hash.match(/^#m([1-5])$/) || [])[1]; if (!m) return; sessionStorage.removeItem('aleppo.fromWorld'); location.replace(m === '5' ? 'siege/index.html' : 'missions.html#m' + m); })();
+</script>
+<link rel="stylesheet" href="hub/hub.css">
+<script type="importmap">{"imports":{"three":"./siege/vendor/three.module.min.js","three/addons/":"./siege/vendor/addons/"}}</script>
 </head>
 <body>
-
-<!-- شاشة القصة -->
-<section id="intro" class="screen on">
-  <div class="intro-sky"><canvas id="introCv"></canvas></div>
-  <div class="intro-text">
-    <p class="year">سوريا، 2034</p>
-    <h1>ردع الظلام</h1>
-    <p class="story" id="storyLine"></p>
-    <button class="btn big" id="startBtn">ادخل حلب</button>
-  </div>
-</section>
-
-<!-- خريطة حلب -->
-<section id="map" class="screen">
-  <header class="bar">
-    <button class="back" id="toWorld" hidden>الخريطة الموحدة</button>
-    <h2>حلب <span class="sub">المحافظة الثانية</span></h2>
-    <div class="glow"><span id="glowPct">0%</span> من النور عاد</div>
-  </header>
-  <div class="mapwrap">
-    <canvas id="mapCv" aria-label="مجسّم حلب وفيه المهمات الأربع"></canvas><div id="mapLabels"></div>
-  </div>
-  <div class="bag">
-    <h3>الحقيبة</h3>
-    <div id="bagItems" class="bagitems"></div>
-    <label class="proto"><input type="checkbox" id="brassToggle"> للتجربة: أحضرتُ مكافأة "ترس إيبلا النحاسي" من إدلب</label>
-    <button class="btn ghost small" id="resetBtn">ابدأ حلب من جديد</button>
-  </div>
-</section>
-
-<!-- مهمة 1: الساعة -->
-<section id="m1" class="screen mission">
-  <header class="bar">
-    <button class="back" data-back>الخريطة</button>
-    <h2>ساعة باب الفرج</h2>
-    <div class="timer"><span>ثقل الرقّاص</span><i><b id="m1Weight"></b></i></div>
-  </header>
-  <div class="steps" id="m1Steps"></div>
-  <div class="scene3d"><canvas id="m1Cv"></canvas><div class="speech" id="m1Say"></div>
-    <svg class="goal" id="m1Goal" viewBox="0 0 100 112" aria-label="الهدف: العقرب البرتقالي يقف على الخط الأخضر"></svg>
-    <div class="outside" id="m1Out"><p id="m1OutText"></p><button class="btn big" id="m1Enter">ادخل البرج</button></div></div>
-  <p class="brief" id="m1Brief" hidden></p>
-  <div id="m1Inv" class="tray"></div>
-  <div id="m1Cut" class="lathe" hidden>
-    <button class="lbtn" id="m1CutMinus" aria-label="أسنان أقل">−</button><span id="m1CutGear"></span><button class="lbtn" id="m1CutPlus" aria-label="أسنان أكثر">+</button>
-    <button class="btn small" id="m1CutBtn">اقطع</button>
-  </div>
-</section>
-
-<!-- مهمة 2: البيمارستان -->
-<section id="m2" class="screen mission">
-  <header class="bar">
-    <button class="back" data-back>الخريطة</button>
-    <h2>ليلة الطرب في بيمارستان أرغون</h2>
-    <div class="timer"><span>اللحن</span><i><b id="m2Beat"></b></i></div>
-  </header>
-  <p class="brief" id="m2Brief" hidden></p>
-  <div class="court scene3d" id="m2Court"><canvas id="m2Cv"></canvas><div class="dark" id="m2Dark"></div>
-    <div class="meter" id="m2Meter" aria-label="التيار مقابل حد المصهر"><i id="m2Fill"></i><b></b></div>
-    <div id="m2Tags"></div>
-  </div>
-  <div class="legend2"><span><svg width="34" height="20"><circle cx="5" cy="10" r="4" fill="#e9dcc1"/><circle cx="29" cy="10" r="4" fill="#e9dcc1"/><path d="M9 10H25" stroke="#d4793b" stroke-width="3"/></svg>توالٍ</span><span><svg width="34" height="20"><path d="M4 5H30M4 15H30" stroke="#c0392b" stroke-width="3"/></svg>توازٍ</span></div>
-</section>
-
-<!-- مهمة 3: السفرة -->
-<section id="m3" class="screen mission">
-  <header class="bar">
-    <button class="back" data-back>الخريطة</button>
-    <h2>سفرة حلب الكبرى</h2>
-    <div class="timer"><span>صبر الضيوف</span><i><b id="m3Patience"></b></i></div>
-  </header>
-  <p class="brief" id="m3Brief" hidden></p>
-  <div class="scene3d"><canvas id="m3Cv"></canvas></div>
-  <div id="m3Body"></div>
-</section>
-
-<!-- مهمة 4: القلعة -->
-<section id="m4" class="screen mission">
-  <header class="bar">
-    <button class="back" data-back>الخريطة</button>
-    <h2>اختراق قلعة حلب</h2>
-    <div class="stars" id="m4Stars"></div>
-  </header>
-  <p class="brief" id="m4Brief" hidden></p>
-  <div class="scene3d sq"><canvas id="m4Cv"></canvas></div>
-  <div class="prog">
-    <div class="cmds" id="m4Cmds"></div>
-    <ol id="m4Prog" class="progList"></ol>
-    <div class="row runrow"><button class="btn ghost" id="m4Clear" aria-label="امسح">🗑</button><button class="btn" id="m4Run" aria-label="شغّل">▶</button></div>
-  </div>
-</section>
-
-<!-- نافذة النتائج -->
-<div id="modal" class="modal" hidden>
-  <div class="card">
-    <h3 id="modalTitle"></h3>
-    <div id="modalBody"></div>
-    <button class="btn" id="modalBtn">متابعة</button>
-  </div>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<header id="top">
+  <button id="syria" class="pill" hidden>↩ سوريا</button>
+  <div class="title pill"><b>حلب</b><span id="prog">0/5</span></div>
+  <button id="snd" class="pill round">🔊</button>
+</header>
+<div id="card" class="glass" hidden>
+  <button class="nav" id="prev">›</button>
+  <div class="info"><div class="ic" id="cIc"></div><div><b id="cName"></b><small id="cStars"></small></div></div>
+  <button class="cta" id="enter">ادخل</button>
+  <button class="nav" id="next">‹</button>
 </div>
-
-<script src="vendor/three.min.js"></script>
-<script src="vendor/GLTFLoader.js"></script>
-<script src="js/kit3d.js"></script>
-<script src="js/core.js"></script>
-<script src="js/tower.js"></script>
-<script src="js/m1-clock.js"></script>
-<script src="js/court3d.js"></script>
-<script src="js/m2-bimaristan.js"></script>
-<script src="js/feast3d.js"></script>
-<script src="js/m3-feast.js"></script>
-<script src="js/citadel3d.js"></script>
-<script src="js/m4-citadel.js"></script>
-<script src="js/map3d.js"></script>
-<script src="js/main.js"></script>
+<div id="hint" class="glass" hidden>اضغط على مكان للدخول</div>
+<div id="loading"><div class="spin"></div></div>
+<script type="module" src="hub/hub.js"></script>
 </body>
 </html>
