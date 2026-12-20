@@ -14,10 +14,10 @@ export const REWARDS = {
 };
 
 export const MISSIONS = [
-  { id: 'train',   title: 'تلغراف الحجاز',   place: 'محطة الحجاز',   reward: 'whistle' },
-  { id: 'umayyad', title: 'سر ساعة الجامع الأموي', place: 'الجامع الأموي', reward: 'falcon' },
+  { id: 'train',   title: 'تلغراف الحجاز',   place: 'تلغراف الحجاز',   reward: 'whistle' },
+  { id: 'umayyad', title: 'سر ساعة الجامع الأموي', place: 'ساعة الأموي', reward: 'falcon' },
   { id: 'tunnels', title: 'أنفاق قاسيون',         place: 'أنفاق قاسيون',  reward: 'spool' },
-  { id: 'qasioun', title: 'قلب الظلام على قاسيون', place: 'جبل قاسيون',    reward: 'core' },
+  { id: 'qasioun', title: 'قلب الظلام على قاسيون', place: 'قمة قاسيون',    reward: 'core' },
   { id: 'gates',   title: 'أبواب دمشق السبعة',     place: 'الأبواب السبعة', reward: 'ring7' }
 ];
 
