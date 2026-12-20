@@ -130,8 +130,8 @@ const SW={x:790,y:395,to:'TP'}; // TP = power, TS = souk
 // ---------- state ----------
 let G=null;let save=JSON.parse(localStorage.getItem('homs_rail')||'{}');
 const ROUNDS=[
-  {name:'الجولة 1: التشغيل اليدوي',short:'تعلّم الإشارات والمفرق',goal:5,total:7,gap:[4.8,6],spd:[85,110],zero:false,auto:false},
-  {name:'الجولة 2: المبرمج',short:'ابنِ نظاماً آلياً لـ 30 ثانية',goal:3,total:99,gap:[1.8,2.4],spd:[130,160],zero:false,auto:true,time:30}
+  {name:'الجولة 1: التشغيل اليدوي',short:'الإشارات والمفرق + زيرو المخرّب',goal:6,total:9,gap:[4.4,5.6],spd:[75,105],zero:true,auto:false},
+  {name:'الجولة 2: المبرمج',short:'برمج المحطة… وزيرو بيرمي براميل',goal:3,total:99,gap:[1.8,2.4],spd:[130,160],zero:true,auto:true,time:30}
 ];
 let RULE={c1:null,a1:null,a2:null,c3:null,a3:null,a4:null};
 const OPT={c1:['مشغولاً','فارغاً'],a1:['حمراء','خضراء'],a2:['خضراء','حمراء'],c3:['نواة طاقة','برتقالاً'],a3:['محطة الكهرباء','السوق'],a4:['السوق','محطة الكهرباء']};
@@ -144,8 +144,8 @@ function newRound(i){
      clean:{x:150,y:668,st:'idle',tx:0,ty:0,timer:0,b:null},
      bubble:{txt:'',t:0},autoT:R.time||0,flash:0};
   SIG.A.green=SIG.B.green=true;SW.to='TP';
-  if(i===0)say('القطارات جاية! إذا شفت قطارين رح يلتقوا عند الجسر، اضغط على الإشارة لتصير حمراء 🔴',6);
-  if(i===1)say('التحكم اليدوي مقطوع! خلّي نظامك يشتغل… والله يستر 😬',4);
+  if(i===0)say('القطارات جاية! اضغط الإشارة لتصير حمراء 🔴 قبل ما يلتقوا عالجسر. وإذا إجا زيرو، اضغط عليه!',6);
+  if(i===1)say('نظامك شغّال لحاله! بس زيرو رح يرمي براميل 💣 اضغط عليه أو عالبرميل',5);
 }
 function say(t,d=3.5){if(G){G.bubble.txt=t;G.bubble.t=d;}}
 function rnd(a,b){return a+Math.random()*(b-a)}
@@ -216,14 +216,14 @@ function checkCollisions(){
     if(a.bridgeEnd<a.d&&b.bridgeEnd<b.d&&!a.onBridge&&!b.onBridge)continue;
     for(const p of P[i])for(const q of P[j]){if(Math.hypot(p.x-q.x,p.y-q.y)<32){crash([a,b],(p.x+q.x)/2,(p.y+q.y)/2);return;}}
   }
-  for(const br of G.barrels){for(let i=0;i<T.length;i++){const h=P[i][0];if(h&&Math.hypot(h.x-br.x,h.y-br.y)<26&&!br.gone){br.gone=true;crash([T[i]],br.x,br.y);return;}}}
+  for(const br of G.barrels){for(let i=0;i<T.length;i++){const h=P[i][0];if(h&&Math.hypot(h.x-br.x,h.y-br.y)<26&&!br.gone){br.gone=true;crash([T[i]],br.x,br.y,true);return;}}}
 }
-function crash(list,x,y){
+function crash(list,x,y,barrel){
   list.forEach(t=>t.dead=true);SFX.crash();G.shake=.6;G.flash=.25;burst(x,y,'#ff8a3d',60,380);burst(x,y,'#ffe08a',30,240);smoke(x,y);
   G.hearts--;
   const lines=['أوووف! تصادم فوق الجسر 💥','قطاران على الجسر نفسه؟ الجسر مو كنبة لاثنين!','بووم! روبوت التنظيف رح يزعل منك','حاج! السرعات مختلفة، السريع لحّق البطيء'];
   say(lines[Math.floor(Math.random()*lines.length)],3);
-  if(G.R.auto){G.over=true;setTimeout(()=>autoFail('صار تصادم! راجع قاعدة الإشارات: لما الجسر مشغول، شو لازم يصير؟'),1100);return;}
+  if(G.R.auto){G.over=true;setTimeout(()=>autoFail(barrel?'زيرو فجّر قطار ببرميل! 💣 المرة الجاية اضغط عليه أو عالبرميل بسرعة.':'صار تصادم! راجع قاعدة الإشارات: لما الجسر مشغول، شو لازم يصير؟'),1100);return;}
   if(G.hearts<=0){G.over=true;setTimeout(lose,1200);}
 }
 
@@ -239,8 +239,8 @@ function updateZero(dt){
   }
   if(z.st==='act'){z.timer-=0;if(z.timer<=0||(z.timer-=dt*0)<=0){}
     z.act=(z.act||0)+dt;
-    if(z.act>1){z.act=0;const s=SIG[z.target];s.green=true;SFX.zap();burst(s.x,s.y,'#ff3b3b',30,200);pop(s.x,s.y-50,'زيرو خلّاها خضراء!','#ff8080');
-      if(Math.random()<.75){const segs=['BR','Am','Bm'];const sg=SEG[segs[Math.floor(Math.random()*3)]];const p=segAt(sg,rnd(.3,.7)*sg.len);G.barrels.push({x:p.x,y:p.y,gone:false,t:0});}
+    if(z.act>1){z.act=0;const s=SIG[z.target];SFX.zap();burst(s.x,s.y,'#ff3b3b',30,200);if(G.R.auto)pop(s.x,s.y-50,'زيرو رمى برميل 💣','#ff8080');else{s.green=true;pop(s.x,s.y-50,'زيرو خلّاها خضراء!','#ff8080');}
+      if(G.R.auto||Math.random()<.75){const segs=['BR','Am','Bm'];const sg=SEG[segs[Math.floor(Math.random()*3)]];const p=segAt(sg,rnd(.3,.7)*sg.len);G.barrels.push({x:p.x,y:p.y,gone:false,t:0});}
       z.st='out';z.tx=1380;z.ty=rnd(450,560);SFX.laugh();}
   }
 }
@@ -451,8 +451,8 @@ function showMenu(){paused=true;if(!G){newRound(0);}renderRounds();ov('menu');}
 function renderRounds(){const box=document.getElementById('roundsBox');box.innerHTML='';ROUNDS.forEach((r,i)=>{const s=save['r'+i]||0;const d=document.createElement('div');d.className='rd';d.innerHTML=`<b>${r.name}</b><span>${r.short}</span><div class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div>`;d.onclick=()=>{SFX.click();openBrief(i);};box.appendChild(d);});}
 function openBrief(i){
   const B=[
-    `<p>🌉 الجسر يتسع لقطار واحد.<br>🔴🟢 اضغط الإشارة · ➡️ اضغط المفرق<br><b style="color:#7ff4ff">⚡ النوى للكهرباء</b> · <b style="color:#ffb347">🍊 البرتقال للسوق</b></p>`,
-    `<p>🧠 اكتب قواعد المحطة، ثم تعمل وحدها <b>30 ثانية</b>.<br>🎯 3 نوى طاقة بلا تصادم.</p>`
+    `<p>🌉 الجسر يتسع لقطار واحد.<br>🔴🟢 اضغط الإشارة · ➡️ اضغط المفرق<br><b style="color:#7ff4ff">⚡ النوى للكهرباء</b> · <b style="color:#ffb347">🍊 البرتقال للسوق</b><br>🤖 اضغط على <b>زيرو</b> ليهرب · 🛢️ اضغط البرميل ليكنسه روبوت التنظيف</p>`,
+    `<p>🧠 اكتب قواعد المحطة، ثم تعمل وحدها <b>30 ثانية</b>.<br>🎯 3 نوى طاقة بلا تصادم.<br>💣 زيرو رح يرمي براميل: اضغط عليه أو عالبرميل.</p>`
   ];
   document.getElementById('bT').textContent=ROUNDS[i].name;document.getElementById('bB').innerHTML=B[i];
   document.getElementById('bGo').onclick=()=>{SFX.click();if(ROUNDS[i].auto){newRound(i);paused=true;openRules();}else{newRound(i);ov(null);paused=false;}};
