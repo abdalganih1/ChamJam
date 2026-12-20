@@ -290,12 +290,13 @@ async function winSheet(st) {
   $('#wNext').textContent = last ? 'عُد إلى إدلب' : 'المرحلة التالية'; $('#wBits').hidden = !last; $('#win').classList.add('on');
   if (last) { const lines = ['BOOT ebla-archive-01 ...', 'POWER CORE ........ OK', '01001001 01000100 01001100 01000010', 'ARCHIVE MIND ...... WAITING', '> NEXT: BUILD THE MIND (MISSION 5)']; $('#wBits').textContent = ''; for (const l of lines) { $('#wBits').textContent += l + '\n'; tone(880, .05, 'square', .05); await new Promise(r => setTimeout(r, 420)); } }
 }
-$('#wNext').onclick = () => { if (li === LV.length - 1) location.href = '../index.html'; else load_(li + 1); };
+$('#wNext').onclick = () => { if (li === LV.length - 1) document.querySelector('a.back').click(); else load_(li + 1); };
 $('#wMap').onclick = () => home();
 let tt; function toast(m, k) { const e = $('#toast'); e.textContent = m; e.className = 'toast on ' + (k || ''); clearTimeout(tt); tt = setTimeout(() => e.className = 'toast', 2600); }
 home(); requestAnimationFrame(frame);
 if (/[?&]dbg=1/.test(location.search)) Object.assign(window, { LV, load_: load_, get placed() { return placed; }, Prog, sel: w => { sel = w; }, peg: (sd, d) => { const r = cv.getBoundingClientRect(); return [r.left + PX + sd * d * U * 1.1, r.top + PY]; } });
 }
 </script>
+<script src="../radaa.js" data-mission="3" data-key="idlib.ebla.prog" data-field="done" data-n="6"></script>
 </body>
 </html>

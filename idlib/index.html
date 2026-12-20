@@ -4,138 +4,282 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ردع الظلام: إدلب</title>
-<meta name="claude:search" content="لعبة تعليمية من ردع الظلام لمحافظة إدلب، بأسلوب ألعاب نزال. أربع مهام متتالية: معصرة الزيتون بالتروس، بساتين إدلب بالدوائر الكهربائية، روبوت البارة بالبرمجة، وبوابة إيبلا بميزان العزوم. خريطة ليلية تضيء معالم إدلب مع كل مرحلة تحلّها.">
+<meta name="claude:search" content="عالم إدلب ثلاثي الأبعاد في لعبة ردع الظلام التعليمية. تطير الكاميرا فوق إدلب ليلاً بين خمسة أماكن: معصرة الزيتون، بساتين إدلب، أطلال البارة، بوابة إيبلا، وعقل إيبلا الرقمي، ولكل مكان لعبة STEM بأسلوب ألعاب نزال. الأماكن تضيء كلما حللت مراحلها.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050a12;--line:rgba(140,190,255,.14);--ink:#eaf2ff;--mute:#8ea3bf;--gold:#f2b544;--gold2:#ffe1a0;--olive:#9bc53d;--red:#ff4d4d;--teal:#4fd6c8;--head:"Reem Kufi",Tajawal,sans-serif}
+:root{--line:rgba(140,190,255,.16);--ink:#eaf2ff;--mute:#9db0c9;--gold:#f2b544;--gold2:#ffe1a0;--olive:#9bc53d;--red:#ff4d4d;--head:"Reem Kufi",Tajawal,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:radial-gradient(120% 70% at 50% 0,#14243f 0,var(--bg) 62%);color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip}
-button,a.btn{font:inherit;color:inherit;border:0;cursor:pointer;text-decoration:none}
-button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.wrap{max-width:560px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
-.screen{display:none}.screen.on{display:block}
-/* intro */
-#intro{min-height:100vh;display:none;place-items:center;text-align:center;padding:24px}
-#intro.on{display:grid}
-.glitch{font-family:ui-monospace,monospace;color:var(--red);font-size:12px;direction:ltr;letter-spacing:1px;opacity:.85;animation:fl 2.4s infinite}
+html,body{margin:0;height:100%;background:#03060c;color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.ui>*{pointer-events:auto}
+.top{display:flex;align-items:center;gap:8px}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:99px;background:rgba(6,12,24,.72);border:1px solid var(--line);backdrop-filter:blur(8px);font-size:14px;color:var(--mute)}
+.pill b{color:var(--ink)}
+.ib{min-height:44px;padding:0 14px;border-radius:14px;background:rgba(6,12,24,.72);border:1px solid var(--line);backdrop-filter:blur(8px);font-weight:700;color:var(--gold2)}
+.title{text-align:center;margin-top:6px;pointer-events:none}
+.title h1{font-family:var(--head);font-size:clamp(44px,12vw,72px);line-height:1;margin:0;background:linear-gradient(180deg,#fff,#ffc2c2 40%,#ff4d4d 75%,#7a1212);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 24px rgba(255,77,77,.4))}
+.title h1.lit{background:linear-gradient(180deg,#fff,#d8f5a6 40%,#9bc53d 75%,#4e7a12);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 4px 24px rgba(155,197,61,.45))}
+.title p{margin:4px 0 0;color:var(--mute);font-size:14px;text-shadow:0 2px 8px #000}
+.sp2{flex:1;pointer-events:none}
+.card{position:relative;margin:0 auto;width:min(520px,100%);background:linear-gradient(180deg,rgba(14,26,46,.92),rgba(6,12,24,.95));border:1px solid var(--line);border-radius:24px;padding:16px;backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.row{display:flex;align-items:center;gap:12px}
+.num{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-family:var(--head);font-size:24px;background:linear-gradient(180deg,#ffd98a,#f2b544);color:#2a1a02}
+.num.done{background:rgba(155,197,61,.2);color:#d8f5a6}
+.card h2{font-family:var(--head);margin:0;font-size:24px;line-height:1.2}
+.card small{color:var(--mute);display:block}
+.story{color:var(--mute);margin:10px 0 12px;font-size:15px}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--gold);transition:width .5s}
+.bar.done i{background:var(--olive)}
+.acts{display:flex;gap:10px}
+.go{flex:1;min-height:56px;border-radius:18px;background:linear-gradient(180deg,#ffd98a,#f2b544);color:#2a1a02;font-weight:800;font-size:18px;box-shadow:0 10px 30px rgba(242,181,68,.3)}
+.nav{width:56px;min-height:56px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:22px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:8px;height:8px;border-radius:9px;background:rgba(255,255,255,.2)}.dots i.on{background:var(--gold);width:22px}.dots i.ok{background:var(--olive)}
+.lbl{position:fixed;left:0;top:0;pointer-events:auto;padding:6px 12px;border-radius:99px;background:rgba(6,12,24,.8);border:1px solid var(--line);font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer;transition:opacity .3s}
+.lbl.sel{border-color:var(--gold);color:var(--gold2);box-shadow:0 0 18px rgba(242,181,68,.4)}
+.lbl.ok{color:#d8f5a6;border-color:rgba(155,197,61,.6)}
+.ov{position:fixed;inset:0;display:none;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 30%,rgba(20,32,58,.9),rgba(3,6,12,.97));z-index:5;text-align:center}
+.ov.on{display:grid}
+.glitch{font-family:ui-monospace,monospace;color:var(--red);font-size:12px;direction:ltr;letter-spacing:1px;animation:fl 2.4s infinite}
 @keyframes fl{0%,92%,100%{opacity:.85}94%{opacity:.2}96%{opacity:.9}97%{opacity:.3}}
-.intro h1{font-family:var(--head);font-size:clamp(44px,13vw,76px);line-height:1.1;margin:10px 0;background:linear-gradient(180deg,#fff7e0,#ffe1a0 35%,#f2b544 65%,#b06f10);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 22px rgba(242,181,68,.35))}
-.intro p{color:var(--mute);max-width:440px;margin:10px auto;font-size:17px}.intro p b{color:var(--ink)}
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:20px;font-weight:800;font-size:18px}
-.btn.gold{background:linear-gradient(180deg,#ffd98a,#f2b544);color:#2a1a02;box-shadow:0 10px 30px rgba(242,181,68,.3),inset 0 1px 0 #fff6}
-.btn.glass{background:rgba(255,255,255,.05);border:1px solid var(--line)}
-.intro .btn{max-width:320px;margin:22px auto 0}
-/* hub */
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.chip{display:inline-flex;gap:6px;align-items:center;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mute);font-size:14px}.chip b{color:var(--ink)}
-.title{text-align:center;margin-top:8px}
-.title h1{font-family:var(--head);font-size:clamp(52px,16vw,84px);line-height:1;margin:0;background:linear-gradient(180deg,#fff,#d8f5a6 40%,#9bc53d 75%,#4e7a12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 24px rgba(155,197,61,.35))}
-.title h1.dark{background:linear-gradient(180deg,#fff,#ffc2c2 40%,#ff4d4d 75%,#7a1212);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 4px 24px rgba(255,77,77,.35))}
-.title p{color:var(--mute);margin:6px 0 0}.title p b{color:var(--gold)}
-.bits{font-family:ui-monospace,monospace;color:var(--teal);opacity:.6;letter-spacing:10px;font-size:13px;direction:ltr;text-align:center}
-#scene{display:block;width:100%;height:auto;margin:6px 0}
-.prog{height:8px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden;margin:4px 0 14px}.prog i{display:block;height:100%;background:linear-gradient(90deg,#4e7a12,#9bc53d,#d8f5a6);border-radius:9px;transition:width .6s}
-.ms{display:grid;gap:10px}
-.m{color:inherit;text-decoration:none;display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:start;width:100%}
-.m .ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.05);font-family:var(--head);font-size:24px}
-.m b{display:block;font-size:18px}.m small{color:var(--mute);display:block}
-.m .st{margin-inline-start:auto;color:var(--gold);font-size:14px;white-space:nowrap}
-.m.done{border-color:rgba(155,197,61,.45);background:rgba(155,197,61,.07)}.m.done .ic{background:rgba(155,197,61,.18);color:#d8f5a6}
-.m.now{border-color:rgba(242,181,68,.6);background:rgba(242,181,68,.08);box-shadow:0 0 0 4px rgba(242,181,68,.07)}.m.now .ic{background:linear-gradient(180deg,#ffd98a,#f2b544);color:#2a1a02}
-.m.lock{opacity:.4;pointer-events:none}
-.bar{height:5px;border-radius:9px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
-.m.done .bar i{background:var(--olive)}
-h2{font-family:var(--head);font-size:26px;margin:26px 0 8px}
-.rw{display:grid;gap:10px}
-.card{padding:16px;border-radius:20px;background:linear-gradient(160deg,rgba(242,181,68,.14),rgba(255,255,255,.03));border:1px solid rgba(242,181,68,.35)}
-.card b{font-family:var(--head);font-size:20px;color:var(--gold2)}.card p{margin:4px 0 0;color:var(--mute);font-style:italic}
-.locked{color:var(--mute);text-align:center;padding:18px;border:1px dashed var(--line);border-radius:20px}
-.foot{text-align:center;color:var(--mute);font-size:13px;margin-top:22px;opacity:.7}
+.ov h1{font-family:var(--head);font-size:clamp(44px,13vw,76px);line-height:1.1;margin:10px 0;background:linear-gradient(180deg,#fff7e0,#ffe1a0 35%,#f2b544 65%,#b06f10);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ov p{color:var(--mute);max-width:440px;margin:10px auto;font-size:17px}.ov p b{color:var(--ink)}
+.ov .go{max-width:320px;width:100%;margin-top:18px}
+.rw{display:grid;gap:10px;max-width:440px;margin:14px auto 0;text-align:start}
+.rw div{padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(242,181,68,.15),rgba(255,255,255,.03));border:1px solid rgba(242,181,68,.35)}
+.rw b{font-family:var(--head);color:var(--gold2);font-size:19px}.rw p{margin:2px 0 0;font-size:15px;font-style:italic}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);z-index:6;background:#03060c;transition:opacity .6s}
+#load.off{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
+<canvas id="c"></canvas>
+<div id="load">تُضاء أطراف إدلب…</div>
 
-<section class="screen intro" id="intro"><div>
+<div class="ui" id="ui">
+  <div class="top"><button class="ib" id="mapBtn" hidden>‹ خريطة سوريا</button><span class="sp"></span><span class="pill">★ <b id="stars">٠</b></span><span class="pill">المراحل <b id="lvls">٠</b> / <b id="lvlT">٣٠</b></span></div>
+  <div class="title"><h1 id="ttl">إدلب</h1><p id="sub">أرض الزيتون والمدن المنسية</p></div>
+  <div class="sp2"></div>
+  <div class="card" id="card">
+    <div class="row"><div class="num" id="cNum">١</div><div style="flex:1"><h2 id="cName"></h2><small id="cSub"></small></div></div>
+    <p class="story" id="cStory"></p>
+    <div class="bar" id="cBarW"><i id="cBar"></i></div>
+    <div class="acts"><button class="nav" id="next" aria-label="التالي">›</button><button class="go" id="enter">ادخل</button><button class="nav" id="prev" aria-label="السابق">‹</button></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</div>
+<div id="labels"></div>
+
+<div class="ov" id="intro"><div>
   <div class="glitch">SYSTEM ZERO // 2034-03-14 03:00 // ALL DIGITAL NODES: OFFLINE</div>
   <h1>انطفأت سوريا</h1>
-  <p>عام ٢٠٣٤، في ليلة واحدة، أصاب عطل غامض اسمه <b>System Zero</b> كل جهاز رقمي في البلاد. الشرائح صامتة والشاشات سوداء.</p>
+  <p>عام ٢٠٣٤، في ليلة واحدة، أصاب عطل غامض اسمه <b>System Zero</b> كل جهاز رقمي في البلاد.</p>
   <p>لكن ما لا يحتاج إلى شريحة ما زال يعمل: <b>التروس، والأسلاك، والروبوتات القديمة، والموازين</b>. من هنا نبدأ: إدلب.</p>
-  <button class="btn gold" id="go">ابدأ المهمة</button>
-</div></section>
+  <button class="go" id="introGo">ابدأ</button>
+</div></div>
+<div class="ov" id="win"><div>
+  <h1 style="background:linear-gradient(180deg,#fff,#d8f5a6 40%,#9bc53d 75%,#4e7a12);-webkit-background-clip:text;background-clip:text">عاد النور إلى إدلب</h1>
+  <p>حقيبتك فيها ثلاث مكافآت. أوصافها غامضة عن قصد: عليك أن تقرر أين تفيدك كل واحدة.</p>
+  <div class="rw" id="rw"></div>
+  <button class="go" id="winGo">تابع</button>
+</div></div>
 
-<section class="screen" id="hub"><div class="wrap">
-  <div class="top"><span class="chip">المحافظات المضاءة <b id="lit">٠</b> / ١٤</span><span class="chip">★ <b id="stars">٠</b></span></div>
-  <div class="title"><div class="bits" id="bitrow">0 1 0 0 1 0 0 1</div><h1 id="ttl" class="dark">إدلب</h1><p id="sub">أرض الزيتون والمدن المنسية… <b>أعد إليها النور</b></p></div>
-  <svg id="scene" viewBox="0 0 400 300" role="img" aria-label="خريطة إدلب: المعصرة، البساتين، البارة، إيبلا"></svg>
-  <div class="prog"><i id="pbar" style="width:0"></i></div>
-  <div class="ms" id="ms"></div>
-  <h2>حقيبة المكافآت</h2>
-  <div id="rw"></div>
-  <p class="foot">ردع الظلام · نموذج إدلب على محرّكات نزال</p>
-</div></section>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-<script>
-{
 const $ = s => document.querySelector(s);
 const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-const get = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+const EMBED = window.parent !== window;
+const post = m => { if (EMBED) try { parent.postMessage(Object.assign({ governorate: 'idlib' }, m), '*'); } catch (e) {} };
+const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------- missions (order = mission index used by the Syria map) ---------- */
 const M = [
-  { id: 'press', name: 'معصرة الزيتون', sub: 'تروس ونسب سرعة', n: 3, ic: '١', key: 'idlib.press.prog', f: p => { const d = p.done || {}, o = {}; [1, 2, 3].forEach(i => { if (d[i]) o[i] = d[i]; }); return o; } },
-  { id: 'orchard', name: 'بساتين إدلب', sub: 'دوائر كهربائية ومضخات', n: 7, ic: '٢', key: 'idlib.orchard.prog', f: p => p.s || {} },
-  { id: 'bara', name: 'روبوت البارة', sub: 'برمجة روبوت بالأوامر والتكرار', n: 6, ic: '٣', key: 'idlib.bara.prog', f: p => p.s || {} },
-  { id: 'ebla', name: 'بوابة إيبلا', sub: 'ميزان العزوم والأحمال', n: 6, ic: '٤', key: 'idlib.ebla.prog', f: p => p.done || {} },
-  { id: 'bits', name: 'عقل إيبلا', sub: 'بوابات منطقية تضيء سراقب وأريحا', n: 8, ic: '٥', key: 'idlib.bits.save', f: p => p.done || {} }
+  { id: 'press', name: 'معصرة الزيتون', sub: 'تروس ونسب سرعة', n: 3, key: 'idlib.press.prog', f: p => { const d = p.done || {}, o = {}; [1, 2, 3].forEach(i => { if (d[i]) o[i] = d[i]; }); return o; },
+    story: 'System Zero أطفأ المعصرة القديمة. عشّق التروس لتعود العجّانة للدوران ويدور المولّد.', pos: [-9, 0, 6] },
+  { id: 'orchard', name: 'بساتين إدلب', sub: 'دوائر كهربائية ومضخات', n: 7, key: 'idlib.orchard.prog', f: p => p.s || {},
+    story: 'المولّد يدور، لكن الكهرباء لا تصل إلى آبار الزيتون. وصّل الدارات لتعود المضخات.', pos: [9, 0, 7] },
+  { id: 'bara', name: 'روبوت البارة', sub: 'برمجة بالأوامر والتكرار', n: 6, key: 'idlib.bara.prog', f: p => p.s || {},
+    story: 'روبوت مستكشف قديم استيقظ بين أطلال المدن المنسية. برمجه ليجلب نواة الطاقة.', pos: [-10, 0, -7] },
+  { id: 'ebla', name: 'بوابة إيبلا', sub: 'ميزان العزوم والأحمال', n: 6, key: 'idlib.ebla.prog', f: p => p.done || {},
+    story: 'بوابة أرشيف إيبلا تُفتح بالميزان. وازن العزوم بأوزان إيبلا الحجرية.', pos: [10, 0, -6] },
+  { id: 'bits', name: 'عقل إيبلا', sub: 'بوابات منطقية', n: 8, key: 'idlib.bits.save', f: p => p.done || {},
+    story: 'نواة الطاقة في مكانها، لكن عقل الأرشيف صامت. ابنه من البوابات المنطقية لتضيء سراقب وأريحا.', pos: [0, 0, 0] }
 ];
 const REW = [['ترس إيبلا النحاسي', 'أسنانه لا تعرف التعب، صُنع لآلة ستتوقف في منتصف الطريق.'], ['خلية الزيتون الشمسية', 'تحفظ نور الشمس لمن يحتاج دفعة طاقة حين تنقطع الشبكة.'], ['شريحة ملاحة الروبوت', 'تحفظ طرقاً قديمة بين الأزقة، وتعرف كيف يدور الماء.']];
-function state() { return M.map(m => { const d = m.f(get(m.key)), v = Object.values(d).filter(x => x > 0); return { done: v.length, stars: v.reduce((a, b) => a + b, 0) }; }); }
+const state = () => M.map(m => { const v = Object.values(m.f(LS.get(m.key))).filter(x => x > 0); const done = Math.min(v.length, m.n); return { done, full: done >= m.n, stars: v.reduce((a, b) => a + b, 0), avg: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0 }; });
 
-/* scene: Idlib at night; each landmark has one light per level */
-const SPOTS = [
-  { x: 95, y: 205, draw: (c, on) => `<rect x="-34" y="-30" width="68" height="40" rx="4" fill="${on ? '#3a2d18' : '#141a24'}" stroke="${on ? '#f2b544' : '#26324a'}"/><path d="M-38 -30 L0 -52 L38 -30Z" fill="${on ? '#5b4a2f' : '#18202c'}"/><g transform="translate(30 -6)"><circle r="16" fill="none" stroke="${on ? '#f2b544' : '#2a3448'}" stroke-width="5" stroke-dasharray="5 4"><animateTransform attributeName="transform" type="rotate" from="0" to="${on ? 360 : 0}" dur="6s" repeatCount="indefinite"/></circle></g>` },
-  { x: 290, y: 225, draw: (c, on) => [-40, -12, 16, 42].map((x, i) => `<g transform="translate(${x} ${i % 2 ? 6 : -4})"><rect x="-2" y="-4" width="4" height="14" fill="#3a2d18"/><circle cy="-12" r="12" fill="${on ? '#4e7a12' : '#161e18'}"/><circle cx="6" cy="-16" r="7" fill="${on ? '#7fa63a' : '#1a221c'}"/></g>`).join('') + `<path d="M-50 20 Q0 30 50 18" stroke="${on ? '#4fd6c8' : '#1e2a36'}" stroke-width="3" fill="none"/>` },
-  { x: 110, y: 95, draw: (c, on) => [-30, -12, 6, 24].map((x, i) => `<rect x="${x}" y="${-34 + (i === 2 ? 14 : 0)}" width="9" height="${46 - (i === 2 ? 14 : 0)}" fill="${on ? '#8a7a5a' : '#1a2130'}"/>`).join('') + `<rect x="-36" y="-38" width="44" height="7" fill="${on ? '#a08a6a' : '#1e2636'}"/><circle cx="40" cy="4" r="8" fill="${on ? '#4fd6c8' : '#1e2a36'}"/>` },
-  { x: 290, y: 100, draw: (c, on) => `<rect x="-36" y="-40" width="72" height="54" rx="6" fill="${on ? '#3a2d18' : '#121924'}" stroke="${on ? '#ffe1a0' : '#26324a'}" stroke-width="2"/><rect x="-16" y="-24" width="32" height="38" fill="${on ? '#ffe1a0' : '#0b1018'}" ${on ? 'filter="url(#glow)"' : ''}/><path d="M-44 14 H44" stroke="${on ? '#f2b544' : '#26324a'}" stroke-width="4"/>` },
-  { x: 200, y: 150, draw: (c, on) => `<rect x="-20" y="-20" width="40" height="40" rx="8" fill="${on ? '#0c3a44' : '#0b1018'}" stroke="${on ? '#4fd6c8' : '#26324a'}" stroke-width="2"/>` + [-12, -4, 4, 12].map(v => `<path d="M${v} -20 v-7 M${v} 20 v7 M-20 ${v} h-7 M20 ${v} h7" stroke="${on ? '#4fd6c8' : '#26324a'}" stroke-width="2"/>`).join('') + `<text y="6" text-anchor="middle" font-family="monospace" font-size="13" fill="${on ? '#b4fcff' : '#33415a'}">01</text>` }
-];
-function scene(S) {
-  const all = S.every((s, i) => s.done >= M[i].n);
-  let h = `<defs><radialGradient id="sky" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="${all ? '#1d3a1a' : '#14203a'}"/><stop offset="1" stop-color="#050a12"/></radialGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-  <ellipse cx="200" cy="160" rx="196" ry="132" fill="url(#sky)" stroke="${all ? '#9bc53d' : '#ff4d4d'}" stroke-opacity=".45" stroke-width="2"/>
-  <ellipse cx="200" cy="160" rx="182" ry="120" fill="none" stroke="${all ? '#9bc53d' : '#ff4d4d'}" stroke-opacity=".15" stroke-dasharray="3 7"/>`;
-  // paths between landmarks
-  const order = [0, 1, 2, 3, 4];
-  for (let i = 0; i < 4; i++) { const a = SPOTS[order[i]], b = SPOTS[order[i + 1]], on = S[i].done >= M[i].n;
-    h += `<path d="M${a.x} ${a.y} Q200 160 ${b.x} ${b.y}" fill="none" stroke="${on ? '#f2b544' : '#26324a'}" stroke-width="2.5" stroke-dasharray="6 6" ${on ? 'filter="url(#glow)"' : ''}><animate attributeName="stroke-dashoffset" from="24" to="0" dur="1.2s" repeatCount="${on ? 'indefinite' : 0}"/></path>`; }
-  SPOTS.forEach((sp, i) => {
-    const s = S[i], full = s.done >= M[i].n, open = true;
-    h += `<g transform="translate(${sp.x} ${sp.y})" ${full ? 'filter="url(#glow)"' : ''}>${sp.draw(s, full)}`;
-    for (let k = 0; k < M[i].n; k++) { const x = (k - (M[i].n - 1) / 2) * 10, lit = k < s.done; h += `<circle cx="${x}" cy="34" r="3.4" fill="${lit ? '#ffe1a0' : '#1e2636'}" ${lit ? 'filter="url(#glow)"' : ''}/>`; }
-    h += `<text y="54" text-anchor="middle" font-family="Tajawal" font-weight="800" font-size="13" fill="${full ? '#d8f5a6' : open ? '#ffe1a0' : '#4a5a74'}">${M[i].name}</text></g>`;
-    if (open && !full) h += `<circle cx="${sp.x}" cy="${sp.y - 8}" r="44" fill="none" stroke="#f2b544" stroke-opacity=".5" stroke-width="2"><animate attributeName="r" values="40;50;40" dur="2s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".6;0;.6" dur="2s" repeatCount="indefinite"/></circle>`;
+/* ---------- renderer & scene ---------- */
+const cv = $('#c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+R.setPixelRatio(Math.min(2, devicePixelRatio)); R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#070b16', 0.022);
+const cam = new THREE.PerspectiveCamera(48, 1, 0.1, 300);
+const hemi = new THREE.HemisphereLight('#4a5a8a', '#0b0e14', 0.55); scene.add(hemi);
+const moon = new THREE.DirectionalLight('#9fb6ff', 0.9); moon.position.set(-20, 30, 10); moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024);
+Object.assign(moon.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 }); scene.add(moon);
+
+// sky dome with stars
+{ const g = new THREE.SphereGeometry(150, 32, 16), c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#02040a'); gr.addColorStop(.55, '#0b1530'); gr.addColorStop(1, '#1a1020'); x.fillStyle = gr; x.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .8})`; x.fillRect(Math.random() * 1024, Math.random() * 300, Math.random() < .1 ? 2 : 1, 1); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false }))); }
+
+// terrain: low hills of Idlib (procedural)
+const noise = (x, z) => Math.sin(x * .18) * Math.cos(z * .21) * 1.1 + Math.sin(x * .07 + z * .05) * 1.6 + Math.sin(x * .5 + 1) * Math.sin(z * .43) * .25;
+const flat = (x, z) => { let f = 1; for (const m of M) { const d = Math.hypot(x - m.pos[0], z - m.pos[2]); f = Math.min(f, THREE.MathUtils.smoothstep(d, 3.5, 7)); } return f; };
+const H = (x, z) => { const r = Math.hypot(x, z); return noise(x, z) * flat(x, z) * .8 - Math.max(0, r - 26) * .6; };
+{ const g = new THREE.PlaneGeometry(90, 90, 160, 160); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = [];
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = H(x, z); p.setY(i, y); const c = new THREE.Color().setHSL(.22 + noise(z, x) * .02, .35, .09 + y * .015); col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); m.receiveShadow = true; scene.add(m); }
+// roads between places (glow when the earlier mission is done)
+const roads = [];
+for (let i = 0; i < M.length - 1; i++) {
+  const a = new THREE.Vector3(...M[i].pos), b = new THREE.Vector3(...M[i + 1].pos), mid = a.clone().add(b).multiplyScalar(.5).add(new THREE.Vector3(Math.sin(i * 7) * 2, 0, Math.cos(i * 5) * 2));
+  const pts = new THREE.QuadraticBezierCurve3(a, mid, b).getPoints(60).map(p => new THREE.Vector3(p.x, H(p.x, p.z) + .08, p.z));
+  const mat = new THREE.MeshBasicMaterial({ color: '#2a3550' }); scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, .08, 6), mat)); roads.push(mat);
+}
+
+/* ---------- places ---------- */
+const loader = new GLTFLoader(), cache = {};
+const load = n => cache[n] || (cache[n] = new Promise(res => loader.load('world/models/' + n + '.gltf.json', g => res(g.scene), undefined, () => res(null))));
+function fit(obj, h) { obj.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(obj), s = new THREE.Vector3(); b.getSize(s); obj.scale.multiplyScalar(h < 0 ? -h / Math.max(s.x, s.y, s.z) : h / (s.y || 1)); obj.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(obj), c = new THREE.Vector3(); b2.getCenter(c); obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= b2.min.y; obj.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); return obj; }
+async function put(group, name, h, x, z, ry = 0) { const s = await load(name); if (!s) return null; const o = fit(s.clone(true), h); const w = new THREE.Group(); w.add(o); w.position.set(x, 0, z); w.rotation.y = ry; group.add(w); return w; }
+const P = [];
+const mat = (c, e = '#000', ei = 0) => new THREE.MeshStandardMaterial({ color: c, emissive: e, emissiveIntensity: ei, roughness: .8 });
+function base(i, r = 3.6) {
+  const g = new THREE.Group(), [x, , z] = M[i].pos; g.position.set(x, H(x, z), z); scene.add(g);
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(r, r + .3, .3, 48), mat('#1a1f2a')); pad.position.y = .05; pad.receiveShadow = true; g.add(pad);
+  const ringM = new THREE.MeshBasicMaterial({ color: '#ff4d4d', transparent: true, opacity: .6 }); const ring = new THREE.Mesh(new THREE.TorusGeometry(r + .1, .05, 8, 96), ringM); ring.rotation.x = Math.PI / 2; ring.position.y = .22; g.add(ring);
+  const light = new THREE.PointLight('#ffb35c', 0, 16, 1.6); light.position.set(0, 4, 0); g.add(light);
+  const beamM = new THREE.MeshBasicMaterial({ color: '#ffe1a0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.25, 1.6, 30, 24, 1, true), beamM); beam.position.y = 15; g.add(beam);
+  const p = { g, light, ringM, beamM, win: [], spin: [], i }; P[i] = p; return p;
+}
+async function build() {
+  { const p = base(0); const b = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2, 2.4), mat('#5b4a35')); b.position.set(-.4, 1.15, -.4); b.castShadow = b.receiveShadow = true; p.g.add(b);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.1, 4), mat('#3a2d1e')); roof.rotation.y = Math.PI / 4; roof.position.set(-.4, 2.7, -.4); roof.scale.z = .75; roof.castShadow = true; p.g.add(roof);
+    for (const x of [-1.4, .6]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(.55, .7), mat('#1d1508', '#ffb35c', 0)); w.position.set(x, 1.2, .81); p.g.add(w); p.win.push(w.material); }
+    const gr = await put(p.g, 'gears_cluster', -2.6, 2.4, 1.9, -.6); if (gr) p.spin.push(gr);
+    for (const [x, z] of [[-2.6, 2], [2.4, -2.2], [-2.8, -2.4]]) await put(p.g, 'tree_fat', 1.5, x, z, x * 3); }
+  { const p = base(1, 4); for (let r = -1; r <= 1; r++) for (let c = -1; c <= 1; c++) if (r || c) await put(p.g, 'tree_fat', 1.3 + ((r + c + 2) % 3) * .2, c * 2.2, r * 2.2, r * 2 + c);
+    await put(p.g, 'water_tank_tower', 3, 0, 0, .3);
+    const wm = new THREE.MeshBasicMaterial({ color: '#4fd6c8', transparent: true, opacity: 0 }); const ch = new THREE.Mesh(new THREE.TorusGeometry(3.2, .06, 6, 80), wm); ch.rotation.x = Math.PI / 2; ch.position.y = .3; p.g.add(ch); p.water = wm; }
+  { const p = base(2, 4); await put(p.g, 'roman_arch', 3.2, 0, -1, .2);
+    for (const [x, z, h] of [[-2.6, 1, 2.6], [-1.2, 2.2, 2.1], [1.4, 2, 2.4], [2.8, .6, 1.4]]) await put(p.g, 'ancient_column', h, x, z, x);
+    const bot = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(.7, .45, .9), mat('#2a3a44', '#4fd6c8', .2)); body.position.y = .45; bot.add(body);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8), new THREE.MeshBasicMaterial({ color: '#4fd6c8' })); eye.position.set(0, .55, .46); bot.add(eye);
+    for (const s of [-1, 1]) for (const zz of [-.3, .3]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .12, 12), mat('#111')); w.rotation.z = Math.PI / 2; w.position.set(s * .4, .18, zz); bot.add(w); }
+    bot.position.set(.6, 0, 1.2); p.g.add(bot); p.bot = bot; p.botEye = eye.material; }
+  { const p = base(3); await put(p.g, 'ancient_stone_arch', 3.4, 0, -.4, 0);
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.2), new THREE.MeshBasicMaterial({ color: '#ffe1a0', transparent: true, opacity: .05, side: THREE.DoubleSide })); door.position.set(0, 1.2, -.4); p.g.add(door); p.door = door.material;
+    for (const [x, z] of [[-2.4, 1.6], [2.5, 1.4]]) await put(p.g, 'ancient_column', 1.6, x, z, 0); }
+  { const p = base(4, 3); const core = new THREE.Mesh(new THREE.BoxGeometry(1.6, .5, 1.6), mat('#0c1824', '#4fd6c8', .05)); core.position.y = .45; core.castShadow = true; p.g.add(core);
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(.35, .6, 3.2, 6), mat('#101c2a', '#4fd6c8', .05)); tower.position.y = 2.2; tower.castShadow = true; p.g.add(tower);
+    const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(.45, 1), new THREE.MeshBasicMaterial({ color: '#2a3550' })); orb.position.y = 4.2; p.g.add(orb);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, l = new THREE.Mesh(new THREE.BoxGeometry(.08, .04, 1.4), new THREE.MeshBasicMaterial({ color: '#1a2a3a' })); l.position.set(Math.cos(a) * 1.5, .25, Math.sin(a) * 1.5); l.rotation.y = -a + Math.PI / 2; p.g.add(l); p.win.push(l.material); }
+    p.core = [core.material, tower.material]; p.orb = orb; }
+  const s = await load('tree_fat');
+  if (s) for (let k = 0; k < 46; k++) { const a = k * 2.399, r = 6 + (k * 7.3 % 18), x = Math.cos(a) * r, z = Math.sin(a) * r; if (M.some(m => Math.hypot(x - m.pos[0], z - m.pos[2]) < 5)) continue;
+    const o = fit(s.clone(true), .9 + (k % 5) * .15); o.position.x += x; o.position.z += z; o.position.y += H(x, z); scene.add(o); }
+}
+
+/* ---------- labels, selection, camera ---------- */
+let sel = 0, S = state();
+const camT = { pos: new THREE.Vector3(), look: new THREE.Vector3() }, camC = { pos: new THREE.Vector3(0, 30, 40), look: new THREE.Vector3() };
+function aim(i) { const [x, , z] = M[i].pos, y = H(x, z); const away = new THREE.Vector3(x, 0, z); if (away.lengthSq() < .1) away.set(0, 0, 1); away.normalize();
+  const k = innerWidth < innerHeight ? 1.55 : 1.1; camT.look.set(x, y + 1.2, z - 1.5); camT.pos.set(x + away.x * 8 * k + 1, y + 8 * k, z + away.z * 8 * k + 8 * k); }
+$('#labels').innerHTML = M.map((m, i) => `<div class="lbl" data-i="${i}">${m.name}</div>`).join('');
+const lbls = [...document.querySelectorAll('.lbl')];
+lbls.forEach(l => l.onclick = () => select(+l.dataset.i));
+function select(i) { sel = (i + M.length) % M.length; aim(sel); ui(); tone(520 + sel * 60, .08); }
+function ui() {
+  S = state(); const m = M[sel], s = S[sel], total = S.reduce((a, x) => a + x.done, 0), all = S.every(x => x.full);
+  $('#cNum').textContent = s.full ? '✓' : ar(sel + 1); $('#cNum').classList.toggle('done', s.full);
+  $('#cName').textContent = m.name; $('#cSub').textContent = m.sub + ' · ' + ar(s.done) + ' / ' + ar(m.n) + ' مراحل'; $('#cStory').textContent = m.story;
+  $('#cBar').style.width = (s.done / m.n * 100) + '%'; $('#cBarW').classList.toggle('done', s.full);
+  $('#enter').textContent = s.full ? 'العب مجدداً' : s.done ? 'تابع' : 'ادخل';
+  $('#dots').innerHTML = M.map((_, i) => `<i class="${i === sel ? 'on' : S[i].full ? 'ok' : ''}"></i>`).join('');
+  $('#stars').textContent = ar(S.reduce((a, x) => a + x.stars, 0)); $('#lvls').textContent = ar(total); $('#lvlT').textContent = ar(M.reduce((a, m) => a + m.n, 0));
+  $('#ttl').classList.toggle('lit', all); $('#sub').textContent = all ? 'عاد النور إلى إدلب… وحلب صارت متاحة' : 'أرض الزيتون والمدن المنسية… أعد إليها النور';
+  lbls.forEach((l, i) => { l.classList.toggle('sel', i === sel); l.classList.toggle('ok', S[i].full); l.textContent = (S[i].full ? '✓ ' : '') + M[i].name; });
+}
+$('#next').onclick = () => select(sel + 1); $('#prev').onclick = () => select(sel - 1);
+$('#enter').onclick = () => { tone(780, .12); try { localStorage.setItem('idlib.sel', sel); } catch (e) {} location.href = M[sel].id + '/index.html'; };
+if (EMBED) { $('#mapBtn').hidden = false; $('#mapBtn').onclick = () => post({ type: 'radaa:back' }); }
+
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) { down = null; return; } down = null;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, cam);
+  const hits = ray.intersectObjects(P.filter(Boolean).map(p => p.g), true); if (!hits.length) return;
+  let o = hits[0].object; while (o && !P.some(p => p && p.g === o)) o = o.parent; const i = P.findIndex(p => p && p.g === o); if (i >= 0 && i !== sel) select(i); });
+let sw = null; cv.addEventListener('touchstart', e => { sw = e.touches[0].clientX; }, { passive: true });
+cv.addEventListener('touchend', e => { if (sw == null) return; const dx = e.changedTouches[0].clientX - sw; sw = null; if (Math.abs(dx) > 60) select(sel + (dx < 0 ? -1 : 1)); });
+
+/* ---------- light up from progress ---------- */
+const fogLit = new THREE.Color('#0c1a12'), fogDark = new THREE.Color('#070b16');
+function applyLight(t) {
+  S.forEach((s, i) => { const p = P[i]; if (!p) return; const f = s.done / M[i].n, lit = s.full;
+    p.light.intensity = THREE.MathUtils.lerp(p.light.intensity, f * 30 + (i === sel ? 4 : 0), .05);
+    p.ringM.color.set(lit ? '#9bc53d' : f ? '#f2b544' : '#ff4d4d'); p.ringM.opacity = .5 + (i === sel ? Math.sin(t * 3) * .3 : 0);
+    p.beamM.opacity = THREE.MathUtils.lerp(p.beamM.opacity, lit ? .12 : 0, .03);
+    p.win.forEach(m => { if (m.emissive) m.emissiveIntensity = f * 2.5; else m.color.set(f ? '#4fd6c8' : '#1a2a3a'); });
+    p.spin.forEach(o => o.rotation.y += f ? .01 : 0);
+    if (p.water) p.water.opacity = f * .8;
+    if (p.door) p.door.opacity = .05 + f * .8;
+    if (p.bot) { p.bot.position.x = .6 + Math.sin(t * .6) * f * 1.2; p.bot.rotation.y = Math.cos(t * .6) * f; p.botEye.color.set(f ? '#4fd6c8' : '#223'); }
+    if (p.core) { p.core.forEach(m => m.emissiveIntensity = .05 + f * .9); p.orb.material.color.set(f ? '#b4fcff' : '#2a3550'); p.orb.rotation.y += .01 * f; p.orb.position.y = 4.2 + Math.sin(t * 2) * .1 * f; }
   });
-  $('#scene').innerHTML = h;
+  for (let i = 0; i < roads.length; i++) roads[i].color.set(S[i].full ? '#f2b544' : '#2a3550');
+  const all = S.every(x => x.full); scene.fog.color.lerp(all ? fogLit : fogDark, .02); hemi.intensity = THREE.MathUtils.lerp(hemi.intensity, all ? 1.1 : .55, .02);
 }
-function render() {
-  const S = state(), total = S.reduce((a, s) => a + s.done, 0), max = M.reduce((a, m) => a + m.n, 0), all = S.every((s, i) => s.done >= M[i].n);
-  scene(S);
-  $('#pbar').style.width = (total / max * 100) + '%';
-  $('#stars').textContent = ar(S.reduce((a, s) => a + s.stars, 0)); $('#lit').textContent = ar(all ? 1 : 0);
-  $('#ttl').classList.toggle('dark', !all); $('#sub').innerHTML = all ? 'عاد النور إلى إدلب… <b>وحلب صارت متاحة</b>' : 'أرض الزيتون والمدن المنسية… <b>أعد إليها النور</b>';
-  $('#bitrow').textContent = all ? '1 1 1 1 1 1 1 1' : (total.toString(2).padStart(8, '0')).split('').join(' ');
-  $('#ms').innerHTML = M.map((m, i) => { const s = S[i], full = s.done >= m.n, open = true, cls = full ? 'done' : open ? 'now' : 'lock';
-    return `<a class="m ${cls}" href="${m.id}/index.html"><span class="ic">${full ? '✓' : open ? m.ic : '🔒'}</span><span style="flex:1"><b>${m.name}</b><small>${open ? m.sub : 'أكمل المهمة السابقة لتفتح هذه'}</small><div class="bar"><i style="width:${s.done / m.n * 100}%"></i></div></span><span class="st">${ar(s.done)} / ${ar(m.n)}</span></a>`; }).join('');
-  $('#rw').innerHTML = all ? `<p style="color:var(--mute);margin:0 0 10px">كلها في حقيبتك. أوصافها غامضة عن قصد: عليك أن تقرر أين تفيدك كل واحدة.</p><div class="rw">${REW.map(([n, d]) => `<div class="card"><b>${n}</b><p>«${d}»</p></div>`).join('')}</div>`
-    : `<div class="locked">ثلاث مكافآت غامضة تنتظرك حين يعود النور إلى إدلب.</div>`;
+
+/* ---------- report progress to the Syria map ---------- */
+function report() {
+  const rep = LS.get('idlib.reported'); let changed = false;
+  S.forEach((s, i) => { if (s.full && !rep[i]) { rep[i] = 1; changed = true; post({ type: 'radaa:done', mission: i, stars: Math.max(1, Math.min(3, s.avg || 3)) }); } });
+  if (S.every(x => x.full) && !rep.all) { rep.all = 1; changed = true; showWin(); }
+  if (changed) LS.set('idlib.reported', rep);
 }
+function showWin() { $('#rw').innerHTML = REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join(''); $('#win').classList.add('on'); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
+$('#winGo').onclick = () => $('#win').classList.remove('on');
+
+let AC; function tone(f, t) { try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.08, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + t); } catch (e) {} }
+
+/* ---------- loop ---------- */
+function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 58 : 46; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const v = new THREE.Vector3(), wob = new THREE.Vector3(), clock = new THREE.Clock();
+function frame() {
+  requestAnimationFrame(frame); const t = clock.getElapsedTime();
+  camC.pos.lerp(camT.pos, .045); camC.look.lerp(camT.look, .06);
+  cam.position.copy(camC.pos).add(wob.set(Math.sin(t * .2) * .4, Math.sin(t * .3) * .15, 0)); cam.lookAt(camC.look);
+  applyLight(t); R.render(scene, cam);
+  const cardTop = $('#card').getBoundingClientRect().top;
+  lbls.forEach((l, i) => { const p = P[i]; if (!p) return; v.set(0, i === 4 ? 5.2 : 4, 0).applyMatrix4(p.g.matrixWorld).project(cam);
+    const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight, vis = v.z < 1 && y < cardTop - 6 && y > 120;
+    l.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; l.style.opacity = vis ? 1 : 0; l.style.pointerEvents = vis ? 'auto' : 'none'; });
+}
+let saved = null; try { saved = localStorage.getItem('idlib.sel'); } catch (e) {}
+sel = saved != null ? Math.max(0, Math.min(M.length - 1, +saved || 0)) : Math.max(0, S.findIndex(x => !x.full));
+aim(sel); camC.pos.set(0, 34, 44); camC.look.set(0, 0, 0); ui(); frame();
+build().then(() => $('#load').classList.add('off'), () => $('#load').classList.add('off'));
 let seen = false; try { seen = localStorage.getItem('idlib.intro') === '1'; } catch (e) {}
-const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-$('#go').onclick = () => { try { localStorage.setItem('idlib.intro', '1'); } catch (e) {} render(); show('hub'); };
-if (seen) { render(); show('hub'); } else show('intro');
-addEventListener('pageshow', () => { if ($('#hub').classList.contains('on')) render(); });
-addEventListener('storage', render);
-}
+if (!seen && !EMBED) $('#intro').classList.add('on');
+$('#introGo').onclick = () => { try { localStorage.setItem('idlib.intro', '1'); } catch (e) {} $('#intro').classList.remove('on'); tone(660, .15); };
+report();
+addEventListener('pageshow', () => { ui(); report(); });
+addEventListener('storage', () => { ui(); report(); });
+window.__idlib = { select, state };
 </script>
 </body>
 </html>

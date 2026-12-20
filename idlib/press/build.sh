@@ -6,5 +6,5 @@ cd "$D/src"
 { cat head.html body.html
   echo '<script>'
   cat engine.js levels.js sol.js sound.js draw.js game.js | grep -v "^if (typeof module !== 'undefined')"
-  echo '</script>'; echo '</body></html>'; } > "$D/index.html"
+  echo '</script>'; echo '<script src="../radaa.js" data-mission="0" data-key="idlib.press.prog" data-field="done" data-n="3" data-ids="1,2,3"></script>'; echo '</body></html>'; } > "$D/index.html"
 echo "built $(wc -c < "$D/index.html") bytes"
