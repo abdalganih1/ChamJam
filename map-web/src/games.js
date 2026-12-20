@@ -1,6 +1,6 @@
 // تشغيل ألعاب الثريدات داخل الخريطة + معرفة انتهائها والرجوع للخريطة
 const $ = (s) => document.querySelector(s);
-let reg = null, cur = null, sfx = () => {};
+let reg = null, cur = null, sfx = () => {}, world = null;
 export async function loadRegistry() {
   if (reg) return reg;
   try { reg = await (await fetch('games.json', { cache: 'no-store' })).json(); } catch (e) { reg = { games: [] }; }
@@ -32,9 +32,17 @@ export function initGames(opts) {
   const ov = document.createElement('section'); ov.id = 'game'; ov.className = 'overlay';
   ov.innerHTML = `<div class="game-top"><button class="btn small" id="game-close">✕ رجوع للخريطة</button><b id="game-title"></b><button class="btn small primary" id="game-manual" hidden>✓ أنهيتها</button><a class="btn small ghost" id="game-new" target="_blank" rel="noopener">صفحة مستقلة ↗</a></div><iframe id="game-frame" allow="autoplay; fullscreen" title="لعبة"></iframe><div id="game-done"><div><span>أحسنت!</span><b></b><small>رجوع للخريطة…</small></div></div>`;
   document.body.appendChild(ov);
-  $('#game-close').onclick = () => { sfx('click', 0.4); close(); };
+  const norm = (p) => decodeURIComponent(p).replace(/\/index(\.html)?$/, '').replace(/\.html$/, '').replace(/\/$/, '');
+  $('#game-frame').addEventListener('load', () => {
+    if (!cur || world) return;
+    let path; try { path = $('#game-frame').contentWindow.location.pathname; } catch (e) { return; }
+    if (!path || path === 'blank') return;
+    const want = new URL(gameUrl(cur.g), location.href).pathname;
+    if (norm(path) !== norm(want)) { if (!cur.finished) { sfx('click', 0.4); close(); cur = null; } }
+  });
+  $('#game-close').onclick = () => { sfx('click', 0.4); if (world) closeWorld(); else close(); };
   $('#game-manual').onclick = () => finish(3);
-  addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return; if (e.data.type === 'radaa:done') finish(Math.max(1, Math.min(3, +e.data.stars || 3))); else if (e.data.type === 'radaa:back' && cur && !cur.finished) close(); });
+  addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return; if (world) { if (e.data.type === 'radaa:back') closeWorld(); else if (e.data.type === 'radaa:done') world.onDone && world.onDone(e.data); return; } if (e.data.type === 'radaa:done') finish(Math.max(1, Math.min(3, +e.data.stars || 3))); else if (e.data.type === 'radaa:back' && cur && !cur.finished) close(); });
   addEventListener('storage', check);
 }
 export function openGame(g, title, onDone) {
@@ -46,3 +54,11 @@ export function openGame(g, title, onDone) {
   $('#game').classList.add('show'); sfx('ok', 0.5);
 }
 export const isGameOpen = () => !!cur;
+
+function closeWorld() { const w = world; world = null; $('#game').classList.remove('show'); $('#game-frame').src = 'about:blank'; w && w.onClose && w.onClose(); }
+export function openWorld(path, title, onDone, onClose) {
+  world = { onDone, onClose }; cur = null;
+  const url = gameUrl({ path });
+  $('#game-title').textContent = title; $('#game-new').href = url; $('#game-frame').src = url;
+  $('#game-manual').hidden = true; $('#game').classList.add('show');
+}

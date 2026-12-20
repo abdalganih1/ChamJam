@@ -213,3 +213,5 @@ body.director #hud, body.director #progress-ring, body.director #legend, body.di
 .pin.done i::after { content: '✓'; position: absolute; }
 .pin.done { border-color: var(--green); }
 .pin .ok { color: var(--gold); font-size: 12px; }
+.st-label .pin { padding: 3px 9px 3px 5px; min-height: 40px; transform: translateY(-60%); }
+.st-label .pin small { display: none; }

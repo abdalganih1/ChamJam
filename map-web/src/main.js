@@ -112,7 +112,7 @@ ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; scene.add(ground);
 const provVS = `varying vec3 vW; varying vec3 vN;
   void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`;
 const provFS = `
-  uniform float uTime,uFrom,uTo,uMix,uR,uHover,uHack,uAvail,uSeed; uniform vec2 uCenter,uCity;
+  uniform float uTime,uFrom,uTo,uMix,uR,uHover,uHack,uAvail,uSeed,uDim; uniform vec2 uCenter,uCity;
   varying vec3 vW; varying vec3 vN;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -157,6 +157,7 @@ const provFS = `
     if(uMix>0.001&&uMix<.999){ float ring=exp(-abs(d-edge)*7.); vec3 rc=uTo>1.5?vec3(.6,2.4,1.2):uTo>.5?vec3(2.5,.3,.35):vec3(1.6,.3,2.4); c+=rc*ring; }
     c+=vec3(.08,.08,.12)*uHover;
     if(uHack>0.){ float fl=step(.5,fract(uTime*6.+floor(p.y*4.)*.37)); c=mix(c,vec3(1.,.35,.0)*(.25+.6*fl),.45*uHack); }
+    c*=1.-uDim;
     gl_FragColor=vec4(c,1.);
   }`;
 
@@ -198,7 +199,7 @@ async function buildMap() {
       uniforms: {
         uTime: { value: 0 }, uFrom: { value: 0 }, uTo: { value: 0 }, uMix: { value: 1 }, uR: { value: 10 },
         uCenter: { value: new THREE.Vector2(cx, cz) }, uCity: { value: new THREE.Vector2(cx, cz) },
-        uHover: { value: 0 }, uHack: { value: 0 }, uAvail: { value: 0 }, uSeed: { value: Math.random() * 50 },
+        uHover: { value: 0 }, uHack: { value: 0 }, uAvail: { value: 0 }, uSeed: { value: Math.random() * 50 }, uDim: { value: 0 },
       },
     });
     const group = new THREE.Group(); mapRoot.add(group);
@@ -548,10 +549,10 @@ function closePanel() { $('#panel').classList.remove('show'); openIso = null; }
 function refreshPanel() { if (openIso) openPanel(openIso); }
 
 // ───────────────────────── تحريك الكاميرا ─────────────────────────
-function flyTo(x, z, dist = 12, dur = 1.4, yaw = 0) {
+function flyTo(x, z, dist = 12, dur = 1.4, yaw = 0, pol = 0.85) {
   const t0 = controls.target.clone(); const c0 = camera.position.clone();
-  const t1 = new THREE.Vector3(x, 0, z);
-  const pol = 0.85; const c1 = new THREE.Vector3(x + Math.sin(yaw) * Math.sin(pol) * dist, Math.cos(pol) * dist, z + Math.cos(yaw) * Math.sin(pol) * dist);
+  const t1 = new THREE.Vector3(x, targetY, z);
+  const c1 = new THREE.Vector3(x + Math.sin(yaw) * Math.sin(pol) * dist, targetY + Math.cos(pol) * dist, z + Math.cos(yaw) * Math.sin(pol) * dist);
   return new Promise((res) => tween(dur, (e) => { controls.target.lerpVectors(t0, t1, e); camera.position.lerpVectors(c0, c1, e); }, res));
 }
 
@@ -908,6 +909,7 @@ async function finale() {
 
 // ───────────────────────── المقدمة: سقوط النور ─────────────────────────
 let started = false;
+let targetY = 0;
 let director = null;
 let mapReadyResolve; const mapReady = new Promise((r) => (mapReadyResolve = r));
 const INTRO = [
@@ -1003,7 +1005,7 @@ function loop() {
   // حدود الحركة
   controls.target.x = THREE.MathUtils.clamp(controls.target.x, -11, 11);
   controls.target.z = THREE.MathUtils.clamp(controls.target.z, -9, 9);
-  controls.target.y = 0;
+  controls.target.y = targetY;
   controls.update();
   if (shake > 0.001) { tmpT.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(shake); camera.position.add(tmpT); shake *= 0.9; }
   composer.render();
@@ -1028,7 +1030,7 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
   $('#loading').textContent = '';
   mapReadyResolve();
   if (DIRECTOR) {
-    director = createDirector({ scene, P, proj, TOP, flyTo, sfx, $, celebrate: (pos) => { burst(pos.clone().setY(pos.y + 0.5), 0xffd36b, 50); shockwave(pos.x, pos.z, 0x3dff9a, 1.6, 1); } });
+    director = createDirector({ setTargetY: (y) => { targetY = y; }, scene, P, proj, TOP, DEPTH, flyTo, sfx, $, controls, tween, easeOut, loadGLB, fitHeight, camera, celebrate: (pos) => { burst(pos.clone().setY(pos.y + 0.5), 0xffd36b, 50); shockwave(pos.x, pos.z, 0x3dff9a, 1.6, 1); } });
     started = true; controls.enabled = true; for (const p of Object.values(P)) if (p.pillar) p.pillar.visible = false;
     await director.start();
     if (motes) { const at = motes.geometry.attributes.aState; motes.userData.own.forEach((iso, i) => { at.array[i] = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'].includes(iso) ? 2 : 0; }); at.needsUpdate = true; }
