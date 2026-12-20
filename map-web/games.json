@@ -113,27 +113,6 @@
       "mission": "all"
     },
     {
-      "gov": "SYR-HM",
-      "title": "مهام حماة الأربع",
-      "skill": "تروس · نِسَب · دارات · برمجة",
-      "path": "hama/index.html",
-      "at": [
-        36.75,
-        35.13
-      ],
-      "mission": "all"
-    },
-    {
-      "gov": "SYR-HM",
-      "title": "مطبخ حلاوة الجبن",
-      "skill": "نِسَب",
-      "path": "hama-kitchen/index.html",
-      "at": [
-        36.35,
-        35.35
-      ]
-    },
-    {
       "gov": "SYR-HI",
       "title": "محطة حمص",
       "skill": "منطق",
@@ -188,6 +167,65 @@
         33.6
       ],
       "mission": 2,
+      "reports": true
+    },
+    {
+      "gov": "SYR-HM",
+      "title": "الناعورة",
+      "skill": "تروس",
+      "path": "hama/index.html#m1",
+      "at": [
+        36.75,
+        35.13
+      ],
+      "mission": 0,
+      "reports": true
+    },
+    {
+      "gov": "SYR-HM",
+      "title": "سباق الماء",
+      "skill": "نِسَب",
+      "path": "hama/index.html#m2",
+      "at": [
+        36.33,
+        35.62
+      ],
+      "mission": 1,
+      "reports": true
+    },
+    {
+      "gov": "SYR-HM",
+      "title": "ليلة محردة",
+      "skill": "دارات",
+      "path": "hama/index.html#m3",
+      "at": [
+        36.57,
+        35.26
+      ],
+      "mission": 2,
+      "reports": true
+    },
+    {
+      "gov": "SYR-HM",
+      "title": "هروب أفاميا",
+      "skill": "برمجة",
+      "path": "hama/index.html#m4",
+      "at": [
+        36.4,
+        35.42
+      ],
+      "mission": 3,
+      "reports": true
+    },
+    {
+      "gov": "SYR-HM",
+      "title": "مطبخ حلاوة الجبن",
+      "skill": "نِسَب",
+      "path": "hama-kitchen/index.html",
+      "at": [
+        36.98,
+        35.05
+      ],
       "reports": true
     }
   ]
