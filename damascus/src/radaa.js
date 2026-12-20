@@ -73,3 +73,35 @@ export function abilityBar(parent, spec) {
     remove() { bar.remove(); }
   };
 }
+
+// ضو نابض على الخطوة الجاية إذا جمد اللاعب 5 ثوانٍ (قاعدة كل الألعاب)
+// fn() ترجع عنصر DOM (يأخذ صنف nudge) أو { off() } لتلميح ثلاثي الأبعاد، أو null إذا لا شيء الآن
+export function idleHint(fn, ms = 5000) {
+  let last = performance.now(), shownAt = 0, cur = null;
+  const clear = () => { document.querySelectorAll('.nudge').forEach(e => e.classList.remove('nudge')); if (cur && cur.off) cur.off(); cur = null; shownAt = 0; };
+  const reset = () => { last = performance.now(); clear(); };
+  window.addEventListener('pointerdown', reset, true); window.addEventListener('keydown', reset, true);
+  const iv = setInterval(() => {
+    const now = performance.now();
+    if (shownAt && now - shownAt > 6000) { clear(); last = now - ms + 300; } // نعيد اختيار الهدف كل فترة
+    if (shownAt || now - last < ms) return;
+    let r = null; try { r = fn(); } catch (e) {}
+    if (!r) return;
+    shownAt = now;
+    if (r.nodeType) r.classList.add('nudge'); else cur = r;
+  }, 400);
+  return { reset, stop() { clearInterval(iv); window.removeEventListener('pointerdown', reset, true); window.removeEventListener('keydown', reset, true); clear(); } };
+}
+
+// تصغير البطاقات حتى تتسع للشاشة بلا انزلاق (زر «التالي» دائماً ظاهر)
+export function fitCards(root) {
+  const fit = () => root.querySelectorAll('.brief, .win-card').forEach(el => {
+    el.style.transform = ''; el.style.maxHeight = 'none';
+    const r = el.getBoundingClientRect(); if (!r.height) return;
+    const s = Math.min(1, (innerHeight - 16) / r.height, (innerWidth - 16) / r.width);
+    el.style.transform = s < 1 ? `scale(${s.toFixed(3)})` : '';
+  });
+  new MutationObserver(() => requestAnimationFrame(fit)).observe(root, { childList: true, subtree: true });
+  addEventListener('resize', () => requestAnimationFrame(fit));
+  fit();
+}

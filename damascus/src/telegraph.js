@@ -387,6 +387,7 @@ export function startTelegraph(ctx) {
   E.camera.position.set(260, 40, 200);
 
   return {
+    hint() { return S.state === 'run' && !S.holding && !S.play ? $('key') : null; },
     onReward(id) {
       if (id === 'noria') {
         if (S.slow < 1) return { ok: true, text: 'المخطط يبطّئ نبضات زيرو أصلاً.' };

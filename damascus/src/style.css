@@ -233,11 +233,11 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .gt-hint { background: rgba(0,0,0,.6); padding: 5px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; text-align: center; max-width: 94vw; }
 .gt-hint:empty { display: none; }
 .gt-undo { font-size: 14px; pointer-events: auto; }
-.gt-ready { background: none !important; place-items: end center !important; padding-bottom: 110px !important; pointer-events: none !important; }
-.gt-ready .cta { pointer-events: auto; }
+.gt-ready { position: absolute; bottom: max(96px, calc(env(safe-area-inset-bottom) + 90px)); left: 50%; transform: translateX(-50%); pointer-events: none; background: rgba(6,10,24,.8); border: 2px solid #ffd36b; color: #ffe7a8; border-radius: 22px; padding: 8px 18px; font-weight: 900; font-size: 17px; white-space: nowrap; animation: gtpulse 1.4s ease-in-out infinite; }
+@keyframes gtpulse { 50% { box-shadow: 0 0 22px rgba(255,211,107,.6); } }
 .gt-gate { background: rgba(6,12,26,.75); border: 1px solid rgba(217,164,65,.6); border-radius: 8px; padding: 1px 7px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 @media (max-height: 560px) {
-  .gt-time { font-size: 28px; } .gt-ready { padding-bottom: 70px !important; } .gt-hint { font-size: 12px; } .gt-gate { font-size: 10px; }
+  .gt-time { font-size: 28px; } .gt-ready { bottom: 64px; font-size: 14px; } .gt-hint { font-size: 12px; } .gt-gate { font-size: 10px; }
 }
 
 .gt-clock { position: relative; width: 64px; height: 64px; flex: none; }
@@ -277,3 +277,9 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .qm-k { width: 84px; height: 64px; border-radius: 16px; border: 2px solid #c79a3c; background: linear-gradient(160deg, #4a3612, #1a1206); color: #ffe7a8; font-size: 34px; font-weight: 900; cursor: pointer; }
 .qm-k:active { transform: scale(.94); background: #6a4c18; }
 @media (max-height: 430px) { .qas-steps { top: 92px; } .qas-steps i { width: 30px; height: 30px; font-size: 15px; } .qm-word, .qm-code { font-size: 22px; min-height: 26px; } .qm-k { width: 70px; height: 48px; font-size: 26px; } .qas-morse { padding: 4px 12px 6px; gap: 3px; } }
+
+/* تلميح الجمود: ضو نابض */
+.nudge { animation: nudge 1s ease-in-out infinite !important; z-index: 9; }
+@keyframes nudge { 0%,100% { box-shadow: 0 0 0 0 rgba(255,214,90,.0), 0 0 0 3px rgba(255,214,90,.9); filter: brightness(1); } 50% { box-shadow: 0 0 28px 12px rgba(255,214,90,.8), 0 0 0 4px #fff; filter: brightness(1.35); } }
+.tg-keywrap .nudge, #key.nudge { border-radius: 50%; }
+.brief, .win-card { transform-origin: center center; }

@@ -300,6 +300,11 @@ export function startTunnels(ctx) {
   window.__mission = { S: () => S, choose, decide, prize: () => prize, other: () => other, mine: () => mine };
 
   return {
+    hint() {
+      if (S.phase === 'pick' && C) { const mo = C.mouths.find(m => !blocked.has(m.i)); return mo ? mo.tag : null; }
+      if (S.phase === 'decide') return $('choice');
+      return null;
+    },
     onReward(id) {
       if (id === 'circkey') {
         if (S.showP) return { ok: true, text: 'المفتاح يكشف الاحتمالات أصلاً.' };

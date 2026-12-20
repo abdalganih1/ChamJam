@@ -266,10 +266,11 @@ export function startGates(ctx) {
     arrows.forEach((a, i) => { a.visible = active.includes(i) && !claimed().includes(i); });
     // تلميح اليد في أول جولة من أول مرحلة
     if (LV === 0 && S.round === 0 && !S.tapped) { const gp = gatePos(GATES[active[0]], 0.9); hand.position.set(gp.x, 6, gp.y); hand.visible = true; handEl.style.display = ''; }
-    const box = h('div', { class: 'center-start gt-ready' }, h('button', { class: 'cta', onclick: () => { box.remove(); go(); } }, S.round === 0 ? '▶ ابدأ' : `▶ جولة ${S.round + 1}`));
-    ui.append(box);
+    // لا زر بدء: أول لمسة على المجسم تبدأ الجولة وتحدد الوجهة
+    ui.querySelectorAll('.gt-ready').forEach(e => e.remove());
+    ui.append(h('div', { class: 'gt-ready' }, S.round === 0 ? '👆 المس باباً لتبدأ' : `👆 جولة ${S.round + 1}: المس باباً`));
   }
-  function go() { S.phase = 'run'; sfx('click'); $('undo').classList.add('hidden'); AB.refresh(); }
+  function go() { ui.querySelectorAll('.gt-ready').forEach(e => e.remove()); S.phase = 'run'; sfx('click'); $('undo').classList.add('hidden'); AB.refresh(); }
   function clockUpd() {
     const left = Math.max(0, cfg.T - S.t);
     $('time').textContent = Math.ceil(left);
@@ -359,7 +360,7 @@ export function startGates(ctx) {
   }
   const canvas = E.renderer.domElement;
   let dragging = false;
-  const pd = e => { dragging = true; setTarget(e); }, pm = e => { if (dragging) setTarget(e); }, pu = () => { dragging = false; };
+  const pd = e => { if (S.phase === 'ready' && e.target === canvas) go(); dragging = true; setTarget(e); }, pm = e => { if (dragging) setTarget(e); }, pu = () => { dragging = false; };
   canvas.addEventListener('pointerdown', pd); canvas.addEventListener('pointermove', pm); window.addEventListener('pointerup', pu);
   $('undo').onclick = undo;
   $('goBtn').onclick = () => { $('startBox').remove(); sfx('click'); setMusic('tense'); setupLevel(); };
@@ -443,6 +444,13 @@ export function startGates(ctx) {
   window.__mission = { S: () => S, LV: () => LV, active: () => active, clones, GATES, PLATES, gatePos, setTargetLocal: (x, z) => { S.target = new THREE.Vector2(x, z); S.tapped = true; }, go: () => { ui.querySelectorAll('.gt-ready').forEach(e => e.remove()); go(); } };
 
   return {
+    hint() {
+      if (S.phase !== 'run' && S.phase !== 'ready') return null;
+      const free = active.filter(i => !claimed().includes(i)); if (!free.length) return null;
+      const gp = free.map(i => gatePos(GATES[i], 0.9)).sort((a, b) => a.distanceTo(S.pos) - b.distanceTo(S.pos))[0];
+      hand.position.set(gp.x, 6, gp.y); hand.visible = true; handEl.style.display = '';
+      return { off() { hand.visible = false; handEl.style.display = 'none'; } };
+    },
     onReward(id) {
       if (id === 'falcon') { S.falcon = true; return { ok: true, text: 'النجمة تعرف الوقت: ستلمع قبل نهاية كل جولة بست ثوانٍ.' }; }
       return null;

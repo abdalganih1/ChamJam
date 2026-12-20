@@ -10,6 +10,7 @@ import { startTunnels } from './tunnels.js';
 import { startGates } from './gates.js';
 import { startMosaic } from './mosaic.js';
 import { startQasioun } from './qasioun.js';
+import { idleHint, fitCards } from './radaa.js';
 
 const E = createEngine(document.getElementById('game'));
 const W = buildWorld(E);
@@ -32,6 +33,15 @@ $('muteBtn').onclick = () => { $('muteBtn').textContent = toggleMute() ? '🔇' 
 $('mapBtn').onclick = () => hub();
 $('invBtn').onclick = () => toggleInv();
 document.addEventListener('pointerdown', () => initAudio(), { once: true });
+fitCards(UI);
+// تلميح الجمود: زر ظاهر في بطاقة (ابدأ/التالي/الفوز) ← تلميح المهمة نفسها ← العلامة الحمراء في الخريطة
+const visible = el => el && el.offsetParent !== null && !el.closest('.hidden');
+idleHint(() => {
+  const btn = [...UI.querySelectorAll('.story-card .cta, .center-start .cta')].find(visible);
+  if (btn) return btn;
+  if (mission) return mission.hint ? mission.hint() : null;
+  const pin = UI.querySelector('.pin.open .pin-dot'); return visible(pin) ? pin : null;
+});
 
 function status() {
   const all = ST.allDone();

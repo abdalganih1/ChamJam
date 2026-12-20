@@ -282,7 +282,7 @@ export function startQasioun(ctx) {
     for (let i = 0; i < NP; i++) { if (spL[i] <= 0) { spP[i * 3 + 1] = -999; continue; } spL[i] -= dt * (S.state === 'final' ? 0.4 : 1.6); spP[i * 3] += spV[i].x * dt; spP[i * 3 + 1] += spV[i].y * dt; spP[i * 3 + 2] += spV[i].z * dt; }
     spG.attributes.position.needsUpdate = true;
     // المرايا
-    if (S.mirrorObjs) S.mirrorObjs.forEach((o, i) => { o.pivot.rotation.z = -S.mirrors[i].a; o.sel.material.opacity = i === S.sel ? 0.8 : 0.2; o.g.position.y = to3(S.mirrors[i].x, S.mirrors[i].y).y + Math.sin(t * 1.5 + i) * 0.3; });
+    if (S.mirrorObjs) S.mirrorObjs.forEach((o, i) => { o.pivot.rotation.z = -S.mirrors[i].a; o.sel.material.opacity = i === S.sel ? 0.8 : S.hintM && i === 0 ? 0.5 + 0.5 * Math.sin(t * 8) : 0.2; o.sel.scale.setScalar(S.hintM && i === 0 ? 1 + 0.15 * Math.sin(t * 8) : 1); o.g.position.y = to3(S.mirrors[i].x, S.mirrors[i].y).y + Math.sin(t * 1.5 + i) * 0.3; });
     if (S.state === 'final') {
       finalT += dt;
       const k = Math.min(1.05, finalT / 5);
@@ -305,6 +305,7 @@ export function startQasioun(ctx) {
     if (S.P.kind === 'eyes') eyes.forEach(ey => {
       if (ey.marked) { ey.ghost.material.opacity = 0.45 + Math.sin(t * 6) * 0.15; ey.iris.scale.setScalar(0.3); return; }
       ey.open = Math.sin(t * ey.w + ey.ph) > 0.2;
+      if (S.hintEye === ey) ey.ghost.material.opacity = ey.open ? 0.35 + 0.3 * Math.sin(t * 10) : 0.1;
       const k = ey.open ? 1 : 0.15; ey.iris.scale.lerp(new THREE.Vector3(k, k, k), Math.min(1, dt * 12));
     });
     // نبضات
@@ -348,6 +349,13 @@ export function startQasioun(ctx) {
   W.setLit('city', 0.08);
 
   return {
+    hint() {
+      if (S.state !== 'play') return null;
+      if (S.P.kind === 'morse') { const sym = (MORSE[WORD[S.letter]] || '')[(S.entry || '').length]; return sym ? morseUI.querySelectorAll('.qm-k')[sym === '.' ? 0 : 1] : null; }
+      if (S.P.kind === 'mirror') { S.hintM = true; return { off() { S.hintM = false; } }; }
+      const ey = eyes.find(e => !e.marked); if (!ey) return null;
+      S.hintEye = ey; return { off() { if (S.hintEye && !S.hintEye.marked) S.hintEye.ghost.material.opacity = 0; S.hintEye = null; } };
+    },
     onReward(id) {
       if (id === 'olive') {
         if (S.oliveUsed) return { ok: false, text: 'أعطت الخلية كل ما اختزنته من شمس.' };
