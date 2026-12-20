@@ -46,7 +46,11 @@ function freshState() {
   s.prov['SYR-ID'].st = 1;
   return s;
 }
-function load() { try { S = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { S = null; } if (!S || !S.prov) S = freshState(); }
+function load() {
+  try { S = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { S = null; } if (!S || !S.prov) S = freshState();
+  // عدد مهام المحافظات يتغيّر مع تطوير الألعاب: نقصّ الزائد من الحفظ القديم
+  for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; }
+}
 function save() { localStorage.setItem(SAVE, JSON.stringify(S)); }
 load();
 
@@ -607,7 +611,7 @@ async function finishMission(iso, idx, stars) {
   const gained = Math.max(0, stars - prev); if (gained) setTimeout(() => flyRes('sparks', gained, from), 300);
   refreshPanel();
   if (isl && isl.active === iso) { isl.refresh(campaignStations(iso)); isl.setTitle(g.name + ' · ' + s.m.length + '/' + g.missions.length); const sp = isl.stationPos(idx); if (sp) { burst(sp.clone().setY(sp.y + 0.4), 0xffd36b, 50); } }
-  if (first && s.m.length === g.missions.length && s.st === 1) {
+  if (s.m.length >= g.missions.length && s.st === 1) {
     await wait(1.6);
     closePanel();
     if (isl && isl.active) await leaveIsland(true);
@@ -1093,5 +1097,9 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
     document.addEventListener('pointerdown', () => initAudio().catch(() => {}), { once: true });
   }
   if (!DIRECTOR) isl = createIsland({ setTargetY: (y) => { targetY = y; }, scene, P, TOP, DEPTH, flyTo, sfx, controls, tween, easeOut, loadGLB, fitHeight, barBottom: true, backLabel: '↩ الخريطة', barExtra: routeBtn, onBack: () => leaveIsland() });
+  if (!DIRECTOR) {
+    const ready = Object.keys(S.prov).find((k) => S.prov[k].st === 1 && S.prov[k].m.length >= GOV[k].missions.length);
+    if (ready) { const tryGo = () => { if (!started || anyOverlay()) return setTimeout(tryGo, 700); setTimeout(async () => { await revealRewards(ready); await liberate(ready); }, 1500); }; tryGo(); }
+  }
   window.__radaa = { S, P, startRaid, finishMission, tryBuild, openPanel, enterIsland, leaveIsland, get isl() { return isl; } }; window.__cam = camera;
 })();

@@ -306,5 +306,8 @@
   "SYR-HI": "homs/world.html",
   "SYR-HM": "hama/index.html",
   "SYR-HL": "aleppo/index.html"
- }
+ },
+ "resetOnOpen": [
+  "idlib.reported"
+ ]
 }

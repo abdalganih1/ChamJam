@@ -46,6 +46,7 @@ export function initGames(opts) {
   addEventListener('storage', check);
 }
 export function openGame(g, title, onDone) {
+  resetReports();
   const url = gameUrl(g);
   cur = { g, onDone, finished: false, base: g.track ? { ...readTrack(g.track), complete: readTrack(g.track).n >= g.track.levels } : null };
   cur.timer = setInterval(check, 1500);
@@ -53,10 +54,13 @@ export function openGame(g, title, onDone) {
   $('#game-manual').hidden = !!(g.track || g.reports);
   $('#game').classList.add('show'); sfx('ok', 0.5);
 }
+// بعض الألعاب تبلّغ عن الفوز مرة واحدة فقط (مثلاً idlib.reported)؛ نمسح العلامة لتبلّغ الخريطة من جديد
+function resetReports() { for (const k of (reg && reg.resetOnOpen) || []) { try { localStorage.removeItem(k); } catch (e) {} } }
 export const isGameOpen = () => !!cur;
 
 function closeWorld() { const w = world; world = null; $('#game').classList.remove('show'); $('#game-frame').src = 'about:blank'; w && w.onClose && w.onClose(); }
 export function openWorld(path, title, onDone, onClose) {
+  resetReports();
   world = { onDone, onClose }; cur = null;
   const url = gameUrl({ path });
   $('#game-title').textContent = title; $('#game-new').href = url; $('#game-frame').src = url;
