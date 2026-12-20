@@ -518,7 +518,7 @@ function placePins() {
 // ---------- البطاقة والمهمة ----------
 function openCard(i) {
   focus = i; camTo(placePose(i));
-  $('cic').textContent = M[i].ic; $('ctt').textContent = M[i].t; $('cst').textContent = S.stars[i] ? '★'.repeat(S.stars[i]) + '☆'.repeat(3 - S.stars[i]) : '';
+  $('cic').innerHTML = M[i].ic.replace(/width="34" height="34"/, 'width="56" height="56"'); $('ctt').textContent = M[i].t; $('cst').textContent = S.stars[i] ? '★'.repeat(S.stars[i]) + '☆'.repeat(3 - S.stars[i]) : '';
   $('card').classList.add('show'); $('hint').style.display = 'none';
 }
 function closeCard() { focus = -1; $('card').classList.remove('show'); camTo(overviewPose()); }
