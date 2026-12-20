@@ -76,7 +76,7 @@ var Game = {
   /* ---- tray ---- */
   buildTray: function () {
     var L = this.L, h = '', self = this;
-    if (L.layers > 1) h += '<button class="tb tool lay" id="tLay"><svg class="ico" style="width:28px;height:28px;color:var(--teal)"><use href="#i-layers"/></svg><span class="nm" id="tLayN">خلفية</span></button>';
+    if (false) h += '<button class="tb tool lay" id="tLay"><svg class="ico" style="width:28px;height:28px;color:var(--teal)"><use href="#i-layers"/></svg><span class="nm" id="tLayN">خلفية</span></button>';
     if (L.free) h += '<button class="tb tool" data-tool="axle"><svg class="ico" style="width:28px;height:28px;color:var(--brass)"><use href="#i-plus"/></svg><span class="nm">محور</span></button>';
     if (L.belts) h += '<button class="tb tool" data-tool="belt"><svg class="ico" style="width:30px;height:30px;color:var(--sky)"><use href="#c-belt"/></svg><span class="nm">سير</span></button>';
     if (h) h += '<div class="sep"></div>';
@@ -86,6 +86,7 @@ var Game = {
     $$('#tray .tb').forEach(function (b) {
       var cv = $('canvas', b); if (cv) self.trayIcon(cv, b.dataset.g ? { t: 'g', T: +b.dataset.g } : { t: 'p', r: +b.dataset.p });
       b.onclick = function () {
+        if (Drag.justDropped) { Drag.justDropped = false; return; }
         Sound.tap();
         if (b.id === 'tLay') { self.layer = 1 - self.layer; $('#tLayN').textContent = self.layer ? 'أمامية' : 'خلفية'; b.classList.toggle('sel', !!self.layer); self.updValid(); Toast.show(self.layer ? 'التروس الجديدة تُركّب في <b>الطبقة الأمامية</b>' : 'التروس الجديدة تُركّب في <b>الطبقة الخلفية</b>'); return; }
         if (b.dataset.tool) { var t = b.dataset.tool; self.tool = self.tool === t ? null : t; self.sel = null; self.beltFrom = null;
@@ -515,13 +516,47 @@ var BG = {
   $('#wMap').onclick = function () { sheet('win', false); Game.setRun(false, true); show('map'); };
   // board input: tap, long-press to delete
   var cv = $('#cv'), press = null;
+  /* ---- drag & drop: pull a gear from the tray onto an axle, or move a placed gear (drop off the board to remove it) ---- */
+  var Drag = { on: false, src: null, it: null, k: null, sx: 0, sy: 0, justDropped: false, lift: 0 };
+  window.Drag = Drag;
+  function dragShow(it, x, y) { var g = $('#dragG'); Game.trayIcon($('canvas', g), it); g.classList.add('on'); dragMove(x, y); }
+  function dragMove(x, y) { var g = $('#dragG'); g.style.transform = 'translate(' + x + 'px,' + (y - Drag.lift) + 'px) scale(1.1)'; }
+  function dragEnd(x, y) {
+    y -= Drag.lift;
+    var g = $('#dragG'); g.classList.remove('on'); var r = cv.getBoundingClientRect(), inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    var S = Game.S, it = Drag.it, prevSel = Game.sel;
+    if (Drag.src === 'board') {
+      if (!inside) { Sound.remove(); Game.pick = null; Game.changed(); Toast.show('أعدت الترس إلى الصندوق'); }
+      else { var n0 = Object.keys(S.items).length; Game.sel = it; Game.updValid(); Game.tap(x - r.left, y - r.top);
+        if (Object.keys(S.items).length === n0) { S.items[Drag.k] = it; } Game.sel = null; Game.changed(); }
+    } else if (inside) { Game.sel = it; Game.updValid(); Game.tap(x - r.left, y - r.top); Game.sel = null; Game.updValid(); Game.updTray(); }
+    Drag.on = false; Drag.src = null; Drag.it = null;
+  }
+  $('#tray').addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('.tb[data-g]'); if (!b || Game.run) return; var it = { t: 'g', T: +b.dataset.g };
+    if (GE.invLeft(Game.L, Game.S, it) <= 0) return;
+    Drag.src = 'tray'; Drag.it = it; Drag.sx = e.clientX; Drag.sy = e.clientY; Drag.on = false;
+  });
+  addEventListener('pointermove', function (e) {
+    if (!Drag.src) return;
+    if (!Drag.on && Math.hypot(e.clientX - Drag.sx, e.clientY - Drag.sy) > 10) {
+      Drag.on = true; Drag.lift = e.pointerType === 'touch' ? 36 : 0; Sound.init(); Sound.tap();
+      if (Drag.src === 'board') { Game.snap(); delete Game.S.items[Drag.k]; Game.pick = null; Game.updInfo(); }
+      Game.sel = Drag.it; Game.updValid(); dragShow(Drag.it, e.clientX, e.clientY);
+    }
+    if (Drag.on) { e.preventDefault(); dragMove(e.clientX, e.clientY); }
+  }, { passive: false });
+  addEventListener('pointerup', function (e) { if (!Drag.src) return; if (Drag.on) { Drag.justDropped = Drag.src === 'tray'; dragEnd(e.clientX, e.clientY); setTimeout(function () { Drag.justDropped = false; }, 50); } else { Drag.src = null; } });
+  addEventListener('pointercancel', function () { if (Drag.on) { $('#dragG').classList.remove('on'); if (Drag.src === 'board') Game.S.items[Drag.k] = Drag.it; Game.sel = null; Game.updValid(); Game.changed(); } Drag.on = false; Drag.src = null; });
+
   cv.addEventListener('pointerdown', function (e) {
     var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; press = { x: x, y: y, t: performance.now(), done: false };
     var h = Game.hit(x, y);
+    if (h.item && !Game.sel && !Game.tool && !Game.run && !Game.S.items[h.item.k].lock && Game.S.items[h.item.k].t === 'g') { Drag.src = 'board'; Drag.k = h.item.k; Drag.it = Object.assign({}, Game.S.items[h.item.k]); Drag.sx = e.clientX; Drag.sy = e.clientY; Drag.on = false; }
     if (h.item && !Game.sel && !Game.tool && !Game.S.items[h.item.k].lock) press.lp = setTimeout(function () { if (!press) return; press.done = true; Game.snap(); var k = h.item.k; delete Game.S.items[k]; Game.S.belts = Game.S.belts.filter(function (b) { return !(k % 3 === 2 && (b[0] === h.item.p || b[1] === h.item.p)); }); Game.pick = null; Sound.remove(); Game.changed(); }, 520);
   });
   cv.addEventListener('pointermove', function (e) { if (!press) return; var r = cv.getBoundingClientRect(); if (Math.hypot(e.clientX - r.left - press.x, e.clientY - r.top - press.y) > 12) { clearTimeout(press.lp); press.moved = true; } });
-  cv.addEventListener('pointerup', function () { if (!press) return; clearTimeout(press.lp); if (!press.done && !press.moved) Game.tap(press.x, press.y); press = null; });
+  cv.addEventListener('pointerup', function () { if (!press) return; clearTimeout(press.lp); if (!press.done && !press.moved && !Drag.on) Game.tap(press.x, press.y); press = null; });
   cv.addEventListener('pointercancel', function () { if (press) clearTimeout(press.lp); press = null; });
   addEventListener('resize', function () { BG.resize(); if (Game.L && UI.cur === 'game') { Draw.resize(Game.L); if (Tutor.on) Tutor.place(); } });
   addEventListener('keydown', function (e) { if (UI.cur !== 'game') return; if (e.key === ' ') { e.preventDefault(); $('#goBtn').click(); } if ((e.ctrlKey || e.metaKey) && e.key === 'z') Game.undo(); if (e.key === 'Escape') { Game.sel = null; Game.tool = null; Game.pick = null; Game.updValid(); Game.updTray(); Game.updInfo(); } });

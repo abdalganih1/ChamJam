@@ -82,7 +82,7 @@ const $ = s => document.querySelector(s);
 const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const get = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
 const M = [
-  { id: 'press', name: 'معصرة الزيتون', sub: 'تروس ونسب سرعة وعزم', n: 6, ic: '١', key: 'idlib.press.prog', f: p => p.done || {} },
+  { id: 'press', name: 'معصرة الزيتون', sub: 'تروس ونسب سرعة', n: 3, ic: '١', key: 'idlib.press.prog', f: p => p.done || {} },
   { id: 'orchard', name: 'بساتين إدلب', sub: 'دوائر كهربائية ومضخات', n: 7, ic: '٢', key: 'idlib.orchard.prog', f: p => p.s || {} },
   { id: 'bara', name: 'روبوت البارة', sub: 'برمجة روبوت بالأوامر والتكرار', n: 6, ic: '٣', key: 'idlib.bara.prog', f: p => p.s || {} },
   { id: 'ebla', name: 'بوابة إيبلا', sub: 'ميزان العزوم والأحمال', n: 6, ic: '٤', key: 'idlib.ebla.prog', f: p => p.done || {} }

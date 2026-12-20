@@ -164,6 +164,10 @@ canvas,svg{direction:ltr}
 .tb{flex:none;width:66px;height:74px;border-radius:16px;background:var(--glass);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;transition:transform .12s,border-color .2s,background .2s}
 .tb:active{transform:scale(.93)}
 .tb canvas{width:44px;height:44px}
+.tb[data-g]{touch-action:none}
+#dragG{position:fixed;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;pointer-events:none;z-index:50;display:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(242,181,68,.45));transform:scale(1.1)}
+#dragG.on{display:block}
+#dragG canvas{width:96px;height:96px}
 .tb .nm{font-size:11px;color:var(--mute);white-space:nowrap}
 .tb .n{position:absolute;top:4px;left:5px;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--brass)}
 .tb.sel{border-color:var(--brass);background:rgba(70,48,8,.6);box-shadow:0 0 0 1px rgba(242,181,68,.4),0 6px 20px rgba(242,181,68,.18)}
@@ -319,7 +323,7 @@ canvas,svg{direction:ltr}
       <div class="brand" style="font-size:clamp(44px,13vw,72px)">معصرة إدلب</div>
       <div class="tag">System Zero أطفأ الشرائح… <b>لكن التروس لا تنطفئ</b></div>
       <div class="progline">
-        <span class="chip">المراحل <b id="hSolved">٠</b> / ٦</span>
+        <span class="chip">المراحل <b id="hSolved">٠</b> / ٣</span>
         <span class="chip"><svg class="ico"><use href="#i-star"/></svg><b id="hStars">0</b></span>
         <span class="chip">الفصل <b id="hChap">1</b></span>
       </div>
@@ -342,7 +346,7 @@ canvas,svg{direction:ltr}
     <div class="hdr">
       <button class="ibtn" data-go="home" aria-label="رجوع"><svg class="ico"><use href="#i-back"/></svg></button>
       <h2>المراحل</h2>
-      <span class="chip"><svg class="ico"><use href="#i-star"/></svg><b id="mStars">٠</b> / ١٨</span>
+      <span class="chip"><svg class="ico"><use href="#i-star"/></svg><b id="mStars">٠</b> / ٩</span>
     </div>
     <div id="chaps"></div>
   </div></div>
@@ -420,6 +424,8 @@ canvas,svg{direction:ltr}
   <div class="gpages" id="gpages"></div>
   <div class="dots" id="gdots"></div>
 </div></div>
+
+<div id="dragG"><canvas width="88" height="88"></canvas></div>
 <script>
 /* ===== «تروس» mechanics engine (pure, runs in browser and node) =====
    Units: board positions in half-units (u). A gear with T teeth has pitch radius T/4 u
@@ -607,7 +613,7 @@ var LEVELS = [
   { id: 1, ch: 'press', name: 'أول دوران', w: 12, h: 18, pegs: [[6, 5, 'm'], [6, 13, 'o']],
     motor: { rpm: 60, tq: 50 }, inv: { 16: 2 },
     outs: [{ p: 1, kind: 'mixer', goal: { min: 1 } }],
-    brief: 'عجّانة الزيتون متوقفة منذ System Zero. ركّب ترساً على المحرّك وآخر على العجّانة حتى يتعشّقا، ثم شغّل.',
+    brief: 'عجّانة الزيتون متوقفة منذ System Zero. ركّب ترساً على المحرّك وآخر على العجّانة حتى يتعشّقا، ثم شغّل. يمكنك أن <b>تسحب</b> الترس من الصندوق وتفلته على المحور.',
     learn: 'عادت العجّانة للدوران! لاحظ أنها تدور عكس اتجاه المحرّك: الترسان المتعشّقان يتعاكسان دائماً.' },
   { id: 2, ch: 'press', name: 'الاتجاه الصحيح', w: 18, h: 14, pegs: [[5, 6, 'm'], [13, 6, 'o'], [9, 9]],
     motor: { rpm: 60, tq: 50 }, inv: { 8: 2, 12: 1, 16: 2 },
@@ -618,22 +624,7 @@ var LEVELS = [
     motor: { rpm: 60, tq: 50 }, inv: { 8: 1, 12: 1, 16: 1, 20: 1, 24: 1 },
     outs: [{ p: 1, kind: 'mixer', goal: { rpm: [29, 31] } }],
     brief: 'العجن السريع يسخّن العجينة ويُفسد طعم الزيت. اجعل العجّانة تدور <b>٣٠ دورة/دقيقة</b>، نصف سرعة المحرّك.',
-    learn: 'من الصغير إلى الكبير تقلّ السرعة: ١٢ ÷ ٢٤ = نصف. زيت إدلب الآن بطعمه الأصلي.' },
-  { id: 4, ch: 'press', name: 'أكياس الزيتون', w: 14, h: 22, pegs: [[7, 6, 'm'], [7, 14, 'o']],
-    motor: { rpm: 200, tq: 30 }, inv: { 8: 1, 16: 2, 24: 1 },
-    outs: [{ p: 1, kind: 'winch', drum: 1, goal: { m: 4, h: 30 } }],
-    brief: 'ارفع كيس الزيتون (<b>٤ كغ</b>) إلى فم المعصرة. المحرّك سريع لكن عزمه ضعيف. جرّب ترسين متساويين أولاً وانظر ماذا يحدث.',
-    learn: 'ترس ٨ يدير ٢٤: السرعة ثلث والعزم ثلاثة أضعاف. كسبنا القوة بالتنازل عن السرعة.' },
-  { id: 5, ch: 'press', name: 'مكبس الزيت', w: 18, h: 18, pegs: [[6, 6, 'm'], [12, 6], [6, 11, 'o']],
-    motor: { rpm: 150, tq: 50 }, inv: { 8: 2, 12: 2, 16: 1, 20: 1, 24: 1 },
-    outs: [{ p: 2, kind: 'piston', load: 1, goal: { rpm: [95, 105] } }],
-    brief: 'المكبس يعصر العجينة ليخرج الزيت. يحتاج <b>١٠٠ ضربة في الدقيقة</b> والمحرّك يدور ١٥٠.',
-    learn: 'كل دورة = ضربة كاملة. ١٠٠ من ١٥٠ = ثلثان = ٨ ÷ ١٢. الزيت يسيل!' },
-  { id: 6, ch: 'press', name: 'المعصرة الكاملة', w: 26, h: 26, pegs: [[11, 7, 'm'], [3, 7, 'o'], [19, 7], [19, 19, 'o']], layers: 2,
-    motor: { rpm: 200, tq: 30 }, inv: { 8: 2, 12: 1, 24: 3 },
-    outs: [{ p: 1, kind: 'fan', load: 1, goal: { min: 300 } }, { p: 3, kind: 'winch', drum: 1, goal: { m: 3, h: 30 } }],
-    brief: 'محرّك واحد لآلتين: مروحة سريعة تبرّد الزيت (<b>٣٠٠+</b>) ورافعة ثقيلة للأكياس (<b>٣ كغ</b>).',
-    learn: 'طريق للسرعة وطريق للعزم من المحرّك نفسه. معصرة إدلب تعمل من جديد، والمولّد يدور!' }
+    learn: 'من الصغير إلى الكبير تقلّ السرعة: ١٢ ÷ ٢٤ = نصف. زيت إدلب الآن بطعمه الأصلي.' }
 ];
 
 /* free workshop board */
@@ -643,7 +634,7 @@ var WORKSHOP = { id: 0, ch: 'free', name: 'الورشة الحرّة', w: 26, h:
   outs: [{ p: 1, kind: 'fan', load: 1, goal: {} }, { p: 2, kind: 'winch', drum: 1, goal: { m: 2, h: 30 } }],
   brief: 'المس أي مكان فارغ لتضيف محوراً، ثم ركّب ما تشاء. جرّب، قِس، واكتشف.' };
 /* generated by test/bake.js — par and a reference solution for every level */
-var SOLS = {"1":{"par":2,"it":[[0,0,16],[1,0,16]],"b":[]},"2":{"par":3,"it":[[0,0,8],[1,0,8],[2,0,12]],"b":[]},"3":{"par":2,"it":[[0,0,12],[1,0,24]],"b":[]},"4":{"par":2,"it":[[0,0,8],[1,0,24]],"b":[]},"5":{"par":2,"it":[[0,0,8],[2,0,12]],"b":[]},"6":{"par":5,"it":[[0,0,8],[0,1,24],[1,1,8],[2,0,24],[3,0,24]],"b":[]}};
+var SOLS = {"1":{"par":2,"it":[[0,0,16],[1,0,16]],"b":[]},"2":{"par":3,"it":[[0,0,8],[1,0,8],[2,0,12]],"b":[]},"3":{"par":2,"it":[[0,0,12],[1,0,24]],"b":[]}};
 /* ===== storage, settings, synthesized workshop sounds ===== */
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -1104,7 +1095,7 @@ var Game = {
   /* ---- tray ---- */
   buildTray: function () {
     var L = this.L, h = '', self = this;
-    if (L.layers > 1) h += '<button class="tb tool lay" id="tLay"><svg class="ico" style="width:28px;height:28px;color:var(--teal)"><use href="#i-layers"/></svg><span class="nm" id="tLayN">خلفية</span></button>';
+    if (false) h += '<button class="tb tool lay" id="tLay"><svg class="ico" style="width:28px;height:28px;color:var(--teal)"><use href="#i-layers"/></svg><span class="nm" id="tLayN">خلفية</span></button>';
     if (L.free) h += '<button class="tb tool" data-tool="axle"><svg class="ico" style="width:28px;height:28px;color:var(--brass)"><use href="#i-plus"/></svg><span class="nm">محور</span></button>';
     if (L.belts) h += '<button class="tb tool" data-tool="belt"><svg class="ico" style="width:30px;height:30px;color:var(--sky)"><use href="#c-belt"/></svg><span class="nm">سير</span></button>';
     if (h) h += '<div class="sep"></div>';
@@ -1114,6 +1105,7 @@ var Game = {
     $$('#tray .tb').forEach(function (b) {
       var cv = $('canvas', b); if (cv) self.trayIcon(cv, b.dataset.g ? { t: 'g', T: +b.dataset.g } : { t: 'p', r: +b.dataset.p });
       b.onclick = function () {
+        if (Drag.justDropped) { Drag.justDropped = false; return; }
         Sound.tap();
         if (b.id === 'tLay') { self.layer = 1 - self.layer; $('#tLayN').textContent = self.layer ? 'أمامية' : 'خلفية'; b.classList.toggle('sel', !!self.layer); self.updValid(); Toast.show(self.layer ? 'التروس الجديدة تُركّب في <b>الطبقة الأمامية</b>' : 'التروس الجديدة تُركّب في <b>الطبقة الخلفية</b>'); return; }
         if (b.dataset.tool) { var t = b.dataset.tool; self.tool = self.tool === t ? null : t; self.sel = null; self.beltFrom = null;
@@ -1543,13 +1535,47 @@ var BG = {
   $('#wMap').onclick = function () { sheet('win', false); Game.setRun(false, true); show('map'); };
   // board input: tap, long-press to delete
   var cv = $('#cv'), press = null;
+  /* ---- drag & drop: pull a gear from the tray onto an axle, or move a placed gear (drop off the board to remove it) ---- */
+  var Drag = { on: false, src: null, it: null, k: null, sx: 0, sy: 0, justDropped: false, lift: 0 };
+  window.Drag = Drag;
+  function dragShow(it, x, y) { var g = $('#dragG'); Game.trayIcon($('canvas', g), it); g.classList.add('on'); dragMove(x, y); }
+  function dragMove(x, y) { var g = $('#dragG'); g.style.transform = 'translate(' + x + 'px,' + (y - Drag.lift) + 'px) scale(1.1)'; }
+  function dragEnd(x, y) {
+    y -= Drag.lift;
+    var g = $('#dragG'); g.classList.remove('on'); var r = cv.getBoundingClientRect(), inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    var S = Game.S, it = Drag.it, prevSel = Game.sel;
+    if (Drag.src === 'board') {
+      if (!inside) { Sound.remove(); Game.pick = null; Game.changed(); Toast.show('أعدت الترس إلى الصندوق'); }
+      else { var n0 = Object.keys(S.items).length; Game.sel = it; Game.updValid(); Game.tap(x - r.left, y - r.top);
+        if (Object.keys(S.items).length === n0) { S.items[Drag.k] = it; } Game.sel = null; Game.changed(); }
+    } else if (inside) { Game.sel = it; Game.updValid(); Game.tap(x - r.left, y - r.top); Game.sel = null; Game.updValid(); Game.updTray(); }
+    Drag.on = false; Drag.src = null; Drag.it = null;
+  }
+  $('#tray').addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('.tb[data-g]'); if (!b || Game.run) return; var it = { t: 'g', T: +b.dataset.g };
+    if (GE.invLeft(Game.L, Game.S, it) <= 0) return;
+    Drag.src = 'tray'; Drag.it = it; Drag.sx = e.clientX; Drag.sy = e.clientY; Drag.on = false;
+  });
+  addEventListener('pointermove', function (e) {
+    if (!Drag.src) return;
+    if (!Drag.on && Math.hypot(e.clientX - Drag.sx, e.clientY - Drag.sy) > 10) {
+      Drag.on = true; Drag.lift = e.pointerType === 'touch' ? 36 : 0; Sound.init(); Sound.tap();
+      if (Drag.src === 'board') { Game.snap(); delete Game.S.items[Drag.k]; Game.pick = null; Game.updInfo(); }
+      Game.sel = Drag.it; Game.updValid(); dragShow(Drag.it, e.clientX, e.clientY);
+    }
+    if (Drag.on) { e.preventDefault(); dragMove(e.clientX, e.clientY); }
+  }, { passive: false });
+  addEventListener('pointerup', function (e) { if (!Drag.src) return; if (Drag.on) { Drag.justDropped = Drag.src === 'tray'; dragEnd(e.clientX, e.clientY); setTimeout(function () { Drag.justDropped = false; }, 50); } else { Drag.src = null; } });
+  addEventListener('pointercancel', function () { if (Drag.on) { $('#dragG').classList.remove('on'); if (Drag.src === 'board') Game.S.items[Drag.k] = Drag.it; Game.sel = null; Game.updValid(); Game.changed(); } Drag.on = false; Drag.src = null; });
+
   cv.addEventListener('pointerdown', function (e) {
     var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; press = { x: x, y: y, t: performance.now(), done: false };
     var h = Game.hit(x, y);
+    if (h.item && !Game.sel && !Game.tool && !Game.run && !Game.S.items[h.item.k].lock && Game.S.items[h.item.k].t === 'g') { Drag.src = 'board'; Drag.k = h.item.k; Drag.it = Object.assign({}, Game.S.items[h.item.k]); Drag.sx = e.clientX; Drag.sy = e.clientY; Drag.on = false; }
     if (h.item && !Game.sel && !Game.tool && !Game.S.items[h.item.k].lock) press.lp = setTimeout(function () { if (!press) return; press.done = true; Game.snap(); var k = h.item.k; delete Game.S.items[k]; Game.S.belts = Game.S.belts.filter(function (b) { return !(k % 3 === 2 && (b[0] === h.item.p || b[1] === h.item.p)); }); Game.pick = null; Sound.remove(); Game.changed(); }, 520);
   });
   cv.addEventListener('pointermove', function (e) { if (!press) return; var r = cv.getBoundingClientRect(); if (Math.hypot(e.clientX - r.left - press.x, e.clientY - r.top - press.y) > 12) { clearTimeout(press.lp); press.moved = true; } });
-  cv.addEventListener('pointerup', function () { if (!press) return; clearTimeout(press.lp); if (!press.done && !press.moved) Game.tap(press.x, press.y); press = null; });
+  cv.addEventListener('pointerup', function () { if (!press) return; clearTimeout(press.lp); if (!press.done && !press.moved && !Drag.on) Game.tap(press.x, press.y); press = null; });
   cv.addEventListener('pointercancel', function () { if (press) clearTimeout(press.lp); press = null; });
   addEventListener('resize', function () { BG.resize(); if (Game.L && UI.cur === 'game') { Draw.resize(Game.L); if (Tutor.on) Tutor.place(); } });
   addEventListener('keydown', function (e) { if (UI.cur !== 'game') return; if (e.key === ' ') { e.preventDefault(); $('#goBtn').click(); } if ((e.ctrlKey || e.metaKey) && e.key === 'z') Game.undo(); if (e.key === 'Escape') { Game.sel = null; Game.tool = null; Game.pick = null; Game.updValid(); Game.updTray(); Game.updInfo(); } });
