@@ -77,6 +77,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pin-dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:LalezarLocal,var(--head);font-size:22px;border:3px solid #fff;background:var(--red);color:#fff;animation:pulse 1.4s infinite}
 .pin.locked .pin-dot{background:#333;border-color:#777;animation:none;font-size:18px}.pin.locked .pin-lbl{opacity:.6}.pin.shake{animation:shk .35s}@keyframes shk{25%{margin-left:-71px}75%{margin-left:-59px}}
 .pin.done .pin-dot{background:#2ecc71;box-shadow:0 0 18px #2ecc71;animation:none}
+.pin.next .pin-dot{width:58px;height:58px;font-size:28px;background:#ff4b3e;border-color:#ffe08a;box-shadow:0 0 26px 6px rgba(255,200,90,.85);animation:nextGlow 1.1s ease-in-out infinite}
+.pin.next .pin-lbl{background:#ffcf4a;color:#2a1a00;font-size:17px;box-shadow:0 0 18px rgba(255,207,74,.7)}
+.pin.next::before{content:'';position:absolute;top:-14px;left:50%;width:86px;height:86px;margin-left:-43px;border-radius:50%;border:3px solid #ffe08a;animation:nextRing 1.4s ease-out infinite;pointer-events:none}
+@keyframes nextGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}@keyframes nextRing{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.6);opacity:0}}
 .pin-lbl{background:rgba(0,0,0,.72);padding:3px 10px;border-radius:10px;font-weight:800;font-size:15px;white-space:nowrap}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,75,62,.7)}70%{box-shadow:0 0 0 22px rgba(255,75,62,0)}100%{box-shadow:0 0 0 0 rgba(255,75,62,0)}}
 .hub-card{margin:0 auto;width:min(560px,100%);background:rgba(10,18,36,.78);border:1px solid rgba(217,164,65,.5);border-radius:16px;padding:14px 16px;text-align:center;font-size:16px;backdrop-filter:blur(6px)}
@@ -300,7 +304,9 @@ function hubAim() { // fit every pin (and the places under them) in the free par
   tmp.position.copy(camT.pos); tmp.lookAt(c); tmp.updateMatrixWorld(); let y0 = 9, y1 = -9; pts.forEach(p => { const q = p.clone().project(tmp); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
   const want = (top + bot) / 2, have = (y0 + y1) / 2, hh = Math.tan(cam.fov * Math.PI / 360) * hi, up = new THREE.Vector3(0, 1, 0).applyQuaternion(tmp.quaternion);
   const sh = up.multiplyScalar((have - want) * hh); camT.pos.add(sh); camT.look.add(sh);
+  const n = nextIdx(); if (n >= 0) { const w = pinW(n), port = innerHeight > innerWidth; camT.look.set(w.x, w.y - 2.2, w.z); camT.pos.set(w.x + 4, w.y + (port ? 9 : 6.5), w.z + (port ? 17 : 13)); }
 }
+function nextIdx() { return S.findIndex(x => !x.full); }
 const STORY = [
   ['٢٠٣٤', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.', () => { camT.pos.set(14, 9, -2); camT.look.set(CLOCK[0], 5, CLOCK[1]); }],
   ['النظام صفر', 'ذكاء اصطناعي خارق أطلق فيروساً أطفأ الأجهزة وعطّل تفكير البشر. عقلك هو آخر عقل بشري ما زال يعمل.', () => { const [x, , z] = M[0].pos; camT.pos.set(x + 7, 6, z + 9); camT.look.set(x, 1.5, z); }],
@@ -322,9 +328,11 @@ function enter(i) { sel = i; tone(780, .12); try { localStorage.setItem('idlib.s
 function ui() {
   S = state(); const all = S.every(x => x.full), nd = S.filter(x => x.full).length;
   $('#gCnt').textContent = nd + '/' + M.length; $('#gDot').classList.toggle('g', all);
-  pins.forEach((l, i) => { l.classList.toggle('done', S[i].full); l.classList.toggle('locked', locked(i)); l.querySelector('.pin-dot').textContent = S[i].full ? '✓' : locked(i) ? '🔒' : (i + 1); });
+  const nx = nextIdx(); pins.forEach((l, i) => { l.classList.toggle('next', i === nx);
+    l.classList.toggle('done', S[i].full); l.classList.toggle('locked', locked(i)); l.querySelector('.pin-dot').textContent = S[i].full ? '✓' : locked(i) ? '🔒' : (i + 1); });
   const h = $('#hub'); h.classList.toggle('good', all);
-  h.innerHTML = all ? '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة على خريطة سوريا</p>' : '<p>اضغط العلامة الحمراء وابدأ</p>';
+  h.onclick = all ? null : () => enter(nx); h.style.cursor = all ? '' : 'pointer';
+  h.innerHTML = all ? '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة على خريطة سوريا</p>' : `<p>التالي: <b style="color:#ffcf4a">${M[nx].name}</b>، المس العلامة اللامعة</p>`;
 }
 $('#sndBtn').onclick = () => { mute = !mute; $('#sndBtn').textContent = mute ? '🔇' : '🔊'; if (!mute) tone(660, .1); };
 $('#bagBtn').onclick = () => { const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>أنهِ مهام إدلب لتحصل على مكافآتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
