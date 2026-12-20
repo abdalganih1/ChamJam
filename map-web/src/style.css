@@ -448,3 +448,5 @@ body.team-on #team-hud { display: flex; position: fixed; top: calc(64px + var(--
 .pro-duel.wrong .zd-gears { animation: shakeX .4s; } @keyframes shakeX { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 .pro-duel.right .zd-eye i { animation: none; filter: grayscale(.8) brightness(.6); }
 @media (max-height: 430px) { .zd-btns .btn { min-height: 46px; font-size: 26px; } .zd-eye { width: 36px; height: 36px; } }
+
+body.in-prologue #hud, body.in-prologue #progress-ring, body.in-prologue #hint { opacity: 0 !important; pointer-events: none !important; transition: opacity .4s; }

@@ -1203,7 +1203,7 @@ function cap(year, text) { const c = $('#pro-cap'); c.classList.remove('on'); vo
 const mainRoutes = () => routeObjs.filter((o) => o && o.r.main);
 async function prologue() {
   pSkip = false;
-  const pro = $('#prologue'); pro.innerHTML = ''; pro.classList.add('show');
+  const pro = $('#prologue'); pro.innerHTML = ''; pro.classList.add('show'); document.body.classList.add('in-prologue');
   pEl('pro-bar top'); pEl('pro-bar bot'); pEl('pro-cap'); pro.lastChild.id = 'pro-cap';
   const skip = pEl('pro-skip', 'تخطّي ⏭'); skip.onclick = () => { pSkip = true; sfx('click', 0.4); };
   $('#labels').style.opacity = 0; syncMotesAs(2);
@@ -1262,7 +1262,7 @@ async function prologue() {
   // ── أول مواجهة: زيرو يختبر العقل البشري (سؤال تروس يُفهم بالنظر)
   if (!pSkip) await zeroDuel();
   await pwait(0.4);
-  pro.classList.remove('show'); pro.innerHTML = '';
+  pro.classList.remove('show'); pro.innerHTML = ''; document.body.classList.remove('in-prologue');
   $('#labels').style.transition = 'opacity 1s'; $('#labels').style.opacity = 1;
   sfx('field', 0.7); shockwave(I.cx, I.cz, 0xff3b4e, 4, 1.4);
   await transition('SYR-ID', 1, I.cx, I.cz, 1.4);
