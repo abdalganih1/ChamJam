@@ -88,9 +88,9 @@ const rnd = (a => () => (a = (a * 16807) % 2147483647) / 2147483647);
 const LV = [
   { v: 5, stock: 190, lead: 16, hills: .6, stations: [[4, 34], [-6, 70], [2, 108]], rocks: 6, cols: 0 },
   { v: 5.5, stock: 200, lead: 15, hills: 1.6, stations: [[-8, 30], [8, 62], [-4, 100]], rocks: 12, cols: 6 },
-  { v: 6.5, stock: 230, lead: 15, hills: 1.2, stations: [[10, 26], [-10, 50], [8, 78], [0, 112]], rocks: 16, cols: 8, tight: true },
-  { v: 6, stock: 220, lead: 15, hills: 1, stations: [[-6, 32], [6, 74], [-2, 110]], rocks: 10, cols: 4, river: { z: 52, w: 3.2, bridge: [4, 9] } },
-  { v: 7.5, stock: 270, lead: 14, hills: 2, stations: [[8, 28], [-9, 56], [9, 86], [-5, 118], [3, 150]], rocks: 18, cols: 10, river: { z: 100, w: 3, bridge: [-12, -7] } }
+  { v: 6.5, stock: 230, lead: 15, hills: 1.2, stations: [[8, 28], [-8, 56], [6, 86], [0, 116]], rocks: 10, cols: 5, tight: true },
+  { v: 6, stock: 220, lead: 15, hills: 1, stations: [[-6, 32], [6, 76], [-2, 112]], rocks: 7, cols: 3, river: { z: 52, w: 3.2, bridge: [4, 9] } },
+  { v: 7.5, stock: 270, lead: 14, hills: 2, stations: [[7, 30], [-7, 62], [6, 128], [-2, 160]], rocks: 12, cols: 6, river: { z: 100, w: 3, bridge: [-12, -7] } }
 ];
 const STEP = .5, ALAT = 7.5;   // track spacing, max lateral acceleration before the train tips over (v² / r)
 const JOKES_TIP = ['المنعطف أحدّ من لسان ستّي!', 'القطار عمل «دبكة» وانقلب 😅', 'قانون نيوتن ما بيرحم: v² ÷ r كبير كتير!', 'الزيت انكبّ… صار في سلطة عالأرض 🫒'];
