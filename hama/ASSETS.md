@@ -43,3 +43,6 @@
 - 100% procedural canvas 2D (no external images/models/audio). Sound = WebAudio synth. Emoji are system fonts.
 - Stages: square + witnesses → lamp distance vs shadow size (m = (Xwall−xLamp)/(xObj−xLamp)) → 3 mirror rooms (true reflection d' = d − 2(d·n)n) → PIR motion-sensor corridor (raycast cones, motion meter) → finale (move toy toward wall).
 - Deep links: #intro #shadow #mirror1..3 #sensor #final. On the end card "↩ الخريطة" posts radaa:done {stars, mission:1, governorate:'hama', game:'hama-ghost'}.
+
+## escape.html — هروب حلاوة الجبن (mission 1, replaces ghost on the map)
+- Sensor stage of ghost.html on its own, 2 levels, Sallourah restaurant theme. All procedural (marble tile pattern, wooden counters with trays, halawa roll hero, System Zero eye sensors + patrol robot). #l1 #l2. Posts radaa:done {game:'hama-halawa', mission:1} from the end card.

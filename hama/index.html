@@ -92,7 +92,7 @@ const KEY = 'chamjam.hama.world.v1';
 
 // ---------- المهام ----------
 const M = [
-  { ic: '👻', t: 'شبح القلعة', src: 'ghost.html', rw: { ic: '🔍', t: 'عدسة قلعة حماة' } },
+  { ic: '🧀', t: 'هروب حلاوة الجبن', src: 'escape.html', rw: { ic: '🧀', t: 'قطعة حلاوة الجبن الناجية' } },
   { ic: '🐝', t: 'سرب العاصي', src: 'swarm/index.html', rw: { ic: '🔑', t: 'مفتاح التوزيع المائي' } },
   { ic: '⚡', t: 'محطة محردة', src: 'play.html#m3', rw: { ic: '🧲', t: 'وشيعة محردة' } },
   { ic: '🏛️', t: 'أفاميا', src: 'play.html#m4', rw: { ic: '💾', t: 'ذاكرة روبوت أفاميا' } },
@@ -571,7 +571,7 @@ function notifyParent(msg) { if (EMB) try { parent.postMessage(Object.assign({ g
 async function restore(i, stars) {
   const first = !S.stars[i];
   S.stars[i] = Math.max(S.stars[i] || 0, Math.max(1, Math.min(3, stars | 0))); save();
-  notifyParent({ type: 'radaa:done', stars: S.stars[i], mission: i + 1, ...(i === 4 ? { game: 'hama-sweets' } : i === 0 ? { game: 'hama-ghost' } : i === 1 ? { game: 'hama-swarm' } : {}) });
+  notifyParent({ type: 'radaa:done', stars: S.stars[i], mission: i + 1, ...(i === 4 ? { game: 'hama-sweets' } : i === 0 ? { game: 'hama-halawa' } : i === 1 ? { game: 'hama-swarm' } : {}) });
   focus = i; refreshUI();
   await camTo(placePose(i), 1.4);
   play('sfx_success_chime_jingle', .8);
