@@ -113,27 +113,6 @@
       "mission": "all"
     },
     {
-      "gov": "SYR-HI",
-      "title": "محطة حمص",
-      "skill": "منطق",
-      "path": "homs/index.html",
-      "at": [
-        36.72,
-        34.73
-      ],
-      "mission": 2
-    },
-    {
-      "gov": "SYR-HI",
-      "title": "سرقة الزمن",
-      "skill": "مغامرة",
-      "path": "homs/time-heist.html",
-      "at": [
-        37.3,
-        34.55
-      ]
-    },
-    {
       "gov": "SYR-DI",
       "title": "قطار الحجاز",
       "skill": "تروس",
@@ -225,6 +204,41 @@
       "at": [
         36.98,
         35.05
+      ],
+      "reports": true
+    },
+    {
+      "gov": "SYR-HI",
+      "title": "حصار قلعة الحصن",
+      "skill": "تروس",
+      "path": "homs/krak.html",
+      "at": [
+        36.29,
+        34.76
+      ],
+      "mission": 0,
+      "reports": true
+    },
+    {
+      "gov": "SYR-HI",
+      "title": "محطة حمص",
+      "skill": "منطق",
+      "path": "homs/index.html",
+      "at": [
+        36.72,
+        34.73
+      ],
+      "mission": 2,
+      "reports": true
+    },
+    {
+      "gov": "SYR-HI",
+      "title": "سرقة الزمن",
+      "skill": "مغامرة",
+      "path": "homs/time-heist.html",
+      "at": [
+        37.05,
+        34.6
       ],
       "reports": true
     }
