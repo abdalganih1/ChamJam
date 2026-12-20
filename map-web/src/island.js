@@ -121,7 +121,8 @@ export function createIsland(ctx) {
     $b('#isl-world').hidden = !opts.onWorld;
     if (opts.onWorld) $b('#isl-world').onclick = () => opts.onWorld();
     setTitle(opts.title || P0.g.name); setVisible(true);
-    await flyTo(cx, cz, dio.view.dist, 1.6, yaw, 0.9);
+    const me = dio; await flyTo(cx, cz, dio.view.dist, 1.6, yaw, 0.9);
+    if (dio === me) dio.ready = true;
   }
   function refresh(stations) { if (dio) buildStations(stations); }
   function stationPos(i) { const s = dio && dio.stations[i]; return s ? s.position.clone() : null; }
@@ -161,6 +162,9 @@ export function createIsland(ctx) {
   controls.addEventListener('end', () => { if (gest) gest.until = performance.now() + 600; });
   controls.addEventListener('change', () => {
     if (!gest || busy || (gest.until && performance.now() > gest.until)) return;
+    // فقط قرص بإصبعين أو عجلة الماوس، وما في رحلة كاميرا شغّالة (الضغط على محافظة بيقرّب الكاميرا لحاله)
+    if (!(maxTouches >= 2 || performance.now() - lastWheel < 700)) return;
+    if (dio && !dio.ready) return;
     const d = controls.getDistance();
     if (dio) {
       if (dio.view && d > dio.view.dist * 1.45 && ctx.onBack) { busy = true; gest = null; Promise.resolve(ctx.onBack()).finally(() => { busy = false; }); }
@@ -178,11 +182,11 @@ export function createIsland(ctx) {
       if (best) { busy = true; gest = null; Promise.resolve(ctx.onZoomIn(best)).finally(() => { busy = false; }); }
     }
   });
-  const touches = new Map(); let lastMid = null;
+  const touches = new Map(); let lastMid = null, maxTouches = 0, lastWheel = -1e9;
   const cvs = ctx.canvas || document.querySelector('#gl');
-  cvs.addEventListener('pointerdown', (e) => { touches.set(e.pointerId, [e.clientX, e.clientY]); });
+  cvs.addEventListener('pointerdown', (e) => { if (!touches.size) maxTouches = 0; touches.set(e.pointerId, [e.clientX, e.clientY]); maxTouches = Math.max(maxTouches, touches.size); });
   cvs.addEventListener('pointermove', (e) => { if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size > 1) { const q = [...touches.values()]; lastMid = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2]; } });
   const up = (e) => { touches.delete(e.pointerId); }; cvs.addEventListener('pointerup', up); cvs.addEventListener('pointercancel', up);
-  addEventListener('wheel', (e) => { lastMid = [e.clientX, e.clientY]; }, { passive: true });
+  addEventListener('wheel', (e) => { lastMid = [e.clientX, e.clientY]; lastWheel = performance.now(); }, { passive: true });
   return { enter, exit, refresh, tick, stationPos, setTitle, setVisible, bar, get active() { return dio ? dio.iso : null; }, LIFT };
 }
