@@ -74,7 +74,7 @@ function toggleInv(force) {
 // ---------- حالة الإضاءة في الخريطة ----------
 function applyHubLighting() {
   const d = ST.isDone;
-  W.setLit('hejaz', d('train') ? 1 : 0.06);
+  W.setLit('hejaz', d('tunnels') ? 1 : 0.06);
   W.setLit('umayyad', d('gates') ? 1 : 0.1); // الأبواب تفتح قلب دمشق فيضيء الأموي
   W.umayyad.beam.material.opacity = d('gates') ? 0.45 : 0;
   W.setLit('mountain', d('qasioun') ? 1.05 : 0);
@@ -200,7 +200,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 // ---------- التكامل مع خريطة اللعبة ----------
 // الرابط #m1 / #m2 / #m3 يفتح مهمة معيّنة مباشرة. عند الانتهاء نرسل للصفحة الأم:
 // parent.postMessage({ type: 'radaa:done', stars, mission, governorate: 'damascus' }, '*')
-const HASH_MAP = { m1: 'train', m3: 'qasioun', m4: 'tunnels', m5: 'gates' };
+const HASH_MAP = { m3: 'qasioun', m4: 'tunnels', m5: 'gates' };
 let deepLink = HASH_MAP[(location.hash || '').slice(1)] || null;
 // الصفحة مضمّنة داخل خريطة اللعبة (iframe)، مع رابط مهمة أو بدونه
 const EMBED = window.parent !== window;

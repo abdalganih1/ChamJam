@@ -13,7 +13,7 @@ const SRC = { x: 112, y: 398 }, CORE = { x: 560, y: 72 }, RING = 36, HALF = 30, 
 const MORSE = { 'ن': '-.', 'و': '.--', 'ر': '.-.' };
 const WORD = 'نور';
 const PHASES = [
-  { kind: 'morse', tool: '📡', mirrors: [], rocks: [], gaps: 0, gw: 0, spin: 0.25, pulse: 6.0, goal: '📡 أرسل «نور» للنواة: • ضغطة قصيرة، — ضغطة طويلة' },
+  // مرحلة مورس (مفتاح التلغراف) أُلغيت مع لعبة التلغراف (طلب المستخدم 2026-12-20)
   { kind: 'mirror', tool: '🧵', mirrors: [[430, 372], [250, 212]], rocks: [[488, 235, 28]], gaps: 2, gw: 56, spin: 0.8, pulse: 4.4, aim: [430, 372], goal: '🧵 اسحب المرايا · وجّه ضوء سيلك لينك للنواة' },
   { kind: 'eyes', tool: '💍', mirrors: [], rocks: [], gaps: 4, gw: 30, spin: 0.35, pulse: 4.6, goal: '💍 المس كل عين حمرا وهي مفتوحة' }
 ];
@@ -140,9 +140,8 @@ export function startQasioun(ctx) {
     if (camReady) setCam(P.kind);
     stepsUpd();
     if (S.state !== 'brief') {
-      banner(['المرحلة 1 من 3', 'الدرع انكسر! المرحلة 2', 'المرحلة الأخيرة!'][p], 'info', 2);
-      if (p === 1) zero.hit('ضو؟ أنا اللي بطفي الضو.');
-      if (p === 2) zero.hit('إذا طفّيتني… مين رح يفكّر عنهم؟');
+      banner(['المرحلة 1 من 2', 'الدرع انكسر! المرحلة الأخيرة'][p], 'info', 2);
+      if (p === 1) zero.hit('إذا طفّيتني… مين رح يفكّر عنهم؟');
     }
   }
 
@@ -160,7 +159,7 @@ export function startQasioun(ctx) {
       h('div', { class: 'brief' },
         h('h2', {}, 'قمة قاسيون'),
         h('p', {}, 'المواجهة الأخيرة: نواة زيرو فوق البرج. كل أداة جمعتها بدمشق بتكسر طبقة من درعها.'),
-        h('div', { class: 'chips' }, h('span', {}, '📡 مفتاح التلغراف'), h('span', {}, '🧵 بكرة الضوء'), h('span', {}, '💍 خاتم الأبواب')),
+        h('div', { class: 'chips' }, h('span', {}, '🧵 بكرة الضوء'), h('span', {}, '💍 خاتم الأبواب')),
         h('button', { class: 'cta', id: 'goBtn' }, '▶ ابدأ المعركة'))),
     h('div', { class: 'bottom-center' }, retry));
   // لوحة مورس للمرحلة الأولى
@@ -199,7 +198,7 @@ export function startQasioun(ctx) {
   function banner(t, kind, dur = 1.8) { const b = $('banner'); b.textContent = t; b.className = 'banner ' + (kind || ''); bannerT = dur; }
 
   S.state = 'brief'; startPhase(0);
-  $('goBtn').addEventListener('click', () => { $('startBox').classList.add('hidden'); S.state = 'play'; setMusic('tense'); sfx('field', 0.6); banner('المرحلة 1 من 3', 'info', 2); morseUpd(); });
+  $('goBtn').addEventListener('click', () => { $('startBox').classList.add('hidden'); S.state = 'play'; setMusic('tense'); sfx('field', 0.6); banner('المرحلة 1 من 2', 'info', 2); zero.say('ضو؟ أنا اللي بطفي الضو.'); });
 
   // سحب المرايا
   let drag = null;
@@ -317,7 +316,7 @@ export function startQasioun(ctx) {
     }
     if (S.hp <= 0) {
       sfx('ok');
-      if (S.phase < 2) { S.city = Math.min(100, S.city + 15); startPhase(S.phase + 1); }
+      if (S.phase < PHASES.length - 1) { S.city = Math.min(100, S.city + 15); startPhase(S.phase + 1); }
       else {
         S.state = 'final'; pulses.forEach(r => root.remove(r)); pulses.length = 0;
         burst(core.position, 400, 60); E.shake(4); sfx('boom', 1); setTimeout(() => sfx('win', 0.9), 600);
