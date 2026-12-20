@@ -102,17 +102,6 @@
       ]
     },
     {
-      "gov": "SYR-HL",
-      "title": "مهام حلب الأربع",
-      "skill": "تروس · دارات · نِسَب · برمجة",
-      "path": "aleppo/index.html",
-      "at": [
-        37.16,
-        36.2
-      ],
-      "mission": "all"
-    },
-    {
       "gov": "SYR-DI",
       "title": "قطار الحجاز",
       "skill": "تروس",
@@ -240,6 +229,54 @@
         37.05,
         34.6
       ],
+      "reports": true
+    },
+    {
+      "gov": "SYR-HL",
+      "title": "ساعة باب الفرج",
+      "skill": "تروس",
+      "path": "aleppo/index.html#m1",
+      "at": [
+        37.16,
+        36.2
+      ],
+      "mission": 0,
+      "reports": true
+    },
+    {
+      "gov": "SYR-HL",
+      "title": "ليلة البيمارستان",
+      "skill": "دارات",
+      "path": "aleppo/index.html#m2",
+      "at": [
+        36.95,
+        36.35
+      ],
+      "mission": 1,
+      "reports": true
+    },
+    {
+      "gov": "SYR-HL",
+      "title": "مأدبة حلب الكبرى",
+      "skill": "نِسَب",
+      "path": "aleppo/index.html#m3",
+      "at": [
+        37.45,
+        36.3
+      ],
+      "mission": 2,
+      "reports": true
+    },
+    {
+      "gov": "SYR-HL",
+      "title": "روبوت القلعة",
+      "skill": "برمجة",
+      "path": "aleppo/index.html#m4",
+      "at": [
+        37.25,
+        36.02
+      ],
+      "mission": 3,
       "reports": true
     }
   ]
