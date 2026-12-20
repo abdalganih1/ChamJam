@@ -23,7 +23,9 @@ export const state = load();
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 export function reset() { Object.assign(state, fresh()); save(); }
 export const isDone = id => state.done.includes(id);
-export function isOpen(id) { const i = MISSIONS.findIndex(m => m.id === id); return MISSIONS.slice(0, i).every(m => isDone(m.id)); }
+// حالياً كل المراحل مفتوحة ويختار اللاعب الترتيب (قرار صاحب المشروع 2026-12-20)
+export const FREE_ORDER = true;
+export function isOpen(id) { if (FREE_ORDER) return true; const i = MISSIONS.findIndex(m => m.id === id); return MISSIONS.slice(0, i).every(m => isDone(m.id)); }
 export const allDone = () => MISSIONS.every(m => isDone(m.id));
 export function complete(id, stars) {
   const first = !isDone(id);

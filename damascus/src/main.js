@@ -88,7 +88,7 @@ function hub() {
   const card = ST.allDone()
     ? h('div', { class: 'hub-card good' }, h('h3', {}, '🟢 دمشق خضراء'), h('p', {}, 'وصل قطار الحجاز، ودقّت ساعة الأموي، وتحطمت النواة على قاسيون. لكن قطعة منها ما زالت تنبض في حقيبتك... ومحافظات أخرى ما زالت مظلمة.'),
       h('div', { class: 'govs' }, ['إدلب', 'حلب', 'حماة', 'حمص', 'دمشق'].map(g => h('span', {}, h('i', { class: 'dot g' }), g))))
-    : h('div', { class: 'hub-card' }, h('p', {}, 'اضغط على العلامة الحمراء لتبدأ المهمة التالية.'));
+    : h('div', { class: 'hub-card' }, h('p', {}, 'كل المراحل مفتوحة: اختر أي علامة حمراء وابدأ.'));
   layer.append(card);
   hubTick = () => pins.forEach(([el, p]) => { const s = E.project(p); el.style.transform = `translate(${s.x}px, ${s.y}px)`; el.style.display = s.behind ? 'none' : ''; });
   E.on(hubTick);
