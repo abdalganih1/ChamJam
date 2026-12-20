@@ -170,3 +170,10 @@ button{font:inherit;color:inherit}
 .steps button{flex:1;height:22px;border:0;background:transparent;padding:8px 0;cursor:pointer}
 .steps button i{display:block;height:6px;border-radius:4px;background:#ffffff1c}
 .steps button i.done{background:var(--green)}.steps button i.cur{background:var(--copper)}
+
+.scene3d.sq{aspect-ratio:1/1;max-height:66vh}
+
+#m3 .scene3d{margin-bottom:12px}
+.has3d .plank,.has3d .fulcrum{display:none}
+.has3d .lever{height:80px}
+.has3d .pslot{top:10px}

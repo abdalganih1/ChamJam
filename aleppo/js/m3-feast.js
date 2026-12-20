@@ -33,11 +33,13 @@
         const good = Math.abs(v - scale(r.q)) <= scale(r.q) * .01;
         el.classList.toggle('good', good); el.classList.toggle('bad', !good); if (!good) bad++;
       });
+      if (window.THREE) Feast3D.setFill((RECIPE.length - bad) / RECIPE.length);
       if (bad) { tries++; penalty(tries > 1 ? `فكّر: كم مرة يحتوي ${GUESTS} على ${BASE}؟ اضرب كل مقدار في ${GUESTS} ÷ ${BASE}.` : `${bad} من المقادير غير صحيحة.`); return; }
       G.ok(); G.state.code = String(scale(RECIPE[0].q)); G.save(); step = 1; tries = 0; stepB();
     };
   }
   function stepB() {
+    if (window.THREE) Feast3D.setStep(1);
     const need = scale(RECIPE[1].q), have = 1800, miss = need - have;
     $('m3Brief').textContent = 'رائحة الكباب ملأت السوق! لكن...';
     $('m3Body').innerHTML = `<div class="step"><h3>2. نفد الكرز!</h3>
@@ -47,13 +49,13 @@
       <p class="hint" id="m3Hint"></p><button class="btn" id="m3Go">أضف الدبس</button></div>`;
     $('m3Go').onclick = () => {
       const v = num($('m3sub').value);
-      if (Math.abs(v - miss * 20 / 100) < .5) { G.ok(); step = 2; stepC(); return; }
+      if (Math.abs(v - miss * 20 / 100) < .5) { G.ok(); if (window.THREE) Feast3D.pour(); step = 2; setTimeout(stepC, 1500); return; }
       tries++;
       penalty(tries > 1 ? `الناقص ${need} − ${have} = ${miss} غ كرز. والنسبة 20 : 100.` : (v > miss * .2 ? 'الصلصة صارت حامضة جداً!' : 'الصلصة ما زالت باهتة.'));
     };
   }
   function stepC() {
-    placed = {}; selTray = null;
+    placed = {}; selTray = null; if (window.THREE) { Feast3D.setStep(2); Feast3D.setTrays({}); }
     $('m3Brief').textContent = 'الطعام جاهز. بقي أن يصل إلى السفرة سليماً.';
     $('m3Body').innerHTML = `<div class="step"><h3>3. وازن عربة التقديم</h3>
       <p>العربة لوح على محور. ضع الصواني الأربع كلها بحيث يتساوى العزم على الجهتين: الوزن × البعد عن المحور. اختر صينية ثم اضغط مكاناً.</p>
@@ -64,6 +66,7 @@
     const refresh = () => {
       let net = 0;
       Object.entries(placed).forEach(([d, i]) => { net += TRAYS[i].w * +d; });
+      if (window.THREE) Feast3D.setTrays(placed);
       $('m3Plank').style.transform = `rotate(${Math.max(-14, Math.min(14, net * 1.2))}deg)`;
       document.querySelectorAll('.pslot').forEach(b => {
         const i = placed[b.dataset.d]; b.classList.toggle('has', i != null);
@@ -84,10 +87,10 @@
       const net = refresh();
       if (Object.keys(placed).length < 4) { hint('ضع الصواني الأربع كلها أولاً.'); return; }
       if (net !== 0) { penalty('انقلبت العربة وتناثرت الكبة على الأرض!'); placed = {}; refresh(); return; }
-      timer.stop();
-      G.complete(3, 'أجمل سفرة في حلب', `<p>الضيوف أكلوا وفرحوا، وعادت الأضواء إلى السوق.</p>
+      timer.stop(); if (window.THREE) Feast3D.celebrate();
+      setTimeout(() => G.complete(3, 'أجمل سفرة في حلب', `<p>الضيوف أكلوا وفرحوا، وعادت الأضواء إلى السوق.</p>
         <p>طباخ عجوز يهمس لك: "رمز باب قاعة العرش في القلعة هو مقدار اللحم الذي طبخته الليلة. لا تنسه!"</p>
-        <div class="reward"><b>مكافأة: ${window.ALEPPO_REWARDS[2].vague}</b><small>لن تعرف قيمتها إلا في الوقت المناسب.</small></div>`);
+        <div class="reward"><b>مكافأة: ${window.ALEPPO_REWARDS[2].vague}</b><small>لن تعرف قيمتها إلا في الوقت المناسب.</small></div>`), 1800);
     };
     refresh();
   }
@@ -99,7 +102,8 @@
       G.fail();
       G.modal('غادر الضيوف جائعين', '<p>نفد صبر الضيوف وانطفأت فوانيس السوق.</p><p>الوصفة نسبة ثابتة: إذا تضاعف عدد الضيوف تضاعفت المقادير.</p>', 'أعد المحاولة', start);
     });
+    if (window.THREE) { $('m3').classList.add('has3d'); Feast3D.init($('m3Cv')); Feast3D.setTrays({}); Feast3D.setFill(0); Feast3D.setStep(0); Feast3D.start(); }
     stepA();
   }
-  G.on('m3', { enter: start, leave() { if (timer) timer.stop(); } });
+  G.on('m3', { enter: start, leave() { if (timer) timer.stop(); if (window.THREE) Feast3D.stop(); } });
 }

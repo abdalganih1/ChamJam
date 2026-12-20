@@ -78,6 +78,7 @@ if (typeof document !== 'undefined') {
     $('m4Prog').querySelectorAll('[data-x]').forEach(b => b.onclick = () => { if (playing) return; prog.splice(+b.dataset.x, 1); renderProg(); });
   }
   function draw() {
+    if (window.THREE) { Citadel3D.show(frame, S, !!G.state.code && $('m4Code').value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) === G.state.code); return; }
     if (!view) return;
     const { c, w } = view, n = S.MAP.length, cs = w / n, t = frame.t, hgt = cs * .35;
     c.fillStyle = '#0b0f18'; c.fillRect(0, 0, w, w);
@@ -150,12 +151,13 @@ if (typeof document !== 'undefined') {
   G.on('m4', {
     enter() {
       if (!G.state.code) { G.state.code = '4500'; G.save(); } // رمز المطبخ (للتقييم بلا ترتيب)
-      view = G.fitCanvas($('m4Cv')); frame = { ...S.start(), t: 0 };
+      if (window.THREE) { Citadel3D.init($('m4Cv'), S); Citadel3D.reset(); Citadel3D.start(S); } else view = G.fitCanvas($('m4Cv'));
+      frame = { ...S.start(), t: 0 };
       $('m4Brief').textContent = 'قلب System Zero في قاعة العرش. برمج الروبوت ليعبر المدخل المنكسر وأشعة الليزر والحارس الآلي، ثم يفتح باب القاعة بالرمز الذي عرفته في المطبخ.';
       $('m4Stars').textContent = G.state.stars ? '★'.repeat(G.state.stars) : '';
       renderProg(); draw(); idleLoop();
     },
-    leave() { if (playing) { clearInterval(playing); playing = null; } }
+    leave() { if (playing) { clearInterval(playing); playing = null; } if (window.THREE) Citadel3D.stop(); }
   });
   document.addEventListener('DOMContentLoaded', () => {
     $('m4Cmds').innerHTML = CMDS.map(c => `<button data-c="${c.c}">${c.n}</button>`).join('');
@@ -168,6 +170,6 @@ if (typeof document !== 'undefined') {
     $('m4Run').addEventListener('click', runProg);
     $('m4Clear').addEventListener('click', () => { if (playing) return; prog = []; frame = { ...S.start(), t: 0 }; renderProg(); draw(); });
     $('m4Code').addEventListener('input', draw);
-    window.addEventListener('resize', () => { if ($('m4').classList.contains('on')) { view = G.fitCanvas($('m4Cv')); draw(); } });
+    window.addEventListener('resize', () => { if (!window.THREE && $('m4').classList.contains('on')) { view = G.fitCanvas($('m4Cv')); draw(); } });
   });
 }
