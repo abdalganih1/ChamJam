@@ -22,7 +22,7 @@ button{font-family:inherit;cursor:pointer}
 #back{display:none;font-size:16px;font-weight:700}
 .pin{position:fixed;left:0;top:0;transform:translate(-50%,-100%);z-index:3;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:opacity .3s}
 .pin .b{width:54px;height:54px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;background:#1a1d27;border:3px solid #ff4a4a;box-shadow:0 0 0 0 #ff4a4a88}
-.pin .b span{transform:rotate(45deg);font-size:25px}
+.pin .b span{transform:rotate(45deg);font-size:25px;display:grid;place-items:center}.pin .b svg{display:block}
 .pin .n{margin-top:6px;font-family:Lalezar;font-size:15px;background:#000a;border-radius:10px;padding:1px 8px;white-space:nowrap}
 .pin.next .b{animation:pulse 1.4s infinite}
 .pin.done .b{border-color:#5be37d;background:#143222}
@@ -92,8 +92,8 @@ const KEY = 'chamjam.hama.world.v2';
 
 // ---------- المهام ----------
 const M = [
-  { ic: '🧀', t: 'حلاوة جبن سلورة', src: 'escape.html', rw: { ic: '🧀', t: 'قطعة حلاوة الجبن الناجية' } },
-  { ic: '🐝', t: 'سرب العاصي', src: 'swarm/index.html', rw: { ic: '🔑', t: 'مفتاح التوزيع المائي' } },
+  { ic: '<svg viewBox="0 0 40 40" width="34" height="34"><ellipse cx="20" cy="31" rx="15" ry="3" fill="#0006"/><rect x="5" y="14" width="27" height="15" rx="7.5" fill="#efd391" stroke="#b8924a" stroke-width="1.2"/><path d="M8 17 Q18 14 28 17" stroke="#fff6d8" stroke-width="1.5" fill="none"/><ellipse cx="31" cy="21.5" rx="5" ry="7" fill="#fffdf6" stroke="#d9cfb8" stroke-width="1"/><circle cx="30" cy="19" r="1.3" fill="#8fb43e"/><circle cx="32.5" cy="22" r="1.1" fill="#8fb43e"/><circle cx="30.3" cy="24.5" r="1" fill="#8fb43e"/><circle cx="12" cy="15.5" r="1" fill="#7f9e36"/><circle cx="17" cy="15" r="1" fill="#7f9e36"/><circle cx="22" cy="15.3" r="1" fill="#7f9e36"/></svg>', t: 'حلاوة جبن سلورة', src: 'escape.html', rw: { ic: '🍥', t: 'قطعة حلاوة الجبن الناجية' } },
+  { ic: '<svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="21" r="15" fill="#ffd36a" opacity=".28"/><path d="M12 22 Q12 10 20 10 Q28 10 28 22 Z" fill="#b9853a" stroke="#7a5420" stroke-width="1.2"/><rect x="11" y="21" width="18" height="9" rx="3" fill="#fff1b0" stroke="#7a5420" stroke-width="1.2"/><circle cx="20" cy="25.5" r="3.2" fill="#ffb627"/><rect x="18.8" y="5.5" width="2.4" height="5" rx="1" fill="#7a5420"/><circle cx="15.5" cy="18" r="1.6" fill="#2a1a0c"/><circle cx="24.5" cy="18" r="1.6" fill="#2a1a0c"/></svg>', t: 'سرب العاصي', src: 'swarm/index.html', rw: { ic: '🔑', t: 'مفتاح التوزيع المائي' } },
 ];
 let S = { stars: M.map(() => 0), seen: false };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.stars) && o.stars.length === M.length) S = Object.assign(S, o); } catch (e) {}
@@ -119,7 +119,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x1a1830, 0.0016);
+scene.fog = new THREE.FogExp2(0x141c30, 0.0016);
 const camera = new THREE.PerspectiveCamera(45, 1, 1, 6000);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
@@ -143,7 +143,10 @@ const skyM = new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), new THREE.Sh
   vertexShader: 'varying float vy;void main(){vy=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: 'uniform vec3 top,bot;varying float vy;void main(){gl_FragColor=vec4(mix(bot,top,smoothstep(-.05,.5,vy)),1.);}'
 })); skyM.frustumCulled = false; scene.add(skyM);
-const hemi = new THREE.HemisphereLight(0xb8b0c8, 0x4a3420, .4); scene.add(hemi);
+const hemi = new THREE.HemisphereLight(0x9fb4ff, 0x2a2a35, .4); scene.add(hemi);
+const STARS = (() => { const v = []; for (let i = 0; i < 900; i++) { const a = Math.random() * Math.PI * 2, e = .05 + Math.random() * 1.3, r = 2700; v.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false })); scene.add(p); return p; })();
 const sun = new THREE.DirectionalLight(0xffffff, 1);
 sun.position.set(-260, 300, 180); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -196,7 +199,7 @@ FLAT.push({ x: -40, z: 92, r: 50, h: 3 });
   const N = 230, SZ = 2600;
   const g = new THREE.PlaneGeometry(SZ, SZ, N, N); g.rotateX(-Math.PI / 2);
   const pos = g.attributes.position, col = new Float32Array(pos.count * 3);
-  const sand = new THREE.Color(0xc9a774), olive = new THREE.Color(0x7d8a45), grass = new THREE.Color(0x5d7f3a), mud = new THREE.Color(0x5a4630), c = new THREE.Color();
+  const sand = new THREE.Color(0x8f8676), olive = new THREE.Color(0x5f6a48), grass = new THREE.Color(0x5d7f3a), mud = new THREE.Color(0x5a4630), c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i), h = H(x, z); pos.setY(i, h);
     const { d } = riverInfo(x, z);
@@ -208,6 +211,17 @@ FLAT.push({ x: -40, z: 92, r: 50, h: 3 });
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
   const ground = new THREE.Mesh(g, std(0xffffff, { vertexColors: true }));
   ground.receiveShadow = true; scene.add(ground);
+}
+
+// تلال بعيدة حول حماة (أفق مثل جبل قاسيون بدمشق)
+{
+  const g = new THREE.RingGeometry(1250, 2700, 160, 8); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x), t = (r - 1250) / 1450;
+    const n = 1 + .5 * Math.sin(a * 5 + 1) + .3 * Math.sin(a * 13) + .15 * Math.sin(a * 31);
+    p.setY(i, Math.max(0, Math.sin(Math.min(1, t * 1.6) * Math.PI * .5)) * 230 * n * (.6 + .4 * Math.max(0, -Math.sin(a))) ); }
+  g.computeVertexNormals();
+  const hills = new THREE.Mesh(g, std(0x4a4048, { flatShading: true })); scene.add(hills);
 }
 
 // الماء
@@ -346,29 +360,29 @@ let CITY = null;
   const ablaqTex = cv(128, 128, (x, w, h) => { for (let r = 0; r < 8; r++) { x.fillStyle = r % 2 ? '#3d3833' : '#d9cdb4'; x.fillRect(0, r * 16, w, 16); x.strokeStyle = 'rgba(0,0,0,.25)'; for (let c = (r % 2) * 16; c < w; c += 32) { x.beginPath(); x.moveTo(c, r * 16); x.lineTo(c, r * 16 + 16); x.stroke(); } } });
   const tellY = H(CIT.x, CIT.z);
   const tellPts = []; for (let k = 0; k <= 12; k++) { const t = k / 12; tellPts.push(new THREE.Vector2(CIT.r * (1 - t * .55) + 6 * (1 - t), t * 24)); }
-  mesh(new THREE.LatheGeometry(tellPts, 40), std(0xa88a5c, { flatShading: true }), CIT.x, tellY - 1, CIT.z);
+  mesh(new THREE.LatheGeometry(tellPts, 40), std(0x857565, { flatShading: true }), CIT.x, tellY - 1, CIT.z);
   const wallM = std(0xffffff, { map: ablaqTex });
   const topY = tellY + 23, rr2 = CIT.r * .45;
   for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, a2 = (k + 1) / 10 * Math.PI * 2;
     const x1 = CIT.x + Math.cos(a) * rr2, z1 = CIT.z + Math.sin(a) * rr2, x2 = CIT.x + Math.cos(a2) * rr2, z2 = CIT.z + Math.sin(a2) * rr2, L = Math.hypot(x2 - x1, z2 - z1);
     const w = mesh(new THREE.BoxGeometry(L, 9, 2.5), wallM, (x1 + x2) / 2, topY + 4.5, (z1 + z2) / 2); w.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
-    mesh(new THREE.CylinderGeometry(3.6, 4, 14, 10), wallM, x1, topY + 7, z1); }
+    mesh(new THREE.CylinderGeometry(2.8, 3.1, 12, 10), wallM, x1, topY + 6, z1); }
   CITY = { win: [], near: (x, z) => Math.hypot(x - CIT.x, z - CIT.z) < CIT.r + 6 };
   // الأبنية: صناديق مكررة بألوان الحجر الحموي (كلسي فاتح + بازلت غامق)
   const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, .5, 0);
-  const NB = 2200, blocks = new THREE.InstancedMesh(geo, std(0xffffff, { roughness: .95, emissive: 0x2a1a0c, emissiveIntensity: .5 }), NB);
+  const NB = 3400, blocks = new THREE.InstancedMesh(geo, std(0xffffff, { roughness: .95 }), NB);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), c = new THREE.Color();
   const lp = [], lo = [], domes = [], mins = [];
   let k = 0;
   const free = (x, z) => riverInfo(x, z).d > 17 && Math.hypot(x - PL[0].x, z - PL[0].z) > 58 && Math.hypot(x - PL[4].x, z - PL[4].z) > 22 && !CITY.near(x, z);
   for (let t = 0; k < NB && t < 40000; t++) {
-    const x = -420 + rnd() * 560, z = -90 + rnd() * 330;
-    const dc = Math.hypot(x + 120, (z - 80) * 1.3); if (dc > 300 || rnd() < dc / 340) continue;
+    const x = -1000 + rnd() * 1700, z = -520 + rnd() * 1000;
+    const dc = Math.hypot(x + 120, (z - 80) * 1.2); if (dc > 900 || rnd() < dc / 1300) continue;
     if (!free(x, z)) continue;
-    const w = 4 + rnd() * 5, hh = 3 + rnd() * 5 + (dc > 200 ? rnd() * 7 : 0), dd = 4 + rnd() * 5, y = H(x, z);
-    q.setFromEuler(new THREE.Euler(0, Math.round(rnd() * 3) * .5 + (rnd() - .5) * .12, 0));
+    const w = 6 + rnd() * 7, hh = 4 + rnd() * 7 + (dc > 320 ? rnd() * 14 : 0), dd = 6 + rnd() * 7, y = H(x, z);
+    q.identity();
     blocks.setMatrixAt(k, m4.compose(ps.set(x, y - .6, z), q, sc.set(w, hh, dd)));
-    blocks.setColorAt(k, rnd() < .12 ? c.setHSL(.07, .08, .28 + rnd() * .1) : c.setHSL(.09 + rnd() * .03, .2 + rnd() * .15, .62 + rnd() * .2));
+    blocks.setColorAt(k, rnd() < .1 ? c.setHSL(.07, .06, .3 + rnd() * .1) : c.setHSL(.08 + rnd() * .04, .18 + rnd() * .15, .5 + rnd() * .25));
     for (let j = 0; j < 2; j++) { lp.push(x + (rnd() - .5) * w * .8, y + 1.2 + rnd() * (hh - 2), z + dd / 2 + .3); lo.push(Math.min(1, .1 + Math.hypot(x - PL[4].x, z - PL[4].z) / 380)); }
     if (rnd() < .035) domes.push([x, y + hh, z, w * .36]);
     if (rnd() < .014) mins.push([x + w * .35, y + hh, z]);
@@ -382,7 +396,7 @@ let CITY = null;
   mins.forEach(([x, y, z], i) => minI.setMatrixAt(i, m4.compose(ps.set(x, y - 6, z), q.identity(), sc.set(1.3, 20, 1.3)))); minI.count = mins.length; scene.add(minI);
   // أضواء الشبابيك: نقاط تشتعل بموجة من محل السلورة
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); g.setAttribute('aOrder', new THREE.Float32BufferAttribute(lo, 1)); g.setAttribute('aSeed', new THREE.Float32BufferAttribute(lo.map(() => Math.random()), 1));
-  const lm = new THREE.ShaderMaterial({ uniforms: { uLit: { value: .3 }, uTime: { value: 0 }, uSize: { value: 2.4 }, uColor: { value: new THREE.Color(0xffb860) } },
+  const lm = new THREE.ShaderMaterial({ uniforms: { uLit: { value: .12 }, uTime: { value: 0 }, uSize: { value: 2.4 }, uColor: { value: new THREE.Color(0xffb860) } },
     vertexShader: `attribute float aOrder; attribute float aSeed; uniform float uLit; uniform float uTime; uniform float uSize; varying float vA;
       void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); float on = smoothstep(aOrder - .05, aOrder, uLit); float base = step(.9, aSeed) * .5;
         vA = max(on, base) * (.75 + .25 * sin(uTime * 2.0 + aSeed * 40.0)); gl_PointSize = uSize * (300.0 / -mv.z) * (.6 + on * .6); gl_Position = projectionMatrix * mv; }`,
@@ -391,7 +405,7 @@ let CITY = null;
   scene.add(new THREE.Points(g, lm));
   // أضواء القلعة
   const citLamps = []; for (let j = 0; j < 10; j++) { const a = j / 10 * Math.PI * 2; citLamps.push(glow(0xffc46a, 7, CIT.x + Math.cos(a) * rr2, topY + 11, CIT.z + Math.sin(a) * rr2)); }
-  upd.push((dt, t) => { const L = S.stars.filter(Boolean).length / M.length; lm.uniforms.uTime.value = t; lm.uniforms.uLit.value += ((.3 + L * .75) - lm.uniforms.uLit.value) * Math.min(1, dt * .8);
+  upd.push((dt, t) => { const L = S.stars.filter(Boolean).length / M.length; lm.uniforms.uTime.value = t; lm.uniforms.uLit.value += ((.12 + L * .9) - lm.uniforms.uLit.value) * Math.min(1, dt * .8);
     citLamps.forEach((l, j) => { l.material.opacity = (.35 + .65 * L) * (.75 + .25 * Math.sin(t * 4 + j)); }); });
   CITY.cit = CIT; CIT.y = 30;
 }
@@ -425,7 +439,7 @@ const P = PIN.map(k => PL[k]);
 const alarms = P.map(p => glow(0xff2a2a, 40, p.x, H(p.x, p.z) + 6, p.z));
 
 // ---------- الحالة البصرية العامة ----------
-const cNight = { top: new THREE.Color(0x070a1c), bot: new THREE.Color(0x3a1e40), fog: new THREE.Color(0x1d1830), sun: new THREE.Color(0xd8c4a8) };
+const cNight = { top: new THREE.Color(0x03050f), bot: new THREE.Color(0x1d2b4e), fog: new THREE.Color(0x141c30), sun: new THREE.Color(0x8fa2ff) };
 const cDay = { top: new THREE.Color(0x2f6fc0), bot: new THREE.Color(0xffd7a0), fog: new THREE.Color(0xf0d9b5), sun: new THREE.Color(0xfff0d8) };
 const tmpC = new THREE.Color();
 let GL = 0;
@@ -434,7 +448,7 @@ upd.push((dt, t) => {
   const g = PIN.reduce((a, k) => a + LIT[k], 0) / PIN.length; GL = g;
   skyU.top.value.copy(cNight.top).lerp(cDay.top, g); skyU.bot.value.copy(cNight.bot).lerp(cDay.bot, g);
   scene.fog.color.copy(cNight.fog).lerp(cDay.fog, g); scene.fog.density = lerp(.0012, .00042, g) * Math.min(1, 520 / Math.max(1, camera.position.distanceTo(target)));
-  sun.color.copy(cNight.sun).lerp(cDay.sun, g); sun.intensity = lerp(.9, 2.6, g); hemi.intensity = lerp(.55, .85, g);
+  sun.color.copy(cNight.sun).lerp(cDay.sun, g); sun.intensity = lerp(.75, 2.6, g); hemi.intensity = lerp(.5, .85, g); STARS.material.opacity = 1 - g;
   renderer.toneMappingExposure = lerp(.95, 1.0, g);
   waterTex.offset.x -= dt * (.05 + .25 * Math.max(LIT[0], g));
   waterMat.emissiveIntensity = lerp(.05, .25, g);
@@ -449,7 +463,7 @@ const azBase = () => resize.w < resize.h ? Math.PI / 2 : .15;
 // المنظر العام يحسب بُعده تلقائياً حتى تبقى كل العلامات داخل الشاشة (بالطول والعرض)
 const _fp = new THREE.Vector3(), _cam = new THREE.PerspectiveCamera();
 function overviewPose() {
-  const el = resize.w < resize.h ? .78 : .9, dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+  const el = resize.w < resize.h ? .5 : .3, dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
   _cam.fov = camera.fov; _cam.aspect = camera.aspect; _cam.updateProjectionMatrix();
   const pinH = resize.h <= 520 ? 70 : 100, topM = 1 - 2 * (pinH + 64) / resize.h, botM = -1 + 2 * 30 / resize.h, sideM = 1 - 2 * 64 / resize.w;
   let shift = 0;
@@ -565,7 +579,7 @@ function loop() {
       az = azBase() + azOff + .12 * Math.sin(t * .12);
       const [p, l] = overviewPose(); camera.position.lerp(p, Math.min(1, dt * 4)); target.lerp(l, Math.min(1, dt * 4));
     }
-    camera.lookAt(target); skyM.position.copy(camera.position);
+    camera.lookAt(target); skyM.position.copy(camera.position); STARS.position.copy(camera.position);
     composer.render();
     placePins();
   }
