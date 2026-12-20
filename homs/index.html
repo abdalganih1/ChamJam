@@ -130,9 +130,8 @@ const SW={x:790,y:395,to:'TP'}; // TP = power, TS = souk
 // ---------- state ----------
 let G=null;let save=JSON.parse(localStorage.getItem('homs_rail')||'{}');
 const ROUNDS=[
-  {name:'الجولة 1: التشغيل اليدوي',short:'تعلّم الإشارات والمفرق',goal:5,total:7,gap:[6,7.5],spd:[55,75],zero:false,auto:false},
-  {name:'الجولة 2: زيرو في المحطة',short:'زحمة قطارات + روبوت مخرّب',goal:8,total:12,gap:[3.6,5],spd:[55,115],zero:true,auto:false},
-  {name:'الجولة 3: المبرمج',short:'ابنِ نظاماً آلياً لـ 30 ثانية',goal:3,total:99,gap:[1.8,2.4],spd:[130,160],zero:false,auto:true,time:30}
+  {name:'الجولة 1: التشغيل اليدوي',short:'تعلّم الإشارات والمفرق',goal:5,total:7,gap:[4.8,6],spd:[85,110],zero:false,auto:false},
+  {name:'الجولة 2: المبرمج',short:'ابنِ نظاماً آلياً لـ 30 ثانية',goal:3,total:99,gap:[1.8,2.4],spd:[130,160],zero:false,auto:true,time:30}
 ];
 let RULE={c1:null,a1:null,a2:null,c3:null,a3:null,a4:null};
 const OPT={c1:['مشغولاً','فارغاً'],a1:['حمراء','خضراء'],a2:['خضراء','حمراء'],c3:['نواة طاقة','برتقالاً'],a3:['محطة الكهرباء','السوق'],a4:['السوق','محطة الكهرباء']};
@@ -146,8 +145,7 @@ function newRound(i){
      bubble:{txt:'',t:0},autoT:R.time||0,flash:0};
   SIG.A.green=SIG.B.green=true;SW.to='TP';
   if(i===0)say('القطارات جاية! إذا شفت قطارين رح يلتقوا عند الجسر، اضغط على الإشارة لتصير حمراء 🔴',6);
-  if(i===1)say('انتبه لزيرو! بيقلب الإشارات وبيرمي براميل. اضغط عليه ليهرب، واضغط البرميل ليكنسه روبوت التنظيف',6);
-  if(i===2)say('التحكم اليدوي مقطوع! خلّي نظامك يشتغل… والله يستر 😬',4);
+  if(i===1)say('التحكم اليدوي مقطوع! خلّي نظامك يشتغل… والله يستر 😬',4);
 }
 function say(t,d=3.5){if(G){G.bubble.txt=t;G.bubble.t=d;}}
 function rnd(a,b){return a+Math.random()*(b-a)}
@@ -443,7 +441,7 @@ requestAnimationFrame(frame);
 
 
 const EMB=(()=>{try{return window.parent!==window}catch(e){return true}})();
-const HM=/^#m([1-3])$/.exec(location.hash);const MISSION=HM?(+HM[1]-1):null;
+const HM=/^#m([1-3])$/.exec(location.hash);const MISSION=HM?Math.min(ROUNDS.length-1,+HM[1]-1):null;
 function radaaDone(stars){try{parent.postMessage({type:'radaa:done',stars:Math.max(1,Math.min(3,stars|0))},'*');}catch(e){}}
 function addBackBtn(b,stars){const x=document.createElement('button');x.className='btn';x.textContent='رجوع للخريطة 🗺️';x.onclick=()=>{radaaDone(stars);};b.prepend(x);}
 // ---------- screens ----------
@@ -454,7 +452,6 @@ function renderRounds(){const box=document.getElementById('roundsBox');box.inner
 function openBrief(i){
   const B=[
     `<p>🌉 الجسر يتسع لقطار واحد.<br>🔴🟢 اضغط الإشارة · ➡️ اضغط المفرق<br><b style="color:#7ff4ff">⚡ النوى للكهرباء</b> · <b style="color:#ffb347">🍊 البرتقال للسوق</b></p>`,
-    `<p>🤖 اضغط على <b>زيرو</b> ليهرب.<br>🛢️ اضغط البرميل ليكنسه روبوت التنظيف.</p>`,
     `<p>🧠 اكتب قواعد المحطة، ثم تعمل وحدها <b>30 ثانية</b>.<br>🎯 3 نوى طاقة بلا تصادم.</p>`
   ];
   document.getElementById('bT').textContent=ROUNDS[i].name;document.getElementById('bB').innerHTML=B[i];
@@ -467,12 +464,12 @@ function openRules(hint){
   document.getElementById('ruleHint').textContent=hint||'🍊 البرتقال ما بيولّد كهرباء… مهما حاولنا';
   ov('rules');
 }
-function runAuto(){if(Object.values(RULE).some(v=>!v)){document.getElementById('ruleHint').textContent='في خانات فاضية! اضغط على كل علامة ؟';SFX.bad();return;}SFX.click();newRound(2);ov(null);paused=false;}
+function runAuto(){if(Object.values(RULE).some(v=>!v)){document.getElementById('ruleHint').textContent='في خانات فاضية! اضغط على كل علامة ؟';SFX.bad();return;}SFX.click();newRound(1);ov(null);paused=false;}
 function autoFail(msg){paused=true;openRules('❌ '+msg);}
 function win(){
   paused=true;SFX.win();const stars=G.R.auto?3:Math.max(1,G.hearts);save['r'+G.ri]=Math.max(save['r'+G.ri]||0,stars);localStorage.setItem('homs_rail',JSON.stringify(save));
   G.light=1;
-  const last=G.ri===2;
+  const last=G.ri===ROUNDS.length-1;
   document.getElementById('rT').textContent=last?'أضاءت محطة حمص! 🎉':'أحسنت يا نور!';
   document.getElementById('rB').innerHTML=`<div style="font-size:34px;color:#ffcf4a;letter-spacing:4px">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`+
    (last?`<img class="rew" src="assets/card.png" alt=""><p><b style="color:#ffd27a">المكافأة: متحكم منطقي قابل للبرمجة</b></p><p class="small">"يفكّر بدلاً عنك حين تكثر الأشياء."</p>`:`<p>وصلت ${G.delivered} نوى طاقة، وحمص صارت أضوأ.</p>`);
