@@ -323,13 +323,14 @@ function hub() { mode = 'hub'; $('#story').classList.add('hidden'); $('#hub').cl
 
 $('#labels').innerHTML = M.map((m, i) => `<button class="pin" data-i="${i}"><span class="pin-dot">${i + 1}</span><span class="pin-lbl">${m.name}</span></button>`).join('');
 const pins = [...document.querySelectorAll('.pin')];
+if (document.fonts) document.fonts.ready.then(() => pins.forEach(l => { l.lastChild._w = 0; }));
 pins.forEach(l => l.onclick = () => { const i = +l.dataset.i; if (locked(i)) { l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); tone(200, .12); return; } enter(i); });
 function locked(i) { return i > 0 && !S[i - 1].full; }
 function enter(i) { sel = i; tone(780, .12); try { localStorage.setItem('idlib.sel', sel); sessionStorage.setItem('idlib.fromWorld', '1'); } catch (e) {} location.href = M[i].id + '/index.html'; }
 function ui() {
   S = state(); const all = S.every(x => x.full), nd = S.filter(x => x.full).length;
   $('#gCnt').textContent = nd + '/' + M.length; $('#gDot').classList.toggle('g', all);
-  const nx = nextIdx(); pins.forEach((l, i) => { l.classList.toggle('next', i === nx);
+  const nx = nextIdx(); pins.forEach((l, i) => { l.lastChild._w = 0; l.classList.toggle('next', i === nx);
     l.classList.toggle('done', S[i].full); l.classList.toggle('locked', locked(i)); l.querySelector('.pin-dot').textContent = S[i].full ? '✓' : locked(i) ? '🔒' : (i + 1); });
   const h = $('#hub'); h.classList.toggle('good', all);
   h.onclick = all ? (EMBED ? toMap : null) : () => enter(nx); h.style.cursor = all && !EMBED ? '' : 'pointer';
@@ -380,7 +381,7 @@ $('#winGo').onclick = () => { $('#win').classList.remove('on'); if (winLeave) to
 let AC; function tone(f, t) { if (mute) return; try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.08, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + t); } catch (e) {} }
 
 /* ---------- loop ---------- */
-function resize() { if (!innerWidth || !innerHeight) return; R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 58 : 46; cam.updateProjectionMatrix(); if (mode === 'hub' && typeof hubAim === 'function') hubAim(); }
+function resize() { if (!innerWidth || !innerHeight) return; pins.forEach(l => { l.lastChild._w = 0; }); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 58 : 46; cam.updateProjectionMatrix(); if (mode === 'hub' && typeof hubAim === 'function') hubAim(); }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); if (window.ResizeObserver) new ResizeObserver(resize).observe(document.documentElement); if (window.visualViewport) visualViewport.addEventListener('resize', resize); resize();
 const v = new THREE.Vector3(), wob = new THREE.Vector3(), clock = new THREE.Clock();
 function frame() {
@@ -389,7 +390,8 @@ function frame() {
   cam.position.copy(camC.pos).add(wob.set(Math.sin(t * .2) * .4, Math.sin(t * .3) * .15, 0)); cam.lookAt(camC.look);
   applyLight(t); R.render(scene, cam);
   if (mode === 'hub') pins.forEach((l, i) => { v.copy(pinW(i)).project(cam); const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
-    l.style.transform = `translate(${x}px,${y - 26}px)`; l.style.opacity = v.z < 1 ? 1 : 0; });
+    l.style.transform = `translate(${x}px,${y - 26}px)`; l.style.opacity = v.z < 1 ? 1 : 0;
+    const lb = l.lastChild, lw = lb._w || (lb._w = lb.offsetWidth); if (lw) { const dx = Math.max(6 - (x - lw / 2), Math.min(0, innerWidth - 6 - (x + lw / 2))); if (lb._dx !== dx) { lb._dx = dx; lb.style.transform = dx ? `translateX(${dx}px)` : ''; } } }); /* the name never runs past the screen edge */
 }
 ui(); frame();
 build().then(() => $('#load').classList.add('off'), () => $('#load').classList.add('off'));
