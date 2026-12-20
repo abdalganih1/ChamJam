@@ -82,6 +82,11 @@ for (const f of files) {
       else if (/<html[^>]*>/i.test(s)) s = s.replace(/<html[^>]*>/i, (m) => m + tag);
       else s = tag + s;
     }
+    // زيرو + حقيبة الأدوات (خطة المسابقة): يُحمَّلان مؤجَّلين بعد محرّك الجودة، في كل صفحة لعبة
+    if (!s.includes('radaa-zero.js')) {
+      const tag = `<script defer src="${rel}/radaa-zero.js"></script><script defer src="${rel}/radaa-tools.js"></script>`;
+      s = s.includes('radaa-perf.js"></script>') ? s.replace(/radaa-perf\.js"><\/script>/, (m) => m + tag) : tag + s;
+    }
   }
   if (s !== before) { writeFileSync(f, s); isHtml ? stats.html++ : stats.js++; }
 }
