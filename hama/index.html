@@ -111,10 +111,12 @@ const M = [
 let S = { stars: M.map(() => 0), seen: false };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.stars) && o.stars.length === M.length) S = Object.assign(S, o); } catch (e) {}
 // تقدّم الخريطة هو المرجع (نفس الأصل): radaa.map.v1 → prov['SYR-HM'].m = نجوم المهام المخلّصة بالترتيب
-function syncFromMap() {
-  try { const o = JSON.parse(localStorage.getItem('radaa.map.v1')); const m = o && o.prov && o.prov['SYR-HM'] && o.prov['SYR-HM'].m;
+// ex = فوز جوّا العالم الخريطة لسّا ما طبّقته؛ keep = حدث storage: ما منقلّل نجمة ربحها اللاعب هلق
+function syncFromMap(keep) {
+  try { const o = JSON.parse(localStorage.getItem('radaa.map.v1')); const pv = o && o.prov && o.prov['SYR-HM'], m = pv && pv.m;
     if (!Array.isArray(m)) return false;
-    S.stars = M.map((_, i) => i < m.length ? Math.max(1, Math.min(3, (m[i] | 0) || 1)) : 0); return true; } catch (e) { return false; }
+    const ex = pv.ex || {};
+    S.stars = M.map((_, i) => Math.max(keep ? S.stars[i] | 0 : 0, i < m.length ? Math.max(1, Math.min(3, (m[i] | 0) || 1)) : 0, Math.min(3, ex[i] | 0))); return true; } catch (e) { return false; }
 }
 syncFromMap();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
@@ -647,7 +649,7 @@ function loop() {
 window.HW = { S, restore, openCard, openMission, LIT, get focus() { return focus } };
 
 refreshUI();
-addEventListener('storage', e => { if (e.key === 'radaa.map.v1' && syncFromMap()) refreshUI(); });
+addEventListener('storage', e => { if (e.key === 'radaa.map.v1' && syncFromMap(true)) refreshUI(); });
 kitReady.finally(() => {
   $('load').remove();
   requestAnimationFrame(loop);
