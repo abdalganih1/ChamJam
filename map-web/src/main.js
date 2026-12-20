@@ -179,7 +179,7 @@ const provFS = `
   }`;
 
 // ───────────────────────── تحميل الخريطة ─────────────────────────
-const LABEL_OFF = { 'SYR-ID': [-0.85, 0.35], 'SYR-HL': [0.7, -0.3], 'SYR-HM': [0.2, -0.2], 'SYR-TA': [-0.6, 0.05], 'SYR-LA': [-0.5, -0.15], 'SYR-DI': [-0.45, 0.1], 'SYR-RD': [0.7, -0.1], 'SYR-QU': [-0.35, 0], 'SYR-DR': [-0.25, 0.25], 'SYR-SU': [0.35, 0.05], 'SYR-HI': [0.3, 0.55] };
+const LABEL_OFF = { 'SYR-ID': [0.05, 0.25], 'SYR-HL': [0.7, 0.1], 'SYR-HM': [0.2, 0.3], 'SYR-TA': [-0.6, 0.05], 'SYR-LA': [-0.5, -0.15], 'SYR-DI': [0, 0], 'SYR-RD': [0.7, -0.1], 'SYR-QU': [-0.35, 0], 'SYR-DR': [-0.25, 0.25], 'SYR-SU': [0.35, 0.05], 'SYR-HI': [0.3, 0.75] };
 const P = {}; // iso → {group, mesh, mat, border, label, city, landmark, ...}
 const provMeshes = [];
 const mapRoot = new THREE.Group(); scene.add(mapRoot);
@@ -239,7 +239,7 @@ async function buildMap() {
     const wrap = document.createElement('div'); const el = document.createElement('div'); wrap.appendChild(el);
     el.className = 'plabel dark' + (g.main ? ' main' : '');
     el.innerHTML = `<span class="st"></span><span>${g.name}</span>`;
-    const label = new CSS2DObject(wrap); const lo = LABEL_OFF[iso] || [0, 0]; label.position.set(cx + lo[0], TOP + 0.3, cz + lo[1]); group.add(label);
+    const label = new CSS2DObject(wrap); const lo = LABEL_OFF[iso] || [0, 0]; label.position.set(cx + lo[0], TOP + 0.05, cz + lo[1]); group.add(label);
     P[iso] = { iso, g, group, mesh, mat, borders, node, ring, core, pick, el, label, cx, cz, landmark: new THREE.Group(), pillar: null, bubble: null, nextProd: 0 };
     P[iso].landmark.position.set(0, TOP, 0); group.add(P[iso].landmark);
     // نصف قطر الانتقال
