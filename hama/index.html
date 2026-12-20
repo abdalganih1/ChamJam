@@ -605,7 +605,7 @@ addEventListener('message', e => {
   if (e.source !== $('ifr').contentWindow) return;
   if (DIRECT && (d.type === 'radaa:done' || d.type === 'radaa:back')) {
     if (d.type === 'radaa:done') { const i = cur; S.stars[i] = Math.max(S.stars[i] || 0, Math.max(1, Math.min(3, d.stars | 0))); save(); refreshUI(); notifyParent({ type: 'radaa:done', stars: S.stars[i], mission: i + 1, game: ['hama-halawa', 'hama-swarm'][i] }); }
-    else notifyParent({ type: 'radaa:back' });
+    notifyParent({ type: 'radaa:back' });   // اللاعب كبس زر الرجوع بآخر اللعبة: سكّرها فوراً
     return;
   }
   if (d.type === 'radaa:done') { const i = cur; closeMission(); $('card').classList.remove('show'); restore(i, d.stars); }

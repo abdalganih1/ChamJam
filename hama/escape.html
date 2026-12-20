@@ -284,7 +284,7 @@ function rayRect(p,d,r){let t0=-1e9,t1=1e9;for(const[o,dd,mn,mx]of[[p.x,d.x,r.x,
 
 SCN.l1=Object.assign(Object.create(SCN.sensor),{lv:0});SCN.l2=Object.assign(Object.create(SCN.sensor),{lv:1});
 function finish(){const st=G.mist<=1?3:G.mist<=3?2:1;$('#stars').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);$('#end').classList.add('show');G.st=st}
-$('#endBack').onclick=()=>{SFX.tap();if(EMB){if(!G.sent){G.sent=true;parent.postMessage({type:'radaa:done',stars:G.st||1,mission:1,governorate:'hama',game:'hama-halawa'},'*')}else parent.postMessage({type:'radaa:back'},'*')}else location.href='index.html'};
+$('#endBack').onclick=()=>{SFX.tap();if(EMB){if(!G.sent){G.sent=true;parent.postMessage({type:'radaa:done',stars:G.st||1,mission:1,governorate:'hama',game:'hama-halawa'},'*')}parent.postMessage({type:'radaa:back'},'*')}else location.href='index.html'};
 $('#again').onclick=()=>{SFX.tap();$('#end').classList.remove('show');G.mist=0;G.sent=false;go('l1')};
 $('#back').onclick=()=>{SFX.tap();if(EMB)parent.postMessage({type:'radaa:back'},'*');else location.href='index.html'};
 $('#snd').onclick=()=>{MUTE=!MUTE;$('#snd').textContent=MUTE?'🔇':'🔊'};
