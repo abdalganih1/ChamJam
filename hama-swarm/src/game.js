@@ -64,10 +64,8 @@ const ART = {
   card(x, y, t, col) { return `<rect x="${x}" y="${y}" width="${t.length * 8 + 28}" height="28" rx="9" fill="${col}"/><text x="${x + 14}" y="${y + 19}" font-size="13" font-weight="700" fill="#090c1c" font-family="IBM Plex Sans Arabic,sans-serif" direction="rtl" text-anchor="start">${t}</text>`; }
 };
 const LESSONS = [
-  { t: 'شرفة النواعير: برنامج واحد… سرب كامل', art: `<svg viewBox="0 0 320 120"><rect x="110" y="6" width="100" height="26" rx="9" fill="#45e6ff"/><text x="160" y="24" font-size="13" font-weight="700" text-anchor="middle" fill="#090c1c" font-family="sans-serif">▲ تقدّم</text><path d="M160 32v6M60 52 160 38 260 52" stroke="#ffb547" stroke-opacity=".5" stroke-width="2" fill="none" stroke-dasharray="4 4"/>${ART.bots(6, '#ffb547', 1).replace(/cx="(\d+)"/g, (m, x) => `cx="${+x + 25}"`).replace(/M(\d+) /g, (m, x) => `M${+x + 25} `).replace(/M(\d+) 42/g, (m, x) => `M${+x} 42`)}</svg>`,
+  { t: 'حماة المظلمة: برنامج واحد… سرب كامل', art: `<svg viewBox="0 0 320 120"><rect x="110" y="6" width="100" height="26" rx="9" fill="#45e6ff"/><text x="160" y="24" font-size="13" font-weight="700" text-anchor="middle" fill="#090c1c" font-family="sans-serif">▲ تقدّم</text><path d="M160 32v6M60 52 160 38 260 52" stroke="#ffb547" stroke-opacity=".5" stroke-width="2" fill="none" stroke-dasharray="4 4"/>${ART.bots(6, '#ffb547', 1).replace(/cx="(\d+)"/g, (m, x) => `cx="${+x + 25}"`).replace(/M(\d+) /g, (m, x) => `M${+x + 25} `).replace(/M(\d+) 42/g, (m, x) => `M${+x} 42`)}</svg>`,
     p: ['كل يراعة تحمل <b>نسخة من برنامجك نفسه</b>، وتنفّذه مع الأخريات في اللحظة نفسها، و<b>البرنامج يتكرّر</b> من أوله دائماً.', '«يمين» و«يسار» بالنسبة إلى <b>اليراعة نفسها</b> لا إلى الشاشة.', 'كتلة <b>«إذا… وإلا»</b> تجعل كل يراعة تقرّر وحدها حسب ما تراه: جدار؟ فانوس؟ حفرة؟', '<b>«اقترب من»</b> خطوة نحو أقرب فانوس مطفأ، و<b>«اثبت»</b> يوقف اليراعة فوقه فيضيء.'] },
-  { t: 'بساتين العاصي: سباق مع النار', art: `<svg viewBox="0 0 320 120"><path d="M80 30c4 12 18 20 18 36a18 18 0 0 1-36 0c0-9 5-14 8-18 1 6 3 9 6 11 1-12 1-20 4-29z" fill="#ff7a4a"/><path d="M200 50l-10 34h20z" fill="#2f8f55"/><path d="M230 46l-12 40h24z" fill="#3aa864"/><circle cx="140" cy="76" r="14" fill="#45e6ff"/><path d="M126 70c-10-4-20-2-26 4" stroke="#9fe8ff" stroke-width="3" fill="none" stroke-dasharray="3 4"/><text x="160" y="114" font-size="12" fill="#98a3c7" text-anchor="middle" font-family="sans-serif">إذا نار أمامي ← أطفئ</text></svg>`,
-    p: ['النار <b>تمتدّ</b> إلى العشب والأشجار المجاورة، والشجرة المشتعلة تحترق إن لم تُطفأ في الوقت.', '<b>«أطفئ»</b> يرشّ الماء على الخلية التي أمام اليراعة، والحرارة تُحَسّ من <b>٥ خطوات</b>.', 'للجسر: <b>«التقط»</b> حجراً من المخزن، ثم <b>«ضع»</b> أمام الحفرة فتصير جسراً. «تقدّم» نحو حفرة = سقوط!', 'الجسر يكتمل دون أن يوزّع أحد المهام: هذا هو <b>الذكاء الجماعي</b>.'] }
 ];
 function showLesson(ci, after) {
   const C = CHAPTERS[ci], Ls = LESSONS[ci];
@@ -160,7 +158,7 @@ const Game = {
   fresh(newCam) {
     this.stop(true);
     this.W = SW.make(this.L, this.mode === 'arena' ? Arena.progs() : this.prog, { seed: this.mode === 'arena' ? Arena.seed : this.seed() });
-    View.load(this.W, { keepCam: !newCam });
+    View.lit = false; View.load(this.W, { keepCam: !newCam });
     this.finished = false; this.stepping = false; this.follow = -1; View.setFollow(-1); $('#follow').classList.add('hide');
     Editor.locked = false; Editor.setHeat(null);
     this.hud();
@@ -252,7 +250,7 @@ const Game = {
     const first = !Prog.done[L.id];
     if (first) Stats.bots += W.total;
     Prog.done[L.id] = Math.max(Prog.done[L.id] || 0, st); saveAll();
-    banner('', 'أحسنت!', '', false); Sound.win(); vibrate([20, 40, 20, 40, 60]);
+    banner('', 'أحسنت!', '', false); View.lit = true; Sound.win(); vibrate([20, 40, 20, 40, 60]);
     for (let i = 0; i < 40; i++) setTimeout(() => View.parts.burst((Math.random() - .5) * W.w, .5, (Math.random() - .5) * W.h, [COL.amber, COL.cyan, COL.vio, COL.mint][i % 4], 6, 3, 1.2), i * 25);
     setTimeout(() => this.winSheet(W, st, blocks), 1300);
     // ChamJam map: a stage (chapter) counts as done when its last level is won
@@ -578,7 +576,7 @@ function boot() {
   if (m) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => Lobby.join(m[1].toUpperCase()), 500); }
   else if (room && room.code) { toast('نعود إلى الحلبة…', 1); Lobby.active = true; Net.connect(room.code, !!room.host); }
   // ChamJam: #m1 = شرفة النواعير, #m2 = بساتين العاصي (open that stage's first level directly)
-  const mm = location.hash.match(/^#m([12])$/); if (mm) { RADAA.ch = +mm[1]; const first = LEVELS.find(M => M.ch === RADAA.ch - 1); setTimeout(() => Game.start(first.idx), 400); }
+  const mm = location.hash.match(/^#m(\d)$/); if (mm) { RADAA.ch = 1; const first = LEVELS.find(M => M.ch === RADAA.ch - 1); setTimeout(() => Game.start(first.idx), 400); }
   if (/[?&]dbg=1/.test(location.search)) Object.assign(window, { Game, View, Editor, Picker, SW, LEVELS, CHAPTERS, Arena, Net, Lobby, Tutor, Settings, Prog, Stats, THREE, UI, store, closeSheets, sheet });
 }
 boot();

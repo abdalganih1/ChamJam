@@ -15,14 +15,14 @@ const View = {
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x7a5a78, 0.010);
+    this.scene.fog = new THREE.FogExp2(0x0c1226, 0.012);
     this.cam = new THREE.PerspectiveCamera(38, 1, 0.1, 600);
-    this.scene.add(new THREE.HemisphereLight(0xffe2c0, 0x5a3f6a, 1.05));
-    this.scene.add(new THREE.AmbientLight(0x6a5080, 0.3));
-    const sun = this.sun = new THREE.DirectionalLight(0xffc48a, 2.0);
-    sun.position.set(-9, 8, -6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.02;
+    this.scene.add(new THREE.HemisphereLight(0x8094d0, 0x1a1830, 0.55));
+    this.scene.add(new THREE.AmbientLight(0x26305a, 0.35));
+    const sun = this.sun = new THREE.DirectionalLight(0xa8c0ff, 0.75);
+    sun.position.set(7, 10, -6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.02;
     this.scene.add(sun); this.scene.add(sun.target);
-    const rim = new THREE.DirectionalLight(0xff9ac8, 0.5); rim.position.set(6, 4, 8); this.scene.add(rim);
+    const rim = new THREE.DirectionalLight(0x4a6ab0, 0.3); rim.position.set(6, 4, 8); this.scene.add(rim);
     this.tex = this.makeTextures();
     this.root = new THREE.Group(); this.scene.add(this.root);
     this.makeSky();
@@ -66,7 +66,7 @@ const View = {
   makeSky() {
     const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
       vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: 'varying vec3 v;void main(){float y=clamp(v.y,-.2,1.);vec3 hor=vec3(1.,.62,.42);vec3 mid=vec3(.86,.45,.62);vec3 top=vec3(.28,.22,.52);vec3 c=y<.18?mix(hor,mid,smoothstep(-.05,.18,y)):mix(mid,top,smoothstep(.18,.7,y));float sun=pow(max(0.,dot(normalize(v),normalize(vec3(-.7,.12,-.7)))),180.);gl_FragColor=vec4(c+vec3(1.,.8,.5)*sun*1.5,1.);}' }));
+      fragmentShader: 'varying vec3 v;void main(){float y=clamp(v.y,-.2,1.);vec3 hor=vec3(.10,.12,.24);vec3 mid=vec3(.05,.07,.16);vec3 top=vec3(.01,.02,.06);vec3 c=y<.18?mix(hor,mid,smoothstep(-.05,.18,y)):mix(mid,top,smoothstep(.18,.7,y));float d=dot(normalize(v),normalize(vec3(.55,.35,-.75)));float moon=smoothstep(.9993,.9996,d);float halo=pow(max(0.,d),60.)*.25;gl_FragColor=vec4(c+vec3(.85,.9,1.)*(moon*1.2+halo),1.);}' }));
     this.scene.add(sky);
     this.env = this.makeHama(); this.scene.add(this.env);
     const n = 500, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
@@ -92,7 +92,7 @@ const View = {
     const env = new THREE.Group(), M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .85 }, o));
     const stone = M(0xe2c08e, { map: this.tex.block }), wood = M(0x5a3a22), dark = M(0x2f4a3a), cream = M(0xf0dcc0);
     // river
-    const river = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x2fc6c0, roughness: .2, metalness: .3, emissive: 0x0d6a70, emissiveIntensity: .5 }));
+    const river = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x2fc6c0, roughness: .2, metalness: .3, emissive: 0x06202a, emissiveIntensity: .4 }));
     river.rotation.x = -Math.PI / 2; river.position.y = -5.5; env.add(river);
     // ground ring around the terrace (gardens)
     const gr = new THREE.Mesh(new THREE.RingGeometry(9, 15, 48), M(0x6a7a48)); gr.rotation.x = -Math.PI / 2; gr.position.y = -5.4; env.add(gr);
@@ -108,7 +108,7 @@ const View = {
     for (let i = 0; i < 7; i++) { const x = 7 + i * 2.6; const p = new THREE.Mesh(new THREE.BoxGeometry(.7, 4, 1.2), stone); p.position.set(x, -3.5, -8.9); env.add(p); const a = new THREE.Mesh(new THREE.TorusGeometry(.95, .3, 6, 16, Math.PI), stone); a.position.set(x + 1.3, -1.6, -8.9); env.add(a); }
     const top = new THREE.Mesh(new THREE.BoxGeometry(19, .6, 1.4), stone); top.position.set(15.5, -.4, -8.9); env.add(top);
     // old city on the far bank: cream houses, domes, minarets, warm windows
-    const win = M(0x5a4030, { emissive: 0xffb860, emissiveIntensity: 1.2 });
+    const win = this.winMat = M(0x1a1612, { emissive: 0xffb860, emissiveIntensity: 0 });
     for (let i = 0; i < 70; i++) { const a = -Math.PI * .95 + Math.random() * Math.PI * .9, R = 26 + Math.random() * 22; const x = Math.cos(a) * R, z = Math.sin(a) * R; const w = 1.5 + Math.random() * 2.5, h = 1.2 + Math.random() * 2.2; const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), cream); b.position.set(x, -5 + h / 2 + R * .05, z); env.add(b); if (Math.random() < .5) { const wd = new THREE.Mesh(new THREE.PlaneGeometry(.35, .45), win); wd.position.set(x, b.position.y, z + w / 2 + .01); wd.lookAt(0, b.position.y, 0); wd.position.set(x - Math.cos(a) * w / 2, b.position.y, z - Math.sin(a) * w / 2); env.add(wd); } if (Math.random() < .12) { const d = new THREE.Mesh(new THREE.SphereGeometry(w * .45, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), cream); d.position.set(x, b.position.y + h / 2, z); env.add(d); } }
     for (const [x, z] of [[-18, -34], [6, -40], [26, -33]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.35, .45, 8, 10), cream); m.position.set(x, -1, z); env.add(m); const c = new THREE.Mesh(new THREE.ConeGeometry(.5, 1.2, 10), cream); c.position.set(x, 3.6, z); env.add(c); }
     // cypresses and olive trees around the terrace
@@ -220,7 +220,7 @@ const View = {
   },
   tileColor(c, x, y) {
     const chk = (x + y) & 1;
-    const C = { '.': chk ? 0x95a0b6 : 0x8b96ac, ',': chk ? 0x2f8050 : 0x2a7248, '_': chk ? 0x2e2726 : 0x292322, 'E': 0x5d7088, 'p': 0x5a6680, '*': chk ? 0x95a0b6 : 0x8b96ac, 'D': 0x6e758a, 'f': 0x5a3218, 'o': 0x6e758a, 'b': 0x6a6058, 'H': 0x3a2a14, 'h': 0x3a1430, 't': 0x24583a, 'F': 0x4a2a18, 'k': 0x2a2322, 'w': 0x1a3050 };
+    const C = { '.': chk ? 0x8f939e : 0x868a96, ',': chk ? 0x2f8050 : 0x2a7248, '_': chk ? 0x2e2726 : 0x292322, 'E': 0x5d7088, 'p': 0x5a6680, '*': chk ? 0x8f939e : 0x868a96, 'D': 0x6e758a, 'f': 0x5a3218, 'o': 0x6e758a, 'b': 0x6a6058, 'H': 0x3a2a14, 'h': 0x3a1430, 't': 0x24583a, 'F': 0x4a2a18, 'k': 0x2a2322, 'w': 0x1a3050 };
     return new THREE.Color(C[c] != null ? C[c] : 0x6e758a);
   },
   /* (re)build the decoration of one cell */
@@ -561,7 +561,8 @@ const View = {
         }
       }
     }
-    if (this.noria) this.noria.rotation.z -= dt * .25;
+    if (this.noria) this.noria.rotation.z -= dt * (this.lit ? .25 : .03);
+    if (this.winMat) { const t = this.lit ? 1.4 : 0; this.winMat.emissiveIntensity += (t - this.winMat.emissiveIntensity) * Math.min(1, dt * 1.5); }
     // decor animation
     for (const g of this.decor.values()) {
       const u = g.userData;
