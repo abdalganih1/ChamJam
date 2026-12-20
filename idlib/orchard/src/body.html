@@ -1,0 +1,178 @@
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#e09a12"/></linearGradient>
+    <linearGradient id="gC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4ff0ff"/><stop offset=".6" stop-color="#2fe6a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>
+    <linearGradient id="gChip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16314a"/><stop offset="1" stop-color="#0a1726"/></linearGradient>
+  </defs>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-hub" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7M8 11h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 0 0 5.9 21h12.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3M7.5 15h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="url(#gV)" stroke="#fff3b8" stroke-width="1" stroke-linejoin="round"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-5-5l2.5 2.5-1 2-2 1-2.5-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-scope" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 14h3l2-6 3 9 2-5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <!-- chapter icons -->
+  <symbol id="c-spark" viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 8-11h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="c-ohm" viewBox="0 0 24 24"><path d="M5 20h4v-2a7 7 0 1 1 6 0v2h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="c-diode" viewBox="0 0 24 24"><path d="M2 12h6M16 12h6M8 6v12l8-6zM16 6v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="c-cap" viewBox="0 0 24 24"><path d="M2 12h7M15 12h7M9 5v14M15 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="c-gate" viewBox="0 0 24 24"><path d="M2 8h5M2 16h5M17 12h5M7 4h5a8 8 0 0 1 0 16H7z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="c-clock" viewBox="0 0 24 24"><path d="M2 17h4V7h5v10h5V7h4v10h2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="c-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></symbol>
+  <symbol id="logo" viewBox="0 0 200 140">
+    <defs>
+      <linearGradient id="lgA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4ff0ff"/><stop offset=".55" stop-color="#2fe6a8"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>
+      <radialGradient id="lgG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4ff0ff" stop-opacity=".35"/><stop offset="1" stop-color="#4ff0ff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="100" cy="70" rx="96" ry="62" fill="url(#lgG)"/>
+    <rect x="34" y="22" width="132" height="96" rx="20" fill="url(#gChip)" stroke="#4ff0ff" stroke-opacity=".55" stroke-width="2"/>
+    <g stroke="#f0a85a" stroke-width="4" stroke-linecap="round"><path d="M56 22v-12M80 22v-12M104 22v-12M128 22v-12M152 22v-12M56 118v12M80 118v12M104 118v12M128 118v12M152 118v12"/></g>
+    <path d="M46 86c10 0 12-34 24-34s14 34 26 34 12-34 24-34 14 34 26 34h8" fill="none" stroke="url(#lgA)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M110 30 94 70h14l-8 40 26-50h-14l10-30z" fill="#ffd23f" stroke="#fff3b8" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="46" cy="86" r="6" fill="#4ff0ff"/><circle cx="154" cy="86" r="6" fill="#ffd23f"/>
+  </symbol>
+</svg>
+
+<canvas id="bgc"></canvas>
+
+<div id="boot">
+  <svg width="120" height="84" viewBox="0 0 200 140"><use href="#logo"/></svg>
+  <svg class="wave" viewBox="0 0 220 70"><path class="wv" d="M4 35c14 0 14-26 28-26s14 52 28 52 14-52 28-52 14 52 28 52 14-52 28-52 14 52 28 52 14-26 28-26" fill="none" stroke="url(#gC)" stroke-width="4" stroke-linecap="round"/></svg>
+  <div id="bootTxt">يُشحن المختبر…</div>
+</div>
+
+<!-- ================= HOME ================= -->
+<section id="home" class="screen">
+  <div class="scroll"><div class="wrap">
+    <div class="topline">
+      <a class="hub" href="../index.html"><svg class="ico"><use href="#i-hub"/></svg>إدلب</a>
+      <div class="r">
+        <button class="ibtn" id="hStats" aria-label="الإحصاءات"><svg class="ico"><use href="#i-chart"/></svg></button>
+        <button class="ibtn" id="hSet" aria-label="الإعدادات"><svg class="ico"><use href="#i-gear"/></svg></button>
+      </div>
+    </div>
+    <div class="hero">
+      <svg class="logo" viewBox="0 0 200 140"><use href="#logo"/></svg>
+      <div class="brand" style="font-size:clamp(40px,12vw,68px)">بساتين إدلب</div>
+      <div class="tag">المولّد يدور… <b>أوصل الماء إلى الزيتون</b></div>
+      <div class="progline">
+        <span class="chip">المراحل <b id="hSolved">٠</b> / ٧</span>
+        <span class="chip"><svg class="ico"><use href="#i-star"/></svg><b id="hStars">0</b></span>
+        <span class="chip">الفصل <b id="hChap">1</b></span>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="btn volt" id="hPlay"><svg class="ico"><use href="#i-play"/></svg><span>تابع الإصلاح<small id="hNext">المرحلة ١ · أول شرارة</small></span></button>
+      <div class="row">
+        <button class="btn glass" id="hMap"><svg class="ico"><use href="#i-map"/></svg>المراحل</button>
+        <button class="btn glass" id="hLab"><svg class="ico"><use href="#i-lab"/></svg>المختبر الحرّ</button>
+      </div>
+      <button class="btn glass" id="hHelp"><svg class="ico"><use href="#i-help"/></svg>كيف ألعب؟</button>
+    </div>
+    <div class="foot">ردع الظلام · المهمة ٢ من ٤ في إدلب</div>
+  </div></div>
+</section>
+
+<!-- ================= MAP ================= -->
+<section id="map" class="screen">
+  <div class="scroll"><div class="wrap">
+    <div class="hdr">
+      <button class="ibtn" data-go="home" aria-label="رجوع"><svg class="ico"><use href="#i-back"/></svg></button>
+      <h2>المراحل</h2>
+      <span class="chip"><svg class="ico"><use href="#i-star"/></svg><b id="mStars">٠</b> / ٢١</span>
+    </div>
+    <div id="chaps"></div>
+  </div></div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="game" class="screen">
+  <div class="gbar">
+    <button class="ibtn" id="gBack" aria-label="رجوع"><svg class="ico"><use href="#i-back"/></svg></button>
+    <button class="ibtn" id="gLesson" aria-label="الدرس"><svg class="ico"><use href="#i-book"/></svg></button>
+    <div class="gtitle"><b id="gTitle">—</b><span id="gSub"></span></div>
+    <button class="ibtn" id="gUndo" aria-label="تراجع"><svg class="ico"><use href="#i-undo"/></svg></button>
+    <button class="ibtn" id="gReset" aria-label="من جديد"><svg class="ico"><use href="#i-reset"/></svg></button>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="tip" id="gTip"><svg class="ico" style="color:var(--volt)"><use href="#i-hint"/></svg><span id="gTipT"></span><button class="x" id="gTipX" aria-label="إخفاء"><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <div class="info" id="info"></div>
+    <button class="hintf" id="gHint" aria-label="تلميح"><svg class="ico"><use href="#i-hint"/></svg><span>تلميح</span></button>
+    <div class="hcard" id="hCard"><div class="hh"><svg class="ico"><use href="#i-hint"/></svg><b>تلميح</b><span class="hs" id="hStep"></span><button class="x" id="hX" aria-label="إغلاق"><svg class="ico"><use href="#i-x"/></svg></button></div>
+      <div class="ht" id="hT"></div><div class="hw" id="hW"></div>
+      <div class="ha"><button class="pri" id="hDo">ضعها لي <span class="n" id="gHintN">٣</span></button><button id="hIdea"><svg class="ico"><use href="#i-book"/></svg>الفكرة</button></div>
+      <div class="hn" id="hN">المساعدة المرئية مجانية. «ضعها لي» تستهلك تلميحاً وتنقص نجمة.</div></div>
+  </div>
+  <div class="side">
+    <div class="goals">
+      <div class="gls" id="gls"></div>
+      <div class="meter" id="meter">
+        <svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="29" fill="rgba(6,14,24,.85)" stroke="rgba(79,240,255,.14)" stroke-width="6"/><circle id="mArc" cx="35" cy="35" r="29" fill="none" stroke="url(#gC)" stroke-width="6" stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="182.2" transform="rotate(-90 35 35)"/><circle id="hArc" cx="35" cy="35" r="22" fill="none" stroke="#2fe6a8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 35 35)"/></svg>
+        <div class="mv"><span id="mPct">0%</span><small id="mHold">الهدف</small></div>
+      </div>
+    </div>
+    <div class="scope" id="scope"><canvas id="sc"></canvas><div class="lg" id="scLg"></div><div class="nm">راسم الإشارة</div><button class="tg" id="scTg" aria-label="تصغير"><svg class="ico"><use href="#i-scope"/></svg></button></div>
+    <div class="trayw"><div class="tray" id="tray"></div></div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+<div class="banner" id="banner"><div class="k" id="bnK"></div><div class="t" id="bnT"></div><div class="s" id="bnS"></div></div>
+<div id="tut" class="hide"><div class="ring" id="tRing"></div><svg class="hand" id="tHand" viewBox="0 0 64 64"><path d="M22 34V12a5 5 0 0 1 10 0v16l3-1a5 5 0 0 1 6 3l1 1a5 5 0 0 1 6 2l1 1a5 5 0 0 1 6 4v8c0 10-7 16-16 16h-4c-7 0-10-3-14-9l-7-11a4.5 4.5 0 0 1 7-5z" fill="#fff" stroke="#1a2230" stroke-width="3" stroke-linejoin="round"/></svg><div class="bub" id="tBub"></div></div>
+
+<!-- ================= SHEETS ================= -->
+<div class="sheet" id="win"><div class="card">
+  <div class="wstars" id="wStars"></div>
+  <div class="wt" id="wT">أحسنت!</div>
+  <div class="wsub" id="wSub"></div>
+  <div class="wrow" id="wRow"></div>
+  <div class="learned" id="wLearn"></div>
+  <div class="wbtns">
+    <button class="btn volt" id="wNext"><svg class="ico"><use href="#i-play"/></svg>المرحلة التالية</button>
+    <button class="btn glass" id="wAgain"><svg class="ico"><use href="#i-reset"/></svg>أعد المحاولة</button>
+    <button class="btn glass" id="wMap"><svg class="ico"><use href="#i-map"/></svg>المراحل</button>
+  </div>
+</div></div>
+
+<div class="sheet" id="setS"><div class="card">
+  <h2>الإعدادات<button class="ibtn x" data-close aria-label="إغلاق"><svg class="ico"><use href="#i-x"/></svg></button></h2>
+  <div class="set"><span>الأصوات</span><button class="tgl" data-set="snd"></button></div>
+  <div class="set"><span>الاهتزاز</span><button class="tgl" data-set="vib"></button></div>
+  <div class="set"><span>وضع الأداء<small>يخفّف التوهّج والجسيمات على الأجهزة البطيئة</small></span><button class="tgl" data-set="perf"></button></div>
+  <div class="set"><span>إظهار قيم الجهد على اللوحة<small>أرقام صغيرة بجانب كل مسبار وقطعة</small></span><button class="tgl" data-set="vals"></button></div>
+  <div class="set"><span>وضع المعلّم<small>يفتح كل المراحل للتنقّل الحرّ بين الدروس</small></span><button class="tgl" data-set="open"></button></div>
+  <div class="set"><span>إعادة الدرس التعليمي</span><button class="btn glass" style="min-height:40px;font-size:14px" id="sTut">أعِد</button></div>
+  <div class="set"><span>مسح التقدّم<small>لا يمكن التراجع</small></span><button class="btn glass" style="min-height:40px;font-size:14px;color:#ffb3b3" id="sWipe">امسح</button></div>
+</div></div>
+
+<div class="sheet" id="statS"><div class="card">
+  <h2>إحصاءاتك<button class="ibtn x" data-close aria-label="إغلاق"><svg class="ico"><use href="#i-x"/></svg></button></h2>
+  <div class="stats" id="stats"></div>
+</div></div>
+
+<div class="sheet lesson" id="lesS"><div class="card">
+  <h2 id="lesT">الدرس<button class="ibtn x" data-close aria-label="إغلاق"><svg class="ico"><use href="#i-x"/></svg></button></h2>
+  <div class="art" id="lesArt"></div>
+  <div id="lesB"></div>
+  <button class="btn volt" style="margin-top:14px;width:100%" data-close>فهمت</button>
+</div></div>
+
+<div class="sheet" id="helpS"><div class="card">
+  <h2>كيف ألعب؟<button class="ibtn x" data-close aria-label="إغلاق"><svg class="ico"><use href="#i-x"/></svg></button></h2>
+  <div class="gpages" id="gpages"></div>
+  <div class="dots" id="gdots"></div>
+</div></div>

@@ -2,340 +2,137 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ردع الظلام: إدلب</title>
-<meta name="claude:search" content="نموذج لعبة تعليمية قابل للعب لمحافظة إدلب في لعبة ردع الظلام. يحل اللاعب أربعة ألغاز STEM بالترتيب: تعشيق تروس معصرة زيتون، توصيل دوائر مضخات، برمجة روبوت بين الأطلال، وموازنة ميزان عزوم. أجواء ليلية داكنة بألوان الزيتون والنحاس، تشبه ألعاب الألغاز التعليمية.">
+<meta name="claude:search" content="لعبة تعليمية من ردع الظلام لمحافظة إدلب، بأسلوب ألعاب نزال. أربع مهام متتالية: معصرة الزيتون بالتروس، بساتين إدلب بالدوائر الكهربائية، روبوت البارة بالبرمجة، وبوابة إيبلا بميزان العزوم. خريطة ليلية تضيء معالم إدلب مع كل مرحلة تحلّها.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b0f0a;--panel:#151b13;--line:#2a3424;--ink:#eef0e6;--dim:#a3ab95;--olive:#7fa63a;--gold:#d9a441;--red:#e0483a;--cool:#5cc8e6}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,h3{font-family:"Reem Kufi",Tajawal,sans-serif;line-height:1.15;margin:0}
-button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.btn{background:var(--gold);color:#1a1205;font-weight:700}
-.btn.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
-.btn:disabled{opacity:.4;cursor:default}
-main{max-width:980px;margin:0 auto;padding:16px}
+:root{--bg:#050a12;--line:rgba(140,190,255,.14);--ink:#eaf2ff;--mute:#8ea3bf;--gold:#f2b544;--gold2:#ffe1a0;--olive:#9bc53d;--red:#ff4d4d;--teal:#4fd6c8;--head:"Reem Kufi",Tajawal,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:radial-gradient(120% 70% at 50% 0,#14243f 0,var(--bg) 62%);color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip}
+button,a.btn{font:inherit;color:inherit;border:0;cursor:pointer;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
 .screen{display:none}.screen.on{display:block}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:#0e130c}
-header.top h1{font-size:22px}
-.stars{color:var(--gold);letter-spacing:2px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-block:12px}
-.brief{color:var(--dim)}
-.brief b{color:var(--ink)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.msg{min-height:28px;font-weight:700}
-.ok{color:var(--olive)}.bad{color:var(--red)}
 /* intro */
-.intro.on{display:grid}
-.intro{min-height:calc(100vh - 110px);place-items:center;text-align:center;background:radial-gradient(circle at 50% 35%,#1b2614 0,#0b0f0a 65%);border-radius:20px}
-.intro h2{font-size:clamp(34px,8vw,52px);color:var(--gold)}
-.intro p{max-width:560px;margin:12px auto;color:var(--dim);font-size:17px}
-.glitch{font-family:monospace;color:var(--red);opacity:.8;font-size:13px;direction:ltr}
-/* map */
-.map{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:1/1.05;background:#090c08;border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.map svg{width:100%;height:100%;display:block}
-.gov text{font-family:Tajawal;font-weight:700;text-anchor:middle}
-.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:10px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
-/* mission list */
-.missions{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
-.mcard{text-align:start;background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:14px;display:block;width:100%}
-.mcard small{color:var(--dim);display:block}
-.mcard.done{border-color:var(--olive)}
-.mcard.lock{opacity:.45}
-/* stages */
-.stage{background:linear-gradient(#10160d,#0a0d08);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.stage svg{display:block;width:100%;height:auto;direction:ltr}
-.spin{transform-box:fill-box;transform-origin:center;animation:sp linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-.rev{animation-direction:reverse}
-.pick{display:flex;gap:6px;flex-wrap:wrap}
-.pick button{background:#0e130c;border:1px solid var(--line);min-width:52px;padding:6px 10px}
-.pick button.sel{background:var(--olive);color:#0b0f0a;font-weight:700;border-color:var(--olive)}
-.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
-.stat div{background:#0e130c;border:1px solid var(--line);border-radius:12px;padding:10px}
-.stat b{display:block;font-size:22px;font-family:"Reem Kufi"}
-.stat span{color:var(--dim);font-size:13px}
-/* grid robot */
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:360px;margin:0 auto;direction:ltr}
-.cell{aspect-ratio:1;border-radius:8px;background:#1d2618;display:grid;place-items:center;font-size:22px;position:relative}
-.cell.wall{background:#4a3f2e;box-shadow:inset 0 -6px 0 #2f281c}
-.cell.core{background:#20301a}
-.bot{width:70%;height:70%;border-radius:50%;background:var(--cool);display:grid;place-items:center;transition:transform .2s;box-shadow:0 0 14px var(--cool)}
-.bot::after{content:"";width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:12px solid #0b0f0a;transform:translateX(4px)}
-.prog{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;background:#0e130c;border:1px dashed var(--line);border-radius:12px;padding:6px}
-.tok{background:#24301e;border-radius:10px;padding:6px 10px;font-size:15px;min-height:40px}
-.tok.f{background:#3a2f12;color:var(--gold)}
-.tok.hl{outline:2px solid var(--cool)}
-.palette button{background:#24301e}
-/* balance */
-.ws button{background:#3a2f12;color:var(--gold);font-weight:700;min-width:56px}
-.ws button.sel{background:var(--gold);color:#1a1205}
-.ws button.used{opacity:.3}
-/* rewards */
-.rewards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-.rw{background:linear-gradient(160deg,#2a2210,#151b13);border:1px solid #5a4a20;border-radius:16px;padding:16px}
-.rw h3{color:var(--gold);font-size:20px;margin-bottom:6px}
-.rw p{margin:0;color:var(--dim);font-style:italic}
-.bits{font-family:monospace;color:var(--olive);direction:ltr;text-align:left;white-space:pre-wrap;font-size:13px;min-height:60px}
-.note{font-size:13px;color:var(--dim);text-align:center;margin-top:20px}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}.bot{transition:none}}
+#intro{min-height:100vh;display:none;place-items:center;text-align:center;padding:24px}
+#intro.on{display:grid}
+.glitch{font-family:ui-monospace,monospace;color:var(--red);font-size:12px;direction:ltr;letter-spacing:1px;opacity:.85;animation:fl 2.4s infinite}
+@keyframes fl{0%,92%,100%{opacity:.85}94%{opacity:.2}96%{opacity:.9}97%{opacity:.3}}
+.intro h1{font-family:var(--head);font-size:clamp(44px,13vw,76px);line-height:1.1;margin:10px 0;background:linear-gradient(180deg,#fff7e0,#ffe1a0 35%,#f2b544 65%,#b06f10);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 22px rgba(242,181,68,.35))}
+.intro p{color:var(--mute);max-width:440px;margin:10px auto;font-size:17px}.intro p b{color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:20px;font-weight:800;font-size:18px}
+.btn.gold{background:linear-gradient(180deg,#ffd98a,#f2b544);color:#2a1a02;box-shadow:0 10px 30px rgba(242,181,68,.3),inset 0 1px 0 #fff6}
+.btn.glass{background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.intro .btn{max-width:320px;margin:22px auto 0}
+/* hub */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mute);font-size:14px}.chip b{color:var(--ink)}
+.title{text-align:center;margin-top:8px}
+.title h1{font-family:var(--head);font-size:clamp(52px,16vw,84px);line-height:1;margin:0;background:linear-gradient(180deg,#fff,#d8f5a6 40%,#9bc53d 75%,#4e7a12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 24px rgba(155,197,61,.35))}
+.title h1.dark{background:linear-gradient(180deg,#fff,#ffc2c2 40%,#ff4d4d 75%,#7a1212);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 4px 24px rgba(255,77,77,.35))}
+.title p{color:var(--mute);margin:6px 0 0}.title p b{color:var(--gold)}
+.bits{font-family:ui-monospace,monospace;color:var(--teal);opacity:.6;letter-spacing:10px;font-size:13px;direction:ltr;text-align:center}
+#scene{display:block;width:100%;height:auto;margin:6px 0}
+.prog{height:8px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden;margin:4px 0 14px}.prog i{display:block;height:100%;background:linear-gradient(90deg,#4e7a12,#9bc53d,#d8f5a6);border-radius:9px;transition:width .6s}
+.ms{display:grid;gap:10px}
+.m{color:inherit;text-decoration:none;display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:start;width:100%}
+.m .ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.05);font-family:var(--head);font-size:24px}
+.m b{display:block;font-size:18px}.m small{color:var(--mute);display:block}
+.m .st{margin-inline-start:auto;color:var(--gold);font-size:14px;white-space:nowrap}
+.m.done{border-color:rgba(155,197,61,.45);background:rgba(155,197,61,.07)}.m.done .ic{background:rgba(155,197,61,.18);color:#d8f5a6}
+.m.now{border-color:rgba(242,181,68,.6);background:rgba(242,181,68,.08);box-shadow:0 0 0 4px rgba(242,181,68,.07)}.m.now .ic{background:linear-gradient(180deg,#ffd98a,#f2b544);color:#2a1a02}
+.m.lock{opacity:.4;pointer-events:none}
+.bar{height:5px;border-radius:9px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.m.done .bar i{background:var(--olive)}
+h2{font-family:var(--head);font-size:26px;margin:26px 0 8px}
+.rw{display:grid;gap:10px}
+.card{padding:16px;border-radius:20px;background:linear-gradient(160deg,rgba(242,181,68,.14),rgba(255,255,255,.03));border:1px solid rgba(242,181,68,.35)}
+.card b{font-family:var(--head);font-size:20px;color:var(--gold2)}.card p{margin:4px 0 0;color:var(--mute);font-style:italic}
+.locked{color:var(--mute);text-align:center;padding:18px;border:1px dashed var(--line);border-radius:20px}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin-top:22px;opacity:.7}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><h1>ردع الظلام</h1><span id="hud" class="stars"></span></header>
-<main>
 
-<section class="screen on intro" id="s-intro"><div>
-  <p class="glitch">SYSTEM ZERO // 2034-03-14 03:00 // ALL DIGITAL NODES: OFFLINE</p>
-  <h2>انطفأت سوريا</h2>
-  <p>عام 2034، في ليلة واحدة، أصاب عطل غامض اسمه <b>System Zero</b> كل جهاز رقمي في البلاد. الشرائح صامتة والشاشات سوداء.</p>
-  <p>لكن ما لا يحتاج إلى شريحة ما زال يعمل: التروس، والأسلاك، والموازين. من هنا نبدأ: <b>إدلب</b>.</p>
-  <button class="btn" id="start">ابدأ المهمة</button>
+<section class="screen intro" id="intro"><div>
+  <div class="glitch">SYSTEM ZERO // 2034-03-14 03:00 // ALL DIGITAL NODES: OFFLINE</div>
+  <h1>انطفأت سوريا</h1>
+  <p>عام ٢٠٣٤، في ليلة واحدة، أصاب عطل غامض اسمه <b>System Zero</b> كل جهاز رقمي في البلاد. الشرائح صامتة والشاشات سوداء.</p>
+  <p>لكن ما لا يحتاج إلى شريحة ما زال يعمل: <b>التروس، والأسلاك، والروبوتات القديمة، والموازين</b>. من هنا نبدأ: إدلب.</p>
+  <button class="btn gold" id="go">ابدأ المهمة</button>
 </div></section>
 
-<section class="screen" id="s-map">
-  <div class="map"><svg viewBox="0 0 400 420" id="mapsvg"></svg></div>
-  <div class="legend"><span><i style="background:#333"></i>مظلمة</span><span><i style="background:var(--red)"></i>متاحة الآن</span><span><i style="background:var(--olive)"></i>عاد إليها النور</span></div>
-  <div class="panel"><h2 style="font-size:24px">إدلب: أرض الزيتون والمدن المنسية</h2>
-  <p class="brief">أربع مهام بالترتيب. كل مهمة تشغّل ما تحتاجه المهمة التالية: المعصرة تدير مولداً، والمولد يغذي المضخات والروبوت، والروبوت يجلب نواة الطاقة لأرشيف إيبلا.</p>
-  <div class="missions" id="mlist"></div></div>
-</section>
-
-<!-- M1 gears -->
-<section class="screen" id="s-m1">
-  <div class="panel"><h2>١. معصرة الزيتون</h2>
-  <p class="brief">المحرك اليدوي يدور <b>60 دورة/دقيقة</b> بعزم <b>10 نيوتن·م</b>. حجر المعصرة يحتاج <b>19 إلى 21 دورة/دقيقة</b> (أسرع يحرق الزيت) وعزماً لا يقل عن <b>27 نيوتن·م</b>. كل مرحلة تعشيق تخسر 5% من القدرة بالاحتكاك. أقل عدد مراحل يعني نجوماً أكثر.</p></div>
-  <div class="stage"><svg viewBox="0 0 600 260" id="gearsvg"></svg></div>
-  <div class="panel">
-    <p style="margin:0 0 6px"><b>المرحلة ١:</b> الترس القائد (على المحرك)</p><div class="pick" id="g1a"></div>
-    <p style="margin:10px 0 6px">الترس المُقاد</p><div class="pick" id="g1b"></div>
-    <div class="row" style="margin-top:12px"><button class="btn alt" id="g2t">إضافة مرحلة ثانية</button></div>
-    <div id="g2box" style="display:none;margin-top:8px">
-      <p style="margin:0 0 6px"><b>المرحلة ٢:</b> الترس القائد (على محور المرحلة ١)</p><div class="pick" id="g2a"></div>
-      <p style="margin:10px 0 6px">الترس المُقاد (يدير الحجر)</p><div class="pick" id="g2b"></div>
-    </div>
-  </div>
-  <div class="stat" id="gstat"></div>
-  <p class="msg" id="gmsg"></p>
-  <div class="row"><button class="btn" id="gtest">شغّل المعصرة</button><button class="btn alt back">الخريطة</button></div>
-</section>
-
-<!-- M2 circuit -->
-<section class="screen" id="s-m2">
-  <div class="panel"><h2>٢. آبار البساتين</h2>
-  <p class="brief">المولد والألواح الشمسية تعطي <b>24 فولت</b> ولا تتحمل أكثر من <b>4 أمبير</b> كلياً. ثلاث مضخات: <b>A = 12 أوم</b>، <b>B = 12 أوم</b>، <b>C = 6 أوم</b>. كل مضخة تعمل بين <b>1 و2.2 أمبير</b>، أقل لا ترفع الماء وأكثر تحترق. ضع المضخات في فروع متوازية، والمضخات داخل الفرع الواحد تكون على التوالي.</p></div>
-  <div class="stage"><svg viewBox="0 0 600 280" id="csvg"></svg></div>
-  <div class="panel" id="cpick"></div>
-  <div class="stat" id="cstat"></div>
-  <p class="msg" id="cmsg"></p>
-  <div class="row"><button class="btn" id="ctest">أغلق المفتاح</button><button class="btn alt back">الخريطة</button></div>
-</section>
-
-<!-- M3 robot -->
-<section class="screen" id="s-m3">
-  <div class="panel"><h2>٣. روبوت البارة</h2>
-  <p class="brief">روبوت مستكشف قديم في أطلال البارة. أوصله إلى <b>نواة الطاقة ⚡</b>. اصطدام "تقدّم" بجدار يوقفه. الأمر <b>"تقدّم حتى عائق"</b> يمشي حتى يجد جداراً أو حافة. استخدم <b>الدالة ƒ</b> لتكرار نمط، فكل أمر في البرنامج والدالة يُحسب. ٧ أوامر أو أقل = ٣ نجوم.</p></div>
-  <div class="grid" id="rgrid"></div>
-  <div class="panel">
-    <div class="row"><b>أكتب في:</b><button class="btn alt" id="tgMain">البرنامج الرئيسي</button><button class="btn alt" id="tgF">الدالة ƒ</button></div>
-    <p style="margin:10px 0 4px">البرنامج الرئيسي</p><div class="prog" id="pmain"></div>
-    <p style="margin:10px 0 4px">الدالة ƒ (حتى ٤ أوامر)</p><div class="prog" id="pf"></div>
-    <div class="row palette" style="margin-top:10px">
-      <button data-c="F">تقدّم</button><button data-c="U">تقدّم حتى عائق</button><button data-c="R">استدر يميناً</button><button data-c="L">استدر يساراً</button><button data-c="ƒ">ƒ</button><button data-c="del" class="btn alt">⌫ حذف</button>
-    </div>
-  </div>
-  <p class="msg" id="rmsg"></p>
-  <div class="row"><button class="btn" id="rrun">نفّذ</button><button class="btn alt" id="rreset">أعد الروبوت</button><button class="btn alt back">الخريطة</button></div>
-</section>
-
-<!-- M4 balance -->
-<section class="screen" id="s-m4">
-  <div class="panel"><h2>٤. بوابة أرشيف إيبلا</h2>
-  <p class="brief">قفل البوابة ميزان عزوم. العزم = <b>الوزن × المسافة</b> من المحور. ضع أوزان إيبلا على الكفة اليمنى حتى يتساوى العزمان، وزن واحد في كل موضع. <span id="bextra"></span></p></div>
-  <div class="stage"><svg viewBox="0 0 600 260" id="bsvg"></svg></div>
-  <div class="panel"><div class="row ws" id="bws"></div><p class="brief" style="margin:8px 0 0">اختر وزناً ثم اضغط موضعاً على الكفة اليمنى (1 إلى 4). اضغط وزناً موضوعاً لإزالته.</p></div>
-  <div class="stat" id="bstat"></div>
-  <p class="msg" id="bmsg"></p>
-  <div class="row"><button class="btn" id="btest">افتح البوابة</button><button class="btn alt" id="bclear">أفرغ الكفة</button><button class="btn alt back">الخريطة</button></div>
-</section>
-
-<!-- finale -->
-<section class="screen" id="s-end">
-  <div class="panel"><h2 style="color:var(--olive);font-size:32px">عاد النور إلى إدلب</h2>
-  <p class="brief">نواة الطاقة في مكانها، وأول نظام رقمي منذ System Zero يقلع من أرشيف إيبلا:</p>
-  <div class="bits" id="bits"></div></div>
-  <h2 style="font-size:24px;margin-top:16px">المكافآت</h2>
-  <p class="brief">كلها في حقيبتك. أوصافها غامضة عن قصد: عليك أن تقرر أين تفيدك كل واحدة.</p>
-  <div class="rewards" id="rwlist"></div>
-  <div class="row" style="margin-top:16px"><button class="btn" id="tomap">إلى الخريطة: حلب متاحة الآن</button><button class="btn alt" id="reset">ابدأ من جديد</button></div>
-</section>
-
-<p class="note">نموذج أولي للتجربة. الأرقام والألغاز قابلة للتعديل.</p>
-</main>
+<section class="screen" id="hub"><div class="wrap">
+  <div class="top"><span class="chip">المحافظات المضاءة <b id="lit">٠</b> / ١٤</span><span class="chip">★ <b id="stars">٠</b></span></div>
+  <div class="title"><div class="bits" id="bitrow">0 1 0 0 1 0 0 1</div><h1 id="ttl" class="dark">إدلب</h1><p id="sub">أرض الزيتون والمدن المنسية… <b>أعد إليها النور</b></p></div>
+  <svg id="scene" viewBox="0 0 400 300" role="img" aria-label="خريطة إدلب: المعصرة، البساتين، البارة، إيبلا"></svg>
+  <div class="prog"><i id="pbar" style="width:0"></i></div>
+  <div class="ms" id="ms"></div>
+  <h2>حقيبة المكافآت</h2>
+  <div id="rw"></div>
+  <p class="foot">ردع الظلام · نموذج إدلب على محرّكات نزال</p>
+</div></section>
 
 <script>
 {
-const $=id=>document.getElementById(id);
-const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-const KEY='chamjam-idlib-v1';
-let S={done:[],stars:{}};
-try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const MIS=[['m1','معصرة الزيتون','تروس ونسب سرعة'],['m2','آبار البساتين','دوائر وتوجيه طاقة'],['m3','روبوت البارة','برمجة بالمنطق'],['m4','بوابة أرشيف إيبلا','موازنة عزوم ونسب']];
-const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)};
-const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function hud(){const t=Object.values(S.stars).reduce((a,b)=>a+b,0);$('hud').textContent=S.done.length?'★ '+AR(t)+' / ١٢':''}
-function win(m,stars,msgEl,text){
-  msgEl.className='msg ok';msgEl.textContent=text+'  '+starStr(stars);
-  S.stars[m]=Math.max(S.stars[m]||0,stars);if(!S.done.includes(m))S.done.push(m);save();hud();
-  setTimeout(()=>{if(m==='m4'){finale()}else{renderMap();show('s-map')}},1800);
+const $ = s => document.querySelector(s);
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const get = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+const M = [
+  { id: 'press', name: 'معصرة الزيتون', sub: 'تروس ونسب سرعة وعزم', n: 6, ic: '١', key: 'idlib.press.prog', f: p => p.done || {} },
+  { id: 'orchard', name: 'بساتين إدلب', sub: 'دوائر كهربائية ومضخات', n: 7, ic: '٢', key: 'idlib.orchard.prog', f: p => p.s || {} },
+  { id: 'bara', name: 'روبوت البارة', sub: 'برمجة روبوت بالأوامر والتكرار', n: 6, ic: '٣', key: 'idlib.bara.prog', f: p => p.s || {} },
+  { id: 'ebla', name: 'بوابة إيبلا', sub: 'ميزان العزوم والأحمال', n: 6, ic: '٤', key: 'idlib.ebla.prog', f: p => p.done || {} }
+];
+const REW = [['ترس إيبلا النحاسي', 'أسنانه لا تعرف التعب، صُنع لآلة ستتوقف في منتصف الطريق.'], ['خلية الزيتون الشمسية', 'تحفظ نور الشمس لمن يحتاج دفعة طاقة حين تنقطع الشبكة.'], ['شريحة ملاحة الروبوت', 'تحفظ طرقاً قديمة بين الأزقة، وتعرف كيف يدور الماء.']];
+function state() { return M.map(m => { const d = m.f(get(m.key)), v = Object.values(d).filter(x => x > 0); return { done: v.length, stars: v.reduce((a, b) => a + b, 0) }; }); }
+
+/* scene: Idlib at night; each landmark has one light per level */
+const SPOTS = [
+  { x: 95, y: 205, draw: (c, on) => `<rect x="-34" y="-30" width="68" height="40" rx="4" fill="${on ? '#3a2d18' : '#141a24'}" stroke="${on ? '#f2b544' : '#26324a'}"/><path d="M-38 -30 L0 -52 L38 -30Z" fill="${on ? '#5b4a2f' : '#18202c'}"/><g transform="translate(30 -6)"><circle r="16" fill="none" stroke="${on ? '#f2b544' : '#2a3448'}" stroke-width="5" stroke-dasharray="5 4"><animateTransform attributeName="transform" type="rotate" from="0" to="${on ? 360 : 0}" dur="6s" repeatCount="indefinite"/></circle></g>` },
+  { x: 290, y: 225, draw: (c, on) => [-40, -12, 16, 42].map((x, i) => `<g transform="translate(${x} ${i % 2 ? 6 : -4})"><rect x="-2" y="-4" width="4" height="14" fill="#3a2d18"/><circle cy="-12" r="12" fill="${on ? '#4e7a12' : '#161e18'}"/><circle cx="6" cy="-16" r="7" fill="${on ? '#7fa63a' : '#1a221c'}"/></g>`).join('') + `<path d="M-50 20 Q0 30 50 18" stroke="${on ? '#4fd6c8' : '#1e2a36'}" stroke-width="3" fill="none"/>` },
+  { x: 110, y: 95, draw: (c, on) => [-30, -12, 6, 24].map((x, i) => `<rect x="${x}" y="${-34 + (i === 2 ? 14 : 0)}" width="9" height="${46 - (i === 2 ? 14 : 0)}" fill="${on ? '#8a7a5a' : '#1a2130'}"/>`).join('') + `<rect x="-36" y="-38" width="44" height="7" fill="${on ? '#a08a6a' : '#1e2636'}"/><circle cx="40" cy="4" r="8" fill="${on ? '#4fd6c8' : '#1e2a36'}"/>` },
+  { x: 290, y: 100, draw: (c, on) => `<rect x="-36" y="-40" width="72" height="54" rx="6" fill="${on ? '#3a2d18' : '#121924'}" stroke="${on ? '#ffe1a0' : '#26324a'}" stroke-width="2"/><rect x="-16" y="-24" width="32" height="38" fill="${on ? '#ffe1a0' : '#0b1018'}" ${on ? 'filter="url(#glow)"' : ''}/><path d="M-44 14 H44" stroke="${on ? '#f2b544' : '#26324a'}" stroke-width="4"/>` }
+];
+function scene(S) {
+  const all = S.every((s, i) => s.done >= M[i].n);
+  let h = `<defs><radialGradient id="sky" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="${all ? '#1d3a1a' : '#14203a'}"/><stop offset="1" stop-color="#050a12"/></radialGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <ellipse cx="200" cy="160" rx="196" ry="132" fill="url(#sky)" stroke="${all ? '#9bc53d' : '#ff4d4d'}" stroke-opacity=".45" stroke-width="2"/>
+  <ellipse cx="200" cy="160" rx="182" ry="120" fill="none" stroke="${all ? '#9bc53d' : '#ff4d4d'}" stroke-opacity=".15" stroke-dasharray="3 7"/>`;
+  // paths between landmarks
+  const order = [0, 1, 2, 3];
+  for (let i = 0; i < 3; i++) { const a = SPOTS[order[i]], b = SPOTS[order[i + 1]], on = S[i].done >= M[i].n;
+    h += `<path d="M${a.x} ${a.y} Q200 160 ${b.x} ${b.y}" fill="none" stroke="${on ? '#f2b544' : '#26324a'}" stroke-width="2.5" stroke-dasharray="6 6" ${on ? 'filter="url(#glow)"' : ''}><animate attributeName="stroke-dashoffset" from="24" to="0" dur="1.2s" repeatCount="${on ? 'indefinite' : 0}"/></path>`; }
+  SPOTS.forEach((sp, i) => {
+    const s = S[i], full = s.done >= M[i].n, open = i === 0 || S[i - 1].done >= M[i - 1].n;
+    h += `<g transform="translate(${sp.x} ${sp.y})" ${full ? 'filter="url(#glow)"' : ''}>${sp.draw(s, full)}`;
+    for (let k = 0; k < M[i].n; k++) { const x = (k - (M[i].n - 1) / 2) * 10, lit = k < s.done; h += `<circle cx="${x}" cy="34" r="3.4" fill="${lit ? '#ffe1a0' : '#1e2636'}" ${lit ? 'filter="url(#glow)"' : ''}/>`; }
+    h += `<text y="54" text-anchor="middle" font-family="Tajawal" font-weight="800" font-size="13" fill="${full ? '#d8f5a6' : open ? '#ffe1a0' : '#4a5a74'}">${M[i].name}</text></g>`;
+    if (open && !full) h += `<circle cx="${sp.x}" cy="${sp.y - 8}" r="44" fill="none" stroke="#f2b544" stroke-opacity=".5" stroke-width="2"><animate attributeName="r" values="40;50;40" dur="2s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".6;0;.6" dur="2s" repeatCount="indefinite"/></circle>`;
+  });
+  $('#scene').innerHTML = h;
 }
-function fail(el,t){el.className='msg bad';el.textContent=t}
-
-/* ---------- map ---------- */
-const GOV=[['إدلب',120,120,'idlib'],['حلب',200,80,'aleppo'],['اللاذقية',55,170],['حماة',150,190,'hama'],['الرقة',290,110],['الحسكة',355,60],['دير الزور',330,190],['طرطوس',60,235],['حمص',190,260,'homs'],['ريف دمشق',245,325],['دمشق',160,322,'damascus'],['القنيطرة',85,345],['درعا',115,392],['السويداء',200,392]];
-function renderMap(){
-  const idlibDone=S.done.length===4;
-  $('mapsvg').innerHTML='<path d="M30 140 L110 70 L250 40 L390 30 L380 160 L320 250 L260 330 L230 410 L80 410 L60 330 L40 260Z" fill="#11160f" stroke="#2a3424"/>'+
-  GOV.map(([n,x,y,k])=>{let c='#262b22';if(k==='idlib')c=idlibDone?'#7fa63a':'#e0483a';if(k==='aleppo'&&idlibDone)c='#e0483a';
-   const r=k?24:14,glow=c==='#e0483a'?' style="filter:drop-shadow(0 0 8px #e0483a)"':'';
-   return `<g class="gov"><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#000" stroke-width="2"${glow}/><text x="${x}" y="${y+r+14}" font-size="${k?14:11}" fill="${k?'#fff':'#777'}">${n}</text></g>`}).join('');
-  $('mlist').innerHTML=MIS.map(([id,n,s],i)=>{const done=S.done.includes(id),open=i===0||S.done.includes(MIS[i-1][0]);
-    return `<button class="mcard ${done?'done':''} ${open?'':'lock'}" data-m="${id}" ${open?'':'disabled'}><b>${AR(i+1)}. ${n}</b><small>${s}</small><span class="stars">${done?starStr(S.stars[id]):open?'متاحة':'🔒 مقفلة'}</span></button>`}).join('');
-  hud();
+function render() {
+  const S = state(), total = S.reduce((a, s) => a + s.done, 0), max = M.reduce((a, m) => a + m.n, 0), all = S.every((s, i) => s.done >= M[i].n);
+  scene(S);
+  $('#pbar').style.width = (total / max * 100) + '%';
+  $('#stars').textContent = ar(S.reduce((a, s) => a + s.stars, 0)); $('#lit').textContent = ar(all ? 1 : 0);
+  $('#ttl').classList.toggle('dark', !all); $('#sub').innerHTML = all ? 'عاد النور إلى إدلب… <b>وحلب صارت متاحة</b>' : 'أرض الزيتون والمدن المنسية… <b>أعد إليها النور</b>';
+  $('#bitrow').textContent = all ? '1 1 1 1 1 1 1 1' : (total.toString(2).padStart(8, '0')).split('').join(' ');
+  $('#ms').innerHTML = M.map((m, i) => { const s = S[i], full = s.done >= m.n, open = i === 0 || S[i - 1].done >= M[i - 1].n, cls = full ? 'done' : open ? 'now' : 'lock';
+    return `<a class="m ${cls}" href="${m.id}/index.html"><span class="ic">${full ? '✓' : open ? m.ic : '🔒'}</span><span style="flex:1"><b>${m.name}</b><small>${open ? m.sub : 'أكمل المهمة السابقة لتفتح هذه'}</small><div class="bar"><i style="width:${s.done / m.n * 100}%"></i></div></span><span class="st">${ar(s.done)} / ${ar(m.n)}</span></a>`; }).join('');
+  $('#rw').innerHTML = all ? `<p style="color:var(--mute);margin:0 0 10px">كلها في حقيبتك. أوصافها غامضة عن قصد: عليك أن تقرر أين تفيدك كل واحدة.</p><div class="rw">${REW.map(([n, d]) => `<div class="card"><b>${n}</b><p>«${d}»</p></div>`).join('')}</div>`
+    : `<div class="locked">ثلاث مكافآت غامضة تنتظرك حين يعود النور إلى إدلب.</div>`;
 }
-$('mlist').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;openM(b.dataset.m)});
-function openM(m){({m1:initGears,m2:initCirc,m3:initRobot,m4:initBal})[m]();show('s-'+m)}
-document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{renderMap();show('s-map')});
-$('start').onclick=()=>{renderMap();show('s-map')};
-
-/* ---------- M1 gears ---------- */
-const TEETH=[12,18,24,36,48];
-let G={a1:12,b1:12,two:false,a2:12,b2:12};
-const GR=t=>t*1.6+10;
-function gearPath(n,r){let d='';const ri=r-8;for(let i=0;i<n;i++){const a=i/n*2*Math.PI,s=Math.PI/n;
- [[ri,a-s*.6],[r,a-s*.35],[r,a+s*.35],[ri,a+s*.6]].forEach(([rr,aa],j)=>{d+=(i===0&&j===0?'M':'L')+(rr*Math.cos(aa)).toFixed(1)+' '+(rr*Math.sin(aa)).toFixed(1)})}return d+'Z'}
-function gear(x,y,t,rpm,color,rev){const r=GR(t),dur=rpm>0?(60/rpm).toFixed(2):0;
- return `<g transform="translate(${x} ${y})"><g class="${rpm?'spin':''} ${rev?'rev':''}" style="animation-duration:${dur}s"><path d="${gearPath(t,r)}" fill="${color}" stroke="#0006"/><circle r="${r*.35}" fill="#0b0f0a"/><circle r="5" fill="${color}"/></g><text y="${r+18}" text-anchor="middle" fill="#a3ab95" font-size="13">${t} سن</text></g>`}
-function gcalc(){const r1=G.b1/G.a1,r2=G.two?G.b2/G.a2:1,ratio=r1*r2,st=G.two?2:1;return{ratio,rpm:60/ratio,torque:10*ratio*Math.pow(.95,st),st}}
-function drawGears(run){
-  const c=gcalc(),y=130;let o='';
-  const xa=70+GR(G.a1);
-  o+=`<rect x="8" y="${y-20}" width="${xa-20}" height="40" rx="8" fill="#3a2f12"/><text x="36" y="${y-28}" text-anchor="middle" fill="#d9a441" font-size="13">محرك</text>`;
-  const rpm2=run?60/(G.b1/G.a1):0;
-  o+=gear(xa,y,G.a1,run?60:0,'#b98a2e',false);
-  const xb=xa+GR(G.a1)+GR(G.b1)-6;o+=gear(xb,y,G.b1,rpm2,'#8d7a4a',true);
-  let last=xb+GR(G.b1);
-  if(G.two){o+=gear(xb,y,G.a2,rpm2,'#c79c45',true);const xd=xb+GR(G.a2)+GR(G.b2)-6;o+=gear(xd,y,G.b2,run?c.rpm:0,'#7c6a3c',false);last=Math.max(last,xd+GR(G.b2))}
-  const sx=last+55;
-  o+=`<g transform="translate(${sx} ${y})"><g class="${run?'spin':''}" style="animation-duration:${run?(60/c.rpm).toFixed(2):0}s"><circle r="38" fill="#6d6a60"/><rect x="-4" y="-38" width="8" height="30" fill="#4b4840"/></g><text y="58" text-anchor="middle" fill="#a3ab95" font-size="13">حجر المعصرة</text></g>`;
-  $('gearsvg').setAttribute('viewBox',`0 0 ${Math.max(600,sx+50)} 260`);$('gearsvg').innerHTML=o;
-  const okS=c.rpm>=19&&c.rpm<=21,okT=c.torque>=27;
-  $('gstat').innerHTML=`<div><span>نسبة التخفيض</span><b>1 : ${c.ratio.toFixed(2)}</b></div><div><span>سرعة الحجر</span><b class="${okS?'ok':'bad'}">${c.rpm.toFixed(1)}</b><span>دورة/دقيقة</span></div><div><span>العزم الناتج</span><b class="${okT?'ok':'bad'}">${c.torque.toFixed(1)}</b><span>نيوتن·م</span></div><div><span>مراحل التعشيق</span><b>${c.st}</b></div>`;
-}
-function pickRow(id,k){$(id).innerHTML=TEETH.map(t=>`<button data-t="${t}" class="${G[k]===t?'sel':''}">${t}</button>`).join('');
- $(id).onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;G[k]=+b.dataset.t;pickRow(id,k);drawGears(false);$('gmsg').textContent=''}}
-function syncTwo(){$('g2box').style.display=G.two?'block':'none';$('g2t').textContent=G.two?'احذف المرحلة الثانية':'إضافة مرحلة ثانية'}
-function initGears(){pickRow('g1a','a1');pickRow('g1b','b1');pickRow('g2a','a2');pickRow('g2b','b2');syncTwo();drawGears(false);$('gmsg').textContent=''}
-$('g2t').onclick=()=>{G.two=!G.two;syncTwo();drawGears(false)};
-$('gtest').onclick=()=>{const c=gcalc(),m=$('gmsg');drawGears(true);
-  if(c.rpm>21)return fail(m,'الحجر سريع جداً! الزيت يسخن ويحترق. زِد نسبة التخفيض.');
-  if(c.rpm<19)return fail(m,'الحجر بطيء جداً، الزيتون لا يُعصر. قلّل نسبة التخفيض.');
-  if(c.torque<27)return fail(m,'السرعة صحيحة لكن العزم لا يكفي، الحجر يتوقف تحت الحمل. الاحتكاك أكل القدرة: جرّب مراحل أقل.');
-  win('m1',c.st===1?3:2,m,'المعصرة تدور! الطاقة الميكانيكية تدير المولد.')};
-
-/* ---------- M2 circuit ---------- */
-const PUMPS=[['A',12],['B',12],['C',6]];let C={A:1,B:2,C:3};
-function ccalc(){const br=[1,2,3].map(b=>{const ps=PUMPS.filter(([n])=>C[n]===b),R=ps.reduce((s,[,r])=>s+r,0);return{ps,R,I:R?24/R:0}});
- const tot=br.reduce((s,x)=>s+x.I,0),pump={};br.forEach(x=>x.ps.forEach(([n])=>pump[n]=x.I));return{br,tot,pump}}
-function drawCirc(run){const c=ccalc();let o=`<rect x="20" y="40" width="70" height="200" rx="10" fill="#3a2f12"/><text x="55" y="135" text-anchor="middle" fill="#d9a441" font-size="16">24V</text><text x="55" y="158" text-anchor="middle" fill="#a3ab95" font-size="12">مولد+شمس</text>`;
- o+=`<path d="M90 60 H560 M90 220 H560" stroke="#5a5a4a" stroke-width="4"/>`;
- c.br.forEach((x,i)=>{const bx=200+i*140,on=run&&x.R>0;
-  o+=`<path d="M${bx} 60 V220" stroke="${on?'#5cc8e6':'#3a3a30'}" stroke-width="4" ${on?'style="filter:drop-shadow(0 0 4px #5cc8e6)"':''}/><text x="${bx}" y="35" text-anchor="middle" fill="#a3ab95" font-size="13">فرع ${AR(i+1)}</text>`;
-  x.ps.forEach(([n,r],j)=>{const yy=100+j*60,ok=x.I>=1&&x.I<=2.2,col=!run?'#6b6b5a':ok?'#7fa63a':'#e0483a';
-   o+=`<rect x="${bx-34}" y="${yy-20}" width="68" height="40" rx="8" fill="${col}"/><text x="${bx}" y="${yy+6}" text-anchor="middle" fill="#0b0f0a" font-weight="700" font-size="15">${n} · ${r}Ω</text>`});
-  if(!x.ps.length)o+=`<text x="${bx}" y="145" text-anchor="middle" fill="#555" font-size="12">مفتوح</text>`});
- $('csvg').innerHTML=o;
- $('cstat').innerHTML=PUMPS.map(([n])=>{const I=c.pump[n],ok=I>=1&&I<=2.2;return `<div><span>مضخة ${n}</span><b class="${ok?'ok':'bad'}">${I.toFixed(2)}</b><span>أمبير</span></div>`}).join('')+`<div><span>التيار الكلي</span><b class="${c.tot<=4?'ok':'bad'}">${c.tot.toFixed(2)}</b><span>من 4 أمبير</span></div>`}
-function initCirc(){$('cpick').innerHTML=PUMPS.map(([n,r])=>`<p style="margin:6px 0"><b>مضخة ${n} (${r}Ω)</b></p><div class="pick" data-p="${n}">${[1,2,3].map(b=>`<button data-b="${b}" class="${C[n]===b?'sel':''}">فرع ${AR(b)}</button>`).join('')}</div>`).join('');drawCirc(false);$('cmsg').textContent=''}
-$('cpick').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;C[b.parentNode.dataset.p]=+b.dataset.b;initCirc()});
-$('ctest').onclick=()=>{drawCirc(true);const c=ccalc(),m=$('cmsg');
- if(c.tot>4)return fail(m,`التيار الكلي ${c.tot.toFixed(2)} أمبير، والمصدر لا يتحمل! الفروع المتوازية تجمع تياراتها.`);
- const hi=PUMPS.find(([n])=>c.pump[n]>2.2);if(hi)return fail(m,`المضخة ${hi[0]} احترقت (${c.pump[hi[0]].toFixed(2)} أ). زِد المقاومة في فرعها.`);
- const lo=PUMPS.find(([n])=>c.pump[n]<1);if(lo)return fail(m,`المضخة ${lo[0]} لا ترفع الماء (${c.pump[lo[0]].toFixed(2)} أ). مقاومة فرعها كبيرة.`);
- win('m2',3,m,'الماء يتدفق في البساتين، والكهرباء مستقرة!')};
-
-/* ---------- M3 robot ---------- */
-const MAP=['S..#..','##.#.#','.....#','.###..','...#.#','##...C'];
-const DIRS=[[0,1],[1,0],[0,-1],[-1,0]];// E S W N
-let R={main:[],f:[],tgt:'main',pos:[0,0],dir:0,busy:false};
-const NAMES={F:'تقدّم',U:'تقدّم حتى عائق',R:'يمين ↻',L:'يسار ↺','ƒ':'ƒ'};
-const wall=(r,c)=>r<0||c<0||r>5||c>5||MAP[r][c]==='#';
-function drawGrid(){let h='';for(let r=0;r<6;r++)for(let c=0;c<6;c++){const ch=MAP[r][c],here=R.pos[0]===r&&R.pos[1]===c;
- h+=`<div class="cell ${ch==='#'?'wall':''} ${ch==='C'?'core':''}">${ch==='C'&&!here?'⚡':''}${here?`<div class="bot" style="transform:rotate(${R.dir*90}deg)"></div>`:''}</div>`}$('rgrid').innerHTML=h}
-function drawProg(hl){['main','f'].forEach(k=>{$(k==='main'?'pmain':'pf').innerHTML=R[k].map((t,i)=>`<span class="tok ${t==='ƒ'?'f':''} ${hl&&hl[0]===k&&hl[1]===i?'hl':''}">${NAMES[t]}</span>`).join('')||'<span style="color:#666;padding:8px">فارغ</span>'});
- $('tgMain').className='btn '+(R.tgt==='main'?'':'alt');$('tgF').className='btn '+(R.tgt==='f'?'':'alt')}
-function initRobot(){R.pos=[0,0];R.dir=0;drawGrid();drawProg();$('rmsg').textContent=''}
-$('tgMain').onclick=()=>{R.tgt='main';drawProg()};$('tgF').onclick=()=>{R.tgt='f';drawProg()};
-document.querySelector('.palette').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||R.busy)return;const c=b.dataset.c,arr=R[R.tgt];
- if(c==='del')arr.pop();else{if(c==='ƒ'&&R.tgt==='f')return;if(R.tgt==='f'&&arr.length>=4)return;if(arr.length>=14)return;arr.push(c)}drawProg()});
-$('rreset').onclick=()=>{if(!R.busy)initRobot()};
-$('rrun').onclick=async()=>{if(R.busy)return;R.busy=true;R.pos=[0,0];R.dir=0;drawGrid();const m=$('rmsg');m.textContent='';
- const seq=[];R.main.forEach((t,i)=>{if(t==='ƒ')R.f.forEach((u,j)=>seq.push([u,'f',j]));else seq.push([t,'main',i])});
- let got=false,crash=false;
- const step=async()=>{const[dr,dc]=DIRS[R.dir],nr=R.pos[0]+dr,nc=R.pos[1]+dc;if(wall(nr,nc))return false;R.pos=[nr,nc];drawGrid();await wait(260);if(MAP[nr][nc]==='C')got=true;return true};
- for(const[t,k,i]of seq){drawProg([k,i]);
-  if(t==='R'){R.dir=(R.dir+1)%4;drawGrid();await wait(260)}
-  else if(t==='L'){R.dir=(R.dir+3)%4;drawGrid();await wait(260)}
-  else if(t==='F'){if(!await step()){crash=true;break}}
-  else if(t==='U'){while(!got&&await step()){}}
-  if(got)break}
- drawProg();R.busy=false;
- if(got){const n=R.main.length+(R.main.includes('ƒ')?R.f.length:0);return win('m3',n<=7?3:n<=10?2:1,m,`وصل الروبوت إلى نواة الطاقة! (${AR(n)} أوامر)`)}
- fail(m,crash?'اصطدم الروبوت بجدار! راجع البرنامج.':'انتهى البرنامج ولم يصل الروبوت. جرّب مرة أخرى.')};
-
-/* ---------- M4 balance ---------- */
-const LV=[{left:[[4,3]],ws:[1,2,3,5],max:null},{left:[[5,4],[3,2]],ws:[1,2,3,5],max:15}];
-let B={lv:0,right:{},sel:null};
-function bcalc(){const L=LV[B.lv],lt=L.left.reduce((s,[w,d])=>s+w*d,0),rt=Object.entries(B.right).reduce((s,[d,w])=>s+w*d,0);
- const load=L.left.reduce((s,[w])=>s+w,0)+Object.values(B.right).reduce((s,w)=>s+w,0);return{lt,rt,load,L}}
-function drawBal(){const c=bcalc(),diff=c.rt-c.lt,ang=Math.max(-12,Math.min(12,diff*1.2));
- let o=`<polygon points="300,150 270,230 330,230" fill="#4a3f2e"/><text x="300" y="250" text-anchor="middle" fill="#a3ab95" font-size="12">المحور</text>`;
- o+=`<g transform="rotate(${ang} 300 150)"><rect x="40" y="144" width="520" height="12" rx="6" fill="#b98a2e"/>`;
- for(let d=1;d<=4;d++){const xl=300-d*60,xr=300+d*60;
-  o+=`<circle cx="${xl}" cy="150" r="5" fill="#0b0f0a"/><g class="peg" data-d="${d}" style="cursor:pointer"><rect x="${xr-28}" y="90" width="56" height="110" fill="transparent"/><circle cx="${xr}" cy="150" r="6" fill="#0b0f0a"/><text x="${xr}" y="180" text-anchor="middle" fill="#a3ab95" font-size="14">${d}</text></g><text x="${xl}" y="180" text-anchor="middle" fill="#555" font-size="12">${d}</text>`;
-  const lw=c.L.left.find(([,dd])=>dd===d);if(lw)o+=`<rect x="${xl-20}" y="${134-lw[0]*8}" width="40" height="${10+lw[0]*8}" rx="4" fill="#6d6a60"/><text x="${xl}" y="${140-lw[0]*4}" text-anchor="middle" fill="#fff" font-weight="700">${lw[0]}</text>`;
-  const rw=B.right[d];if(rw)o+=`<g class="peg" data-d="${d}" style="cursor:pointer"><rect x="${xr-20}" y="${134-rw*8}" width="40" height="${10+rw*8}" rx="4" fill="#d9a441"/><text x="${xr}" y="${140-rw*4}" text-anchor="middle" fill="#1a1205" font-weight="700">${rw}</text></g>`}
- o+=`</g><text x="120" y="30" text-anchor="middle" fill="#a3ab95" font-size="14">قفل البوابة</text><text x="480" y="30" text-anchor="middle" fill="#d9a441" font-size="14">أوزانك</text>`;
- $('bsvg').innerHTML=o;
- const used=Object.values(B.right);$('bws').innerHTML=`<b>المستوى ${AR(B.lv+1)} من ٢:</b>`+c.L.ws.map(w=>`<button data-w="${w}" class="${B.sel===w?'sel':''} ${used.includes(w)?'used':''}">${w}</button>`).join('');
- $('bstat').innerHTML=`<div><span>عزم اليسار</span><b>${c.lt}</b></div><div><span>عزم اليمين</span><b class="${c.rt===c.lt?'ok':''}">${c.rt}</b></div>`+(c.L.max?`<div><span>حمل المحور</span><b class="${c.load<=c.L.max?'ok':'bad'}">${c.load}</b><span>الحد ${c.L.max}</span></div>`:'');
- $('bextra').textContent=c.L.max?`شرط إضافي: المحور قديم ومتشقق، ومجموع كل الأوزان على الميزان يجب ألا يزيد عن ${c.L.max}.`:''}
-function initBal(){B={lv:0,right:{},sel:null};drawBal();$('bmsg').textContent=''}
-$('bws').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=+b.dataset.w;if(Object.values(B.right).includes(w))return;B.sel=B.sel===w?null:w;drawBal()});
-$('bsvg').addEventListener('click',e=>{const p=e.target.closest('.peg');if(!p)return;const d=p.dataset.d;
- if(B.right[d])delete B.right[d];else if(B.sel){B.right[d]=B.sel;B.sel=null}drawBal();$('bmsg').textContent=''});
-$('bclear').onclick=()=>{B.right={};B.sel=null;drawBal()};
-$('btest').onclick=()=>{const c=bcalc(),m=$('bmsg');
- if(c.rt!==c.lt)return fail(m,c.rt>c.lt?'مال الميزان إلى اليمين، عزمك أكبر من اللازم.':'مال الميزان إلى اليسار، عزمك أقل من اللازم.');
- if(c.L.max&&c.load>c.L.max)return fail(m,`توازن العزمان لكن المحور تشقق تحت حمل ${c.load}! استخدم أوزاناً أقل وأبعد.`);
- if(B.lv===0){m.className='msg ok';m.textContent='انفتح القفل الأول! قفل ثانٍ أصعب...';setTimeout(()=>{B.lv=1;B.right={};B.sel=null;drawBal();m.textContent=''},1500);return}
- win('m4',3,m,'انفتحت بوابة الأرشيف! تُركَّب نواة الطاقة...')};
-
-/* ---------- finale ---------- */
-const REW=[['ترس إيبلا النحاسي','أسنانه لا تعرف التعب، صُنع لآلة ستتوقف في منتصف الطريق.'],['خلية الزيتون الشمسية','تحفظ نور الشمس لمن يحتاج دفعة طاقة حين تنقطع الشبكة.'],['شريحة ملاحة الروبوت','تحفظ طرقاً قديمة بين الأزقة، وتعرف كيف يدور الماء.']];
-async function finale(){show('s-end');$('rwlist').innerHTML=REW.map(([n,d])=>`<div class="rw"><h3>${n}</h3><p>«${d}»</p></div>`).join('');
- const lines=['BOOT ebla-archive-01 ...','POWER CORE ........ OK','01001001 01000100 01001100 01000010','IDLIB GRID ........ ONLINE','GOVERNORATES ONLINE: 1 / 14'];$('bits').textContent='';
- for(const l of lines){$('bits').textContent+=l+'\n';await wait(450)}}
-$('tomap').onclick=()=>{renderMap();show('s-map')};
-$('reset').onclick=()=>{S={done:[],stars:{}};save();G={a1:12,b1:12,two:false,a2:12,b2:12};C={A:1,B:2,C:3};R.main=[];R.f=[];renderMap();show('s-intro');hud()};
-if(S.done.length){renderMap();show('s-map')}
-hud();
+let seen = false; try { seen = localStorage.getItem('idlib.intro') === '1'; } catch (e) {}
+const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+$('#go').onclick = () => { try { localStorage.setItem('idlib.intro', '1'); } catch (e) {} render(); show('hub'); };
+if (seen) { render(); show('hub'); } else show('intro');
+addEventListener('pageshow', () => { if ($('#hub').classList.contains('on')) render(); });
+addEventListener('storage', render);
 }
 </script>
 </body>
