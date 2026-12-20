@@ -18,7 +18,7 @@ h1 span{color:var(--gold)}
 h2{margin:0 0 6px;font-size:24px;line-height:1.2}
 p{margin:6px 0}
 .steps{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
-.steps div{flex:1 1 70px;padding:6px 8px;border-radius:8px;background:#0e1730;color:var(--dim);font-size:13px;text-align:center;border:1px solid var(--line)}
+.steps button{min-height:40px;flex:1 1 70px;padding:6px 8px;border-radius:8px;background:#0e1730;color:var(--dim);font-size:13px;text-align:center;border:1px solid var(--line)}
 .steps .on{border-color:var(--gold);color:var(--gold)}
 .steps .done{border-color:var(--green);color:var(--green)}
 main{padding:16px}
@@ -128,7 +128,8 @@ const $=id=>document.getElementById(id);
 function msg(t,k){const e=$('msg');if(!e)return;e.className='msg '+k;e.textContent=t}
 
 function steps(){
- $('steps').innerHTML=STEPS.map((t,i)=>`<div class="${i<S.s?'done':i===S.s?'on':''}">${i<S.s?'✓ ':''}${t}</div>`).join('');
+ $('steps').innerHTML=STEPS.map((t,i)=>`<button data-j="${i}" class="${i<S.s?'done':i===S.s?'on':''}">${i<S.s?'✓ ':''}${t}</button>`).join('');
+ document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{S.s=+b.dataset.j;S.ghost=0;render()});
 }
 function items(){
  let h=INV.map(it=>`<button class="item" data-it="${it.id}"><b>${it.n}</b><i>«${it.d}»</i><br><i>من ${it.from}</i></button>`).join('');
@@ -151,6 +152,7 @@ function intro(){
  <h2>عام 2034</h2>
  <p>في ليلة واحدة ضرب عطل غامض اسمه <b>System Zero</b> كل الأجهزة الرقمية في سوريا. المتحكمات الذكية توقفت، والشاشات انطفأت، والمدن غرقت في الظلام.</p>
  <p>بعد إدلب وحلب، وصلت إلى <b>حماة</b>. نواعير العاصي كانت تدور بمحركات ذكية، والآن هي ساكنة. بلا ماء لا تُروى حقول الغاب، ولا تُبرَّد محطة محردة، فلا كهرباء.</p>
+ <p class="task">وضع التجربة: كل المراحل مفتوحة. اضغط اسم أي مرحلة في الأعلى للانتقال إليها مباشرة.</p>
  <p>لا شاشات هنا. عليك أن تعيد الأنظمة بيدك: بالتروس والنسب والأسلاك والمنطق.</p>
  <div class="task">في حقيبتك مكافآت من المحافظات السابقة بأوصاف غامضة. بعضها يفيدك هنا، وبعضها لمحافظات أخرى. جرّبها بحكمتك، فلن تخسر شيئاً.</div>
  <button class="main" id="go">ابدأ مهام حماة</button></div>`;
