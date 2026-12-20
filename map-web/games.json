@@ -68,14 +68,27 @@
   },
   {
    "gov": "SYR-DI",
-   "title": "قاسيون",
+   "title": "أنفاق قاسيون",
+   "skill": "برمجة",
+   "path": "damascus/dist/index.html#m4",
+   "at": [
+    36.27,
+    33.58
+   ],
+   "mission": 2,
+   "mid": "tunnels",
+   "reports": true
+  },
+  {
+   "gov": "SYR-DI",
+   "title": "قمة قاسيون",
    "skill": "كل المهارات",
    "path": "damascus/dist/index.html#m3",
    "at": [
     36.38,
     33.6
    ],
-   "mission": 2,
+   "mission": 3,
    "reports": true,
    "mid": "qasioun"
   },
