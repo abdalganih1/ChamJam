@@ -205,7 +205,7 @@ if (R) {
     g.translate(0, 0, -th / 2); return (gcache[T] = { g, rr, th }); }
   const W3 = (ux, uy, h = 0) => new THREE.Vector3(T0.x + (ux - BL.w / 2) * U, CY0 - (uy - BL.h / 2) * U, T0.z + h * U);
   let BL = null, built = '', sig0 = '', meshes = {}, statics = null, devs = [];
-  function boardOK(G) { const L = G && G.L; if (!L || L.free || !L.outs.every(o => o.kind === 'mixer') || (G.S.belts && G.S.belts.length)) return false; for (const k in G.S.items) if (G.S.items[k].t !== 'g') return false; return true; }
+  function boardOK(G) { const L = G && G.L; if (!window.Game || !Game.won) return false; /* play flat in 2D; the 3D machine appears only after the win */ if (!L || L.free || !L.outs.every(o => o.kind === 'mixer') || (G.S.belts && G.S.belts.length)) return false; for (const k in G.S.items) if (G.S.items[k].t !== 'g') return false; return true; }
   const plateT = tex(512, 512, (g, w) => { g.fillStyle = '#2c2926'; g.fillRect(0, 0, w, w); for (let i = 0; i < 4000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,.25)' : 'rgba(150,130,110,.08)'; g.fillRect(rnd() * w, rnd() * w, 2, 2); }
     g.fillStyle = 'rgba(120,60,20,.08)'; for (let i = 0; i < 10; i++) { g.beginPath(); g.ellipse(rnd() * w, rnd() * w, 10 + rnd() * 50, 6 + rnd() * 30, rnd() * 3, 0, 7); g.fill(); } }); // cast iron with rust bloom
   const plateM = new THREE.MeshStandardMaterial({ map: plateT, metalness: 0.6, roughness: 0.7, envMap: envT, envMapIntensity: 0.25 });

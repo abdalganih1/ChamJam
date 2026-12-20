@@ -345,7 +345,7 @@ var Game = {
       self.okPrev[i] = ok; all = all && ok;
       var el = $('#gl' + i); if (el) { el.classList.toggle('ok', ok); el.classList.toggle('bad', !!bad && !ok); el.style.setProperty('--m', m); $('#gv' + i).innerHTML = val; }
     });
-    if (all && !this.won && this.run && !L.free) { this.won = true; setTimeout(function () { self.win(); }, 700); }
+    if (all && !this.won && this.run && !L.free) { this.won = true; setTimeout(function () { self.win(); }, window.ROOM3D_OK ? 4300 : 700); }
     Draw.frame({ L: L, S: S, ang: ang, pang: this.pang, prpm: this.prpm, run: this.run, flash: this.flash, valid: this.valid, sel: this.sel, pick: this.pick, beltFrom: this.beltFrom, ghosts: this.ghosts, lift: this.lift, stall: stall, dt: dt });
   },
   win: function () {
