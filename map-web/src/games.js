@@ -7,7 +7,7 @@ export async function loadRegistry() {
   return reg;
 }
 export const gameFor = (iso, idx) => reg && (reg.games.find((g) => g.gov === iso && g.mission === idx) || reg.games.find((g) => g.gov === iso && g.mission === 'all'));
-export const gameUrl = (g) => 'games/' + g.path.replace(/index\.html$/, '').replace(/\.html$/, '');
+export const gameUrl = (g) => { const [f, h] = g.path.split('#'); return 'games/' + f.replace(/index\.html$/, '').replace(/\.html$/, '') + (h ? '#' + h : ''); };
 
 function readTrack(t) {
   try { const v = JSON.parse(localStorage.getItem(t.key) || '{}'); const m = v[t.field] || {}; const vals = Object.values(m).map(Number).filter((x) => x > 0); return { n: vals.length, sum: JSON.stringify(m), avg: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0 }; } catch (e) { return { n: 0, sum: '', avg: 0 }; }
@@ -34,7 +34,7 @@ export function initGames(opts) {
   document.body.appendChild(ov);
   $('#game-close').onclick = () => { sfx('click', 0.4); close(); };
   $('#game-manual').onclick = () => finish(3);
-  addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.type === 'radaa:done') finish(Math.max(1, Math.min(3, +e.data.stars || 3))); });
+  addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return; if (e.data.type === 'radaa:done') finish(Math.max(1, Math.min(3, +e.data.stars || 3))); else if (e.data.type === 'radaa:back' && cur && !cur.finished) close(); });
   addEventListener('storage', check);
 }
 export function openGame(g, title, onDone) {
@@ -42,7 +42,7 @@ export function openGame(g, title, onDone) {
   cur = { g, onDone, finished: false, base: g.track ? { ...readTrack(g.track), complete: readTrack(g.track).n >= g.track.levels } : null };
   cur.timer = setInterval(check, 1500);
   $('#game-title').textContent = title; $('#game-new').href = url; $('#game-frame').src = url;
-  $('#game-manual').hidden = !!g.track;
+  $('#game-manual').hidden = !!(g.track || g.reports);
   $('#game').classList.add('show'); sfx('ok', 0.5);
 }
 export const isGameOpen = () => !!cur;

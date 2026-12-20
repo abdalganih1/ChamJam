@@ -104,9 +104,9 @@ export const GOV = {
     tagline: 'هنا قلب النظام صفر. أصعب ليلة في الرحلة.',
     landmark: [{ f: 'damascus_scimitar.glb', h: 0.9, dx: 0, dz: 0, sword: true }],
     missions: [
-      { t: 'فوانيس الحميدية', s: 'circuit' },
-      { t: 'روبوت الأبواب السبعة', s: 'code' },
-      { t: 'برج قاسيون', s: 'all' },
+      { t: 'قطار الحجاز', s: 'gears' },
+      { t: 'ساعة الأموي', s: 'circuit' },
+      { t: 'قاسيون', s: 'all' },
     ],
     rewards: [
       { n: 'فانوس الحميدية', d: 'يضيء ما تخفيه العتمة… لا ما تخفيه الجدران.' },

@@ -1,5 +1,5 @@
 {
-  "_help": "خريطة المدير: أضف أو احذف لعبة بسطر واحد. gov = رمز المحافظة، branch = فرع الثريد، dir = المجلد الذي يُنسخ من الفرع، path = صفحة اللعبة داخله، at = [خط الطول، خط العرض] لمكان النقطة (اختياري). mission = رقم المهمة في الحملة (0 أول مهمة) أو all لصفحة فيها كل المهام. track = كيف نعرف أن اللعبة انتهت من تقدّمها المحفوظ (key/field/levels). أي لعبة تقدر كمان تبعت: parent.postMessage({type:'radaa:done', stars:3}, '*').",
+  "_help": "خريطة المدير: أضف أو احذف لعبة بسطر واحد. gov = رمز المحافظة، branch = فرع الثريد، dir = المجلد الذي يُنسخ من الفرع، path = صفحة اللعبة داخله، at = [خط الطول، خط العرض] لمكان النقطة (اختياري). mission = رقم المهمة في الحملة (0 أول مهمة) أو all لصفحة فيها كل المهام. track = كيف نعرف أن اللعبة انتهت من تقدّمها المحفوظ (key/field/levels). أي لعبة تقدر كمان تبعت: parent.postMessage({type:'radaa:done', stars:3}, '*'). reports = true إذا اللعبة تبعت radaa:done بنفسها.",
   "sources": [
     {
       "branch": "claude/project-thread-6bwtti",
@@ -156,14 +156,39 @@
     },
     {
       "gov": "SYR-DI",
-      "title": "مهام دمشق",
-      "skill": "دارات · برمجة · كل المهارات",
-      "path": "damascus/index.html",
+      "title": "قطار الحجاز",
+      "skill": "تروس",
+      "path": "damascus/dist/index.html#m1",
       "at": [
         36.29,
         33.51
       ],
-      "mission": "all"
+      "mission": 0,
+      "reports": true
+    },
+    {
+      "gov": "SYR-DI",
+      "title": "ساعة الأموي",
+      "skill": "دارات",
+      "path": "damascus/dist/index.html#m2",
+      "at": [
+        36.2,
+        33.62
+      ],
+      "mission": 1,
+      "reports": true
+    },
+    {
+      "gov": "SYR-DI",
+      "title": "قاسيون",
+      "skill": "كل المهارات",
+      "path": "damascus/dist/index.html#m3",
+      "at": [
+        36.38,
+        33.6
+      ],
+      "mission": 2,
+      "reports": true
     }
   ]
 }
