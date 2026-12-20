@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>أول كيلومتر — ردع الظلام</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+@font-face{font-family:CairoLocal;src:url('../world/fonts/Cairo-Variable.ttf');font-weight:200 1000;font-display:swap}
+@font-face{font-family:LalezarLocal;src:url('../world/fonts/Lalezar-Regular.ttf');font-display:swap}
+:root{--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--gold:#ffcf6a;--red:#ff3b30;--ink:#f4ead2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05080f;color:var(--ink);font-family:CairoLocal,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(8px + var(--safe-t)) 12px 0;display:flex;align-items:center;gap:8px;pointer-events:none;z-index:5}
+.hud .chip{background:rgba(8,12,22,.72);border:1px solid rgba(255,207,106,.25);border-radius:14px;padding:5px 12px;font-size:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap}
+.hud .chip b{color:var(--gold)}
+.hud .sp{flex:1}
+.ibtn{pointer-events:auto;width:40px;height:40px;border-radius:13px;border:1px solid rgba(255,207,106,.3);background:rgba(8,12,22,.72);color:var(--ink);font-size:18px;display:grid;place-items:center;text-decoration:none}
+#pips{display:flex;gap:4px}#pips i{width:16px;height:8px;border-radius:4px;background:var(--gold);box-shadow:0 0 8px rgba(255,207,106,.8)}#pips i.off{background:#3a2a20;box-shadow:none}
+#bend{transition:opacity .2s;opacity:0;position:fixed;left:50%;bottom:calc(16px + var(--safe-b));transform:translateX(-50%);width:min(46vw,240px);z-index:5;pointer-events:none;text-align:center;font-size:12px;color:#d8cdb4}
+#bend .bar{height:8px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}
+#bend .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf6a,#ff3b30);border-radius:5px}
+#eye{position:fixed;top:calc(56px + var(--safe-t));left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;opacity:0;transition:opacity .2s;font-size:13px;color:#ffd0c8;background:rgba(60,6,6,.75);border:1px solid var(--red);border-radius:12px;padding:3px 12px}
+#eye .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:3px;overflow:hidden}#eye .bar i{display:block;height:100%;width:0;background:var(--red)}
+#splice{position:fixed;left:50%;bottom:calc(60px + var(--safe-b));transform:translateX(-50%);z-index:6;display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#splice .ring{position:relative;width:min(70vw,300px);height:70px;border-radius:35px;background:rgba(8,12,22,.75);border:1px solid rgba(255,207,106,.35)}
+#splice .core{position:absolute;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%}
+#splice .fix{left:50%;border:3px solid var(--gold);box-shadow:0 0 12px rgba(255,207,106,.7)}
+#splice .mov{border:3px solid #7fe7ff;background:rgba(127,231,255,.2);box-shadow:0 0 12px rgba(127,231,255,.7)}
+#splice .lab{font-size:14px;background:rgba(8,12,22,.7);padding:2px 12px;border-radius:10px}
+.card{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:calc(12px + var(--safe-t)) 14px calc(12px + var(--safe-b));background:radial-gradient(circle at 50% 40%,rgba(10,16,32,.55),rgba(3,5,10,.88))}
+.card.on{display:flex}
+.card .in{width:min(94vw,460px);max-height:100%;border-radius:22px;background:linear-gradient(180deg,rgba(24,32,54,.97),rgba(12,16,28,.98));border:1px solid rgba(255,207,106,.3);padding:18px 16px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+h1,h2{font-family:LalezarLocal,serif;font-weight:400;margin:0;color:var(--gold)}h1{font-size:34px}h2{font-size:26px}
+.card p{margin:8px 0;font-size:15px;line-height:1.6;color:#e5dbc4}
+.lv{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.lv button{flex:1;max-width:130px;padding:8px 4px;border-radius:14px;border:1px solid rgba(255,207,106,.3);background:#18203a;color:var(--ink);font:inherit;font-size:14px}
+.lv button.cur{border-color:var(--gold);background:#2a2a1c}
+.lv button small{display:block;color:var(--gold);letter-spacing:2px}
+.go{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffd27a,#e39a2b);color:#2a1800;font:inherit;font-size:18px;font-weight:800}
+.go.sec{background:#1c2542;color:var(--ink);border:1px solid rgba(255,207,106,.25);font-size:15px;font-weight:600}
+.stars{font-size:34px;letter-spacing:6px;color:var(--gold);margin:4px 0}.stars .o{color:#334}
+.fact{font-size:13.5px!important;color:#f3d9a4!important}
+@media (orientation:landscape) and (max-height:500px){.card .in{padding:12px 14px}h1{font-size:28px}.card p{font-size:14px;margin:5px 0}.go{padding:9px;margin-top:7px}.lv{margin:6px 0}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <a class="ibtn" id="back" href="../index.html" aria-label="رجوع">↩</a>
+  <div class="chip" id="km"><b>٠٫٠٠</b> / ٠٫٦ كم</div>
+  <div class="chip" id="place">باب الهوا ← سرمدا</div>
+  <div class="sp"></div>
+  <div class="chip" style="display:flex;align-items:center;gap:6px">الكبل <span id="pips"><i></i><i></i><i></i></span></div>
+</div>
+<div id="eye">👁️ زيرو يراك<div class="bar"><i></i></div></div>
+<div id="bend">انحناء الكبل<div class="bar"><i></i></div></div>
+<div id="splice"><div class="ring"><div class="core fix"></div><div class="core mov" id="mov"></div></div><div class="lab">اضغط لحظة تطابق النواتين</div></div>
+
+<div class="card on" id="start"><div class="in">
+  <h1>أول كيلومتر</h1>
+  <p>وجدتَ آلة جدّك لمدّ كبل «سيلك لينك». من باب الهوا يبدأ الخط… و<b style="color:#ff6b5e">زيرو</b> يراقب الطريق.</p>
+  <div class="lv" id="lvs"></div>
+  <p id="brief" style="font-size:14px;color:#cfc4ab"></p>
+  <button class="go" id="play">انطلق</button>
+</div></div>
+<div class="card" id="end"><div class="in">
+  <h2 id="eT"></h2>
+  <div class="stars" id="eS"></div>
+  <p id="eP"></p>
+  <p class="fact" id="eF"></p>
+  <button class="go" id="eNext"></button>
+  <button class="go sec" id="eAgain">أعد المرحلة</button>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ================= «أول كيلومتر» — the first kilometre of the SilkLink fibre line =================
+   Drive grandfather's cable-laying tractor up the M5 from Bab al-Hawa at night. Steer left/right only
+   (drag anywhere, or arrow keys). The fibre laid behind you breaks if you turn too sharply (real: glass
+   fibre has a minimum bend radius). Zero's drones sweep red searchlights; stay out of them. At splice
+   points, tap when the two fibre cores line up so the light can pass. Everything is drawn in code. */
+
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]).replace('.', '٫');
+const $ = id => document.getElementById(id);
+const LEVELS = [
+  { name: 'سرمدا', from: 'باب الهوا', len: 600, speed: 9, drones: 1, rocks: 0.6, splices: [300], brief: 'حرّك إصبعك يميناً ويساراً بهدوء. اللفّة الحادّة تكسر الليف.',
+    fact: 'الضوء في الليف يقطع نحو ٢٠٠ ألف كم في الثانية: يلفّ الأرض خمس مرات.' },
+  { name: 'إدلب', from: 'سرمدا', len: 800, speed: 10, drones: 2, rocks: 0.9, splices: [270, 540], brief: 'درونات زيرو تمسح الطريق بضوء أحمر. ابقَ خارجه.',
+    fact: 'الليف لا يتحمّل الانحناء الحادّ: الضوء يهرب من الزجاج ويضيع.' },
+  { name: 'سراقب', from: 'إدلب', len: 1000, speed: 11, drones: 3, rocks: 1.05, splices: [250, 500, 750], brief: 'الطريق إلى سراقب أصعب: درونات أكثر وصخور. من هنا يصل الخط إلى إيبلا.',
+    fact: 'اللحام الضوئي يطابق نواتين أرفع من الشعرة: قطرها ٩ ميكرون فقط.' }
+];
+const SAVE = 'idlib.cable.stars';
+const stars = (() => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) { return {}; } })();
+let lvI = Math.min(LEVELS.length - 1, LEVELS.findIndex((L, i) => !stars[i]) < 0 ? 0 : LEVELS.findIndex((L, i) => !stars[i]));
+
+/* ---------------- renderer, scene ---------------- */
+const cv = $('c');
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+R.setPixelRatio(Math.min(devicePixelRatio, 1.75)); R.outputColorSpace = THREE.SRGBColorSpace;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#070b18'); scene.fog = new THREE.FogExp2('#0a1020', 0.022);
+const cam = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
+scene.add(new THREE.HemisphereLight('#5a74b8', '#1a120c', 0.55));
+const moon = new THREE.DirectionalLight('#a8bcff', 0.9); moon.position.set(-30, 40, 20); scene.add(moon, moon.target);
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const tex = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep[0], rep[1]); t.anisotropy = 4; return t; };
+const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85 }, o));
+
+// sky dome with stars + moon
+{ const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+    vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'varying vec3 v;void main(){float y=clamp(v.y,0.,1.);vec3 c=mix(vec3(.10,.13,.24),vec3(.02,.03,.08),pow(y,.6));gl_FragColor=vec4(c,1.);}' }));
+  scene.add(sky); window.__sky = sky;
+  const n = 700, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = rnd() * Math.PI * 2, e = 0.08 + rnd() * 1.4, r = 280; p[i * 3] = Math.cos(a) * Math.cos(e) * r; p[i * 3 + 1] = Math.sin(e) * r; p[i * 3 + 2] = Math.sin(a) * Math.cos(e) * r; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const st = new THREE.Points(g, new THREE.PointsMaterial({ color: '#dfe6ff', size: 1.3, sizeAttenuation: false, fog: false })); sky.add(st);
+  const mt = tex(128, 128, (c) => { const r = c.createRadialGradient(64, 64, 10, 64, 64, 64); r.addColorStop(0, 'rgba(240,244,255,1)'); r.addColorStop(0.35, 'rgba(220,230,255,.9)'); r.addColorStop(0.4, 'rgba(160,180,255,.25)'); r.addColorStop(1, 'rgba(120,140,255,0)'); c.fillStyle = r; c.fillRect(0, 0, 128, 128); });
+  const mo = new THREE.Sprite(new THREE.SpriteMaterial({ map: mt, fog: false, depthWrite: false })); mo.position.set(-90, 120, 160); mo.scale.set(40, 40, 1); sky.add(mo); }
+
+// ground: red Idlib soil, M5 asphalt on the left, dirt corridor for the cable
+const soilT = tex(256, 256, (g, w, h) => { g.fillStyle = '#5a2e1c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(30,12,6,.35)' : 'rgba(150,90,60,.18)'; g.fillRect(rnd() * w, rnd() * h, 2, 2); } }, [40, 80]);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 400), M('#ffffff', { map: soilT, roughness: 1 })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+const roadT = tex(128, 512, (g, w, h) => { g.fillStyle = '#26262a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,.3)' : 'rgba(120,120,120,.15)'; g.fillRect(rnd() * w, rnd() * h, 2, 2); } g.fillStyle = '#d8c070'; for (let y = 0; y < h; y += 128) g.fillRect(w / 2 - 3, y, 6, 70); g.fillStyle = '#bbb'; g.fillRect(4, 0, 4, h); g.fillRect(w - 8, 0, 4, h); }, [1, 40]);
+const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 400), M('#ffffff', { map: roadT, roughness: 0.7 })); road.rotation.x = -Math.PI / 2; road.position.set(10.5, 0.01, 0); scene.add(road);
+const dirtT = tex(128, 256, (g, w, h) => { g.fillStyle = '#6b3d26'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1600; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(40,18,8,.35)' : 'rgba(170,110,70,.2)'; g.fillRect(rnd() * w, rnd() * h, 3, 2); } }, [2, 80]);
+const dirt = new THREE.Mesh(new THREE.PlaneGeometry(9, 400), M('#ffffff', { map: dirtT, roughness: 1 })); dirt.rotation.x = -Math.PI / 2; dirt.position.set(0, 0.005, 0); scene.add(dirt);
+const CX = 3.6; // the corridor is x ∈ [-CX, CX]; road at x≈+10 (screen left, the camera looks up +z)
+
+/* ---------------- recycled scenery: olive groves, stone walls, road lamps, signs, distant villages ---------------- */
+const crownG = (() => { const gs = [[0, 0, 0, .9], [.6, -.1, .3, .65], [-.55, -.05, -.25, .7], [.1, .25, -.6, .6], [-.15, .15, .65, .58]].map(([x, y, z, r]) => { const g = new THREE.IcosahedronGeometry(r, 1); g.translate(x, y, z); return g; });
+  const pos = []; gs.forEach(g => { const a = g.toNonIndexed().attributes.position.array; for (let i = 0; i < a.length; i++) pos.push(a[i]); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + Math.sin(x * 9 + z * 7) * .08 + Math.cos(y * 11) * .06; p.setXYZ(i, x * k, y * k * .8, z * k); }
+  g.computeVertexNormals(); return g; })();
+const trunkG = new THREE.CylinderGeometry(.1, .22, 1.4, 6); trunkG.translate(0, .7, 0);
+const TN = 260, SPAN = 140;
+const trunks = new THREE.InstancedMesh(trunkG, M('#3e2e22', { roughness: 1 }), TN), crowns = new THREE.InstancedMesh(crownG, M('#7d8f5e', { roughness: .85 }), TN);
+const trees = []; const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), UPV = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+for (let i = 0; i < TN; i++) { const side = i % 3 === 0 ? 1 : -1; const row = Math.floor(rnd() * 5); const x = side > 0 ? 16.5 + row * 3.2 + rnd() * .6 : -(5.6 + row * 3.4 + rnd() * .6); trees.push({ x, z: rnd() * SPAN - 20, s: .8 + rnd() * .5, r: rnd() * 6 }); col.setHSL(.24 + rnd() * .05, .25, .3 + rnd() * .1); crowns.setColorAt(i, col); }
+trunks.frustumCulled = crowns.frustumCulled = false; scene.add(trunks, crowns);
+const wallG = new THREE.BoxGeometry(1, .5, .45), walls = new THREE.InstancedMesh(wallG, M('#8f806a', { roughness: 1 }), 120); const wallP = []; for (let i = 0; i < 120; i++) wallP.push({ x: -4.6 - (rnd() < .5 ? 0 : 8.5), z: i * 1.15 - 20, r: (rnd() - .5) * .15 }); walls.frustumCulled = false; scene.add(walls);
+const poleG = new THREE.CylinderGeometry(.06, .08, 6, 6); poleG.translate(0, 3, 0); const poles = new THREE.InstancedMesh(poleG, M('#2a2c30', { metalness: .5, roughness: .5 }), 12); poles.frustumCulled = false; scene.add(poles);
+const lampT = tex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,214,150,1)'); r.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+const lamps = []; for (let i = 0; i < 12; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: lampT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: i % 3 ? 0 : .8 })); sp.scale.set(2.2, 2.2, 1); scene.add(sp); lamps.push({ sp, z: i * 12 - 20, on: i % 3 === 0 }); }
+// green road sign with the next town
+function signTex(top, bot) { return tex(512, 256, (g, w, h) => { g.fillStyle = '#0d6b3a'; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 22); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 8; g.beginPath(); g.roundRect(18, 18, w - 36, h - 36, 16); g.stroke(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.direction = 'rtl'; g.font = 'bold 84px CairoLocal, sans-serif'; g.fillText(top, w / 2, 118); g.font = 'bold 58px CairoLocal, sans-serif'; g.fillText(bot, w / 2, 200); }); }
+const sign = new THREE.Group(); { const p1 = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4, 6), M('#888', { metalness: .6 })); p1.position.set(-1.4, 2, 0); const p2 = p1.clone(); p2.position.x = 1.4; sign.add(p1, p2);
+  sign.board = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.8), new THREE.MeshBasicMaterial({ map: signTex('', ''), toneMapped: false, color: '#9aa' })); sign.board.position.y = 4.2; sign.board.rotation.y = Math.PI; sign.add(sign.board); sign.rotation.y = 0; scene.add(sign); }
+// distant village lights on the horizon
+{ const n = 160, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = (rnd() - .5) * 2.2, r = 150 + rnd() * 40; p[i * 3] = Math.sin(a) * r; p[i * 3 + 1] = .5 + rnd() * 2; p[i * 3 + 2] = Math.cos(a) * r; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const v = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffb766', size: 2, sizeAttenuation: false, fog: false })); scene.add(v); window.__vill = v; }
+
+/* ---------------- the tractor with the fibre spool (code-built) ---------------- */
+const T = new THREE.Group(); scene.add(T);
+{ const red = M('#a8321e', { roughness: .5, metalness: .3 }), dark = M('#1c1c1e', { roughness: .8 }), steel = M('#9aa0a6', { metalness: .8, roughness: .35 }), glass = M('#20303a', { roughness: .1, metalness: .2, emissive: '#ffb050', emissiveIntensity: .25 });
+  const box = (w, h, d, m, x, y, z, p = T) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); p.add(o); return o; };
+  box(1.3, .7, 2.2, red, 0, 1.0, .55); box(1.1, .5, 1.2, red, 0, 1.6, .9); // bonnet
+  box(1.35, 1.1, 1.1, glass, 0, 2.0, -.35); box(1.5, .1, 1.3, red, 0, 2.6, -.35); // cab
+  box(1.1, .2, .1, M('#ffe7b0', { emissive: '#ffd890', emissiveIntensity: 2 }), 0, 1.25, 1.67);
+  const wheel = (r, w, x, z) => { const g = new THREE.Group(); g.position.set(x, r, z); const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 20), dark); t.rotation.z = Math.PI / 2; g.add(t); const h = new THREE.Mesh(new THREE.CylinderGeometry(r * .5, r * .5, w + .02, 12), M('#c8a030', { metalness: .6, roughness: .4 })); h.rotation.z = Math.PI / 2; g.add(h); T.add(g); return g; };
+  T.wheels = [wheel(.85, .55, -.95, -.4), wheel(.85, .55, .95, -.4), wheel(.5, .35, -.75, 1.25), wheel(.5, .35, .75, 1.25)];
+  // trailer with the golden fibre spool
+  box(.15, .15, 1.2, steel, 0, .7, -1.5); const tr = new THREE.Group(); tr.position.set(0, 0, -2.6); T.add(tr); T.trailer = tr;
+  box(1.6, .15, 1.5, steel, 0, .75, 0, tr); [-1, 1].forEach(s => { const w = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .25, 16), dark); w.rotation.z = Math.PI / 2; w.position.set(s * .85, .42, 0); tr.add(w); });
+  const sp = new THREE.Group(); sp.position.set(0, 1.55, 0); tr.add(sp); T.spool = sp;
+  [-1, 1].forEach(s => { const f = new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, .08, 24), M('#6a4a2a', { roughness: .8 })); f.rotation.z = Math.PI / 2; f.position.x = s * .55; sp.add(f); });
+  const coil = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 1.02, 24), M('#ffcf6a', { emissive: '#ffb84a', emissiveIntensity: .9, metalness: .3, roughness: .4 })); coil.rotation.z = Math.PI / 2; sp.add(coil);
+  box(.1, .9, .1, steel, 0, .6, -.75, tr); // plough blade that opens the trench
+  // headlights
+  [-1, 1].forEach(s => { const L = new THREE.SpotLight('#ffe2b0', 60, 40, .55, .6, 1.4); L.position.set(s * .45, 1.3, 1.6); L.target.position.set(s * .6, 0, 14); T.add(L, L.target); });
+  const beamT = tex(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,230,180,.0)'); gr.addColorStop(1, 'rgba(255,230,180,.35)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const beam = new THREE.Mesh(new THREE.PlaneGeometry(5, 14), new THREE.MeshBasicMaterial({ map: beamT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); beam.rotation.x = -Math.PI / 2; beam.position.set(0, .03, 8.6); T.add(beam);
+  const amber = new THREE.PointLight('#ffb050', 4, 6, 1.6); amber.position.set(0, 2.9, -.35); T.add(amber); T.amber = amber;
+  box(.25, .12, .25, M('#ffb050', { emissive: '#ffa020', emissiveIntensity: 2 }), 0, 2.72, -.35); }
+
+/* ---------------- the laid fibre: a glowing ribbon behind the plough ---------------- */
+const CN = 400, cPos = new Float32Array(CN * 2 * 3), cCol = new Float32Array(CN * 2 * 3), pts = []; // pts: {x,z,b(broken),p(pulse)}
+const cGeo = new THREE.BufferGeometry(); cGeo.setAttribute('position', new THREE.BufferAttribute(cPos, 3)); cGeo.setAttribute('color', new THREE.BufferAttribute(cCol, 3));
+{ const idx = []; for (let i = 0; i < CN - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } cGeo.setIndex(idx); }
+const cable = new THREE.Mesh(cGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, fog: false })); cable.frustumCulled = false; scene.add(cable);
+let pulse = -1, wonF = false; const WHYS = []; const _e = new THREE.Vector3();
+function drawCable() {
+  const n = pts.length;
+  for (let i = 0; i < CN; i++) {
+    const P = pts[Math.max(0, n - CN + i)] || pts[0] || { x: 0, z: 0 }, Q = pts[Math.max(0, n - CN + i + 1)] || P;
+    let dx = Q.x - P.x, dz = Q.z - P.z, l = Math.hypot(dx, dz) || 1; const W = st === 'end' && wonF ? .45 : .17, nx = -dz / l * W, nz = dx / l * W;
+    const k = i * 6; cPos[k] = P.x + nx; cPos[k + 1] = .07; cPos[k + 2] = P.z + nz; cPos[k + 3] = P.x - nx; cPos[k + 4] = .07; cPos[k + 5] = P.z - nz;
+    let r = 1, g = .72, b = .3, f = .55 + .45 * (i / CN);
+    if (P.b) { r = 1; g = .12; b = .08; f = .9; }
+    if (pulse >= 0) { const d = Math.abs((CN - 1 - i) - pulse); if (d < 14) { const e = 1 - d / 14; r += e * .6; g += e * 1.2; b += e * 1.4; f = 1; } }
+    cCol[k] = cCol[k + 3] = r * f; cCol[k + 1] = cCol[k + 4] = g * f; cCol[k + 2] = cCol[k + 5] = b * f;
+  }
+  cGeo.attributes.position.needsUpdate = true; cGeo.attributes.color.needsUpdate = true;
+}
+
+/* ---------------- hazards: rocks / ruined cars in the corridor, Zero drones ---------------- */
+const rockG = new THREE.DodecahedronGeometry(.7, 0), rockM = M('#6f665c', { roughness: 1, flatShading: true });
+const carG = new THREE.BoxGeometry(1.7, .9, 3.6), carM = M('#3a3632', { roughness: .9, metalness: .3 });
+let hazards = [];
+function addHazard(z) { const car = rnd() < .25, x = (rnd() * 2 - 1) * (CX - 1); const m = new THREE.Mesh(car ? carG : rockG, car ? carM : rockM); m.position.set(x, car ? .45 : .45, z); m.rotation.set(car ? 0 : rnd() * 3, rnd() * 3, car ? .15 : rnd() * 3); if (!car) m.scale.setScalar(.8 + rnd() * .6); scene.add(m); hazards.push({ m, x, z, r: car ? 1.2 : .75 * m.scale.x, car }); }
+const droneParts = (() => { const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(.9, .25, .9), M('#1a1c22', { metalness: .6, roughness: .4 })); g.add(body);
+  [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => { const arm = new THREE.Mesh(new THREE.BoxGeometry(.9, .06, .08), M('#2a2c32')); arm.position.set(a * .45, 0, b * .45); arm.rotation.y = a * b * Math.PI / 4; g.add(arm); const rot = new THREE.Mesh(new THREE.CylinderGeometry(.38, .38, .02, 16), new THREE.MeshBasicMaterial({ color: '#99a', transparent: true, opacity: .3 })); rot.position.set(a * .7, .1, b * .7); g.add(rot); });
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 8), new THREE.MeshBasicMaterial({ color: '#ff3b30', toneMapped: false })); eye.position.y = -.15; g.add(eye); return g; })();
+const coneT = tex(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,60,40,.0)'); gr.addColorStop(1, 'rgba(255,60,40,.28)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const spotT = tex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 20, 64, 64, 64); r.addColorStop(0, 'rgba(255,70,50,.75)'); r.addColorStop(.8, 'rgba(255,50,30,.45)'); r.addColorStop(1, 'rgba(255,40,30,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+let drones = [];
+function addDrone(z, k) {
+  const d = droneParts.clone(); scene.add(d);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(2.2, 6, 24, 1, true), new THREE.MeshBasicMaterial({ map: coneT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); cone.position.y = -3.1; d.add(cone);
+  const spot = new THREE.Mesh(new THREE.CircleGeometry(2.1, 32), new THREE.MeshBasicMaterial({ map: spotT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); spot.rotation.x = -Math.PI / 2; scene.add(spot);
+  drones.push({ d, spot, z0: z, ph: rnd() * 6, k, state: 'wait', t: 0, x: 0, z: 0, rad: 2.1 });
+}
+
+/* ---------------- game state ---------------- */
+let L = null, st = 'menu', z = 0, x = 0, vx = 0, tx = 0, hp = 3, bendL = 0, eyeL = 0, inv = 0, spIdx = 0, spl = null, shake = 0, endT = 0, lastPt = -1, crackFx = [];
+function setup(i) { scene.fog.density = .022;
+  L = LEVELS[i]; lvI = i; seed = 101 + i * 37;
+  hazards.forEach(h => scene.remove(h.m)); hazards = []; drones.forEach(d => { scene.remove(d.d); scene.remove(d.spot); }); drones = [];
+  z = 0; x = 0; vx = 0; tx = 0; hp = 3; bendL = 0; eyeL = 0; inv = 0; spIdx = 0; spl = null; pulse = -1; pts.length = 0; lastPt = -1;
+  for (let i2 = 0; i2 < CN; i2++) pts.push({ x: 0, z: -CN * .5 + i2 * .5, b: 0 });
+  // hazards: spaced so that smooth steering always has a way through
+  let hz = 70; while (hz < L.len - 35) { if (!L.splices.some(s => Math.abs(s - hz) < 22)) addHazard(hz); hz += (26 - L.rocks * 8) + rnd() * 18; }
+  { const cuts = [0, ...L.splices, L.len], mids = []; for (let k = 0; k < cuts.length - 1; k++) mids.push((cuts[k] + cuts[k + 1]) / 2); const use = mids.slice(-L.drones); use.forEach((m, k) => addDrone(m - 20, k)); }
+  const s1 = signTex(L.name, AR((L.len / 1000).toFixed(1)) + ' كم'); sign.board.material.map = s1; sign.board.material.needsUpdate = true; sign.position.set(6.4, 0, 30);
+  $('place').textContent = L.from + ' ← ' + L.name; pips();
+}
+function pips() { $('pips').innerHTML = [0, 1, 2].map(i => `<i class="${i < hp ? '' : 'off'}"></i>`).join(''); }
+function hurt(why) {
+  if (inv > 0 || st !== 'drive') return; WHYS.push(why + '@' + (z | 0)); hp--; inv = 1.6; shake = .5; pips(); tone(110, .3, 'sawtooth', .18); noise(.25);
+  for (let i = Math.max(0, pts.length - 18); i < pts.length; i++) pts[i].b = 1;
+  try { if (window.RADAA_ZERO) { RADAA_ZERO.glitch(); if (why === 'eye') RADAA_ZERO.say('رأيتُك… وقطعتُ كبلك.'); } } catch (e) {}
+  if (hp <= 0) end(false, why);
+}
+
+/* ---------------- input: drag anywhere to steer (relative), arrows on desktop ---------------- */
+let drag = null; const keys = {};
+cv.addEventListener('pointerdown', e => { initAudio(); if (st === 'splice') { tapSplice(); return; } drag = { x: e.clientX, t: tx }; });
+addEventListener('pointermove', e => { if (!drag || st !== 'drive') return; tx = Math.max(-CX + .6, Math.min(CX - .6, drag.t - (e.clientX - drag.x) / Math.min(innerWidth, 520) * 9)); });
+addEventListener('pointerup', () => { drag = null; });
+addEventListener('keydown', e => { keys[e.key] = 1; if (e.key === ' ' && st === 'splice') tapSplice(); });
+addEventListener('keyup', e => { keys[e.key] = 0; });
+
+/* ---------------- splice: tap when the moving core lines up with the fixed one ---------------- */
+function startSplice() { st = 'splice'; spl = { t: 0, sp: 1.6 + lvI * .45 + spIdx * .2, tries: 0 }; $('splice').style.display = 'flex'; tone(660, .1); }
+function tapSplice() {
+  const off = Math.sin(spl.t * spl.sp * Math.PI); // -1..1, 0 = aligned
+  if (Math.abs(off) < .16) { $('splice').style.display = 'none'; spIdx++; pulse = 0; tone(880, .12); setTimeout(() => tone(1320, .2), 110); st = 'drive'; }
+  else { spl.tries++; spl.sp *= 1.08; shake = .2; tone(180, .15, 'square', .08); const m = $('mov'); m.style.borderColor = '#ff3b30'; setTimeout(() => m.style.borderColor = '', 250); if (spl.tries === 3) hurt('splice'); }
+}
+
+/* ---------------- end of a level ---------------- */
+function end(win, why) {
+  st = 'end'; endT = 0; drag = null; wonF = win;
+  const s = win ? hp : 0; if (win) { stars[lvI] = Math.max(stars[lvI] || 0, s); try { localStorage.setItem(SAVE, JSON.stringify(stars)); } catch (e) {} }
+  $('eT').textContent = win ? (lvI === LEVELS.length - 1 ? 'وصل الخط إلى سراقب!' : 'وصل الكبل إلى ' + L.name + '!') : 'انقطع الكبل';
+  $('eS').innerHTML = win ? [0, 1, 2].map(i => `<span class="${i < s ? '' : 'o'}">★</span>`).join('') : '';
+  $('eP').textContent = win ? (lvI === LEVELS.length - 1 ? 'من هنا يكمل الضوء إلى إيبلا… وأول مفتاح ينتظرك.' : 'الضوء يمشي في الليف من باب الهوا حتى ' + L.name + '.') : (why === 'eye' ? 'رآك زيرو وقطع الكبل. ابقَ خارج الضوء الأحمر.' : why === 'bend' ? 'لففتَ بحدّة فانكسر الليف. حرّك إصبعك أهدأ وأبكر.' : 'اصطدمتَ فانقطع الكبل. انظر بعيداً وابدأ اللفّة باكراً.');
+  $('eF').textContent = win ? '💡 ' + L.fact : '';
+  const last = lvI === LEVELS.length - 1;
+  $('eNext').textContent = win ? (last ? '↩ إلى إدلب' : 'المرحلة التالية') : 'حاول من جديد';
+  $('eNext').onclick = () => { $('end').classList.remove('on'); if (!win) { setup(lvI); go(); } else if (last) { $('back').click(); } else { setup(lvI + 1); menu(); } };
+  $('eAgain').style.display = win ? '' : 'none'; $('eAgain').onclick = () => { $('end').classList.remove('on'); setup(lvI); go(); };
+  setTimeout(() => $('end').classList.add('on'), win ? 2800 : 900);
+  if (win) { tone(660, .15); setTimeout(() => tone(990, .25), 160); }
+}
+function menu() {
+  st = 'menu'; $('start').classList.add('on');
+  $('lvs').innerHTML = LEVELS.map((l, i) => `<button class="${i === lvI ? 'cur' : ''}" data-i="${i}">${AR(i + 1)}. ${l.name}<small>${'★'.repeat(stars[i] || 0) || '·'}</small></button>`).join('');
+  $('lvs').querySelectorAll('button').forEach(b => b.onclick = () => { setup(+b.dataset.i); menu(); });
+  $('brief').textContent = L.brief;
+}
+function go() { $('start').classList.remove('on'); st = 'drive'; initAudio(); }
+$('play').onclick = () => { initAudio(); go(); };
+
+/* ---------------- sound (Web Audio, synthesized) ---------------- */
+let AC = null, eng = null;
+function initAudio() { if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(); o.type = 'sawtooth'; o.frequency.value = 46; f.type = 'lowpass'; f.frequency.value = 220; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(AC.destination); o.start(); eng = { o, g }; } catch (e) {} }
+function tone(f, d, type = 'triangle', v = .12) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + d + .02); }
+function noise(d) { if (!AC) return; const b = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length); const s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = .25; s.buffer = b; s.connect(g); g.connect(AC.destination); s.start(); }
+
+/* ---------------- main loop ---------------- */
+function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 68 : 52; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000); last = now; if (!L) return;
+  let v = 0;
+  if (st === 'drive' || st === 'splice') {
+    const toSp = L.splices[spIdx] != null ? L.splices[spIdx] - z : 1e9;
+    v = st === 'splice' ? 0 : L.speed * Math.min(1, Math.max(.0, toSp / 12) + (toSp > 12 ? 0 : .05));
+    if (st === 'drive' && toSp < .6) { v = 0; startSplice(); }
+    if (st === 'splice') { spl.t += dt; const off = Math.sin(spl.t * spl.sp * Math.PI); $('mov').style.left = (50 + off * 42) + '%'; }
+    if (keys.ArrowLeft) tx = Math.min(CX - .6, tx + dt * 4); if (keys.ArrowRight) tx = Math.max(-CX + .6, tx - dt * 4);
+    // lateral dynamics: accelerate toward the finger; hard flicks overload the fibre's bend radius
+    const want = Math.max(-6, Math.min(6, (tx - x) * 4)), ax = Math.max(-34, Math.min(34, (want - vx) * 9)); vx += ax * dt; x += vx * dt;
+    if (x < -CX + .5) { x = -CX + .5; vx = 0; } if (x > CX - .5) { x = CX - .5; vx = 0; }
+    const sharp = v > 1 ? Math.abs(ax) / 18 : 0; bendL = Math.max(0, bendL + (sharp > 1 ? (sharp - .6) * 2.4 * dt : -dt * .9));
+    $('bend').querySelector('i').style.width = Math.min(100, bendL * 100) + '%'; $('bend').style.opacity = bendL > .03 ? 1 : 0;
+    if (bendL >= 1) { bendL = 0; hurt('bend'); }
+    z += v * dt; inv = Math.max(0, inv - dt);
+    if (Math.floor(z * 2) !== lastPt) { lastPt = Math.floor(z * 2); pts.push({ x: x - Math.sin(T.rotation.y) * 3.2, z: z - 3.2, b: 0 }); if (pts.length > CN + 5) pts.shift(); }
+    // collisions
+    for (const h of hazards) if (Math.abs(h.z - z) < h.r + 1.1 && Math.abs(h.x - x) < h.r + .7) { hurt('hit'); h.z -= 0; }
+    // drones: patrol ahead of the tractor, sweep the corridor, detect while you stand in the light
+    let seen = false;
+    for (const d of drones) {
+      if (d.state === 'wait' && z > d.z0 - 25) { d.state = 'hunt'; d.t = 0; tone(300, .25, 'square', .06); }
+      if (d.state === 'hunt') { d.t += dt; const dur = 9 + lvI * 2;
+        d.z = z + 9 - Math.min(4, d.t * 1.5) + Math.sin(d.t * .7) * 2; d.x = Math.sin(d.t * (1.1 + lvI * .25) + d.ph) * (CX - .8);
+        if (d.t > dur) d.state = 'leave'; if (st === 'drive' && Math.hypot(d.x - x, d.z - z) < d.rad) seen = true; }
+      if (d.state === 'leave') { d.t += dt; d.z += dt * 14; d.x += dt * 6; if (d.z > z + 80) d.state = 'gone'; }
+      if (d.state === 'wait') { d.z = d.z0 + 20; d.x = -12; }
+      d.d.position.set(d.x, 6.2 + Math.sin(now / 300 + d.ph) * .15, d.z); d.d.rotation.y += dt * .3;
+      d.spot.position.set(d.x, .06, d.z); d.spot.visible = d.d.visible = d.state !== 'gone';
+    }
+    eyeL = Math.max(0, Math.min(1, eyeL + (seen ? dt * 1.6 : -dt * 1.2)));
+    $('eye').style.opacity = eyeL > 0.02 ? 1 : 0; $('eye').querySelector('i').style.width = eyeL * 100 + '%';
+    if (seen && Math.random() < dt * 4) tone(980, .05, 'square', .05);
+    if (eyeL >= 1) { eyeL = 0; hurt('eye'); }
+    if (pulse >= 0) { pulse += dt * 120; if (pulse > CN + 20) pulse = -1; }
+    if (z >= L.len && st === 'drive') { end(true); pulse = 0; }
+  } else if (st === 'end') { if (pulse >= 0) { pulse += dt * 120; if (pulse > CN + 20) pulse = 0; } }
+  if (eng && AC) eng.g.gain.setTargetAtTime(st === 'drive' ? .05 + v * .004 : .0, AC.currentTime, .2), eng.o.frequency.setTargetAtTime(40 + v * 3, AC.currentTime, .2);
+  // tractor pose
+  T.position.set(x, 0, z); T.rotation.y = Math.atan2(vx, Math.max(2, v || 2)) * .9; T.wheels.forEach((w, i) => w.children.forEach(c => c.rotation.x += v * dt / (i < 2 ? .85 : .5)));
+  T.spool.rotation.x -= v * dt * 1.2; T.trailer.rotation.y = -T.rotation.y * .6; T.visible = inv <= 0 || Math.floor(now / 90) % 2 === 0;
+  T.amber.intensity = 3 + Math.sin(now / 120) * 2;
+  // recycle scenery around the camera
+  const z0 = z - 25;
+  trees.forEach((t, i) => { while (t.z < z0) t.z += SPAN; _q.setFromAxisAngle(UPV, t.r); _m.compose(_v.set(t.x, 0, t.z), _q, _s.set(t.s, t.s, t.s)); trunks.setMatrixAt(i, _m); _m.compose(_v.set(t.x, 1.6 * t.s, t.z), _q, _s.set(t.s * 1.1, t.s * .9, t.s * 1.1)); crowns.setMatrixAt(i, _m); });
+  trunks.instanceMatrix.needsUpdate = crowns.instanceMatrix.needsUpdate = true;
+  wallP.forEach((w, i) => { while (w.z < z0) w.z += 138; _q.setFromAxisAngle(UPV, w.r); _m.compose(_v.set(w.x, .25, w.z), _q, _s.set(1.05, 1, 1)); walls.setMatrixAt(i, _m); }); walls.instanceMatrix.needsUpdate = true;
+  lamps.forEach((l, i) => { while (l.z < z0) l.z += 144; _m.compose(_v.set(15.3, 0, l.z), _q.identity(), _s.set(1, 1, 1)); poles.setMatrixAt(i, _m); l.sp.position.set(14.8, 6, l.z); }); poles.instanceMatrix.needsUpdate = true;
+  while (sign.position.z < z0) sign.position.z += 160;
+  ground.position.set(0, 0, z); soilT.offset.y = -z / 400 * 80 % 1; road.position.z = z; roadT.offset.y = -z / 400 * 40 % 1; dirt.position.z = z; dirtT.offset.y = -z / 400 * 80 % 1;
+  window.__sky.position.set(0, 0, z); window.__vill.position.z = z;
+  moon.position.set(-30, 40, z + 20); moon.target.position.set(0, 0, z);
+  // camera
+  const port = innerWidth < innerHeight, sh = shake > 0 ? (shake -= dt, (Math.random() - .5) * shake * .6) : 0;
+  cam.position.set(x * .5 + sh, port ? 11 : 8.4, z - (port ? 13 : 12.5));
+  _v.set(x * .4, 0, z + (port ? 10 : 12));
+  if (st === 'end' && wonF) { // payoff: rise up and look back along the glowing line you laid
+    endT += dt; const k = Math.min(1, endT / 2.2), e = k * k * (3 - 2 * k);
+    cam.position.lerp(_e.set(6, port ? 46 : 34, z + 14), e); scene.fog.density = .022 - .01 * e; _v.lerp(_e.set(0, 0, z - (port ? 55 : 60)), e);
+  }
+  cam.lookAt(_v);
+  drawCable();
+  $('km').innerHTML = `<b>${AR((Math.min(z, L.len) / 1000).toFixed(2))}</b> / ${AR((L.len / 1000).toFixed(1))} كم`;
+  R.render(scene, cam);
+}
+setup(lvI); menu(); requestAnimationFrame(frame);
+window.__game = { WHYS, get st() { return st; }, get z() { return z; }, set z(v) { z = v; }, get x() { return x; }, set tx(v) { tx = v; }, get hz() { return hazards; }, get dr() { return drones; }, get spl() { return spl; }, tap: () => tapSplice(), get hp() { return hp; }, setup, go, get L() { return L; }, win: () => { $('splice').style.display = 'none'; st = 'drive'; spIdx = L.splices.length; z = L.len; } };
+</script>
+<script src="../radaa.js" data-mission="0" data-key="idlib.cable.stars" data-n="99"></script>
+</body>
+</html>

@@ -51,3 +51,6 @@ Built entirely by Python scripts in Blender (no AI, no downloads) by the project
 | 07_bara | Idlib world: Al-Bara tombs, columns, arch (replaces the kit column/arch there) | placement, scale |
 | 08_ebla | Ebla hall (bits): console frame/back/rosette/plinth/step stretched to each panel, colonnade bays, tablet racks, jars, lanterns, conduits | stretch to panel size, console back darkened |
 The code-drawn versions of these parts were removed from press/src/room3d.js, bits/src/hall3d.js and index.html. Still drawn in code: outside grove and sky in the press, the board frame/posts and shafts, Ebla walls/floor/ceiling, world terrain, olive groves, lamps.
+
+## أول كيلومتر (cable/index.html)
+كل شيء في هذه اللعبة مبني بالكود داخل الملف (three.js): الجرّار، بكرة الكبل، الأوتوستراد، أشجار الزيتون، الجدران الحجرية، الدرونات، لافتة الطريق، السماء والقمر، والأصوات (WebAudio). لا صور ولا نماذج خارجية. الخطوط: Cairo وLalezar (OFL) من ../world/fonts.
