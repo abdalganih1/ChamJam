@@ -65,6 +65,18 @@ if (R) {
   const sideW = (x) => { const m = box(0.6, HH, ZF - ZB, stoneM, x, HH / 2, (ZB + ZF) / 2); m.material = M(0xffffff, { map: ashlar(6, 3) }); };
   sideW(-HW - 0.3); sideW(HW + 0.3);
   box(HW * 2 + 1.2, HH, 0.6, M(0xffffff, { map: ashlar(5, 3) }), 0, HH / 2, ZB - 0.3);
+  // tall arched windows in the back wall: dusk over the olive groves of Idlib (code-painted)
+  const winT = tex(256, 512, (g, w, h) => {
+    const sk = g.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#1b2340'); sk.addColorStop(0.55, '#7a4a52'); sk.addColorStop(0.8, '#e08a4a'); sk.addColorStop(1, '#3a2a1a'); g.fillStyle = sk; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,240,220,.8)'; for (let i = 0; i < 40; i++) g.fillRect(rnd() * w, rnd() * h * 0.45, 1.5, 1.5);
+    g.fillStyle = '#2a2a1c'; g.beginPath(); g.moveTo(0, h * 0.86); for (let x = 0; x <= w; x += 8) g.lineTo(x, h * 0.84 - Math.sin(x * 0.03) * 8); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+    for (let i = 0; i < 9; i++) { const x = rnd() * w, y = h * 0.86 + rnd() * 20, r = 10 + rnd() * 14; g.fillStyle = '#1c2214'; g.fillRect(x - 2, y - 4, 4, 18); g.beginPath(); g.ellipse(x, y - 8, r, r * 0.7, 0, 0, 7); g.fill(); }
+    g.strokeStyle = '#1a120c'; g.lineWidth = 7; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); for (let y = h / 4; y < h; y += h / 4) { g.moveTo(0, y); g.lineTo(w, y); } g.stroke();
+  });
+  const winM = new THREE.MeshBasicMaterial({ map: winT, toneMapped: false, color: 0xc8b8a8 });
+  const winShape = (() => { const s = new THREE.Shape(), ww = 0.75, wh = 2.3; s.moveTo(-ww, 0); s.lineTo(ww, 0); s.lineTo(ww, wh); s.quadraticCurveTo(ww, wh + 0.9, 0, wh + 1.15); s.quadraticCurveTo(-ww, wh + 0.9, -ww, wh); s.closePath(); return s; })();
+  const winG = new THREE.ShapeGeometry(winShape, 16); { const pos = winG.attributes.position, uv = winG.attributes.uv; for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + 0.75) / 1.5, pos.getY(i) / 3.45); }
+  for (const wx of [-4.6, -1.5, 1.6, 4.7]) { const wm = new THREE.Mesh(winG, winM); wm.position.set(wx, 1.9, ZB + 0.02); scene.add(wm); const sill = box(1.8, 0.14, 0.35, archM, wx, 1.86, ZB + 0.15); }
   // front wall with an arched doorway
   const front = new THREE.Shape(); front.moveTo(-HW - 0.6, 0); front.lineTo(HW + 0.6, 0); front.lineTo(HW + 0.6, HH); front.lineTo(-HW - 0.6, HH); front.lineTo(-HW - 0.6, 0);
   const door = new THREE.Path(); door.moveTo(-1.25, 0); door.lineTo(-1.25, 2.4); door.quadraticCurveTo(-1.25, 3.5, 0, 3.75); door.quadraticCurveTo(1.25, 3.5, 1.25, 2.4); door.lineTo(1.25, 0); door.lineTo(-1.25, 0); front.holes.push(door);
@@ -126,9 +138,9 @@ if (R) {
   box(1.6, 0.5, 0.8, M(0xffffff, { map: ashlar(1, 0.3) }), 2.7, 0.25, -4.6); box(1.4, 0.03, 0.6, M(0xb08a1a, { r: 0.15, m: 0.3, e: 0x2a1a00 }), 2.7, 0.5, -4.6);
 
   // ---------- lanterns (warm light) ----------
-  const glassM = M(0xffd08a, { e: 0xffa040, ei: 2.2 });
+  const glassM = M(0xffd08a, { e: 0xffa040, ei: 1.1 });
   const lights = [];
-  for (const [x, z] of [[-2.4, -2.8], [2.7, -3.8], [-4.8, 1.2]]) {
+  for (const [x, z] of [[-2.4, -2.8], [4.8, -6.8], [-4.8, 1.2]]) {
     const L = new THREE.PointLight(0xffb060, 9, 13, 1.6); L.position.set(x, 3.6, z); scene.add(L); lights.push(L);
     cyl(0.01, 0.01, HH - 3.9, ironM, x, (HH + 3.9) / 2, z, 4);
     cyl(0.14, 0.14, 0.32, glassM, x, 3.65, z, 8); cyl(0.04, 0.2, 0.14, ironM, x, 3.88, z, 8); cyl(0.18, 0.12, 0.06, ironM, x, 3.47, z, 8);
@@ -166,8 +178,8 @@ if (R) {
   const BOARD = new THREE.Group(); scene.add(BOARD); BOARD.visible = false;
   const key = new THREE.DirectionalLight(0xffe0b0, 2.0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.01;
   Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 12 }); key.position.set(T0.x - 2.6, 3.8, T0.z + 3.2); key.target.position.copy(T0).setY(CY0); scene.add(key, key.target);
-  const tl = new THREE.PointLight(0xffb060, 6, 6, 1.5); tl.position.set(T0.x + 0.2, 2.75, T0.z + 1.3); scene.add(tl);
-  cyl(0.01, 0.01, HH - 3.0, ironM, tl.position.x, (HH + 3.0) / 2, tl.position.z, 4); cyl(0.13, 0.13, 0.3, glassM, tl.position.x, 2.8, tl.position.z, 8); cyl(0.04, 0.19, 0.13, ironM, tl.position.x, 3.02, tl.position.z, 8);
+  const tl = new THREE.PointLight(0xffb060, 6, 6, 1.5); tl.position.set(T0.x - 2.9, 3.1, T0.z + 1.6); scene.add(tl);
+  cyl(0.01, 0.01, HH - 3.35, ironM, tl.position.x, (HH + 3.35) / 2, tl.position.z, 4); cyl(0.13, 0.13, 0.3, glassM, tl.position.x, 3.15, tl.position.z, 8); cyl(0.04, 0.19, 0.13, ironM, tl.position.x, 3.37, tl.position.z, 8);
   const GM = { b0: new THREE.MeshStandardMaterial({ color: 0xb07c26, metalness: 0.85, roughness: 0.36, envMap: envT, envMapIntensity: 0.45 }),
     b1: new THREE.MeshStandardMaterial({ color: 0xa0522a, metalness: 0.85, roughness: 0.4, envMap: envT, envMapIntensity: 0.45 }),
     lk: new THREE.MeshStandardMaterial({ color: 0x77797d, metalness: 0.8, roughness: 0.45, envMap: envT, envMapIntensity: 0.45 }),
@@ -250,16 +262,16 @@ if (R) {
   }
   function inv3(m) { const [a, b, c, d, e, f, g, h, i] = m, A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
     return [A / det, -(b * i - c * h) / det, (b * f - c * e) / det, B / det, (a * i - c * g) / det, -(a * f - c * d) / det, C / det, -(a * h - b * g) / det, (a * e - b * d) / det]; }
-  const PITCH = THREE.MathUtils.degToRad(7), YAW = THREE.MathUtils.degToRad(-14);
+  const PITCH = THREE.MathUtils.degToRad(3), YAW = THREE.MathUtils.degToRad(-12);
   function fitPose(L) { // camera pose that shows the whole gear table inside the game stage
     const w = innerWidth, h = innerHeight, sr = Draw.rect(), tgt = W3(L.w / 2, L.h / 2, GY), dir = new THREE.Vector3(Math.sin(YAW) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(YAW) * Math.cos(PITCH));
     cam.fov = w < h ? 58 : 46; cam.aspect = w / h; cam.clearViewOffset(); cam.updateProjectionMatrix();
     const pad = 16, mg = 1.2, cs = [W3(-mg, -mg), W3(L.w + mg, -mg), W3(L.w + mg, L.h + mg), W3(-mg, L.h + mg)];
-    let lo = 0.6, hi = 14, bb;
+    let lo = 0.6, hi = 24, bb; const FW = w < h ? 0.8 : 0.6, FH = w < h ? 0.56 : 0.6;
     const meas = d => { cam.position.copy(tgt).addScaledVector(dir, d); cam.lookAt(tgt); cam.updateMatrixWorld(); const ps = cs.map(p => proj(p, w, h)); const xs = ps.map(q => q[0]), ys = ps.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
-    for (let i = 0; i < 30; i++) { const d = (lo + hi) / 2; bb = meas(d); if (bb[2] - bb[0] <= (sr.width - pad * 2) * 0.8 && bb[3] - bb[1] <= (sr.height - pad * 2) * 0.8) hi = d; else lo = d; }
+    for (let i = 0; i < 30; i++) { const d = (lo + hi) / 2; bb = meas(d); if (bb[2] - bb[0] <= (sr.width - pad * 2) * FW && bb[3] - bb[1] <= (sr.height - pad * 2) * FH) hi = d; else lo = d; }
     bb = meas(hi);
-    return { p: cam.position.clone(), t: tgt.clone(), off: [(bb[0] + bb[2]) / 2 - (sr.left + sr.width / 2), (bb[1] + bb[3]) / 2 - (sr.top + sr.height / 2)] };
+    return { p: cam.position.clone(), t: tgt.clone(), off: [(bb[0] + bb[2]) / 2 - (sr.left + sr.width / 2), (bb[1] + bb[3]) / 2 - (sr.top + sr.height * (w < h ? 0.64 : 0.6))] };
   }
   function applyH(L) {
     const w = innerWidth, h = innerHeight, sr = Draw.rect();
