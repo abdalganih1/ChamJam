@@ -48,30 +48,60 @@ async function buildBG(){
     const rings=(cx,cy,maxR,step)=>{for(let r=maxR;r>0;r-=step){const band=Math.round(r/step)%2;for(let a=0;a<Math.PI*2;a+=10/r){const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;g.fillStyle=band?`hsl(255,${8+Math.random()*6}%,${30+Math.random()*8}%)`:`hsl(20,${10+Math.random()*8}%,${50+Math.random()*10}%)`;g.save();g.translate(x,y);g.rotate(a);g.fillRect(-4,-4.5,9,8);g.restore();}}};
     // base square cobbles
     for(let y=0;y<h;y+=12)for(let x=0;x<w;x+=12){g.fillStyle=`hsl(${250+Math.random()*30},${8+Math.random()*6}%,${34+Math.random()*10}%)`;g.fillRect(x+1+(y/12%2)*6,y+1,10,10);}
-    rings(1024,1180,560,46);rings(1110,690,300,40);
+    g.strokeStyle='rgba(30,26,34,.55)';g.lineWidth=10;for(let x=0;x<=w;x+=170){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}for(let y=0;y<=h;y+=170){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
   });
   const gnd=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({map:ground,roughness:.7,metalness:.05}));gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;S.add(gnd);
   // world: ground texture center (1024,1024)->(0,0); 1px = 60/2048 units
-  // ---------- Homs clock tower ----------
-  const T=new THREE.Group();T.position.set(2.5,0,-9.6);S.add(T);
-  box(4.4,1.2,4.4,limestone,0,.6,0,T);
-  box(3.6,10.5,3.6,limestone,0,6.4,0,T);
-  // vertical grooves
-  for(const s of [-1,1])for(const f of [-.9,0,.9]){box(.18,9,.1,M(0x8a7a5c),f,6.2,1.81*s,T);box(.1,9,.18,M(0x8a7a5c),1.81*s,6.2,f,T);}
-  box(4.2,.5,4.2,limestone,0,11.8,0,T);
-  box(3.4,2.6,3.4,limestone,0,13.3,0,T);
-  const clockTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#f6eedb';g.beginPath();g.arc(256,256,240,0,7);g.fill();g.lineWidth=18;g.strokeStyle='#2a2420';g.stroke();g.fillStyle='#2a2420';for(let i=0;i<12;i++){const a=i*Math.PI/6;g.save();g.translate(256+Math.sin(a)*200,256-Math.cos(a)*200);g.rotate(a);g.fillRect(-6,-22,12,44);g.restore();}
-    g.lineCap='round';g.lineWidth=16;g.beginPath();g.moveTo(256,256);g.lineTo(256+Math.sin(5.2)*120,256-Math.cos(5.2)*120);g.stroke();g.lineWidth=10;g.beginPath();g.moveTo(256,256);g.lineTo(256+Math.sin(2.1)*180,256-Math.cos(2.1)*180);g.stroke();g.beginPath();g.arc(256,256,14,0,7);g.fill();});
-  for(const r of [0,Math.PI/2,-Math.PI/2]){const c=new THREE.Mesh(new THREE.CircleGeometry(1.35,48),new THREE.MeshStandardMaterial({map:clockTex,emissive:0xfff0d0,emissiveMap:clockTex,emissiveIntensity:.9}));c.position.set(Math.sin(r)*1.72,13.3,Math.cos(r)*1.72);c.rotation.y=r;T.add(c);const rim=new THREE.Mesh(new THREE.TorusGeometry(1.38,.09,8,48),brass);rim.position.copy(c.position);rim.rotation.y=r;T.add(rim);}
-  box(3.9,.35,3.9,limestone,0,14.75,0,T);
-  const pyr=new THREE.Mesh(new THREE.ConeGeometry(2.2,1.8,4),limestone);pyr.rotation.y=Math.PI/4;pyr.position.y=15.8;pyr.castShadow=true;T.add(pyr);
-  cyl(.06,.06,1.6,brass,0,17.4,0,8,T);sph(.16,brass,0,17.1,0,T);
-  // door
-  box(1.3,2.2,.12,M(0x4a2e1a),0,1.9,1.82,T);box(.28,.34,.06,brass,0,2,1.9,T);
-  const dl=new THREE.PointLight(0xffb060,6,6,1.6);dl.position.set(0,2.6,2.6);T.add(dl);
-  for(const x of [-1.05,1.05]){sph(.15,warm,x,2.7,1.95,T);}
-  // tower uplight
-  const up=new THREE.SpotLight(0xffd8a0,180,30,.5,.6,1.5);up.position.set(2.5,.5,-4.5);up.target.position.set(2.5,12,-9.6);S.add(up,up.target);
+  // ---------- station facade modelled on the Hejaz Railway Station, Damascus (1913-17, F. de Aranda) ----------
+  const basalt=M(0x2a2a30,{r:.9});
+  const H_=new THREE.Group();H_.position.set(1.5,0,-12.2);S.add(H_);
+  const glassLit=M(0xffc070,{e:0xffa040,ei:2.2});
+  function pointed(w,h){const r=w/2,s=new THREE.Shape();s.moveTo(-r,0);s.lineTo(-r,h-r*1.15);s.quadraticCurveTo(-r,h-r*.15,0,h);s.quadraticCurveTo(r,h-r*.15,r,h-r*1.15);s.lineTo(r,0);s.lineTo(-r,0);return s;}
+  function archWin(x,y,w,h,z,parent,opt={}){
+    const sh=pointed(w,h);const g=new THREE.Mesh(new THREE.ShapeGeometry(sh,12),opt.door?M(0x5a3418,{e:0xff9a40,ei:.35}):(opt.lit||Math.random()<.85?glassLit:M(0x1c2638,{r:.3,m:.3})));g.position.set(x,y,z+.02);parent.add(g);
+    // ablaq voussoirs (alternating basalt / limestone) around the arch
+    const pts=sh.getPoints(24).filter(p=>p.y>h-w*.6&&Math.abs(p.x)<w/2+.01);
+    pts.forEach((p,i)=>{if(i===pts.length-1)return;const q=pts[i+1];const dx=q.x-p.x,dy=q.y-p.y;const L=Math.hypot(dx,dy);if(L<.01)return;const v=box(L+.04,.26,.16,i%2?basalt:limestone,x+(p.x+q.x)/2,y+(p.y+q.y)/2+.08,z+.06,parent);v.rotation.z=Math.atan2(dy,dx);});
+    // jambs + sill
+    box(.16,h-w*.6,.14,limestone,x-w/2-.06,y+(h-w*.6)/2,z+.05,parent);box(.16,h-w*.6,.14,limestone,x+w/2+.06,y+(h-w*.6)/2,z+.05,parent);
+    if(!opt.door){box(w+.5,.14,.3,limestone,x,y-.04,z+.12,parent);for(const k of [-1,1])box(.05,h*.72,.05,ironDark,x+k*w/6,y+h*.36,z+.06,parent);box(w,.05,.05,ironDark,x,y+h*.42,z+.06,parent);}
+  }
+  function merlons(x0,x1,y,z,parent){for(let x=x0;x<=x1+.01;x+=.9){box(.55,.45,.35,limestone,x,y+.22,z,parent);box(.32,.3,.35,limestone,x,y+.6,z,parent);}}
+  // wings
+  box(31,8,4,limestone,0,4,0,H_);
+  for(const y of [.35,4.05])box(31.1,.32,4.1,basalt,0,y,0,H_);
+  for(let i=0;i<66;i++)box(.47,.3,.1,i%2?basalt:limestone,-15.3+i*.47,7.6,2.05,H_);
+  box(31.3,.25,4.3,limestone,0,7.95,0,H_);merlons(-15.2,15.2,8.05,1.9,H_);
+  for(const s of [-1,1])for(let i=0;i<4;i++){const x=s*(7.2+i*2.3);archWin(x,1,1.25,2.5,2,H_);archWin(x,4.6,1.25,2.6,2,H_);}
+  // central block (projecting, taller): 3 entrance arches + 3 tall upper windows + clock
+  box(10.2,11.4,4.8,limestone,0,5.7,.9,H_);
+  for(const y of [.35,4.25])box(10.3,.32,4.9,basalt,0,y,.9,H_);
+  for(let i=0;i<21;i++)box(.47,.3,.1,i%2?basalt:limestone,-4.7+i*.47,10.6,3.32,H_);
+  box(10.5,.28,5.1,limestone,0,11.0,.9,H_);merlons(-4.8,4.8,11.12,3.2,H_);
+  for(const x of [-3.1,0,3.1]){archWin(x,.5,2.1,3.3,3.3,H_,{door:true});archWin(x,4.9,2.0,4.6,3.3,H_,{lit:true});}
+  // clock in a raised panel above the parapet
+  box(3.6,2.6,.7,limestone,0,12.6,3.0,H_);box(3.7,.25,.8,basalt,0,13.95,3.0,H_);merlons(-1.4,1.4,14.05,3.0,H_);
+  const clockTex2=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#f6eedb';g.beginPath();g.arc(256,256,240,0,7);g.fill();g.lineWidth=18;g.strokeStyle='#2a2420';g.stroke();g.fillStyle='#2a2420';for(let i=0;i<12;i++){const a=i*Math.PI/6;g.save();g.translate(256+Math.sin(a)*200,256-Math.cos(a)*200);g.rotate(a);g.fillRect(-6,-22,12,44);g.restore();}g.lineCap='round';g.lineWidth=16;g.beginPath();g.moveTo(256,256);g.lineTo(256+Math.sin(5.2)*120,256-Math.cos(5.2)*120);g.stroke();g.lineWidth=10;g.beginPath();g.moveTo(256,256);g.lineTo(256+Math.sin(2.1)*180,256-Math.cos(2.1)*180);g.stroke();});
+  const ck=new THREE.Mesh(new THREE.CircleGeometry(.95,40),new THREE.MeshStandardMaterial({map:clockTex2,emissive:0xfff0d0,emissiveMap:clockTex2,emissiveIntensity:.9}));ck.position.set(0,12.55,3.37);H_.add(ck);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.98,.07,8,40),brass);rim.position.set(0,12.55,3.38);H_.add(rim);
+  // entrance lights + facade uplights
+  for(const x of [-3.1,0,3.1]){const dl=new THREE.PointLight(0xffb060,7,6,1.6);dl.position.set(x,2.6,4.6);H_.add(dl);}
+  for(const x of [-9,0,9]){const up=new THREE.SpotLight(0xffd8a0,140,24,.55,.6,1.5);up.position.set(1.5+x,.4,-6);up.target.position.set(1.5+x,7,-12);S.add(up,up.target);}
+  // historic steam locomotive on display (Hejaz station keeps a Swiss-built engine out front)
+  const Lc=new THREE.Group();Lc.position.set(-8.2,0,-7.2);Lc.rotation.y=.12;S.add(Lc);
+  const black=M(0x1b1c20,{r:.45,m:.6}),red=M(0x9a1e1e,{r:.5,m:.3});
+  box(9,.25,1.9,basalt,0,.12,0,Lc);for(const z of [-.55,.55])box(9,.12,.1,M(0x8a8a90,{m:.8,r:.4}),0,.3,z,Lc);
+  const boiler=cyl(.62,.62,4.6,black,.6,1.75,0,24,Lc);boiler.rotation.z=Math.PI/2;
+  for(const x of [-1,.4,1.8])cyl(.66,.66,.12,brass,x,1.75,0,24,Lc).rotation.z=Math.PI/2;
+  const sm=cyl(.66,.66,.9,black,3.1,1.75,0,24,Lc);sm.rotation.z=Math.PI/2;cyl(.18,.24,1,black,3.0,2.8,0,12,Lc);cyl(.28,.2,.25,black,3.0,3.35,0,12,Lc);
+  sph(.32,brass,1.1,2.45,0,Lc);box(1.9,2.2,1.6,black,-2.4,2.0,0,Lc);box(2.2,.18,1.8,red,-2.4,3.15,0,Lc);
+  for(const z of [-.81,.81]){const w2=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),M(0xffc070,{e:0xffa040,ei:1.4}));w2.position.set(-2.4,2.4,z*1.0);w2.rotation.y=z>0?0:Math.PI;Lc.add(w2);}
+  box(4.8,.22,1.5,red,.4,.95,0,Lc);
+  for(const x of [-1.1,.4,1.9])for(const z of [-.72,.72]){const wh=cyl(.5,.5,.12,red,x,.62,z,20,Lc);wh.rotation.x=Math.PI/2;}
+  for(const z of [-.72,.72]){const wh=cyl(.32,.32,.12,red,3.1,.45,z,16,Lc);wh.rotation.x=Math.PI/2;}
+  const hl=sph(.16,M(0xfff0c0,{e:0xffe0a0,ei:3}),3.6,2.2,0,Lc);
+  const cc=new THREE.Mesh(new THREE.ConeGeometry(.7,.8,4),black);cc.rotation.z=-Math.PI/2;cc.position.set(3.9,.55,0);Lc.add(cc);
+  const ll=new THREE.PointLight(0xffb060,6,8,1.5);ll.position.set(0,3.5,1.8);Lc.add(ll);
   // ---------- buildings ----------
   const tree=await load('tree_fat');const cone=await load('tree_cone');const flA=await load('flower_redA');const flB=await load('flower_redB');
   const arch=await load('ancient_stone_arch');
@@ -100,32 +130,20 @@ async function buildBG(){
     for(let k=0;k<14;k++)sph(rand(.25,.5),M(0x2f5a2a),-w/2+rand(0,w*.35),rand(h*.2,h),d/2+rand(-.1,.3),g);
     return g;
   }
-  building(-17.5,-2,8,11,14,Math.PI/2,true);building(-17.5,-14,8,13,8,Math.PI/2.2,false);
-  building(19,-3,8,11,14,-Math.PI/2,true);building(18,-15,8,12,8,-Math.PI/2.4,false);
+  building(-19.5,-1,8,11,14,Math.PI/2,true);building(-20.5,-15,8,13,8,Math.PI/2.2,false);
+  building(21,-2,8,11,14,-Math.PI/2,true);building(21.5,-16,8,12,8,-Math.PI/2.4,false);
   // distant city
   for(let i=0;i<90;i++){const x=rand(-60,60),z=rand(-60,-28),h=rand(2,9),w=rand(2,5);box(w,h,w,M(0x262842,{r:.95}),x,h/2,z);if(Math.random()<.8)for(let k=0;k<3;k++){const wn=new THREE.Mesh(new THREE.PlaneGeometry(.5,.6),M(0xffc070,{e:0xffb050,ei:3}));wn.position.set(x+rand(-w/2+.4,w/2-.4),rand(1,h-.5),z+w/2+.02);S.add(wn);}}
   for(const [x,z,h] of [[-30,-45,14],[24,-52,16],[44,-40,12]]){cyl(.6,.8,h,M(0xcfc0a0),x,h/2,z,12);sph(1,M(0xcfc0a0),x,h+.6,z);sph(.25,M(0x9dffb0,{e:0x40ff80,ei:1.5}),x,h+1.8,z);}
   // back wall + railing
-  box(36,1.1,.6,limestone,0,.55,-14.5);for(let i=-17;i<=17;i+=1){cyl(.05,.05,1,ironDark,i,1.6,-14.5,6);}box(36,.08,.08,ironDark,0,2.1,-14.5);
   // trees in planters
-  for(const [x,z] of [[-9,-11],[-3,-12.5],[8.5,-12.5],[14,-11],[-11,-4],[13.5,-4]]){box(2.6,.7,2.6,limestone,x,.35,z);const t=tree.clone();t.scale.setScalar(rand(3.4,4.2));t.position.set(x,.7,z);t.traverse(o=>{if(o.isMesh){o.castShadow=true;}});S.add(t);
+  for(const [x,z] of [[-12.5,-4],[13.5,-4]]){box(2.6,.7,2.6,limestone,x,.35,z);const t=tree.clone();t.scale.setScalar(rand(3.4,4.2));t.position.set(x,.7,z);t.traverse(o=>{if(o.isMesh){o.castShadow=true;}});S.add(t);
     for(let k=0;k<5;k++){const f=(Math.random()<.5?flA:flB).clone();f.scale.setScalar(1.6);f.position.set(x+rand(-1,1),.7,z+rand(-1,1));S.add(f);}}
   // lantern posts
   function lantern(x,z){cyl(.09,.13,4.2,ironDark,x,2.1,z,10);box(.5,.7,.5,M(0x2a2420,{m:.5}),x,4.5,z);const l=sph(.2,M(0xffd090,{e:0xffb050,ei:4}),x,4.45,z);const pl=new THREE.PointLight(0xffb060,14,10,1.3);pl.position.set(x,4.3,z);S.add(pl);const cap=new THREE.Mesh(new THREE.ConeGeometry(.42,.4,4),ironDark);cap.rotation.y=Math.PI/4;cap.position.set(x,5.05,z);S.add(cap);}
   for(const [x,z] of [[-6,-9],[11,-9],[-12.5,2],[15,2],[-8,9],[11,9]])lantern(x,z);
-  // fountain
-  const F=new THREE.Group();F.position.set(0,0,4.5);S.add(F);
-  const oct=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.5,.8,8),limestone);oct.position.y=.4;oct.castShadow=oct.receiveShadow=true;F.add(oct);
-  const water=new THREE.Mesh(new THREE.CylinderGeometry(3.05,3.05,.1,32),new THREE.MeshStandardMaterial({color:0x28d8e8,emissive:0x10a0b8,emissiveIntensity:1.6,roughness:.1,metalness:.3}));water.position.y=.78;F.add(water);
-  cyl(.5,.7,1.4,limestone,0,1.4,0,16,F);cyl(1.3,.9,.3,limestone,0,2.1,0,24,F);cyl(.25,.35,.9,limestone,0,2.6,0,12,F);cyl(.7,.5,.2,limestone,0,3.05,0,16,F);
-  const spray=M(0xa8f8ff,{e:0x60f0ff,ei:2,x:{transparent:true,opacity:.7}});sph(.25,spray,0,3.4,0,F);for(let i=0;i<10;i++){const a=i*Math.PI/5;sph(.08,spray,Math.cos(a)*.9,2.4,Math.sin(a)*.9,F);}
-  const fl=new THREE.PointLight(0x40e8ff,20,9,1.4);fl.position.set(0,1.6,0);F.add(fl);
-  for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;const x=Math.cos(a)*3.9,z=Math.sin(a)*3.9;box(.45,.5,.45,limestone,x,.25,z,F);box(.3,.4,.3,M(0xffd090,{e:0xffb050,ei:3}),x,.7,z,F);}
-  for(let i=0;i<16;i++){const a=i*Math.PI/8;const f=(i%2?flA:flB).clone();f.scale.setScalar(1.8);f.position.set(Math.cos(a)*3.3,.8,Math.sin(a)*3.3);F.add(f);}
   // cafe tables right
   for(const [x,z] of [[14,-1],[15.5,2.5],[13,5]]){cyl(.6,.6,.06,M(0x6b4a2a),x,1,z,16);cyl(.06,.06,1,ironDark,x,.5,z,8);for(const a of [0,2.1,4.2]){box(.5,.06,.5,M(0x5a3a1e),x+Math.cos(a)*1,.6,z+Math.sin(a)*1);box(.5,.6,.06,M(0x5a3a1e),x+Math.cos(a)*1.25,.9,z+Math.sin(a)*1.25);}sph(.1,M(0xffd090,{e:0xffb050,ei:3}),x,1.15,z);}
-  // benches
-  for(const [x,z,r] of [[-4.5,-9.8,0],[9.5,-9.8,0]]){box(2.4,.15,.6,M(0xcfc0a0),x,.6,z);box(.3,.6,.5,limestone,x-1,.3,z);box(.3,.6,.5,limestone,x+1,.3,z);}
   // juice cart (static decoration, left)
   const C=new THREE.Group();C.position.set(-9.5,0,5);C.rotation.y=.25;S.add(C);
   box(3,1,1.5,M(0x8b5a2b),0,1.2,0,C);for(const x of [-1.1,1.1]){const wh=new THREE.Mesh(new THREE.TorusGeometry(.55,.08,8,20),M(0x5a3a1e));wh.position.set(x,.6,.8);C.add(wh);}

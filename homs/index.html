@@ -89,7 +89,7 @@ function forcePortrait(){portraitOK=true;resize();}
 
 // ---------- assets ----------
 const IMG={};let loaded=0;
-['square.jpg','boy_stand.png','boy_run1.png','boy_run2.png','robot_stand.png','robot_walk1.png','robot_walk2.png','cleaner.png','card.png','core.png'].forEach(n=>{const i=new Image();i.onload=()=>loaded++;i.src='assets/'+n;IMG[n.split('.')[0]]=i;});
+['station.jpg','boy_stand.png','boy_run1.png','boy_run2.png','robot_stand.png','robot_walk1.png','robot_walk2.png','cleaner.png','card.png','core.png'].forEach(n=>{const i=new Image();i.onload=()=>loaded++;i.src='assets/'+n;IMG[n.split('.')[0]]=i;});
 
 // ---------- audio ----------
 let AC=null;
@@ -273,7 +273,7 @@ cv.addEventListener('pointerdown',e=>{
 
 // ---------- drawing ----------
 function drawBG(){
-  const im=IMG.square;if(im.complete&&im.naturalWidth)ctx.drawImage(im,0,0,W,H);else{ctx.fillStyle='#1a1d2c';ctx.fillRect(0,0,W,H);}
+  const im=IMG.station;if(im.complete&&im.naturalWidth)ctx.drawImage(im,0,0,W,H);else{ctx.fillStyle='#1a1d2c';ctx.fillRect(0,0,W,H);}
   const dark=Math.max(0,.80-.62*G.light);ctx.fillStyle=`rgba(4,6,18,${dark})`;ctx.fillRect(0,0,W,H);
   // clock tower glow when lit
   if(G.light>0){const g=ctx.createRadialGradient(755,95,5,755,95,140);g.addColorStop(0,`rgba(127,244,255,${.55*G.light})`);g.addColorStop(1,'rgba(127,244,255,0)');ctx.fillStyle=g;ctx.fillRect(600,0,320,260);}
