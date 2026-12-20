@@ -251,48 +251,65 @@
    "gov": "SYR-HL",
    "title": "ساعة باب الفرج",
    "skill": "تروس",
-   "path": "aleppo/index.html#m1",
+   "path": "aleppo/missions.html#m1",
    "at": [
     37.16,
     36.2
    ],
    "mission": 0,
-   "reports": true
+   "reports": true,
+   "mid": 1
   },
   {
    "gov": "SYR-HL",
    "title": "ليلة البيمارستان",
    "skill": "دارات",
-   "path": "aleppo/index.html#m2",
+   "path": "aleppo/missions.html#m2",
    "at": [
     36.95,
     36.35
    ],
    "mission": 1,
-   "reports": true
+   "reports": true,
+   "mid": 2
   },
   {
    "gov": "SYR-HL",
    "title": "مأدبة حلب الكبرى",
    "skill": "نِسَب",
-   "path": "aleppo/index.html#m3",
+   "path": "aleppo/missions.html#m3",
    "at": [
     37.45,
     36.3
    ],
    "mission": 2,
-   "reports": true
+   "reports": true,
+   "mid": 3
   },
   {
    "gov": "SYR-HL",
    "title": "روبوت القلعة",
    "skill": "برمجة",
-   "path": "aleppo/index.html#m4",
+   "path": "aleppo/missions.html#m4",
    "at": [
     37.25,
     36.02
    ],
    "mission": 3,
+   "reports": true,
+   "mid": 4
+  },
+  {
+   "gov": "SYR-HL",
+   "title": "حصار العقول",
+   "skill": "منطق",
+   "path": "aleppo/siege/index.html",
+   "at": [
+    37.7,
+    36.12
+   ],
+   "mission": 4,
+   "mid": 5,
    "reports": true
   },
   {
@@ -312,6 +329,7 @@
   "SYR-DI": "damascus/dist/index.html",
   "SYR-ID": "idlib/index.html",
   "SYR-HI": "homs/world.html",
-  "SYR-HM": "hama/index.html"
+  "SYR-HM": "hama/index.html",
+  "SYR-HL": "aleppo/index.html"
  }
 }
