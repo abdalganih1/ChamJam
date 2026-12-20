@@ -159,45 +159,6 @@
   },
   {
    "gov": "SYR-HL",
-   "title": "ساعة باب الفرج",
-   "skill": "تروس",
-   "path": "aleppo/missions.html#m1",
-   "at": [
-    37.16,
-    36.2
-   ],
-   "mission": 0,
-   "reports": true,
-   "mid": 1
-  },
-  {
-   "gov": "SYR-HL",
-   "title": "ليلة البيمارستان",
-   "skill": "دارات",
-   "path": "aleppo/missions.html#m2",
-   "at": [
-    36.75,
-    36.5
-   ],
-   "mission": 1,
-   "reports": true,
-   "mid": 2
-  },
-  {
-   "gov": "SYR-HL",
-   "title": "مأدبة حلب الكبرى",
-   "skill": "نِسَب",
-   "path": "aleppo/missions.html#m3",
-   "at": [
-    37.75,
-    36.55
-   ],
-   "mission": 2,
-   "reports": true,
-   "mid": 3
-  },
-  {
-   "gov": "SYR-HL",
    "title": "روبوت القلعة",
    "skill": "برمجة",
    "path": "aleppo/missions.html#m4",
@@ -205,7 +166,7 @@
     37.35,
     35.88
    ],
-   "mission": 3,
+   "mission": 0,
    "reports": true,
    "mid": 4
   },
@@ -218,7 +179,7 @@
     38.05,
     36.15
    ],
-   "mission": 4,
+   "mission": 1,
    "mid": 5,
    "reports": true
   },
@@ -231,7 +192,7 @@
     36.8,
     36.02
    ],
-   "mission": 5,
+   "mission": 2,
    "mid": 6,
    "reports": true
   },

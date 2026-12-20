@@ -48,12 +48,9 @@ export const GOV = {
   },
   'SYR-HL': {
     name: 'حلب', city: [37.16, 36.2], res: 'copper', main: 2,
-    tagline: 'مدينة الصناعة توقفت دقّة دقّة… ابدأ من الساعة.',
+    tagline: 'مدينة الصناعة توقفت دقّة دقّة… ابدأ من القلعة.',
     landmark: [{ kind: 'citadel' }],
     missions: [
-      { t: 'ساعة باب الفرج', s: 'gears' },
-      { t: 'ليلة البيمارستان', s: 'circuit' },
-      { t: 'مأدبة حلب الكبرى', s: 'ratio' },
       { t: 'روبوت القلعة', s: 'code' },
       { t: 'حصار العقول', s: 'logic' },
       { t: 'نول الصور', s: 'gears' },

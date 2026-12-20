@@ -436,6 +436,7 @@ function syncProv(p, instant = true) {
   const cls = s.hacked ? 'hacked' : s.st === 2 ? 'green' : s.st === 1 ? 'red' : av ? 'avail' : 'dark';
   p.el.className = 'plabel ' + cls + (p.g.main ? ' main' : '');
   if (!DIRECTOR) { p.label.visible = !!p.g.main && !(isl && isl.active); p.ring.visible = p.core.visible = !!p.g.main; }
+  if (!DIRECTOR && p.g.main && !p.el.onclick) { p.el.style.pointerEvents = 'auto'; p.el.style.cursor = 'pointer'; p.el.onclick = (e) => { e.stopPropagation(); if (started && !anyOverlay() && !(isl && isl.active)) onProvince(p.iso); }; }
   const stIcon = s.hacked ? '⚠' : s.st === 2 ? '✓' : s.st === 1 ? '!' : av ? '+' : '🔒';
   p.el.querySelector('.st').textContent = stIcon;
   p.ring.material.color.set(s.st === 2 ? 0x7dffc0 : s.st === 1 ? 0xff6b7a : av ? 0xffd36b : 0x3a2a55);
@@ -724,6 +725,7 @@ async function tryBuild(i, free) {
 
 // ───────────────────────── الإنتاج: فقاعات تُجمع ─────────────────────────
 function tickProduction() {
+  return; // فقاعات الإنتاج معطّلة (كانت تغطي أسماء المحافظات)
   for (const p of Object.values(P)) {
     const s = S.prov[p.iso];
     if (s.st !== 2 || s.hacked || p.bubble) continue;

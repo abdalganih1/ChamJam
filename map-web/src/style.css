@@ -320,9 +320,10 @@ html, body { touch-action: none; -webkit-user-select: none; user-select: none; -
 #game iframe { touch-action: auto; }
 
 /* شريط اللعبة: زر عائم صغير بدل شريط كامل؛ بالعوالم بيكفي زر «↩ سوريا» تبعها */
-#game .game-top { position: absolute; top: calc(6px + var(--safe-t)); left: calc(6px + var(--safe-l)); right: auto; z-index: 2; padding: 0; background: none; border: 0; gap: 6px; }
+#game .game-top { position: absolute; top: 50%; transform: translateY(-50%); left: var(--safe-l); right: auto; z-index: 2; padding: 0; background: none; border: 0; gap: 6px; }
 #game .game-top b, #game .game-top .ghost { display: none; }
 #game .game-top .btn { min-height: 34px; padding: 2px 10px; font-size: 13px; background: rgba(10,14,26,.72); backdrop-filter: blur(6px); }
+#game .game-top #game-close { width: 30px; min-height: 44px; padding: 0; border-radius: 0 12px 12px 0; border-left: 0; font-size: 15px; opacity: .8; }
 #game iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
 #game.world .game-top { display: none; }
 #victory { z-index: 90; text-align: center; background: radial-gradient(circle at 50% 45%, rgba(61,255,154,.18), rgba(5,8,16,.85)); }
