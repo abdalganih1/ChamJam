@@ -243,7 +243,9 @@
    "mid": "rail",
    "reports": true,
    "gives": "logic_ctrl",
-   "uses": [],
+   "uses": [
+    "olive_gear"
+   ],
    "plan": [
     "olive_gear"
    ],
@@ -270,7 +272,9 @@
    "mid": "tower",
    "reports": true,
    "gives": "lie_detector",
-   "uses": [],
+   "uses": [
+    "ebla_tablet"
+   ],
    "plan": [
     "ebla_tablet"
    ],
