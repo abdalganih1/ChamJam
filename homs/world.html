@@ -43,6 +43,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070f;font-family:Ca
 #closeFrame{position:fixed;top:10px;left:10px;z-index:21;display:none;width:44px;height:44px;border-radius:50%;border:2px solid #b8893c;background:rgba(10,14,30,.85);color:#ffd27a;font:900 20px Cairo;cursor:pointer}
 .toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:rgba(10,14,30,.9);border:2px solid #9dffb0;border-radius:14px;padding:8px 18px;font-weight:900;color:#9dffb0}
 .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:900 20px Cairo;color:#ffd27a;background:#05070f;z-index:30}
+@media (max-height:500px) and (orientation:landscape){.card{left:auto;right:12px;transform:none;width:min(400px,46%);bottom:10px;padding:10px 14px}.card h3{font-size:18px}.card p{font-size:13px;line-height:1.5}.cta{padding:6px 18px;font-size:16px}.card.hint:not(:has(h3)){display:none}.pin-dot{width:34px;height:34px;font-size:15px}.pin-lbl{font-size:12px;padding:1px 8px}.pin{gap:3px}}
 @media (prefers-reduced-motion:reduce){.pin.open .pin-dot{animation:none}}
 </style>
 </head>
@@ -75,12 +76,14 @@ const EMBED=(()=>{try{return window.parent!==window}catch(e){return true}})();
 // ================= engine =================
 const canvas=document.getElementById('game');
 const R=new THREE.WebGLRenderer({canvas,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.setSize(innerWidth,innerHeight);
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));
+// size from the element itself (iOS iframes can report a wrong innerWidth/innerHeight)
+let VW=1,VH=1;function vp(){const c=document.documentElement;VW=c.clientWidth||innerWidth;VH=c.clientHeight||innerHeight;}vp();R.setSize(VW,VH,false);
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;R.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0b1028,.0032);
-const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,1,4000);
-const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.maxPolarAngle=1.25;ctl.minDistance=40;ctl.maxDistance=520;ctl.enablePan=true;ctl.screenSpacePanning=false;
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);});
+const cam=new THREE.PerspectiveCamera(45,VW/VH,1,4000);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.maxPolarAngle=1.25;ctl.minDistance=40;ctl.maxDistance=1300;ctl.enablePan=true;ctl.screenSpacePanning=false;
+var inHub=false,refit=0;function onSize(){vp();if(inHub){clearTimeout(refit);refit=setTimeout(()=>{if(inHub){const hv=hubView();flyTo(hv.p,hv.t,.8);}},250);}cam.aspect=VW/VH;cam.fov=VW<VH?62:45;cam.updateProjectionMatrix();R.setSize(VW,VH,false);}onSize();addEventListener('resize',onSize);if(window.ResizeObserver)new ResizeObserver(onSize).observe(document.documentElement);if(window.visualViewport)visualViewport.addEventListener('resize',onSize);
 const ticks=new Set();
 let fly=null;
 function flyTo(pos,target,dur=2){return new Promise(res=>{fly={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...pos),t1:new THREE.Vector3(...target),t:0,dur,res};});}
@@ -88,7 +91,7 @@ const clock=new THREE.Clock();
 function loop(){const dt=Math.min(.05,clock.getDelta());
   if(fly){fly.t+=dt/fly.dur;const k=fly.t>=1?1:(1-Math.cos(Math.PI*fly.t))/2;cam.position.lerpVectors(fly.p0,fly.p1,k);ctl.target.lerpVectors(fly.t0,fly.t1,k);if(fly.t>=1){const r=fly.res;fly=null;r();}}
   ctl.update();ticks.forEach(f=>f(dt));R.render(scene,cam);requestAnimationFrame(loop);}
-function project(v){const p=v.clone().project(cam);return{x:(p.x+1)/2*innerWidth,y:(1-p.y)/2*innerHeight,behind:p.z>1};}
+function project(v){const p=v.clone().project(cam);return{x:(p.x+1)/2*VW,y:(1-p.y)/2*VH,behind:p.z>1||p.z<-1||p.x<-1.05||p.x>1.05||p.y<-1.05||p.y>1.05};}
 
 // ================= helpers =================
 const rnd=(()=>{let s=11;return()=>(s=(s*16807)%2147483647)/2147483647;})();
@@ -236,16 +239,34 @@ function clearLayer(){layer.innerHTML='';if(pinTick){ticks.delete(pinTick);pinTi
 function toast(t){const el=h('div',{class:'toast'},t);layer.append(el);setTimeout(()=>el.remove(),2600);}
 function hub(){
   clearLayer();status();applyLighting();ctl.enabled=true;
-  const portrait=innerWidth<innerHeight;
-  flyTo(portrait?[60,330,380]:[40,190,300],[-30,10,-10],2.2);
+  const portrait=VW<VH;
+  inHub=true;const hv=hubView();flyTo(hv.p,hv.t,2.2);
   const pins=MISSIONS.map((m,i)=>{const st=isDone(m.id)?'done':'open';const lbl=h('span',{class:'pin-lbl'},m.place,S.stars[m.id]?h('em',{},' '+'★'.repeat(S.stars[m.id])):null);
     const pin=h('button',{class:'pin '+st,onclick:()=>focus(m.id)},lbl,h('span',{class:'pin-dot'},h('span',{},st==='done'?'✓':String(i+1))));layer.append(pin);return[pin,SPOT[m.id]];});
   const all=S.done.length===MISSIONS.length;
-  layer.append(h('div',{class:'card'},all?h('h3',{},'🟢 حمص خضراء'):null,h('p',{},all?'دقّت الساعة، وانطلقت القطارات، وصمدت القلعة، ورجعت المعامل تدخّن. حمص مضيئة!':'اختر مكاناً على الخريطة. كل مهمة تعيد النور لجزء من حمص. يمكنك تدوير المنظر بإصبعك.')));
+  layer.append(h('div',{class:'card hint'},all?h('h3',{},'🟢 حمص خضراء'):null,h('p',{},all?'دقّت الساعة، وانطلقت القطارات، وصمدت القلعة، ورجعت المعامل تدخّن. حمص مضيئة!':'اختر مكاناً على الخريطة. كل مهمة تعيد النور لجزء من حمص. يمكنك تدوير المنظر بإصبعك.')));
   pinTick=()=>pins.forEach(([el,p])=>{const s=project(p);el.style.transform=`translate(${s.x}px,${s.y}px) translate(-50%,-100%)`;el.style.display=s.behind?'none':'';});ticks.add(pinTick);
 }
+
+// camera that fits all 4 places on any screen shape (portrait or landscape)
+function hubView(){
+  const pts=Object.values(SPOT),t=new THREE.Vector3();pts.forEach(p=>t.add(p));t.divideScalar(pts.length);t.y=10;
+  const c=cam.clone();c.aspect=VW/VH;c.fov=cam.fov;c.updateProjectionMatrix();
+  const shortL=VH<500&&VW>VH,BOT=shortL?14:120,SIDE=50;
+  let best=null;
+  for(const [PH,OV] of [[78,1],[62,1],[62,0],[30,0]]){if(best)break;
+  for(const el of [0.75,0.95,1.15])for(let az=0;az<360;az+=15){const a=az*Math.PI/180;const d=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
+    for(let dist=120;dist<1300;dist+=15){c.position.copy(t).addScaledVector(d,dist);c.lookAt(t);c.updateMatrixWorld();
+      const sc=pts.map(p=>{const q=p.clone().project(c);return[(q.x+1)/2*VW,(1-q.y)/2*VH];});
+      if(!sc.every(([x,y])=>x>SIDE&&x<VW-SIDE&&y-PH>60&&y<VH-BOT))continue;
+      let ok=true;if(OV)for(let m=0;m<sc.length;m++)for(let n=m+1;n<sc.length;n++)if(Math.abs(sc[m][0]-sc[n][0])<120&&Math.abs(sc[m][1]-sc[n][1])<80)ok=false;
+      if(!ok)continue;
+      const score=dist*(1+0.1*Math.abs(Math.sin((az-15)*Math.PI/360)));
+      if(!best||score<best.s)best={s:score,p:c.position.toArray(),t:t.toArray()};break;}}}
+  return best||{p:[40,190,300],t:[-30,10,-10]};
+}
 function focus(id){
-  const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;
+  inHub=false;const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;
   const [p,t]=VIEW[id];flyTo(p,t,2);
   layer.append(h('div',{class:'card'},h('h3',{},m.title),h('div',{class:'sci'},'🧠 '+m.sci),h('p',{},m.desc),isDone(id)?h('p',{},'✅ أنجزتها '+'★'.repeat(S.stars[id]||1)):null,
     h('button',{class:'cta',onclick:()=>play(id)},isDone(id)?'العب مرة ثانية':'ابدأ المهمة'),h('button',{class:'cta gh',onclick:hub},'رجوع')));
@@ -266,7 +287,7 @@ addEventListener('message',e=>{
   }
 });
 function celebrate(id,first){
-  const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;status();
+  inHub=false;const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;status();
   const [p,t]=VIEW[id];flyTo(p,t,1.6).then(()=>{setLit(id,1,2.5);BEAM[id].material.opacity=.22;const f=S.done.length/MISSIONS.length;setLit('city',f,3);setLit('river',f,3);sky.material.uniforms.uLit.value=S.done.length===4?.7:f*.25;});
   layer.append(h('div',{class:'card'},h('h3',{},`✨ عاد النور إلى ${m.place}`),first?h('p',{},'🎁 مكافأة جديدة: '+m.reward):null,h('p',{},S.done.length===4?'حمص كلها مضيئة الآن!':`باقي ${MISSIONS.length-S.done.length} أماكن مظلمة.`),
     h('button',{class:'cta',onclick:hub},'إلى منظر حمص')));
