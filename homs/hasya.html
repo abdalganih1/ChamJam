@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;font-family:Ca
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,5,12,.72);backdrop-filter:blur(3px);z-index:5;padding:14px}
 .ov.on{display:flex}
-.card{background:linear-gradient(160deg,#1d1a14,#0f1320);border:2px solid #b8893c;border-radius:22px;box-shadow:0 0 0 4px rgba(184,137,60,.15),0 20px 60px rgba(0,0,0,.6);padding:20px 24px;max-width:620px;width:100%;max-height:94vh;overflow:auto;text-align:center}
+.card{background:linear-gradient(160deg,#1d1a14,#0f1320);border:2px solid #b8893c;border-radius:22px;box-shadow:0 0 0 4px rgba(184,137,60,.15),0 20px 60px rgba(0,0,0,.6);padding:20px 24px;max-width:620px;width:100%;overflow:hidden;flex:none;text-align:center}
 h1{margin:0 0 4px;font-size:30px;font-weight:900;color:#ffd27a;text-shadow:0 0 18px rgba(255,190,80,.45)}
 h2{margin:0 0 8px;font-size:23px;font-weight:900;color:#ffd27a}
 p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
@@ -33,13 +33,12 @@ p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="rot"><div class="ph">📱</div><h2>أدِر الهاتف بالعرض</h2><p>اللعبة مصممة للشاشة العريضة</p><button class="btn gh" id="rotBtn">تابع على أي حال</button></div>
+<div id="rot"><div class="ph">📱</div><h2>أدِر الهاتف بالعرض</h2></div>
 
 <div class="ov on" id="intro"><div class="card">
   <h1>المعمل المجنون</h1>
-  <p class="small">ردع الظلام · مدينة حسياء الصناعية · حمص · 2034</p>
-  <p><b style="color:#ff6b6b">System Zero</b> خربط خطوط الإنتاج! العلب تنزل على السير بلا ترتيب، والشاحنات تنتظر حمولتها لتوصل المواد لإعادة بناء المدن.</p>
-  <p>اسحب كل علبة إلى الشاحنة المناسبة. كل شاحنة تطلب <b>نسبة</b> معينة، وإذا اختلّت تنقلب!</p>
+  <p class="small">حسياء · حمص · 2034</p>
+  <p>📦 حمّل الشاحنات بالنسبة الصحيحة قبل أن تنقلب!</p>
   <button class="btn" id="startBtn">ابدأ</button>
 </div></div>
 <div class="ov" id="menu"><div class="card"><h2>المعمل المجنون</h2><p class="small">كل الجولات مفتوحة للتجربة</p><div class="rounds" id="roundsBox"></div></div></div>
@@ -54,7 +53,8 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let scale=1,ox=0,oy=0,dpr=1,portraitOK=false;
 function resize(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;scale=Math.min(cv.width/W,cv.height/H);ox=(cv.width-W*scale)/2;oy=(cv.height-H*scale)/2;document.getElementById('rot').style.display=(innerHeight>innerWidth&&!portraitOK)?'flex':'none';}
 addEventListener('resize',resize);resize();
-document.getElementById('rotBtn').onclick=()=>{portraitOK=true;resize();};
+// forced landscape (no portrait mode)
+//document.getElementById('rotBtn').onclick=()=>{portraitOK=true;resize();};
 const IMG={};['factory.jpg','boy_stand.png','robot_stand.png','cleaner.png','core.png'].forEach(n=>{const i=new Image();i.src='assets/'+n;IMG[n.split('.')[0]]=i;});
 
 // ---------- audio ----------
@@ -287,9 +287,9 @@ function ov(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('
 document.getElementById('startBtn').onclick=()=>{au();try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}catch(e){}showMenu();};
 function showMenu(){paused=true;const box=document.getElementById('roundsBox');box.innerHTML='';ROUNDS.forEach((r,i)=>{const s=save['r'+i]||0;const d=document.createElement('div');d.className='rd';d.innerHTML=`<b></b><span></span><div class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div>`;d.querySelector('b').textContent=r.name;d.querySelector('span').textContent=r.short;d.onclick=()=>openBrief(i);box.appendChild(d);});ov('menu');}
 const BRIEF=[
-  '<p>العلب تمر على السير. <b>اسحب</b> كل علبة وأفلتها فوق الشاحنة.</p><p>كل شاحنة عليها <b>نسبة</b> و<b>سعة</b>. مثلاً 🧵2 : 🧱1 بسعة 3 يعني 2 قماش و1 إسمنت. إذا وضعت أكثر من اللازم من نوع، <b>تنقلب الشاحنة</b>!</p><p class="small">اشحن 3 شاحنات قبل انتهاء الوقت.</p>',
-  '<p>ثلاث مواد الآن، والسعة أكبر من مجموع النسبة. 🧵1 : 🌱2 بسعة 6 يعني <b>2 قماش و4 سماد</b> (ضربنا النسبة بـ 2).</p><p>🍬 العلب الوردية حلاوة مزيفة من زيرو: ارمها في <b>السلة</b> فوق اليمين، وإلا علّقت السير!</p>',
-  '<p>السير أسرع، والطلبات أكبر.</p><p>🧣 وأحياناً يخرج <b>شال طوله 50 متراً</b>: يُحسب 3 قماش دفعة واحدة. فكّر قبل أن ترميه في شاحنة لا تتسع له!</p>'
+  '<p>📦 اسحب العلبة إلى الشاحنة حسب <b>النسبة</b>.<br>🧵2 : 🧱1 = قماشتان وإسمنت واحد. الزيادة تقلبها!</p>',
+  '<p>✖️ السعة ضعف النسبة؟ ضاعف كل نوع.<br>🍬 الحلاوة الوردية مزيفة: إلى <b>السلة</b>!</p>',
+  '<p>🧣 الشال = 3 قماش دفعة واحدة.</p>'
 ];
 function openBrief(i){document.getElementById('bT').textContent=ROUNDS[i].name;document.getElementById('bB').innerHTML=BRIEF[i];document.getElementById('bGo').onclick=()=>{newRound(i);ov(null);paused=false;};ov('brief');}
 function win(){
@@ -316,5 +316,6 @@ if(MISSION!==null){document.getElementById('intro').classList.remove('on');openB
 window.__F={get G(){return G},newRound,loadTruck,setPaused:v=>paused=v};
 }
 </script>
+<script>/* no-scroll rule: every overlay card shrinks to fit the screen */(function(){function fit(){document.querySelectorAll('.ov .card').forEach(function(c){if(!c.closest('.ov').classList.contains('on'))return;c.style.transform='';var s=Math.min(1,(innerHeight-16)/c.offsetHeight,(innerWidth-16)/c.offsetWidth);if(s<1)c.style.transform='scale('+s.toFixed(3)+')';});}addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300)});new MutationObserver(function(){requestAnimationFrame(fit)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});if(document.fonts)document.fonts.ready.then(fit);})();</script>
 </body>
 </html>

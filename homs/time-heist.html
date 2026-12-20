@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;font-family:Ca
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,5,12,.72);backdrop-filter:blur(3px);z-index:5;padding:14px}
 .ov.on{display:flex}
-.card{background:linear-gradient(160deg,#141a2e,#0b0f1e);border:2px solid #b8893c;border-radius:22px;box-shadow:0 0 0 4px rgba(184,137,60,.15),0 20px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(0,229,255,.06);padding:20px 24px;max-width:620px;width:100%;max-height:94vh;overflow:auto;text-align:center}
+.card{background:linear-gradient(160deg,#141a2e,#0b0f1e);border:2px solid #b8893c;border-radius:22px;box-shadow:0 0 0 4px rgba(184,137,60,.15),0 20px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(0,229,255,.06);padding:20px 24px;max-width:620px;width:100%;overflow:hidden;flex:none;text-align:center}
 h1{margin:0 0 4px;font-size:30px;font-weight:900;color:#ffd27a;text-shadow:0 0 18px rgba(255,190,80,.45)}
 h2{margin:0 0 8px;font-size:23px;font-weight:900;color:#ffd27a}
 p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
@@ -33,13 +33,12 @@ p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="rot"><div class="ph">📱</div><h2>أدِر الهاتف بالعرض</h2><p>اللعبة مصممة للشاشة العريضة</p><button class="btn gh" id="rotBtn">تابع على أي حال</button></div>
+<div id="rot"><div class="ph">📱</div><h2>أدِر الهاتف بالعرض</h2></div>
 
 <div class="ov on" id="intro"><div class="card">
   <h1>سرقة الزمن</h1>
-  <p class="small">ردع الظلام · حمص · 2034</p>
-  <p>ساعة حمص توقفت، وحارس <b style="color:#ff6b6b">System Zero</b> يحرس بابها، وبطاقة الدخول معلّقة على ظهره.</p>
-  <p>معك <b style="color:#7ff4ff">قفاز الزمن</b>: المس أي شيء قريب منك لتعيده للوراء ⏪ أو تجمّده ❄️ أو تسرّعه ⏩.</p>
+  <p class="small">حمص · 2034</p>
+  <p>🕰️ خذ بطاقة الحارس بـ <b style="color:#7ff4ff">قفاز الزمن</b> ⏪ ❄️ ⏩</p>
   <button class="btn" id="startBtn">ابدأ</button>
 </div></div>
 
@@ -59,7 +58,8 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let scale=1,ox=0,oy=0,dpr=1,portraitOK=false;
 function resize(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;scale=Math.min(cv.width/W,cv.height/H);ox=(cv.width-W*scale)/2;oy=(cv.height-H*scale)/2;document.getElementById('rot').style.display=(innerHeight>innerWidth&&!portraitOK)?'flex':'none';}
 addEventListener('resize',resize);resize();
-document.getElementById('rotBtn').onclick=()=>{portraitOK=true;resize();};
+// forced landscape (no portrait mode)
+//document.getElementById('rotBtn').onclick=()=>{portraitOK=true;resize();};
 
 const IMG={};
 ['square.jpg','boy_stand.png','boy_run1.png','boy_run2.png','robot_stand.png','robot_walk1.png','robot_walk2.png','cleaner.png','card.png','core.png'].forEach(n=>{const i=new Image();i.src='assets/'+n;IMG[n.split('.')[0]]=i;});
@@ -538,9 +538,9 @@ document.getElementById('startBtn').onclick=()=>{au();try{const el=document.docu
 function showMenu(){paused=true;renderRounds();ov('menu');}
 function renderRounds(){const box=document.getElementById('roundsBox');box.innerHTML='';SCENES.forEach((r,i)=>{const s=save['s'+i]||0;const d=document.createElement('div');d.className='rd';d.innerHTML=`<b></b><span></span><div class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div>`;d.querySelector('b').textContent=r.name;d.querySelector('span').textContent=r.short;d.onclick=()=>{SFX.click();openBrief(i);};box.appendChild(d);});}
 const BRIEF=[
-  '<p>الحارس يدور حول النافورة، والضوء الأحمر أمامه يكشفك. اختبئ جنب <b>عربة العصير</b>.</p><p>المس العربة وهي قريبة منك واختر <b style="color:#7ff4ff">⏪ رجوع</b>، فتنسكب العصير على الأرض. روبوت التنظيف سيركض ليمسحه، فهل تتركه أم تجمّده ❄️ حتى يمر الحارس؟</p><p class="small">حرّك نور بالسحب في أسفل يسار الشاشة. كل قدرة تستهلك شحنة ⏳ وتعود الشحنة بعد 4 ثوانٍ.</p>',
-  '<p>داخل البرج سلسلتا تروس، وكل سلسلة فيها ترس كبير وترس صغير يدور أسرع منه.</p><p>اجعل <b>العلامات الحمراء الأربع</b> تشير لفوق في اللحظة نفسها، ثم اضغط <b style="color:#9dffb0">🔗 مزامنة</b>. استعمل ❄️ للتجميد و⏩ للتسريع و⏪ للرجوع.</p>',
-  '<p>معك نواة الزمن، والحارس العملاق يلاحقك وهو أسرع منك قليلاً!</p><p>المس <b>الحواجز المكسورة</b> لترجعها بالزمن ⏪ فتسدّ طريقه، أو جمّده ❄️ لثانيتين. اجمع 3 شرارات ثم اهرب من البوابة اليمنى قبل انتهاء الوقت.</p>'
+  '<p>🧃 المس العربة واختر <b style="color:#7ff4ff">⏪</b> ليسيل العصير.<br>❄️ جمّد روبوت التنظيف حتى ينزلق الحارس.<br>🃏 خذ البطاقة واذهب للباب.</p>',
+  '<p>⚙️ اجعل <b>العلامات الحمراء</b> تشير لفوق معاً، ثم اضغط <b style="color:#9dffb0">🔗 مزامنة</b>.</p>',
+  '<p>🏃 اجمع 3 شرارات واهرب يميناً.<br>⏪ أرجع الحواجز · ❄️ جمّد الحارس</p>'
 ];
 function openBrief(i){document.getElementById('bT').textContent=SCENES[i].name;document.getElementById('bB').innerHTML=BRIEF[i];document.getElementById('bGo').onclick=()=>{SFX.click();newScene(i);ov(null);paused=false;};ov('brief');}
 function win(){
@@ -570,5 +570,6 @@ if(MISSION!==null){document.getElementById('intro').classList.remove('on');openB
 window.__H={get G(){return G},newScene,applyAbility,objList,trySync,setPaused:v=>paused=v};
 }
 </script>
+<script>/* no-scroll rule: every overlay card shrinks to fit the screen */(function(){function fit(){document.querySelectorAll('.ov .card').forEach(function(c){if(!c.closest('.ov').classList.contains('on'))return;c.style.transform='';var s=Math.min(1,(innerHeight-16)/c.offsetHeight,(innerWidth-16)/c.offsetWidth);if(s<1)c.style.transform='scale('+s.toFixed(3)+')';});}addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300)});new MutationObserver(function(){requestAnimationFrame(fit)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});if(document.fonts)document.fonts.ready.then(fit);})();</script>
 </body>
 </html>

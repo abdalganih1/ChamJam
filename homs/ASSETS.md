@@ -12,6 +12,7 @@
 | الأصل | المصدر الأصلي | الرخصة | أين استُعمل |
 |---|---|---|---|
 | `tree_fat`, `tree_cone`, `flower_redA`, `flower_redB` | Kenney Nature Kit (kenney.nl) | CC0 | الأشجار والزهور في `square.jpg` |
+| `assets/models/tree_fat`, `tree_cone`, `tree_palm` (`.gltf.json`) | Kenney Nature Kit (kenney.nl) | CC0 | الأشجار في `world.html` (عالم حمص 3D)، بلا تعديل |
 
 (أُخذت من نسخة الحزمة على فرع `claude/project-thread-9h83pj` في `map-web/public/assets/models/`، ونِسبها الكاملة في `ASSETS_SOURCES.md` داخل الحزمة.)
 
@@ -19,10 +20,11 @@
 | الأصل | المصدر | الرخصة | أين استُعمل |
 |---|---|---|---|
 | خط Cairo | Google Fonts: https://fonts.google.com/specimen/Cairo | SIL Open Font License 1.1 | كل النصوص |
-| مكتبة three.js 0.170.0 | https://www.npmjs.com/package/three | MIT | أداة الرسم `tools/render-scene.html` فقط (ليست داخل اللعبة) |
+| مكتبة three.js 0.170.0 | https://www.npmjs.com/package/three | MIT | أداة الرسم `tools/render-scene.html`، و`world.html` (نسخة مضمّنة في `vendor/` بلا تعديل: three.module.min.js وGLTFLoader وOrbitControls وBufferGeometryUtils، مع ملف LICENSE) |
 
 ## مرسوم بالكود داخل اللعبة
 - القطارات، السكك، الإشارات، المحطات، البراميل، الحواجز، التروس، المؤثرات: Canvas.
 - كل الأصوات مولّدة بـ Web Audio، ولا توجد ملفات صوت.
+- `world.html` (عالم حمص 3D): الأرض والنهر والبيوت ونسيج النوافذ والمآذن وبرج الساعة والمحطة والقطار وقلعة الحصن ومعامل حسياء والسماء والنجوم، كلها مبنية بالكود في three.js (كتبها Claude، ليست أصولاً مولّدة بنماذج صور).
 
 أي أصل جديد يُجلب من الإنترنت يُضاف إلى الجداول أعلاه مع رابطه ورخصته.

@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;background:#05070f;overflow:hidden;font-family:Ca
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,5,12,.72);backdrop-filter:blur(3px);z-index:5;padding:14px}
 .ov.on{display:flex}
-.card{background:linear-gradient(160deg,#1d1a14,#0f1320);border:2px solid #b8893c;border-radius:22px;box-shadow:0 0 0 4px rgba(184,137,60,.15),0 20px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(0,229,255,.05);padding:22px 24px;max-width:640px;width:100%;max-height:94vh;overflow:auto;text-align:center}
+.card{background:linear-gradient(160deg,#1d1a14,#0f1320);border:2px solid #b8893c;border-radius:22px;box-shadow:0 0 0 4px rgba(184,137,60,.15),0 20px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(0,229,255,.05);padding:22px 24px;max-width:640px;width:100%;overflow:hidden;flex:none;text-align:center}
 h1{margin:0 0 6px;font-size:30px;font-weight:900;color:#ffd27a;text-shadow:0 0 18px rgba(255,190,80,.45)}
 h2{margin:0 0 8px;font-size:23px;font-weight:900;color:#ffd27a}
 p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
@@ -43,13 +43,12 @@ p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
 <body>
 <canvas id="c"></canvas>
 
-<div id="rot"><div class="ph">📱</div><h2>أدِر الهاتف بالعرض</h2><p>اللعبة مصممة للشاشة العريضة</p><button class="btn gh" onclick="forcePortrait()">تابع على أي حال</button></div>
+<div id="rot"><div class="ph">📱</div><h2>أدِر الهاتف بالعرض</h2></div>
 
 <div class="ov on" id="intro"><div class="card">
   <h1>ردع الظلام</h1>
-  <p class="small">سوريا، عام 2034</p>
-  <p>ضرب <b style="color:#ff6b6b">System Zero</b> كل الأجهزة الرقمية، فانطفأت حمص. في محطة القطارات، القطارات الآلية تحمل <b style="color:#7ff4ff">نوى الطاقة</b> لكنها لم تعد تعرف كيف تتوقف!</p>
-  <p>ساعد <b>نور</b> على إدارة المحطة: غيّر الإشارات، وجّه المفرق، وامنع التصادم فوق <b>جسر العاصي</b>.</p>
+  <p class="small">حمص · 2034</p>
+  <p>🚂 القطارات فقدت عقلها. امنع التصادم فوق <b>جسر العاصي</b>!</p>
   <button class="btn" onclick="startGame()">ابدأ</button>
 </div></div>
 
@@ -63,7 +62,7 @@ p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
 
 <div class="ov" id="rules"><div class="card">
   <h2>برمج المحطة</h2>
-  <p>القطارات صارت كثيرة جداً، والتحكم اليدوي سينقطع 30 ثانية. اضغط على كل خانة لتختار، ثم شغّل النظام.</p>
+  <p class="small">اضغط كل خانة ❓ لتختار</p>
   <div class="rule"><span class="kw">إذا</span> كان الجسر <button class="chip" data-k="c1"></button> <span class="kw">←</span> اجعل الإشارات <button class="chip" data-k="a1"></button></div>
   <div class="rule"><span class="kw">وإلا</span> <span class="kw">←</span> اجعل الإشارات <button class="chip" data-k="a2"></button></div>
   <div class="rule"><span class="kw">إذا</span> كان القطار القادم يحمل <button class="chip" data-k="c3"></button> <span class="kw">←</span> وجّه المفرق نحو <button class="chip" data-k="a3"></button><span class="kw">، وإلا</span> نحو <button class="chip" data-k="a4"></button></div>
@@ -454,9 +453,9 @@ function showMenu(){paused=true;if(!G){newRound(0);}renderRounds();ov('menu');}
 function renderRounds(){const box=document.getElementById('roundsBox');box.innerHTML='';ROUNDS.forEach((r,i)=>{const s=save['r'+i]||0;const d=document.createElement('div');d.className='rd';d.innerHTML=`<b>${r.name}</b><span>${r.short}</span><div class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div>`;d.onclick=()=>{SFX.click();openBrief(i);};box.appendChild(d);});}
 function openBrief(i){
   const B=[
-    `<p>القطارات تأتي من خطين (أ) و(ب) وتلتقي على <b>جسر العاصي</b>. الجسر يتسع لقطار واحد فقط!</p><p>🔴🟢 اضغط على <b>الإشارة</b> لتوقف القطار أو تسمح له.<br>➡️ اضغط على <b>المفرق</b> لتوجّه القطار: <b style="color:#7ff4ff">نوى الطاقة للكهرباء</b>، و<b style="color:#ffb347">البرتقال للسوق</b>.</p><p class="small">انتبه للعداد فوق كل قطار: يخبرك بعد كم ثانية يصل للإشارة.</p>`,
-    `<p>القطارات صارت أكثر وأسرع، وبعضها أطول من غيره.</p><p>🤖 <b>زيرو</b> سيأتي ليقلب الإشارات للأخضر ويرمي براميل على السكة. اضغط عليه ليهرب، واضغط على البرميل ليأتي <b>روبوت التنظيف</b> ويكنسه.</p>`,
-    `<p>القطارات أكثر من أن تتحكم بها بيدك. ستكتب قواعد منطقية للمحطة، ثم ينقطع التحكم اليدوي <b>30 ثانية</b> ويدير نظامك الشبكة وحده.</p><p class="small">الهدف: بلا أي تصادم، وصول 3 نوى طاقة على الأقل، ولا قطار في المكان الغلط.</p>`
+    `<p>🌉 الجسر يتسع لقطار واحد.<br>🔴🟢 اضغط الإشارة · ➡️ اضغط المفرق<br><b style="color:#7ff4ff">⚡ النوى للكهرباء</b> · <b style="color:#ffb347">🍊 البرتقال للسوق</b></p>`,
+    `<p>🤖 اضغط على <b>زيرو</b> ليهرب.<br>🛢️ اضغط البرميل ليكنسه روبوت التنظيف.</p>`,
+    `<p>🧠 اكتب قواعد المحطة، ثم تعمل وحدها <b>30 ثانية</b>.<br>🎯 3 نوى طاقة بلا تصادم.</p>`
   ];
   document.getElementById('bT').textContent=ROUNDS[i].name;document.getElementById('bB').innerHTML=B[i];
   document.getElementById('bGo').onclick=()=>{SFX.click();if(ROUNDS[i].auto){newRound(i);paused=true;openRules();}else{newRound(i);ov(null);paused=false;}};
@@ -465,7 +464,7 @@ function openBrief(i){
 function openRules(hint){
   document.querySelectorAll('.chip').forEach(ch=>{const k=ch.dataset.k;ch.textContent=RULE[k]||'؟';ch.classList.toggle('q',!RULE[k]);
     ch.onclick=()=>{const o=OPT[k];const idx=RULE[k]?(o.indexOf(RULE[k])+1)%o.length:0;RULE[k]=o[idx];ch.textContent=RULE[k];ch.classList.remove('q');SFX.click();};});
-  document.getElementById('ruleHint').textContent=hint||'تلميح: الجسر يتسع لقطار واحد. والبرتقال ما بيولّد كهرباء… مهما حاولنا 🍊';
+  document.getElementById('ruleHint').textContent=hint||'🍊 البرتقال ما بيولّد كهرباء… مهما حاولنا';
   ov('rules');
 }
 function runAuto(){if(Object.values(RULE).some(v=>!v)){document.getElementById('ruleHint').textContent='في خانات فاضية! اضغط على كل علامة ؟';SFX.bad();return;}SFX.click();newRound(2);ov(null);paused=false;}
@@ -500,5 +499,6 @@ newRound(MISSION||0);
 if(MISSION!==null){document.getElementById('intro').classList.remove('on');openBrief(MISSION);}
 window.__G=()=>G;window.__T={SIG,SW,RULE,newRound,ROUNDS};
 </script>
+<script>/* no-scroll rule: every overlay card shrinks to fit the screen */(function(){function fit(){document.querySelectorAll('.ov .card').forEach(function(c){if(!c.closest('.ov').classList.contains('on'))return;c.style.transform='';var s=Math.min(1,(innerHeight-16)/c.offsetHeight,(innerWidth-16)/c.offsetWidth);if(s<1)c.style.transform='scale('+s.toFixed(3)+')';});}addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300)});new MutationObserver(function(){requestAnimationFrame(fit)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});if(document.fonts)document.fonts.ready.then(fit);})();</script>
 </body>
 </html>
