@@ -1169,29 +1169,125 @@ async function intro() {
   if (fresh) {
     // قبل السقوط: سوريا مضاءة
     for (const p of Object.values(P)) { p.mat.uniforms.uFrom.value = 2; p.mat.uniforms.uTo.value = 2; }
-    INTRO.forEach(([t, c], i) => setTimeout(() => { const el = document.createElement('p'); el.textContent = t; if (c === 'red' || c === 'silk') el.className = c; lines.appendChild(el); if (c === 'year') yearFlip(el); }, 400 + i * 1100));
-    mapReady.then(() => setTimeout(() => $('#intro-go').classList.add('ready'), Math.max(0, 400 + INTRO.length * 1100 - performance.now())));
+    lines.innerHTML = '<p class="silk">سوريا · 2031</p>';
+    mapReady.then(() => $('#intro-go').classList.add('ready'));
   } else {
     lines.innerHTML = `<p>عُدتَ يا مهندس النور. ${litCount()} من 5 محافظات مُضاءة.</p>`;
     $('#intro-go').textContent = '🧠 تابع فردي'; mapReady.then(() => $('#intro-go').classList.add('ready'));
   }
   const room = urlRoom(), sv = teamSaved();
   if (room || sv) $('#intro-team').textContent = room && (!sv || sv.code !== room) ? '👥 انضم للفريق' : '👥 تابع مع الفريق';
-  mapReady.then(() => setTimeout(() => $('#intro-team').classList.add('ready'), fresh && !room ? Math.max(0, 400 + INTRO.length * 1100 - performance.now()) : 0));
+  mapReady.then(() => $('#intro-team').classList.add('ready'));
   $('#intro-team').onclick = async () => { await initAudio().catch(() => {}); sfx('click', 0.5); openLobby(room); };
   if (room) mapReady.then(() => setTimeout(() => { if (!TEAM.on && !started) openLobby(room); }, 600));
   await mapReady;
-  if (fresh) { await new Promise((r) => setTimeout(r, Math.max(0, 400 + INTRO.length * 1100 - performance.now()))); }
   $('#intro-go').onclick = async () => {
     if (teamSaved() || urlRoom()) leaveTeam();
     await initAudio().catch(() => {});
     $('#intro').classList.remove('show'); sfx('click', 0.5);
-    if (fresh) await fall(); else { await flyTo(-1.5, -0.5, innerHeight > innerWidth ? 30 : 22, 1.8); }
+    if (fresh) await prologue(); else { await flyTo(-1.5, -0.5, innerHeight > innerWidth ? 30 : 22, 1.8); }
     started = true; controls.enabled = true; scheduleRaid();
     const red = Object.keys(S.prov).find((k) => S.prov[k].st === 1);
     if (fresh) hint('اضغط على إدلب لتبدأ أول مهمة', 6000);
     else if (red) hint(`${GOV[red].name} بانتظارك`, 4000);
   };
+}
+// ───────────────────────── المقدمة السينمائية: قصة سيلك لينك وزيرو، ثم أول مواجهة مع زيرو ─────────────────────────
+// 2031 سيلك لينك يربط المدن والناس تحكي → 2034 عين زيرو تفتح وتقطع الخطوط وتُطفئ سوريا → عشر سنين صمت
+// → 2044 نبضة دافئة في إدلب وخريطة الجدّ الورقية → زيرو يتحدّاك بأول سؤال (تروس) → إدلب حمراء
+const CHAT = [['SYR-HL', 'صباح الخير يا شام 👋'], ['SYR-DI', 'وصلت الصورة؟ 📷'], ['SYR-HI', '😂😂😂'], ['SYR-HM', 'النواعير عم تسلّم 💧'], ['SYR-ID', 'طلع الزيت الجديد 🫒']];
+let pSkip = false;
+const pwait = (sec) => new Promise((r) => { const t0 = performance.now(); (function k() { if (pSkip || performance.now() - t0 >= sec * 1000) r(); else requestAnimationFrame(k); })(); });
+function pEl(cls, html, parent = $('#prologue')) { const e = document.createElement('div'); e.className = cls; if (html !== undefined) e.innerHTML = html; parent.appendChild(e); return e; }
+function cap(year, text) { const c = $('#pro-cap'); c.classList.remove('on'); void c.offsetWidth; c.innerHTML = `<b>${year}</b><span>${text}</span>`; c.classList.add('on'); }
+const mainRoutes = () => routeObjs.filter((o) => o && o.r.main);
+async function prologue() {
+  pSkip = false;
+  const pro = $('#prologue'); pro.innerHTML = ''; pro.classList.add('show');
+  pEl('pro-bar top'); pEl('pro-bar bot'); pEl('pro-cap'); pro.lastChild.id = 'pro-cap';
+  const skip = pEl('pro-skip', 'تخطّي ⏭'); skip.onclick = () => { pSkip = true; sfx('click', 0.4); };
+  $('#labels').style.opacity = 0; syncMotesAs(2);
+  // ── 2031: سيلك لينك
+  const C5 = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'].map((k) => P[k]); const cx5 = C5.reduce((a, p) => a + p.cx, 0) / 5, cz5 = C5.reduce((a, p) => a + p.cz, 0) / 5;
+  if (innerHeight > innerWidth) await flyTo(cx5, cz5, 34, 1.4); else await flyTo(0, 0.5, 26, 1.4);
+  for (const o of mainRoutes()) { o.mesh.visible = true; o.mat.uniforms.uCol.value.set(0x66ffd0); o.mat.uniforms.uState.value = 2; o.mat.uniforms.uProg.value = 0; }
+  cap('2031', 'سيلك لينك: ضوء يربط سوريا ببعضها وبالعالم'); sfx('field', 0.5, 1.3);
+  await new Promise((r) => tween(pSkip ? 0.01 : 1.6, (e) => { for (const o of mainRoutes()) o.mat.uniforms.uProg.value = e; }, r));
+  for (const o of mainRoutes()) o.mat.uniforms.uState.value = 3;
+  const OFF = { 'SYR-HL': [70, -30], 'SYR-ID': [-90, -40], 'SYR-HM': [-110, 10], 'SYR-HI': [100, 20], 'SYR-DI': [-70, 50] };
+  const bubbles = CHAT.map(([iso, t], i) => { const b = pEl('pro-chat', t); const [x, y] = cityScreen(iso); const k = Math.min(1, innerWidth / 900); b.style.left = Math.max(70, Math.min(innerWidth - 70, x + OFF[iso][0] * k)) + 'px'; b.style.top = Math.max(innerHeight * 0.14, y + OFF[iso][1] * k) + 'px'; b.style.animationDelay = i * 0.35 + 's'; return b; });
+  await pwait(3.2);
+  // ── 2034: زيرو
+  const eye = pEl('pro-eye', '<i></i>'); sfx('glitch', 0.9); shake = 0.25;
+  cap('2034', 'ذكاء اصطناعي صنع فيروساً: زيرو');
+  await pwait(1.2);
+  const glyph = '░▒▓█01<>#';
+  bubbles.forEach((b, i) => setTimeout(() => { b.classList.add('hack'); b.textContent = Array.from({ length: 9 }, () => glyph[(Math.random() * glyph.length) | 0]).join(''); }, i * 140));
+  for (const o of mainRoutes()) o.mat.uniforms.uCol.value.set(0xff2a44);
+  await pwait(1.1);
+  const D = P['SYR-DI'];
+  sfx('boom', 0.6, 0.5); shake = 0.5; shockwave(D.cx, D.cz, 0xff2a44, 30, 3.2);
+  for (const o of mainRoutes()) o.mesh.visible = false;
+  bubbles.forEach((b) => b.remove());
+  for (const p of Object.values(P)) { const u = p.mat.uniforms; u.uFrom.value = 2; u.uTo.value = 0; u.uCenter.value.set(D.cx, D.cz); u.uR.value = 30; u.uMix.value = 0; }
+  const darkT = tween(pSkip ? 0.01 : 2.6, (e) => { for (const p of Object.values(P)) p.mat.uniforms.uMix.value = e; groundMat.uniforms.uLit.value = 1 - e; }, null, easeOut);
+  cap('2034', 'أوقف سيلك لينك… وأطفأ كل جهاز');
+  await pwait(2.6); eye.classList.add('away');
+  // ── عشر سنين
+  const yr = pEl('pro-year', '2034'); let n = 2034;
+  cap('', 'عشر سنين والآلة تفكّر عن الناس… حتى نسوا كيف يفكّرون');
+  await new Promise((r) => { const t = setInterval(() => { n++; yr.textContent = n; if (pSkip || n >= 2044) { clearInterval(t); yr.textContent = '2044'; r(); } }, 230); });
+  yr.classList.add('done'); await pwait(1.1); yr.remove(); eye.remove();
+  S.seen = true; save();
+  for (const p of Object.values(P)) { const u = p.mat.uniforms; u.uFrom.value = 0; u.uTo.value = 0; u.uMix.value = 1; }
+  syncAll();
+  for (const p of Object.values(P)) if (S.prov[p.iso].st === 1) { p.mat.uniforms.uFrom.value = 0; p.mat.uniforms.uTo.value = 0; }
+  syncMotes();
+  // ── 2044: نبضة في إدلب + خريطة الجدّ
+  const I = P['SYR-ID'];
+  await flyTo(I.cx, I.cz + 1, innerHeight > innerWidth ? 22 : 14, pSkip ? 0.3 : 1.8);
+  cap('2044', 'بقي عقل واحد يفكّر: عقلك');
+  const beat = setInterval(() => { shockwave(I.cx, I.cz, 0xffb347, 2.2, 1.1); }, 900); shockwave(I.cx, I.cz, 0xffb347, 2.2, 1.1);
+  await pwait(1.8);
+  const paper = pEl('pro-paper', `<svg viewBox="0 0 300 200" direction="ltr" aria-hidden="true">
+    <path class="pp-route" d="M70 22 C90 30 110 30 128 40 S120 80 130 95 S140 130 125 150 S110 175 96 186"/>
+    <g class="pp-dots"><circle cx="70" cy="22" r="4"/><circle cx="128" cy="40" r="4"/><circle cx="130" cy="95" r="4"/><circle cx="125" cy="150" r="4"/><circle cx="96" cy="186" r="5"/></g>
+    <text x="80" y="18">باب الهوى</text><text x="138" y="44">حلب</text><text x="140" y="99">حماة</text><text x="135" y="154">حمص</text><text x="106" y="192">دمشق</text>
+    <text class="pp-title" x="292" y="40" text-anchor="end">SILK LINK</text>
+    <text class="pp-note" x="292" y="150" text-anchor="end">لحفيدي:</text><text class="pp-note" x="292" y="172" text-anchor="end">رجّعه.</text><text class="pp-sign" x="292" y="192" text-anchor="end">— جدّك</text></svg>`);
+  sfx('drop', 0.5);
+  await pwait(3.6); clearInterval(beat);
+  paper.style.animation = 'none'; paper.style.opacity = 1; paper.style.transform = 'translate(-50%, -50%) rotate(-4deg)'; void paper.offsetWidth; paper.classList.add('away'); setTimeout(() => paper.remove(), 700);
+  $('#pro-cap').classList.remove('on');
+  // ── أول مواجهة: زيرو يختبر العقل البشري (سؤال تروس يُفهم بالنظر)
+  if (!pSkip) await zeroDuel();
+  await pwait(0.4);
+  pro.classList.remove('show'); pro.innerHTML = '';
+  $('#labels').style.transition = 'opacity 1s'; $('#labels').style.opacity = 1;
+  sfx('field', 0.7); shockwave(I.cx, I.cz, 0xff3b4e, 4, 1.4);
+  await transition('SYR-ID', 1, I.cx, I.cz, 1.4);
+  syncAll(false);
+}
+function gearPath(r, teeth) { let d = ''; for (let i = 0; i < teeth * 2; i++) { const a = (i / (teeth * 2)) * Math.PI * 2, rr = i % 2 ? r * 0.84 : r; d += (i ? 'L' : 'M') + (Math.cos(a) * rr).toFixed(1) + ' ' + (Math.sin(a) * rr).toFixed(1); } return d + 'Z'; }
+function zeroDuel() {
+  return new Promise((res) => {
+    const pro = $('#prologue');
+    const d = pEl('pro-duel', `<div class="zd-eye"><i></i></div><div class="zd-say" id="zd-say"></div>
+      <svg class="zd-gears" viewBox="-110 -60 220 120"><g transform="translate(-46 0)"><g class="g1"><path d="${gearPath(36, 10)}"/><circle r="8"/></g></g>
+      <g transform="translate(36 0)"><g class="g2"><path d="${gearPath(48, 13)}"/><circle r="17"/></g><text class="q" y="9">؟</text></g>
+      <path class="arr" d="M-70 -46 A32 32 0 0 1 -22 -46" /><path class="arr-h" d="M-22 -46 l-8 -5 l1 9z"/></svg>
+      <div class="zd-btns"><button class="btn big" data-a="cw">↻</button><button class="btn big" data-a="ccw">↺</button></div>`, pro);
+    const say = (t) => { const z = $('#zd-say'); z.textContent = ''; let i = 0; const k = setInterval(() => { z.textContent = t.slice(0, ++i); if (i >= t.length) clearInterval(k); }, 35); };
+    sfx('glitch', 0.6, 1.4);
+    say('عقل بشري؟ مستحيل. إذا هاد دار هيك… هداك لوين بيدور؟');
+    d.querySelectorAll('.zd-btns button').forEach((b) => b.onclick = () => {
+      if (b.dataset.a === 'ccw') {
+        sfx('win', 0.7); d.classList.add('right'); d.querySelector('.zd-btns').remove();
+        say('…صح. لسا في حدا بيفكّر. لاقيني بدمشق، إذا وصلت.');
+        setTimeout(() => { d.remove(); res(); }, 3200);
+      } else { sfx('err', 0.6); d.classList.remove('wrong'); void d.offsetWidth; d.classList.add('wrong'); say('هههه… متل الباقيين. فكّر: الترسين متعشّقين.'); }
+    });
+  });
 }
 async function fall() {
   $('#labels').style.opacity = 0;
