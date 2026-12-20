@@ -5,6 +5,7 @@
 // oil tins, hanging lanterns, and outside the arched door an olive grove.
 // The millstones turn only while the player's gear train drives the malaxer.
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const cv = document.getElementById('room3d');
 let R;
@@ -153,6 +154,108 @@ if (R) {
   }
   for (let i = 0; i < 14; i++) { const h = 3 + rnd() * 5, w = 5 + rnd() * 8; box(w, h, 5, M(0xd8c8a4), (rnd() - 0.5) * 140, h / 2, ZF + 70 + rnd() * 30); } // far village
 
+
+  // ================= the machine itself in 3D: gears, axles, motor and malaxer on a wooden panel =================
+  // The board lives in camera space and is mapped pixel-exactly onto the 2D game canvas, so the 2D hit-testing
+  // and drag & drop stay the same while what you see is real lit 3D metal and wood.
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  const pm = new THREE.PMREMGenerator(R), envT = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.add(cam);
+  const BOARD = new THREE.Group(); cam.add(BOARD); BOARD.visible = false;
+  const bl = new THREE.DirectionalLight(0xffe2b8, 2.4); bl.position.set(-0.35, 0.6, 0.4); bl.castShadow = true; bl.shadow.mapSize.set(1024, 1024); bl.shadow.bias = -0.0008;
+  bl.shadow.camera.left = bl.shadow.camera.bottom = -1.6; bl.shadow.camera.right = bl.shadow.camera.top = 1.6; bl.shadow.camera.near = 0.1; bl.shadow.camera.far = 6;
+  const blT = new THREE.Object3D(); cam.add(bl); cam.add(blT); bl.target = blT;
+  const fill = new THREE.PointLight(0xffb070, 0.35, 0, 0); cam.add(fill); fill.position.set(0.6, 0.4, -2);
+  const GM = { b0: new THREE.MeshStandardMaterial({ color: 0xa87420, metalness: 0.8, roughness: 0.38, envMap: envT, envMapIntensity: 0.35 }),
+    b1: new THREE.MeshStandardMaterial({ color: 0x9a4a20, metalness: 0.8, roughness: 0.4, envMap: envT, envMapIntensity: 0.35 }),
+    lk: new THREE.MeshStandardMaterial({ color: 0x7a7c80, metalness: 0.7, roughness: 0.45, envMap: envT, envMapIntensity: 0.35 }),
+    red: new THREE.MeshStandardMaterial({ color: 0xd04030, metalness: 0.6, roughness: 0.4, envMap: envT, emissive: 0x501008 }) };
+  const ironB = new THREE.MeshStandardMaterial({ color: 0x2e2a28, metalness: 0.8, roughness: 0.45, envMap: envT, envMapIntensity: 0.6 });
+  const castRed = new THREE.MeshStandardMaterial({ color: 0x6a2a1c, metalness: 0.55, roughness: 0.55, envMap: envT, envMapIntensity: 0.5 });
+  const plank = new THREE.MeshStandardMaterial({ map: tex(256, 256, (g, w) => { for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#4a2f1a' : '#3e2614'; g.fillRect(i * w / 6, 0, w / 6, w); g.strokeStyle = 'rgba(10,5,2,.7)'; g.lineWidth = 2; g.strokeRect(i * w / 6, 0, w / 6, w); for (let k = 0; k < 6; k++) { g.strokeStyle = 'rgba(150,100,60,.12)'; g.beginPath(); const x = i * w / 6 + rnd() * w / 6; g.moveTo(x, 0); g.bezierCurveTo(x + 4, w * 0.3, x - 4, w * 0.7, x + 2, w); g.stroke(); } } }), roughness: 0.85 });
+  const beamM = new THREE.MeshStandardMaterial({ map: woodT, roughness: 0.7, color: 0xb08060 });
+  function gearShape(T, rp) {
+    const m = 2 * rp / T, ro = rp + m, rr = rp - 1.25 * m, p = Math.PI * 2 / T, sh = new THREE.Shape();
+    for (let k = 0; k < T; k++) { const a = k * p; [[rr, a - p / 2], [rr, a - p * 0.29], [ro, a - p * 0.12], [ro, a + p * 0.12], [rr, a + p * 0.29]].forEach((q, i) => { const x = q[0] * Math.cos(q[1]), y = q[0] * Math.sin(q[1]); (k || i) ? sh.lineTo(x, y) : sh.moveTo(x, y); }); }
+    const hub = Math.max(rr * 0.1, 1.2); const h0 = new THREE.Path(); h0.absarc(0, 0, hub, 0, Math.PI * 2, true); sh.holes.push(h0);
+    const holes = T >= 40 ? 6 : T >= 24 ? 5 : T >= 16 ? 4 : T >= 12 ? 3 : 0;
+    if (holes) { const hr = (rr - rp * 0.18) * 0.32, hd = rr * 0.55; for (let i = 0; i < holes; i++) { const a = i * Math.PI * 2 / holes + 0.3, h = new THREE.Path(); h.absarc(Math.cos(a) * hd, Math.sin(a) * hd, hr, 0, Math.PI * 2, true); sh.holes.push(h); } }
+    return { sh, rr };
+  }
+  const shadowM = new THREE.MeshBasicMaterial({ map: tex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, w * 0.28, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(0,0,0,.75)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }), transparent: true, depthWrite: false });
+  const gcache = {};
+  function gearGeo(T, s) { const k = T + ':' + s.toFixed(2); if (gcache[k]) return gcache[k]; const rp = GE.R(T) * s, { sh, rr } = gearShape(T, rp), th = s * 0.55;
+    const g = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: true, bevelThickness: th * 0.18, bevelSize: Math.min(th * 0.15, rp * 0.03), bevelSegments: 1, curveSegments: 6 }); g.translate(0, 0, -th / 2);
+    return (gcache[k] = { g, rr, th }); }
+  let sig0 = '', built = '', meshes = {}, statics = null, pegCaps = [], devs = [];
+  function boardOK(G) { const L = G && G.L; if (!L || L.free || !L.outs.every(o => o.kind === 'mixer') || (G.S.belts && G.S.belts.length)) return false; for (const k in G.S.items) if (G.S.items[k].t !== 'g') return false; return true; }
+  function buildStatic(L, s, bw, bh) {
+    if (statics) { BOARD.remove(statics); }
+    statics = new THREE.Group(); BOARD.add(statics); devs = [];
+    const fr = new THREE.Group(); fr.position.set(OX + bw / 2 - CX, -(OY + bh / 2 - CY), 0); statics.add(fr);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, s * 0.6), plank); back.position.z = -s * 1.6; back.receiveShadow = true; fr.add(back);
+    plank.map.repeat.set(bw / (s * 18), bh / (s * 18));
+    const bt = Math.max(s * 0.9, 8), bd = s * 2.4;
+    for (const [w, h, x, y] of [[bw + bt * 2, bt, 0, bh / 2 + bt / 2], [bw + bt * 2, bt, 0, -bh / 2 - bt / 2], [bt, bh, -bw / 2 - bt / 2, 0], [bt, bh, bw / 2 + bt / 2, 0]]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, bd), beamM); b.position.set(x, y, -s * 1.3 + bd / 2 - s * 0.3); b.castShadow = b.receiveShadow = true; fr.add(b); }
+    for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const n = new THREE.Mesh(new THREE.CylinderGeometry(bt * 0.28, bt * 0.28, bt * 0.25, 10), ironB); n.rotation.x = Math.PI / 2; n.position.set(x * (bw / 2 + bt / 2), y * (bh / 2 + bt / 2), -s * 1.6 + bd); fr.add(n); }
+    // iron bearing blocks + axles for every peg
+    L.pegs.forEach(p => { const P = px(p.x, p.y);
+      const brg = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.8, s * 0.95, s * 0.5, 16), ironB); brg.rotation.x = Math.PI / 2; brg.position.set(P[0], P[1], -s * 1.1); brg.castShadow = true; statics.add(brg);
+      const ax = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.28, s * 0.28, s * 3.2, 12), GM.lk); ax.rotation.x = Math.PI / 2; ax.position.set(P[0], P[1], 0.2 * s); ax.castShadow = true; statics.add(ax);
+      if (p.k === 'm') { // cast-iron motor drum behind the gear, with a spoked flywheel that turns
+        const drum = new THREE.Mesh(new THREE.CylinderGeometry(s * 1.9, s * 1.9, s * 0.7, 32), castRed); drum.rotation.x = Math.PI / 2; drum.position.set(P[0], P[1], -s * 1.05); drum.receiveShadow = drum.castShadow = true; statics.add(drum);
+        const fw = new THREE.Group(); fw.position.set(P[0], P[1], -s * 0.62); statics.add(fw);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(s * 1.6, s * 0.14, 8, 32), ironB); fw.add(rim);
+        for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(s * 3.1, s * 0.16, s * 0.12), ironB); sp.rotation.z = i * Math.PI / 5; fw.add(sp); }
+        devs.push({ peg: p.i, obj: fw, k: 1 });
+      }
+    });
+    L.outs.forEach(o => { const P = px(L.pegs[o.p].x, L.pegs[o.p].y), mr = s * 2.2, bR = mr * 1.18;
+      // malaxer: a stone basin with olive paste in front of the output gear, wooden paddles on the shaft
+      const prof = [[0, 0], [bR + s * 0.35, 0], [bR + s * 0.4, s * 1.1], [bR, s * 1.15], [bR - s * 0.1, s * 0.35], [0, s * 0.35]].map(([x, y]) => new THREE.Vector2(x, y));
+      const basin = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), new THREE.MeshStandardMaterial({ map: ashlar(1, 0.4), roughness: 0.9, side: THREE.DoubleSide })); basin.rotation.x = Math.PI / 2; basin.position.set(P[0], P[1], s * 1.2); basin.castShadow = basin.receiveShadow = true; statics.add(basin);
+      const pst = new THREE.Mesh(new THREE.CircleGeometry(bR - s * 0.1, 36), new THREE.MeshStandardMaterial({ color: 0x4a5520, roughness: 0.8, metalness: 0 })); pst.position.set(P[0], P[1], s * 1.2 + s * 0.7); pst.receiveShadow = true; statics.add(pst);
+      const pad = new THREE.Group(); pad.position.set(P[0], P[1], s * 1.2 + s * 0.85); statics.add(pad);
+      const wood = new THREE.MeshStandardMaterial({ color: 0xa87a48, roughness: 0.7 });
+      for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(mr * 1.9, s * 0.3, s * 0.35), wood); b.rotation.z = i * Math.PI / 3; b.castShadow = true; pad.add(b); }
+      const hubm = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.45, s * 0.45, s * 0.6, 14), ironB); hubm.rotation.x = Math.PI / 2; pad.add(hubm);
+      devs.push({ peg: o.p, obj: pad, k: 1 });
+    });
+  }
+  let CX = 0, CY = 0, OX = 0, OY = 0;
+  const px = (ux, uy) => [OX + ux * Draw.s - CX, -(OY + uy * Draw.s - CY)];
+  function syncBoard() {
+    const G = Draw.lastG; if (!G || !G.L || !boardOK(G)) { if (window.ROOM3D_BOARD) { window.ROOM3D_BOARD = false; Draw.base = null; } BOARD.visible = false; return false; }
+    const L = G.L, s = Draw.s, rc = Draw.cv.getBoundingClientRect(), side = offK.endsWith(':400') ? 400 : 0;
+    const vw = innerWidth + side, vh = innerHeight, D = 4, k = 2 * D * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / vh;
+    BOARD.position.set(0, 0, -D); BOARD.scale.set(k, k, k); blT.position.set(0, 0, -D); bl.position.set(-D * 0.8, D * 0.9, -D + 1.3);
+    bl.shadow.camera.left = -vw * k * 0.6; bl.shadow.camera.right = vw * k * 0.6; bl.shadow.camera.top = vh * k * 0.6; bl.shadow.camera.bottom = -vh * k * 0.6; bl.shadow.camera.updateProjectionMatrix();
+    CX = vw / 2; CY = vh / 2; OX = rc.left + Draw.ox; OY = rc.top + Draw.oy;
+    const key = L.id + ':' + s.toFixed(2) + ':' + OX.toFixed(1) + ':' + OY.toFixed(1) + ':' + vw + 'x' + vh;
+    if (key !== built) { built = key; for (const m in meshes) { BOARD.remove(meshes[m]); BOARD.remove(meshes[m].userData.sh); } meshes = {}; buildStatic(L, s, L.w * s, L.h * s); }
+    if (!window.ROOM3D_BOARD) { window.ROOM3D_BOARD = true; Draw.base = null; }
+    BOARD.visible = true;
+    // gears
+    const items = G.S.items, now = performance.now(); let sig = built;
+    for (const kk in meshes) if (!items[kk] || meshes[kk].userData.T !== items[kk].T) { BOARD.remove(meshes[kk]); BOARD.remove(meshes[kk].userData.sh); delete meshes[kk]; }
+    for (const kk in items) {
+      const it = items[kk], layer = kk % 3, p = Math.floor(kk / 3), P = L.pegs[p], q = px(P.x, P.y);
+      let m = meshes[kk];
+      if (!m) { const gg = gearGeo(it.T, s); m = new THREE.Mesh(gg.g, GM.b0); m.castShadow = m.receiveShadow = true; m.userData.T = it.T; BOARD.add(m); meshes[kk] = m;
+        const boss = new THREE.Mesh(new THREE.CylinderGeometry(gg.rr * 0.3, gg.rr * 0.34, gg.th * 1.9, 24), ironB); boss.rotation.x = Math.PI / 2; m.add(boss);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(gg.rr * 0.86, gg.th * 0.22, 6, 40), m.material); ring.position.z = gg.th * 0.55; m.add(ring); m.userData.ring = ring;
+        const riv = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.2, s * 0.2, gg.th * 1.3, 8), ironB); riv.rotation.x = Math.PI / 2; riv.position.x = gg.rr * 0.62; m.add(riv);
+        const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shadowM); const ro = GE.R(it.T) * s * 1.1 + s; sh.scale.set(ro * 2.3, ro * 2.3, 1); BOARD.add(sh); m.userData.sh = sh; }
+      let st = it.lock ? 'lk' : layer === 1 ? 'b1' : 'b0'; if (G.flash && G.flash[kk] && now < G.flash[kk]) st = 'red'; m.material = GM[st]; m.userData.ring.material = GM[st];
+      const z = (layer === 2 ? -0.9 : layer === 0 ? 0 : 0.75) * s; const a = (G.ang && G.ang[kk]) || 0;
+      m.position.set(q[0], q[1], z); m.rotation.z = -a; m.userData.sh.position.set(q[0] + s * 0.6, q[1] - s * 0.9, -s * 1.28 + (layer === 1 ? 0.02 : 0.01) * s); sig += kk + it.T + st + a.toFixed(3);
+    }
+    devs.forEach(d => { const a = (G.pang && G.pang[d.peg]) || 0; d.obj.rotation.z = -a; sig += a.toFixed(3); });
+    if (sig !== sig0) { sig0 = sig; return true; }
+    return false;
+  }
+
   // ---------- camera paths ----------
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const VIEW = { game: { p: V(0.3, 4.3, 5.0), t: V(0, 0.7, -4.8) }, home: { p: V(1.2, 2.1, 4.6), t: V(-1.6, 1.4, -5.5) } };
@@ -199,6 +302,7 @@ if (R) {
       stones.forEach((s, i) => { s.children[0].rotation.x -= w * Math.abs(PR[i]) / SR; });
       dirty = true;
     }
+    if (cur === 'game' && !path && window.Draw && Draw.lastG) { if (syncBoard()) dirty = true; } else { BOARD.visible = false; if (window.ROOM3D_BOARD) { window.ROOM3D_BOARD = false; if (window.Draw) Draw.base = null; } }
     if (!dirty) return;
     cam.position.copy(camP); cam.lookAt(camT); R.render(scene, cam); dirty = false;
     if (!window.ROOM3D_OK) { window.ROOM3D_OK = true; if (window.Draw) Draw.base = null; }

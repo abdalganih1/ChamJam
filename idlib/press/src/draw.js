@@ -98,6 +98,7 @@ var Draw = {
   },
   /* ---- the room: inside an old Idlib olive press (stone vault, millstone, jars, straw mats, lantern) ---- */
   scene: function (c, W, H, x0, y0, bw, bh) {
+    if (window.ROOM3D_BOARD) return;
     var u = Math.max(10, Math.min(W, H) / 22);
     if (!window.ROOM3D_OK) {
     var seed = 11; function R() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
@@ -235,12 +236,13 @@ var Draw = {
   },
   /* full frame */
   frame: function (G) {
+    this.lastG = G; var B3 = !!window.ROOM3D_BOARD;
     var c = this.c, L = G.L, s = this.s, d = this.dpr, self = this, now = performance.now();
     if (!this.base) this.buildBase(L);
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height); c.drawImage(this.base, 0, 0); c.setTransform(d, 0, 0, d, 0, 0);
     var S = G.S, items = S.items;
     // sockets (and preview highlights)
-    L.pegs.forEach(function (p) { var hi = null; if (G.valid && G.valid[p.i]) hi = 'rgba(59,226,160,.9)'; if (G.beltFrom === p.i) hi = '#ffd23f'; self.socket(c, p, L, hi); });
+    L.pegs.forEach(function (p) { var hi = null; if (G.valid && G.valid[p.i]) hi = 'rgba(59,226,160,.9)'; if (G.beltFrom === p.i) hi = '#ffd23f'; if (B3) { if (hi) { var X0 = self.X(p.x), Y0 = self.Y(p.y), r0 = Math.max(5, s * 0.55); c.beginPath(); c.arc(X0, Y0, r0 + 4 + Math.sin(now / 180) * 2, 0, Math.PI * 2); c.strokeStyle = hi; c.lineWidth = 2.5; c.stroke(); } } else self.socket(c, p, L, hi); });
     // ghost previews for the selected part
     if (G.valid) for (var pi in G.valid) {
       var v = G.valid[pi], P = L.pegs[pi]; if (!v || v.l == null) continue;
@@ -253,6 +255,7 @@ var Draw = {
     order.forEach(function (layer) {
       for (var k in items) {
         k = +k; if (k % 3 !== layer) continue; var it = items[k], p = Math.floor(k / 3), P = L.pegs[p], X = self.X(P.x), Y = self.Y(P.y), a = G.ang[k] || 0;
+        if (B3) { if (G.pick && G.pick.k === k) { c.beginPath(); c.arc(X, Y, GE.outerR(it) * s + 4, 0, Math.PI * 2); c.strokeStyle = '#ffd23f'; c.lineWidth = 2.5; c.setLineDash([6, 4]); c.lineDashOffset = -now / 40; c.stroke(); c.setLineDash([]); } continue; }
         var st = it.lock ? 'lk' : layer === 1 ? 'b1' : 'b0'; if (G.flash[k] && now < G.flash[k]) st = 'red';
         var spr = it.t === 'g' ? self.gear(it.T, st) : self.pulley(it.r, st);
         c.save(); c.translate(X, Y);
@@ -274,7 +277,7 @@ var Draw = {
       self.label(c, self.X(P.x), self.Y(P.y), (q[2] > 0 ? toAr(q[2]) + ' سنّاً' : 'بكرة ' + toAr(-q[2])) + (L.layers > 1 && q[2] > 0 ? (q[1] ? ' · أمامية' : ' · خلفية') : ''), '#ffd23f');
     });
     // machines on output axles
-    L.outs.forEach(function (o, i) { self.device(c, G, o, i); });
+    if (!B3) L.outs.forEach(function (o, i) { self.device(c, G, o, i); });
     // labels
     L.pegs.forEach(function (p) {
       if (p.k === 'p') return; var top = 1.9;
