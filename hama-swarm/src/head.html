@@ -366,5 +366,10 @@ body{background:radial-gradient(120% 70% at 50% 0%,#1c2240 0%,#100f18 50%,#0d0b0
 .spd button{min-width:40px!important;width:auto!important;padding:0 4px}
 .pal .blk{font-size:12px!important}
 .gbar .ibtn{min-width:40px;min-height:40px}
+/* wins are automatic: «جرّب» is a small secondary control, not a big Run button */
+#goBtn{flex:0 0 auto;padding:0 16px;font-size:15px!important}
+#goBtn:not(.on){background:linear-gradient(180deg,#3a2f25,#221b15)!important;color:var(--amber2);border:1px solid var(--line);box-shadow:0 2px 0 #0a0807,inset 0 1px 0 rgba(255,226,166,.18)!important}
+.run .spd{margin-inline-start:auto}
+@media (orientation:landscape) and (max-height:560px){.gtitle span{font-size:12px}.spd button{height:40px;font-size:12px}}
 </style>
 </head>

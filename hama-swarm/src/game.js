@@ -92,16 +92,14 @@ $('#gpages').addEventListener('scroll', () => { const p = $('#gpages'); const i 
 /* ---------------- tutorial ---------------- */
 const TUTS = {
   h1: [
-    { el: '#pal [data-op=F]', text: 'اضغط «تقدّم».', wait: 'insert' },
-    { el: '#goBtn', text: 'شغّل!', wait: 'run' }
+    { el: '#pal [data-op=F]', text: 'اضغط «تقدّم».', wait: 'insert' }
   ],
   h3: [
     { el: '#pal [data-op=if]', text: 'اضغط «إذا».', wait: 'insert' },
     { el: '#pkOk', text: '«سور قدّامي» ← تمّ.', wait: 'pick' },
     { el: '#pal [data-op=R]', text: 'أضف «يمين».', wait: 'insert' },
     { el: '.x-if>.els', text: 'اضغط «وإلا».', wait: 'cursor' },
-    { el: '#pal [data-op=F]', text: 'أضف «تقدّم».', wait: 'insert' },
-    { el: '#goBtn', text: 'شغّل!', wait: 'run' }
+    { el: '#pal [data-op=F]', text: 'أضف «تقدّم».', wait: 'insert' }
   ]
 };
 const Tutor = {
@@ -199,13 +197,13 @@ const Game = {
     $('#gHint').classList.toggle('hide', !!L.noHelp); $('#gLesson').classList.add('hide');
     $('#gHintN').textContent = AR(L.hints.length);
     $('#pLbl').textContent = 'برنامج اليراعات';
-    $('#goBtn span').textContent = 'شغّل السرب';
+    $('#goBtn span').textContent = 'جرّب';
     UI.show('game');
     Editor.set(this.prog, L);
     this.fresh(true);
-    if (L.story) this.tip(L.story, 4000);
+    if (L.story) this.tip(L.story, 6500);
     const firstOfCh = LEVELS.find(M => M.ch === L.ch) === L;
-    Tutor.hide(); Tutor.steps = null; if (!L.noHelp) Tutor.maybe(L);
+    Tutor.hide(); Tutor.steps = null; Tutor.maybe(L);
   },
   seed() { return this.L.rand ? (Math.random() * 1e9) | 0 : (this.L.seed || 7); },
   /* a new world at its starting state (shown while editing) */
@@ -247,7 +245,7 @@ const Game = {
   stop(silent) {
     this.running = false;
     $('#goBtn').classList.remove('on');
-    $('#goBtn').innerHTML = `<svg class="ico"><use href="#i-play"/></svg><span>${this.mode === 'arena' ? Arena.goLabel() : 'شغّل السرب'}</span>`;
+    $('#goBtn').innerHTML = `<svg class="ico"><use href="#i-play"/></svg><span>${this.mode === 'arena' ? Arena.goLabel() : 'جرّب'}</span>`;
   },
   stepOnce() {
     if (this.mode === 'arena' && !Arena.canStep()) return;
