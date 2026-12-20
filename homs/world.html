@@ -65,6 +65,7 @@ const MISSIONS=[
   {id:'rail',  file:'index.html',      place:'محطة حمص',        title:'القطارات الخارجة عن السيطرة', sci:'البرمجة والمنطق: إذا… وإلا', desc:'القطارات تحمل نوى الطاقة ولا تعرف كيف تتوقف. أدر الإشارات والمفرق، ثم برمج المحطة لتعمل وحدها.', reward:'متحكم منطقي قابل للبرمجة'},
   {id:'heist', file:'time-heist.html', place:'ساحة الساعة',      title:'سرقة الزمن',                    sci:'السببية والتزامن',            desc:'حارس زيرو يحمل بطاقة البرج. استعمل قفاز الزمن لتوقعه، ثم زامن الساعة من الداخل واهرب.', reward:'نواة الزمن'},
   {id:'krak',  file:'krak.html',       place:'قلعة الحصن',       title:'حصار قلعة الحصن',              sci:'التروس: السرعة مقابل القوة',  desc:'جيش زيرو يهاجم القلعة. اختر الترس المناسب لكل بوابة وأغلقها في اللحظة الصحيحة.', reward:'ترس الحصن'},
+  {id:'swarm', file:'swarm/index.html', place:'مصفاة حمص',        title:'سرب حمص: تدمر والمصفاة',        sci:'برمجة السرب: حلقات وشروط',     desc:'برنامج واحد يحرّك كل اليراعات: أضئ أعمدة تدمر، ثم أطفئ حرائق المصفاة وابنِ جسراً فوق العاصي.', reward:'نواة السرب'},
   {id:'hasya', file:'hasya.html',      place:'معامل حسياء',      title:'المعمل المجنون',                sci:'النسب والتناسب',              desc:'خطوط الإنتاج تخربطت. حمّل كل شاحنة بالنسبة المطلوبة قبل أن تنقلب.', reward:'ميزان حسياء'}
 ];
 const fresh=()=>({done:[],stars:{},seenStory:false});
@@ -139,7 +140,7 @@ box(26,1.2,8,limestone,48+Math.sin(30*.012)*26,2,30);
 const winTex=ctex(64,128,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);for(let y=8;y<h;y+=20)for(let x=6;x<w;x+=16){if(Math.random()<.6){g.fillStyle='#ffb050';g.fillRect(x,y,8,11);}}});
 const cityMats=[];
 function block(x,z,w,d,h){const bm=new THREE.MeshStandardMaterial({map:stoneTex,color:0xbfae90,roughness:.9,emissiveMap:winTex,emissive:0xffffff,emissiveIntensity:.04});cityMats.push(bm);const b=box(w,h,d,bm,x,h/2+H(x,z),z);return b;}
-const keep=[[0,0,48],[-80,30,46],[ -150,-110,70],[90,80,50]];
+const keep=[[0,0,48],[-80,30,46],[ -150,-110,70],[90,80,50],[165,-105,42]];
 for(let i=0;i<260;i++){const x=(rnd()-.5)*520,z=(rnd()-.5)*520;if(keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r))continue;if(Math.abs(x-(48+Math.sin(z*.012)*26))<18)continue;if(Math.abs(z-48)<8&&x<60&&x>-200)continue;if(Math.hypot(x,z)>300)continue;block(x,z,6+rnd()*10,6+rnd()*10,4+rnd()*rnd()*22);}
 LIT.city={mats:cityMats.map(m=>[m,.04,1.4]),lights:[],v:0};
 // minarets & domes sprinkled
@@ -205,6 +206,18 @@ const FA=new THREE.Group();FA.position.set(110,0,95);scene.add(FA);
   ticks.add(dt=>{const on=isDone('hasya');puffs.forEach((p,i)=>{p.visible=on;p.userData.t=(p.userData.t+dt*.15)%1;const t=p.userData.t;const x=i%2?-34:30;p.position.set(x+t*14,36+t*30,-8+t*6);p.scale.setScalar(.6+t*2.2);});});
   litLight('hasya',new THREE.PointLight(0xffd8a0,0,90,1.2),900).position.set(110,20,125);
 }
+// ---------- 5) Homs refinery (swarm) ----------
+const RF=new THREE.Group();RF.position.set(165,H(165,-105),-105);scene.add(RF);
+{const tank=M(0xb8b8b0,{m:.4,r:.5}),steel=M(0x5a6a7a,{m:.6,r:.5}),rust=M(0x7a4a2a,{r:.8});
+  for(const [x,z,r] of [[-18,-12,7],[-2,-16,6],[14,-12,7],[-14,8,5],[2,10,5]]){cyl(r,r,9,tank,x,4.5,z,24,RF);cyl(r+.3,r+.3,.6,steel,x,9.2,z,24,RF);}
+  for(const x of [20,26]){cyl(1.6,2.2,30,steel,x,15,10,12,RF);for(let k=0;k<4;k++)cyl(2.6,2.6,.5,steel,x,6+k*7,10,12,RF);}
+  box(36,1.2,1.2,rust,0,3,0,RF);box(1.2,1.2,30,rust,8,3,-2,RF);
+  const flare=cyl(.8,1,40,steel,-28,20,14,8,RF);
+  const fm=litMat('swarm',0xff8a30,.0,4);const fire=new THREE.Mesh(new THREE.ConeGeometry(2.2,6,10),fm);fire.position.set(-28,43,14);RF.add(fire);
+  for(let i=0;i<6;i++){const wm=litMat('swarm',0x7ff4ff,.05,2.6);const l=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),wm);l.position.set(-20+i*8,12,18);RF.add(l);}
+  ticks.add(dt=>{fire.scale.y=1+Math.sin(performance.now()*.012)*.15;});
+  litLight('swarm',new THREE.PointLight(0xffb070,0,110,1.2),1200).position.set(165,40,-90);
+}
 // trees from the licensed kit (Kenney Nature Kit, CC0)
 const gl=new GLTFLoader();
 Promise.all(['tree_fat','tree_cone','tree_palm'].map(n=>new Promise(r=>gl.load('assets/models/'+n+'.gltf.json',g=>r(g.scene),undefined,()=>r(null))))).then(([tf,tc,tp])=>{
@@ -216,12 +229,12 @@ Promise.all(['tree_fat','tree_cone','tree_palm'].map(n=>new Promise(r=>gl.load('
 // green victory beams per landmark
 const BEAM={};
 function beam(id,pos,h=160){const m=new THREE.Mesh(new THREE.CylinderGeometry(2.5,6,h,16,1,true),new THREE.MeshBasicMaterial({color:0x40ff90,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.set(pos.x,pos.y+h/2,pos.z);scene.add(m);BEAM[id]=m;}
-const SPOT={heist:new THREE.Vector3(0,30,0),rail:new THREE.Vector3(-80,20,24),krak:new THREE.Vector3(-150,ky+30,-110),hasya:new THREE.Vector3(110,22,95)};
-beam('heist',new THREE.Vector3(0,0,0));beam('rail',new THREE.Vector3(-80,0,20));beam('krak',new THREE.Vector3(-150,ky,-110));beam('hasya',new THREE.Vector3(110,0,95));
-const VIEW={heist:[[50,45,70],[0,14,0]],rail:[[-30,40,110],[-80,6,26]],krak:[[-80,ky+60,-20],[-150,ky+8,-110]],hasya:[[160,50,170],[110,8,95]]};
+const SPOT={heist:new THREE.Vector3(0,30,0),rail:new THREE.Vector3(-80,20,24),krak:new THREE.Vector3(-150,ky+30,-110),hasya:new THREE.Vector3(110,22,95),swarm:new THREE.Vector3(165,H(165,-105)+26,-105)};
+beam('heist',new THREE.Vector3(0,0,0));beam('rail',new THREE.Vector3(-80,0,20));beam('krak',new THREE.Vector3(-150,ky,-110));beam('hasya',new THREE.Vector3(110,0,95));beam('swarm',new THREE.Vector3(165,H(165,-105),-105));
+const VIEW={heist:[[50,45,70],[0,14,0]],rail:[[-30,40,110],[-80,6,26]],krak:[[-80,ky+60,-20],[-150,ky+8,-110]],hasya:[[160,50,170],[110,8,95]],swarm:[[215,H(165,-105)+45,-45],[165,H(165,-105)+8,-105]]};
 function applyLighting(){
   for(const m of MISSIONS){setLit(m.id,isDone(m.id)?1:0);BEAM[m.id].material.opacity=isDone(m.id)?.22:0;}
-  const f=S.done.length/MISSIONS.length;setLit('city',f);setLit('river',f);sky.material.uniforms.uLit.value=S.done.length===4?.7:f*.25;
+  const f=S.done.length/MISSIONS.length;setLit('city',f);setLit('river',f);sky.material.uniforms.uLit.value=S.done.length===MISSIONS.length?.7:f*.25;
 }
 ticks.add(()=>{for(const id in BEAM){const b=BEAM[id];if(b.material.opacity>0)b.material.opacity=.16+.08*Math.sin(clock.elapsedTime*2+b.position.x);}});
 
@@ -252,14 +265,14 @@ function hub(){
 function hubView(){
   const pts=Object.values(SPOT),t=new THREE.Vector3();pts.forEach(p=>t.add(p));t.divideScalar(pts.length);t.y=10;
   const c=cam.clone();c.aspect=VW/VH;c.fov=cam.fov;c.updateProjectionMatrix();
-  const shortL=VH<500&&VW>VH,BOT=shortL?14:120,SIDE=50;
+  const shortL=VH<500&&VW>VH,BOT=shortL?14:120,SIDE=shortL?55:70,OW=shortL?95:120,OH=shortL?52:80;
   let best=null;
   for(const [PH,OV] of [[78,1],[62,1],[62,0],[30,0]]){if(best)break;
-  for(const el of [0.75,0.95,1.15])for(let az=0;az<360;az+=15){const a=az*Math.PI/180;const d=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
+  for(const el of [0.6,0.75,0.95,1.15])for(let az=0;az<360;az+=15){const a=az*Math.PI/180;const d=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
     for(let dist=120;dist<1300;dist+=15){c.position.copy(t).addScaledVector(d,dist);c.lookAt(t);c.updateMatrixWorld();
       const sc=pts.map(p=>{const q=p.clone().project(c);return[(q.x+1)/2*VW,(1-q.y)/2*VH];});
       if(!sc.every(([x,y])=>x>SIDE&&x<VW-SIDE&&y-PH>60&&y<VH-BOT))continue;
-      let ok=true;if(OV)for(let m=0;m<sc.length;m++)for(let n=m+1;n<sc.length;n++)if(Math.abs(sc[m][0]-sc[n][0])<120&&Math.abs(sc[m][1]-sc[n][1])<80)ok=false;
+      let ok=true;if(OV)for(let m=0;m<sc.length;m++)for(let n=m+1;n<sc.length;n++)if(Math.abs(sc[m][0]-sc[n][0])<OW&&Math.abs(sc[m][1]-sc[n][1])<OH)ok=false;
       if(!ok)continue;
       const score=dist*(1+0.1*Math.abs(Math.sin((az-15)*Math.PI/360)));
       if(!best||score<best.s)best={s:score,p:c.position.toArray(),t:t.toArray()};break;}}}
@@ -288,14 +301,14 @@ addEventListener('message',e=>{
 });
 function celebrate(id,first){
   inHub=false;const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;status();
-  const [p,t]=VIEW[id];flyTo(p,t,1.6).then(()=>{setLit(id,1,2.5);BEAM[id].material.opacity=.22;const f=S.done.length/MISSIONS.length;setLit('city',f,3);setLit('river',f,3);sky.material.uniforms.uLit.value=S.done.length===4?.7:f*.25;});
-  layer.append(h('div',{class:'card'},h('h3',{},`✨ عاد النور إلى ${m.place}`),first?h('p',{},'🎁 مكافأة جديدة: '+m.reward):null,h('p',{},S.done.length===4?'حمص كلها مضيئة الآن!':`باقي ${MISSIONS.length-S.done.length} أماكن مظلمة.`),
+  const [p,t]=VIEW[id];flyTo(p,t,1.6).then(()=>{setLit(id,1,2.5);BEAM[id].material.opacity=.22;const f=S.done.length/MISSIONS.length;setLit('city',f,3);setLit('river',f,3);sky.material.uniforms.uLit.value=S.done.length===MISSIONS.length?.7:f*.25;});
+  layer.append(h('div',{class:'card'},h('h3',{},`✨ عاد النور إلى ${m.place}`),first?h('p',{},'🎁 مكافأة جديدة: '+m.reward):null,h('p',{},S.done.length===MISSIONS.length?'حمص كلها مضيئة الآن!':`باقي ${MISSIONS.length-S.done.length} أماكن مظلمة.`),
     h('button',{class:'cta',onclick:hub},'إلى منظر حمص')));
 }
 // ---------- story ----------
 function story(){
   clearLayer();cam.position.set(-300,260,-420);ctl.target.set(0,10,0);ctl.enabled=false;flyTo([40,190,300],[-30,10,-10],7);
-  const lines=[['2034','توقف كل شيء رقمي في سوريا دفعة واحدة. System Zero أطفأ المحافظات واحدة بعد أخرى.'],['حمص','قلب سوريا ومفترق طرقها. هنا تلتقي السكك والطرق والطاقة. إذا عادت حمص، يعود الطريق إلى دمشق.'],['مهمتك','أربعة أماكن مظلمة: ساحة الساعة، ومحطة القطار، وقلعة الحصن، ومعامل حسياء. أعد إليها النور.']];
+  const lines=[['2034','توقف كل شيء رقمي في سوريا دفعة واحدة. System Zero أطفأ المحافظات واحدة بعد أخرى.'],['حمص','قلب سوريا ومفترق طرقها. هنا تلتقي السكك والطرق والطاقة. إذا عادت حمص، يعود الطريق إلى دمشق.'],['مهمتك','أماكن حمص مظلمة: المحطة، والساحة، والقلعة، والمصفاة، والمعامل. أعد إليها النور.']];
   let i=0;const title=h('div',{class:'big'}),text=h('p',{}),next=h('button',{class:'cta'},'التالي');
   const wrap=h('div',{class:'story'},h('div',{class:'card'},title,text,next,h('button',{class:'cta gh',onclick:go},'تخطَّ')));layer.append(wrap);
   function show(){title.textContent=lines[i][0];text.textContent=lines[i][1];next.textContent=i<lines.length-1?'التالي':'ادخل حمص';}
@@ -303,7 +316,7 @@ function story(){
   next.onclick=()=>{if(++i>=lines.length)go();else show();};show();
 }
 // deep links #m1..#m4 open a mission directly
-const HASH={m1:'rail',m2:'heist',m3:'krak',m4:'hasya'};
+const HASH={m1:'rail',m2:'heist',m3:'krak',m4:'hasya',m5:'swarm'};
 loop();
 document.getElementById('loading').remove();
 status();applyLighting();
