@@ -17,8 +17,10 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .topbar { position: absolute; top: 0; inset-inline: 0; display: flex; justify-content: space-between; align-items: center; padding: max(10px, env(safe-area-inset-top)) 12px 10px; background: linear-gradient(rgba(0,0,0,.65), transparent); pointer-events: none; z-index: 5; }
 .brand b { font-family: LalezarLocal, Lalezar, Cairo; font-size: 26px; color: var(--brass2); text-shadow: 0 2px 10px rgba(0,0,0,.6); margin-inline-end: 10px; letter-spacing: 1px; }
 .brand span { font-size: 14px; opacity: .9; }
-.tb-btns { display: flex; gap: 6px; }
-.tb-btns button { min-width: 44px; min-height: 44px; font-size: 18px; }
+.tb-btns { display: flex; gap: 6px; align-items: center; flex: none; }
+.tb-btns button { min-width: 44px; height: 44px; font-size: 18px; white-space: nowrap; line-height: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.brand { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#syriaBtn { font-size: 14px; font-weight: 800; }
 .layer { position: absolute; inset: 0; }
 
 /* الدبابيس في الخريطة */
@@ -125,7 +127,7 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 @media (max-height: 560px) {
   .topbar { padding: max(4px, env(safe-area-inset-top)) 10px 4px; }
   .brand b { font-size: 20px; } .brand span { display: none; }
-  .tb-btns button { min-width: 38px; min-height: 38px; font-size: 16px; padding: 4px 8px; }
+  .tb-btns button { min-width: 38px; height: 38px; font-size: 16px; padding: 4px 8px; }
   .hud-top { top: max(48px, calc(env(safe-area-inset-top) + 44px)); }
   .dial, .dial-svg svg { width: 68px; height: 68px; }
   .dial-num { font-size: 20px; } .dial-lbl { font-size: 10px; bottom: 1px; }
@@ -156,3 +158,4 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
   .ctrls #brBtn { grid-column: 3; grid-row: 2; min-height: 72px; }
   .ctrls button { min-height: 46px; font-size: 15px; pointer-events: auto; }
 }
+@media (orientation: landscape) and (max-height: 560px) { .hub-card { max-width: 340px; } }

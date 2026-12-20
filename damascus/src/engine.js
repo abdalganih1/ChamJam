@@ -31,15 +31,24 @@ export function createEngine(container) {
   composer.addPass(new OutputPass());
 
   const target = new THREE.Vector3(0, 40, -200);
+  let cw = 0, ch = 0;
   function resize() {
     const w = container.clientWidth, h = container.clientHeight;
+    if (!w || !h || (w === cw && h === ch)) return;
+    const flip = cw && (cw < ch) !== (w < h);
+    cw = w; ch = h;
     renderer.setSize(w, h); composer.setSize(w, h); labels.setSize(w, h);
     camera.aspect = w / h;
     // على الشاشات الطولية نوسّع زاوية الرؤية حتى يظهر المشهد كاملاً
-    camera.fov = w < h ? 68 : 50;
+    camera.fov = w < h ? 68 : w / h > 1.9 ? 58 : 50;
     camera.updateProjectionMatrix();
+    if (flip) window.dispatchEvent(new Event('radaa:orient'));
   }
-  window.addEventListener('resize', resize); resize();
+  // داخل iframe (خاصة آيفون) قد لا يصل حدث resize، فنراقب حجم الحاوية مباشرة وكل إطار
+  window.addEventListener('resize', resize);
+  if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(container);
+  resize();
 
   // حركة كاميرا ناعمة
   let tween = null;
@@ -55,6 +64,7 @@ export function createEngine(container) {
   const clock = new THREE.Clock();
   let shake = 0;
   function loop() {
+    if (container.clientWidth !== cw || container.clientHeight !== ch) resize();
     const dt = Math.min(0.05, clock.getDelta());
     const t = clock.elapsedTime;
     updaters.forEach(f => f(dt, t));

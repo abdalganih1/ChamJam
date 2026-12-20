@@ -72,13 +72,54 @@ function applyHubLighting() {
 
 // ---------- الخريطة (هب) ----------
 const SPOTS = { train: () => W.hejaz.group.position.clone().add(new THREE.Vector3(0, 30, 0)), umayyad: () => new THREE.Vector3(0, 66, -60), qasioun: () => W.towerTop.clone().add(new THREE.Vector3(0, 5, 0)) };
+
+// نختار مسافة الكاميرا بحيث تقع العلامات الثلاث داخل الشاشة مهما كان حجمها أو اتجاهها
+function hubCamera() {
+  const { THREE, camera, dom } = E;
+  const w = dom.clientWidth || innerWidth, hh = dom.clientHeight || innerHeight, portrait = w < hh;
+  const pts = ST.MISSIONS.map(m => SPOTS[m.id]());
+  const look = new THREE.Vector3(); pts.forEach(p => look.add(p)); look.divideScalar(pts.length); look.y = 20;
+  const dirs = portrait ? [[15, 260, 760]] : [[40, 120, 500], [260, 170, 420], [420, 190, 300]];
+  const cam = camera.clone(); cam.aspect = w / hh; cam.fov = portrait ? 68 : w / hh > 1.9 ? 58 : 50; cam.updateProjectionMatrix();
+  // المساحة المتاحة بين الشريط العلوي وبطاقة الأسفل (بإحداثيات NDC من -1 إلى 1)
+  const yTop = 1 - 2 * (80 / hh), yBot = -1 + 2 * (110 / hh), xMax = 1 - 2 * (72 / w);
+  const bbox = () => { cam.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, behind = false;
+    pts.forEach(p => { const q = p.clone().project(cam); if (q.z > 1) behind = true; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
+    return { x0, x1, y0, y1, behind }; };
+  let best = null;
+  for (const dv of dirs) {
+    const dir = new THREE.Vector3(...dv).normalize();
+    for (let d = 250; d <= 2400; d += 30) {
+      const lk = look.clone(), pos = lk.clone().addScaledVector(dir, d);
+      cam.position.copy(pos); cam.lookAt(lk);
+      const bb = bbox();
+      const fits = !bb.behind && (bb.x1 - bb.x0) <= 2 * xMax && (bb.y1 - bb.y0) <= (yTop - yBot);
+      if (fits || d + 30 > 2400) {
+        // نحرّك الكاميرا والهدف معاً حتى تتوسط العلامات المساحة المتاحة
+        const halfH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * d, halfW = halfH * cam.aspect;
+        const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+        for (let k = 0; k < 4; k++) {
+          const b2 = bbox();
+          const dx = (b2.x0 + b2.x1) / 2, dy = (b2.y0 + b2.y1) / 2 - (yTop + yBot) / 2;
+          const sh = right.clone().multiplyScalar(dx * halfW).addScaledVector(up, dy * halfH);
+          pos.add(sh); lk.add(sh); cam.position.copy(pos); cam.lookAt(lk);
+        }
+        if (!best || d < best.d) best = { d, pos, lk };
+        break;
+      }
+    }
+  }
+  const pos = best.pos, lookAt = best.lk;
+  return [pos.toArray(), lookAt.toArray()];
+}
+
 function hub() {
   if (updatePending) { location.reload(); return; }
   stopMission(); status(); applyHubLighting();
   $('mapBtn').classList.add('hidden');
   layer.innerHTML = '';
-  const portrait = innerWidth < innerHeight;
-  E.camTo(portrait ? [135, 300, 600] : [80, 150, 330], portrait ? [120, 40, -160] : [40, 30, -170], 2.5);
+  const [cp, cl] = hubCamera();
+  E.camTo(cp, cl, 2.5);
   const pins = ST.MISSIONS.map((m, i) => {
     const st = ST.isDone(m.id) ? 'done' : ST.isOpen(m.id) ? 'open' : 'locked';
     const pin = h('button', { class: 'pin ' + st, onclick: () => st === 'locked' ? toast(`🔒 ${m.place} مقفل. المهام بالترتيب: ابدأ بالعلامة الحمراء.`) : openMission(m.id) },
@@ -190,6 +231,7 @@ function story() {
 status();
 if (deepLink) { ST.state.seenStory = true; applyHubLighting(); openMission(deepLink); }
 else ST.state.seenStory ? hub() : story();
+window.addEventListener('radaa:orient', () => { if (!mission && hubTick) hub(); });
 window.addEventListener('hashchange', () => { const m = HASH_MAP[location.hash.slice(1)]; if (m) { deepLink = m; openMission(m); } });
 // زر إعادة البدء المخفي في الحقيبة
 window.__radaa = { reset: () => { ST.reset(); location.reload(); }, E, W, ST };
