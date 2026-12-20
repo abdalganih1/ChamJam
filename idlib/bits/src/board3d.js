@@ -46,6 +46,16 @@ const Board = (function () {
       if (sub) { g.shadowBlur = 0; g.font = '600 30px LalezarLocal, CairoLocal, sans-serif'; g.fillStyle = 'rgba(250,244,235,.85)'; g.direction = 'rtl'; g.fillText(sub, w / 2, 90); }
     });
   }
+  function gateBadge(t, col) {
+    const AN = { NOT: 'ليس', AND: 'و', OR: 'أو', NAND: 'ليس-و', NOR: 'ليس-أو', XOR: 'أو الحصرية', XNOR: 'تطابق' };
+    return canvasTex(256, 112, (g, w, h) => {
+      g.fillStyle = 'rgba(10,14,24,.88)'; g.beginPath(); g.roundRect ? g.roundRect(6, 8, w - 12, h - 16, 26) : g.rect(6, 8, w - 12, h - 16); g.fill();
+      g.strokeStyle = col; g.lineWidth = 5; g.stroke();
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+      g.font = '400 50px LalezarLocal, CairoLocal, sans-serif'; g.fillStyle = col; g.fillText(AN[t] || t, w / 2 + 36, h / 2 + 4);
+      g.direction = 'ltr'; g.font = '800 26px JetBrains Mono, monospace'; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText(t, 50, h / 2 + 2);
+    });
+  }
   function flatLabel(tex, w, h, y) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
     m.rotation.x = -Math.PI / 2; const hold = new THREE.Group(); hold.add(m); hold.position.y = y; hold.userData.flat = true; if (port) hold.rotation.y = Math.PI / 2; return hold;
@@ -243,7 +253,7 @@ const Board = (function () {
       for (const geo of gateGeo(g.t)) { const me = new THREE.Mesh(geo, m); grp.add(me); const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 35), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.55 })); grp.add(e); rec.edge = e; }
       if (BUB[g.t] != null) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.055, 10, 24), m); b.rotation.x = Math.PI / 2; b.position.set(BUB[g.t], 0.25, 0); grp.add(b); }
       rec.mats.push(m);
-      grp.add(flatLabel(labelTex(g.t, '#ffffff'), 0.95, 0.42, 0.52));
+      grp.add(flatLabel(gateBadge(g.t, col), 1.5, 0.66, 0.95)); /* readable name badge above the gate: Arabic name + English */
     } else if (g.t === 'IN') buildIn(g, grp, rec);
     else if (g.t === 'OUT') buildOut(g, grp, rec);
     else buildChip(g, grp, rec, w, d);
@@ -537,7 +547,7 @@ const Board = (function () {
     }
     const p = BL.P[g.t];
     const any = r.dout.some(v => v);
-    r.mats.forEach(m => m.emissiveIntensity = p.gate ? (any ? 1.35 : 0.07) : (any ? 0.35 : 0.04));
+    r.mats.forEach(m => m.emissiveIntensity = p.gate ? (any ? 0.55 : 0.07) : (any ? 0.35 : 0.04)); /* gates glow softly so their shape stays visible */
     if (r.edge) r.edge.material.opacity = any ? 1 : 0.45;
     r.pins.forEach(pp => { if (pp.side === 'out') { const v = r.dout[pp.i]; pp.m.material.emissiveIntensity = v ? 2.6 : 0.3; } });
   }

@@ -11,13 +11,13 @@ const Tutor = (function () {
     { txt: 'المفتاح صار <b class="on1">١</b>… لكن المصباح لم يضئ لأنه غير موصول! <b>اسحب</b> من النقطة المضيئة بجانب المفتاح إلى النقطة بجانب المصباح.', wait: 'connect', drag: () => { const a = inG(), b = outG(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
     { txt: 'رائع! الآن <b>بدّل المفتاح</b> عدّة مرات وراقب الإشارة تسري في السلك ⚡', wait: 'toggle', point: () => { const g = inG(); return g && Board.compScreen(g); }, bub: 'top' },
     { txt: 'هنا <b>جدول الحقيقة</b>: كل الحالات التي يجب أن تنجح فيها دارتك. النقطة الخضراء تعني أن هذا السطر يعمل الآن.', next: 1, point: () => rectOf(innerWidth >= 900 ? 'ttB' : 'ttBtn'), bub: 'mid' },
-    { txt: 'اضغط <b>«تحقّق»</b> لنختبر الدارة في كل الحالات.', wait: 'win', point: () => rectOf('verify'), bub: 'mid' }
+    { txt: 'رائع! الدارة تُختبر وحدها في كل الحالات…', wait: 'win', bub: 'mid' }
   ];
   const S2 = [
     { txt: 'الآن نحتاج <b>بوابة</b>! اسحب بوابة <b>«ليس»</b> من الصندوق إلى وسط اللوحة (أو المسها مرة واحدة).', wait: 'place', point: () => { const el = document.querySelector('.pt'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, bub: 'top' },
     { txt: 'وصّل <b>حسّاس الشمس</b> بمدخل البوابة (النقطة على يسارها).', wait: 'connect', cond: d => d.dst.t !== 'OUT', drag: () => { const a = inG(), b = gate(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
     { txt: 'ثم وصّل <b>مخرج البوابة</b> (يمينها) بالمصباح.', wait: 'connect', cond: d => d.dst.t === 'OUT', drag: () => { const a = gate(), b = outG(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
-    { txt: 'جرّب: حين تكون الشمس <b class="on1">١</b> ينطفئ المصباح، وحين <b class="on0">٠</b> يضيء. هذه هي «ليس»! ثم اضغط <b>«تحقّق»</b>.', wait: 'win', point: () => rectOf('verify'), bub: 'mid' }
+    { txt: 'جرّب: حين تكون الشمس <b class="on1">١</b> ينطفئ المصباح، وحين <b class="on0">٠</b> يضيء. هذه هي «ليس»!', wait: 'win', bub: 'mid' }
   ];
   T.maybeStart = function (L) {
     if (LS.get('tut', 0) >= 2) return;

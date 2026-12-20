@@ -6,6 +6,7 @@
 (function () {
   var s = document.currentScript, d = s.dataset, mission = +d.mission, n = +d.n, ids = d.ids ? d.ids.split(',') : null;
   var EMB = window.parent !== window;
+  if (EMB) document.documentElement.classList.add('rd-embed'); /* the map's ✕ tab sits on the middle-left edge: games keep that strip free */
   function get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
   function post(m) { if (EMB) try { m.governorate = 'idlib'; parent.postMessage(m, '*'); } catch (e) {} }
   function fromWorld() {

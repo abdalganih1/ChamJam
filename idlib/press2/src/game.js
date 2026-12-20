@@ -28,7 +28,12 @@ var WHY = {
 var Toast = { t: 0, show: function (msg, bad, ms) { ms = Math.min(ms || 1800, 2200); var el = $('#toast'); el.innerHTML = msg; el.classList.toggle('bad', !!bad); el.classList.add('on'); clearTimeout(this.t); this.t = setTimeout(function () { el.classList.remove('on'); }, ms || 2600); } };
 function banner(k, t, s) { $('#bnK').textContent = k; $('#bnT').textContent = t; $('#bnS').textContent = s || ''; var b = $('#banner'); b.classList.add('on'); setTimeout(function () { b.classList.remove('on'); }, 1500); }
 function show(id) { $$('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); }); UI.cur = id; if (id === 'home') UI.home(); if (id === 'map') UI.map(); }
-function sheet(id, on) { $('#' + id).classList.toggle('on', on !== false); }
+function sheet(id, on) { $('#' + id).classList.toggle('on', on !== false); if (on !== false) fitSheet(id); }
+function fitSheet(id) { /* shrink a sheet's card so it always fits the screen: no scrolling, buttons always visible */
+  var c = $('#' + id + ' .card'); if (!c) return; c.style.zoom = ''; c.style.maxHeight = 'none'; c.style.overflow = 'hidden';
+  requestAnimationFrame(function () { var h = c.scrollHeight, a = innerHeight - 6; if (h > a) c.style.zoom = Math.max(0.45, a / h); });
+}
+addEventListener('resize', function () { $$('.sheet.on').forEach(function (s) { fitSheet(s.id); }); });
 
 /* ---------------- game ---------------- */
 var Game = {
@@ -43,7 +48,7 @@ var Game = {
     $('#gLesson').classList.toggle('hide', !!L.free); $('#gHint').classList.toggle('hide', !!L.free);
     $('#gHintN').textContent = toAr(3);
     this.tip(L.brief);
-    show('game'); Draw.resize(L); this.buildTray(); this.buildGoals(); this.changed(true);
+    show('game'); Draw.resize(L); this.buildTray(); this.buildGoals(); this.changed(true); this.idle = 0; this.setRun(true, true); /* the motor always runs: win the moment the gears are right */
     if (!L.free && L.id === 1 && !store.get('tut')) setTimeout(function () { Tutor.start(); }, 500);
     else if (!L.free && !store.get('les.' + L.ch) && CH[L.ch]) setTimeout(function () { UI.lesson(L.ch); store.set('les.' + L.ch, 1); }, 350);
   },
@@ -296,7 +301,7 @@ var Game = {
   },
   /* ---- simulation frame ---- */
   frame: function (dt) {
-    if (this.jamK != null && this.S && !(this.S.items[this.jamK] && this.S.items[this.jamK].jam)) { delete this.flash[this.jamK]; this.jamK = null; }
+    if (this.jamK != null && this.S && !(this.S.items[this.jamK] && this.S.items[this.jamK].jam)) { delete this.flash[this.jamK]; this.jamK = null; if (!this.run) this.setRun(true, true); }
     if (this.flood && !this.won) { var F = this.flood; F.t += dt; floodBar(F.t / F.max);
       if (Math.random() < dt * 5) { var OP = this.L.pegs[this.L.outs[0].p]; Draw.burst(Draw.X(OP.x) + (Math.random() - 0.5) * Draw.s * 2, Draw.Y(OP.y - 2.5), 1, Math.random() < 0.5 ? '#3c4618' : '#6b7a2a', { v: 10, up: -20, g: 260, life: 0.9, r: 5 }); }
       if (F.t >= F.max) { this.flood = null; floodBar(null); Toast.show('فاض الحوض! أعد المحاولة بسرعة أكبر.', true, 2200); this.load(this.L0 || this.L); return; } }
@@ -347,10 +352,10 @@ var Game = {
         var row = j.rows[i];
         ok = self.run && settled && row.ok && !L.free;
         self.hold[i] = ok ? self.hold[i] + h : 0;
-        m = L.free ? Math.min(1, Math.abs(r) / 600) : Math.min(1, self.hold[i] / 1.2);
+        m = L.free ? Math.min(1, Math.abs(r) / 600) : Math.min(1, self.hold[i] / 0.6);
         val = self.run || st.rpm[o.p] != null ? toAr(fmt(Math.abs(self.run ? r : st.rpm[o.p] || 0))) + DI(r > 0.05 ? 1 : r < -0.05 ? -1 : 0) : '—';
         if (!self.run && st.rpm[o.p] != null && !st.stall && !st.jam) val = '≈' + toAr(fmt(Math.abs(st.rpm[o.p]))) + DI(st.rpm[o.p] > 0 ? 1 : -1);
-        ok = ok && self.hold[i] >= 1.2;
+        ok = ok && self.hold[i] >= 0.6;
         bad = self.run && settled && !row.ok && !L.free;
         if (self.run && settled) Prog.maxRpm = Math.max(Prog.maxRpm, Math.abs(r));
       }
@@ -362,12 +367,22 @@ var Game = {
       this.jamDone = true; var jk = GE.key(L.outs[0].p, 0); if (S.items[jk]) { S.items[jk].jam = 1; this.jamK = jk; this.flash[jk] = Infinity; }
       this.setRun(false); this.flood = { t: 0, max: 24 }; Sound.thud && Sound.thud();
       try { if (window.RADAA_ZERO) { RADAA_ZERO.glitch(); RADAA_ZERO.say('علّقتُ ترسك… والزيتون لا ينتظر!'); } } catch (e) {}
-      this.tip('<b>زيرو</b> علّق ترس العجّانة! اسحبه أو اضغط عليه مطوّلاً، ركّب غيره وشغّل قبل أن يفيض الحوض.', true); all = false;
+      this.tip('<b>زيرو</b> علّق ترس العجّانة! اسحبه أو اضغط عليه مطوّلاً، ركّب غيره قبل أن يفيض الحوض.', true); all = false;
     }
     if (all && !this.won && this.run && !L.free) { this.won = true; this.flood = null; floodBar(null); setTimeout(function () { self.win(); }, window.ROOM3D_OK ? 4300 : 700); }
+    if (!L.free && !this.won) { this.idle = (this.idle || 0) + dt; if (this.idle > 5) this.nudge(); else Nudge.hide(); } else Nudge.hide();
     Draw.frame({ L: L, S: S, ang: ang, pang: this.pang, prpm: this.prpm, run: this.run, flash: this.flash, valid: this.valid, sel: this.sel, pick: this.pick, beltFrom: this.beltFrom, ghosts: this.ghosts, lift: this.lift, stall: stall, dt: dt });
   },
-  win: function () {
+  /* after 5 s without a touch: a pulsing light on the next thing to do (tray part, then its axle) */
+  nudge: function () {
+    var L = this.L, S = this.S, sol = SOLS[L.id]; if (!sol || $('.sheet.on')) return Nudge.hide();
+    var q = null; for (var i = 0; i < sol.it.length; i++) { var it = S.items[GE.key(sol.it[i][0], sol.it[i][1] || 0)]; if (!it || it.T !== sol.it[i][2]) { q = sol.it[i]; break; } }
+    if (!q) return Nudge.hide();
+    var P = L.pegs[q[0]], occ = S.items[GE.key(q[0], q[1] || 0)];
+    if (occ || (this.sel && this.sel.T === q[2])) { var pt = Draw.scr(Draw.X(P.x), Draw.Y(P.y)); return Nudge.at(pt.x, pt.y, occ ? 1.6 : 1.2); }
+    var b = $('#tray .tb[data-g="' + q[2] + '"]'); if (!b) return Nudge.hide(); var r = b.getBoundingClientRect(); Nudge.at(r.left + r.width / 2, r.top + r.height / 2, 1);
+  },
+  win: function () { Nudge.hide();
     var L = this.L, parts = GE.countItems(this.S), par = SOLS[L.id].par;
     var stars = parts <= par ? 3 : parts <= par + 2 ? 2 : 1; stars = Math.max(1, Math.min(stars, 3 - this.hintsUsed));
     var prev = Prog.done[L.id] || 0; Prog.done[L.id] = Math.max(prev, stars); Prog.best[L.id] = Math.min(Prog.best[L.id] || 99, parts); saveProg();
@@ -390,13 +405,16 @@ var Game = {
 function segD(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
 
 /* ---------------- tutorial (level 1) ---------------- */
+var Nudge = { el: null,
+  at: function (x, y, k) { if (!this.el) { this.el = document.createElement('div'); this.el.id = 'nudge'; document.body.appendChild(this.el); } var e = this.el; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.setProperty('--k', k || 1); e.classList.add('on'); },
+  hide: function () { if (this.el) this.el.classList.remove('on'); } };
+['pointerdown', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { if (window.Game) Game.idle = 0; Nudge.hide(); }, true); });
 var Tutor = {
   step: -1, on: false,
   steps: [
     { at: function () { return $('#tray .tb[data-g="16"]'); }, say: 'هذا صندوق القطع. اختر <b>ترس ١٦ سنّاً</b>.', wait: 'tray' },
     { at: function () { return Tutor.peg(0); }, say: 'المس محور <b>المحرّك</b> لتركّب الترس عليه. الدائرة الخضراء تعني أن الترس يتّسع هنا.', wait: 'place' },
-    { at: function () { return Tutor.peg(1); }, say: 'والآن المس محور <b>العدّاد</b>. حين تساوي المسافة نصفي القطرين يتعشّق الترسان.', wait: 'place' },
-    { at: function () { return $('#goBtn'); }, say: 'ممتاز! شغّل الآلة وراقب الاتجاهين.', wait: 'run' }
+    { at: function () { return Tutor.peg(1); }, say: 'والآن المس محور <b>العجّانة</b>. حين يتعشّق الترسان تدور فوراً.', wait: 'place' }
   ],
   peg: function (i) { var P = Game.L.pegs[i]; return Draw.scr(Draw.X(P.x), Draw.Y(P.y)); },
   start: function () { this.on = true; this.step = -1; $('#tut').classList.remove('hide'); this.next(); },
@@ -474,7 +492,7 @@ var UI = {
       ['الورشة', 'في كل مرحلة <b>محرّك</b> يدور وآلة تنتظر الحركة: عدّاد أو مروحة أو رافعة. مهمّتك أن تنقل الدوران إليها بالسرعة والاتجاه والقوة المطلوبة.', 'mesh'],
       ['ركّب ترساً', 'اختر ترساً من <b>صندوق القطع</b> بالأسفل، فتضيء المحاور التي يتّسع فيها بحلقة خضراء. المس المحور لتركّبه. المس أي ترس مركّب لترى سرعته وعزمه أو لتبدّله.', 'ratio'],
       ['التعشيق', 'يتعشّق ترسان فقط إذا كانت المسافة بين محوريهما تساوي <b>مجموع نصفي قطريهما</b>. نصف قطر الترس بالخانات = عدد أسنانه ÷ ٤.', 'mesh'],
-      ['شغّل وراقب', 'اضغط <b>شغّل الآلة</b>. بطاقات الأهداف بالأعلى تمتلئ حين يتحقّق الشرط. استعمل <b>×٢ و×٤</b> لتسريع الوقت حين ترفع صندوقاً ثقيلاً.', 'torque'],
+      ['يدور وحده', 'المحرّك يعمل دائماً: حين يتحقّق الهدف تفوز فوراً.', 'torque'],
       ['النجوم', 'ثلاث نجوم لمن يبني الآلة بأقل عدد من القطع. التلميح يُريك أطياف الحلّ لكنه يحدّ من النجوم.', 'compound']
     ];
     $('#gpages').innerHTML = pages.map(function (p) { return '<div class="gp"><div class="art">' + UI.art(p[2]) + '</div><h3>' + p[0] + '</h3><p>' + p[1] + '</p></div>'; }).join('');
@@ -546,7 +564,7 @@ var BG = {
   $('#goBtn').onclick = function () { Sound.init(); Game.setRun(!Game.run); Tutor.event('run'); };
   $$('#spd button').forEach(function (b) { b.onclick = function () { Game.spd = +b.dataset.s; $$('#spd button').forEach(function (x) { x.classList.toggle('on', x === b); }); Sound.tap(); }; });
   $('#wNext').onclick = function () { sheet('win', false); Game.load(LEVELS[Game.L.idx + 1]); };
-  $('#wAgain').onclick = function () { sheet('win', false); Game.won = false; Game.setRun(false, true); };
+  $('#wAgain').onclick = function () { sheet('win', false); Game.won = false; Game.setRun(true, true); };
   $('#wMap').onclick = function () { sheet('win', false); Game.setRun(false, true); show('map'); };
   // board input: tap, long-press to delete
   var cv = $('#cv'), press = null;

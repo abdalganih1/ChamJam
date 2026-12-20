@@ -120,7 +120,7 @@ const Game = {
   // ---------- play
   play(i) {
     const L = i === 'lab' ? this.labLevel() : LEVELS[i];
-    this.L = L; this.solShown = false; this.hist = []; this.revealed = new Set(); this.running = false;
+    this.L = L; this.solShown = false; this.hist = []; this.revealed = new Set(); this.running = false; this.userEd = false; this.wonId = null; clearTimeout(this.autoT); this.autoT = 0; Nudge.reset();
     const ch = CHAPTERS[L.ch]; L.col = L.sandbox ? '#faaa41' : ch.col;
     document.documentElement.style.setProperty('--cc', L.col);
     this.B = L.sandbox ? { W: 24, H: 15, io: {}, lay: null } : BL.boardFor(L);
@@ -189,7 +189,7 @@ const Game = {
       pal.appendChild(el);
     });
   },
-  progChanged() { this.buildRom(); this.updateLive(); this.saveCirc(); BL.reset(this.C); this.sim(false); Board.snap(); },
+  progChanged() { this.userEd = true; this.buildRom(); this.updateLive(); this.saveCirc(); BL.reset(this.C); this.sim(false); Board.snap(); },
   isNewPart(t) { const L = this.L; if (L.i === 0) return false; const prev = LEVELS.slice(0, L.i).some(q => q.pal.some(p => p.t === t)); return !prev; },
   updPalCounts() {
     const L = this.L, cnt = BL.countParts(this.C).n;
@@ -271,7 +271,7 @@ const Game = {
     Board.sync();
     return anim ? Board.flow(step) : 0;
   },
-  changed() { this.sim(true); this.updateLive(); this.updPalCounts(); this.saveCirc(); },
+  changed() { this.userEd = true; this.sim(true); this.updateLive(); this.updPalCounts(); this.saveCirc(); },
 
   // ---------- truth table
   ioState() { const io = BL.ioComps(this.C, this.L); return io; },
@@ -280,7 +280,7 @@ const Game = {
     if (L.sandbox) { this.buildLabTable(); return; }
     if (L.prog) {
       $('ttH').textContent = 'تسلسل الأضواء'; $('ttS').textContent = 'ما يجب أن تُظهره المدينة بالترتيب';
-      body.innerHTML = `<table class="tt"><tr><th></th>${L.target.map((_, i) => `<th>${AR(i + 1)}</th>`).join('')}</tr><tr><td class="stp" style="direction:rtl">المطلوب</td>${L.target.map(v => `<td class="o">${bitCell(v)}</td>`).join('')}</tr><tr id="pgGot"><td class="stp" style="direction:rtl">برنامجك</td>${L.target.map((_, i) => `<td class="g" data-i="${i}">${bitCell(null, 1, 'q')}</td>`).join('')}</tr></table><div class="ttnote">«تحقّق» يشغّل المعالج نبضة بعد نبضة ويقارن ما يظهر على أضواء المدينة بالسطر المطلوب.</div>`;
+      body.innerHTML = `<table class="tt"><tr><th></th>${L.target.map((_, i) => `<th>${AR(i + 1)}</th>`).join('')}</tr><tr><td class="stp" style="direction:rtl">المطلوب</td>${L.target.map(v => `<td class="o">${bitCell(v)}</td>`).join('')}</tr><tr id="pgGot"><td class="stp" style="direction:rtl">برنامجك</td>${L.target.map((_, i) => `<td class="g" data-i="${i}">${bitCell(null, 1, 'q')}</td>`).join('')}</tr></table><div class="ttnote">حين يصحّ برنامجك يشغّله المعالج وحده نبضة بعد نبضة.</div>`;
       $('ttDots').innerHTML = L.target.map(() => '<i></i>').join('');
       this.tRows = [];
       return;
@@ -295,7 +295,7 @@ const Game = {
       h += `<tr data-k="${k}">` + (seq ? `<td class="stp">${AR(k + 1)}</td>` : '') + r.in.map((v, j) => L.ins[j].k === 'clk' && L.pulse ? '<td><span class="b on">↑</span></td>' : `<td>${bitCell(v)}</td>`).join('') + '<td class="sep"></td>' + r.out.map((v, j) => `<td class="o" data-j="${j}">${bitCell(v)}</td>`).join('') + '<td class="mk"></td></tr>';
     });
     h += '</table>';
-    if (hidden) h += `<div class="ttnote">عند «تحقّق» تُختبر كل الحالات الـ${AR(T.length)}، وهذه عيّنة منها.</div>`;
+    if (hidden) h += `<div class="ttnote">تُختبر كل الحالات الـ${AR(T.length)} تلقائياً، وهذه عيّنة منها.</div>`;
     if (L.mystery) h += `<div class="ttnote">🕵️ جرّب تركيبات المفاتيح لتكشف الأسطر المخفية: الصندوق الغامض بجانب المصابيح يعرض جوابه.</div>`;
     body.innerHTML = h;
     body.querySelectorAll('tr[data-k]').forEach(tr => tr.onclick = () => this.tapRow(+tr.dataset.k));
@@ -335,9 +335,10 @@ const Game = {
       document.querySelectorAll('#pgGot td.g').forEach(td => { const i = +td.dataset.i, v = r.seq[i], good = v === L.target[i]; if (good) okN++; td.innerHTML = bitCell(v == null ? null : v, 1, v == null ? 'q' : good ? '' : 'got'); });
       $('ttDots').querySelectorAll('i').forEach((d, i) => d.className = r.seq[i] === L.target[i] ? 'ok' : r.seq[i] == null ? '' : 'no');
       $('ttBtnT').textContent = 'الأضواء'; $('ttBtnS').textContent = `${AR(okN)} من ${AR(L.target.length)} صحيحة`;
+      this.autoCheck(r.pass);
       return;
     }
-    const res = BL.run(this.C, L); this.lastRun = res;
+    const res = BL.run(this.C, L); this.lastRun = res; this.autoCheck(res.pass && !res.osc);
     const cr = this.curRow();
     if (L.mystery && cr.ti >= 0) this.revealed.add(cr.ti);
     const rows = $('ttB').querySelectorAll('tr[data-k]');
@@ -362,9 +363,15 @@ const Game = {
       L.outs.forEach((d, j) => { const g = io.outs[j]; Board.markOut(d.id, exp[j] == null ? null : ((g.v || 0) === exp[j] ? 'good' : 'bad')); });
     } else L.outs.forEach(d => Board.markOut(d.id, null));
   },
+  /* no «تحقّق» button: the moment the circuit is right, run the animated check and win */
+  autoCheck(pass) {
+    const L = this.L; if (!pass || !this.userEd || L.sandbox || this.running || this.wonId === L.id || this.autoT) return;
+    this.autoT = setTimeout(() => { this.autoT = 0; if (this.L !== L || this.running || this.wonId === L.id) return;
+      const ok = L.prog ? BL.runProg(this.C, L, this.prog).pass : BL.run(this.C, L).pass; if (ok) this.verify(); }, 450);
+  },
   tapRow(k) {
     if (this.running) return;
-    const L = this.L; if (L.seq) { UI.toast('في الدارات ذات الذاكرة تُختبر الأسطر بالترتيب — اضغط «تحقّق»'); return; }
+    const L = this.L; if (L.seq) { UI.toast('في الدارات ذات الذاكرة تُختبر الأسطر بالترتيب '); return; }
     const T = BL.tests(L), r = T[this.tRows[k]], io = this.ioState();
     r.in.forEach((v, j) => { if (io.ins[j]) io.ins[j].out[0] = v; });
     SND.tap(); this.sim(true); this.updateLive(); this.saveCirc();
@@ -440,6 +447,7 @@ const Game = {
     UI.toast(seq.length < L.target.length && seq.every((v, i) => v === L.target[i]) ? '✗ توقّفت الأضواء قبل أن يكتمل التسلسل — هل نسيت «أظهر» أو «اقفز»؟' : `✗ الضوء رقم ${AR(seq.length)} خطأ: أظهر ${AR(seq[seq.length - 1])} بدل ${AR(L.target[seq.length - 1])}`, 'bad', 4000);
   },
   win() {
+    this.wonId = this.L.id; Nudge.hide();
     const L = this.L, cnt = L.prog ? (this.progUsed || BL.runProg(this.C, L, this.prog).used) : BL.countParts(this.C).tot;
     let st = cnt <= L.par ? 3 : cnt <= L.par + 2 ? 2 : 1;
     if (this.solShown) st = 1;
@@ -498,9 +506,9 @@ const Game = {
   },
   showSolution() {
     this.snapshot();
-    if (this.L.prog) { this.L.progSol.forEach((w, i) => this.prog[i] = w.slice()); this.solShown = true; SND.whoosh(); this.progChanged(); UI.toast('هذا برنامج الحل — اقرأه تعليمة تعليمة، ثم اضغط «تحقّق»', 'good', 3600); return; } BL.placeSolution(this.C, this.L, this.B); this.solShown = true;
+    if (this.L.prog) { this.L.progSol.forEach((w, i) => this.prog[i] = w.slice()); this.solShown = true; SND.whoosh(); this.progChanged(); UI.toast('هذا برنامج الحل — اقرأه تعليمة تعليمة', 'good', 3600); return; } BL.placeSolution(this.C, this.L, this.B); this.solShown = true;
     this.C.comps.forEach(g => { if (g.t === 'ROM') g.prog = this.L.rom; });
-    SND.whoosh(); this.changed(); UI.toast('هذه دارة الحل — تتبّع الأسلاك وافهمها، ثم اضغط «تحقّق»', 'good', 3600);
+    SND.whoosh(); this.changed(); UI.toast('هذه دارة الحل — تتبّع الأسلاك وافهمها', 'good', 3600);
   },
   menu() {
     SND.tap();
@@ -842,3 +850,4 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && Gam
   const m = location.hash.match(/lv=(\d+)/); if (m && /[?&]dbg=1/.test(location.search)) setTimeout(() => Game.play(+m[1] - 1), 400);
 })();
 window.Board = Board; window.Hall = Hall; window.Game = Game;
+

@@ -348,7 +348,7 @@ var Draw = {
       c.strokeStyle = 'rgba(216,199,154,.85)'; c.lineWidth = 1; for (k = -2; k <= 2; k++) { c.beginPath(); c.arc(0, 0, dr * (0.55 + k * 0.08), 0.2, 2.6); c.stroke(); }
       c.beginPath(); c.moveTo(0, 0); c.lineTo(dr * 0.8, 0); c.strokeStyle = '#3a1408'; c.lineWidth = 2; c.stroke();
     } else if (o.kind === 'mixer') {
-      var mr = s * 2.2, bR = mr * 1.18;
+      var mr = s * 0.9, bR = mr * 1.18; /* small hub on top of the gear so the gear stays visible */
       c.beginPath(); c.arc(0, 0, bR + s * 0.35, 0, Math.PI * 2); c.fillStyle = '#a8916a'; c.fill(); c.strokeStyle = '#5a4224'; c.lineWidth = 1.5; c.stroke();
       var pg = c.createRadialGradient(-bR * 0.3, -bR * 0.3, 0, 0, 0, bR); pg.addColorStop(0, '#6a7a2a'); pg.addColorStop(1, '#2e3612');
       c.beginPath(); c.arc(0, 0, bR, 0, Math.PI * 2); c.fillStyle = pg; c.fill();

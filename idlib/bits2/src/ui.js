@@ -9,7 +9,9 @@ const UI = {
   },
   open(id) { $(id).classList.add('on'); },
   close(id) { $(id).classList.remove('on'); },
-  modal(id, html) { const m = $(id); m.querySelector('.card').innerHTML = html; m.classList.add('on'); return m.querySelector('.card'); },
+  modal(id, html) { const m = $(id), c = m.querySelector('.card'); c.innerHTML = html; m.classList.add('on'); UI.fit(c); return c; },
+  fit(c) { /* the card always fits the screen: shrink instead of scrolling */ c.style.zoom = ''; c.style.maxHeight = 'none'; c.style.overflow = 'visible';
+    requestAnimationFrame(() => { const h = c.scrollHeight, a = innerHeight - 12; if (h > a) c.style.zoom = Math.max(0.45, a / h); }); },
   anyOpen() { return !!document.querySelector('.modal.on, .sheet.on'); }
 };
 document.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c) { SND.tap(); UI.close(c.dataset.close); } });
@@ -117,3 +119,31 @@ function guideIll(k) {
   }
   return '';
 }
+
+/* ===== after 5 s without a touch: a pulsing light on the next thing to do ===== */
+const Nudge = (() => {
+  let el = null, last = performance.now();
+  const N = {
+    reset() { last = performance.now(); N.hide(); },
+    hide() { if (el) el.classList.remove('on'); },
+    at(x, y) { if (!el) { el = document.createElement('div'); el.id = 'nudge'; document.body.appendChild(el); } el.style.left = x + 'px'; el.style.top = y + 'px'; el.classList.add('on'); },
+    target() {
+      const G = Game, L = G.L; if (!L || L.sandbox || L.prog) return null;
+      // 1) a part the solution needs that is not on the board yet → its tile in the box
+      const need = {}; BL.solCircuit(L).comps.forEach(g => { if (g.t !== 'IN' && g.t !== 'OUT') need[g.t] = (need[g.t] || 0) + 1; });
+      const have = BL.countParts(G.C).n;
+      for (const t in need) if ((have[t] || 0) < need[t]) { const tile = document.querySelector('#pal .pt[data-t="' + t + '"]'); if (tile && tile.offsetParent) { const r = tile.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } }
+      // 2) an input pin with no wire yet (gates first, then lamps)
+      const cs = G.C.comps.filter(g => g.t !== 'IN').sort((a, b) => (a.t === 'OUT') - (b.t === 'OUT'));
+      for (const g of cs) for (let i = 0; i < (g.ins || []).length; i++) if (!g.ins[i]) return Board.pinScreen(g, 'in', i);
+      return null;
+    }
+  };
+  ['pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, () => N.reset(), true));
+  setInterval(() => {
+    const G = typeof Game !== 'undefined' ? Game : null; if (!G || G.scr !== 'play' || !G.L || G.running || G.wonId === G.L.id || UI.anyOpen() || (window.Tutor && Tutor.on)) return N.hide();
+    if (performance.now() - last < 5000) return N.hide();
+    const p = N.target(); if (p) N.at(p.x, p.y); else N.hide();
+  }, 300);
+  return N;
+})();
