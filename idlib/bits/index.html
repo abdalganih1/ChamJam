@@ -3126,7 +3126,7 @@ $('ttX').onclick = () => { SND.tap(); Game.ttShow(false); };
   $('boardArea').appendChild(box);
   $('bUndo').onclick = () => Game.undo();
   $('bFit').onclick = () => { SND.tap(); Board.resetView(); };
-  $('bClr').onclick = () => { if (!Game.L) return; Game.clearWires(); UI.toast('🧹 انشالت كل الوصلات، والقطع بمحلها — ↶ للتراجع', '', 1800); };
+  $('bClr').onclick = () => { if (!Game.L) return; Game.clearBoard(); UI.toast('🧹 انشال كل شي حطيته — ↶ للتراجع', '', 1800); };
   $('bGoal').onclick = () => { SND.tap(); goalVis(true); };
   if (LS.get('goalHide', false)) goalVis(false);
 })();
