@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ردع الظلام: حلب</title>
+<meta name="claude:search" content="لعبة تعليمية بالعربية من سلسلة ردع الظلام: أربع مهمات في حلب عام 2034 لإعادة النور بعد عطل System Zero. يضبط اللاعب تروس ساعة باب الفرج، ويوصل دوائر بيمارستان أرغون على إيقاع موسيقي، ويكبّر مقادير وصفات المطبخ الحلبي ويوازن عربة الصواني، ثم يبرمج روبوتاً يتسلل إلى قلعة حلب. ألغاز STEM بأسلوب مغامرة ليلية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- شاشة القصة -->
+<section id="intro" class="screen on">
+  <div class="intro-sky"><canvas id="introCv"></canvas></div>
+  <div class="intro-text">
+    <p class="year">سوريا، 2034</p>
+    <h1>ردع الظلام</h1>
+    <p class="story" id="storyLine"></p>
+    <button class="btn big" id="startBtn">ادخل حلب</button>
+  </div>
+</section>
+
+<!-- خريطة حلب -->
+<section id="map" class="screen">
+  <header class="bar">
+    <h2>حلب <span class="sub">المحافظة الثانية</span></h2>
+    <div class="glow"><span id="glowPct">0%</span> من النور عاد</div>
+  </header>
+  <div class="mapwrap">
+    <svg id="citySvg" viewBox="0 0 400 300" aria-label="خريطة مهام حلب"></svg>
+  </div>
+  <div class="bag">
+    <h3>الحقيبة</h3>
+    <div id="bagItems" class="bagitems"></div>
+    <label class="proto"><input type="checkbox" id="brassToggle"> للتجربة: أحضرتُ مكافأة "ترس إيبلا النحاسي" من إدلب</label>
+    <button class="btn ghost small" id="resetBtn">ابدأ حلب من جديد</button>
+  </div>
+</section>
+
+<!-- مهمة 1: الساعة -->
+<section id="m1" class="screen mission">
+  <header class="bar">
+    <button class="back" data-back>الخريطة</button>
+    <h2>ساعة باب الفرج</h2>
+    <div class="timer"><span>ثقل الرقّاص</span><i><b id="m1Weight"></b></i></div>
+  </header>
+  <p class="brief" id="m1Brief"></p>
+  <canvas id="m1Cv" class="stage"></canvas>
+  <div class="readout">النسبة الحالية: <b id="m1Ratio">؟</b> &nbsp;·&nbsp; المطلوب: <b id="m1Target">12</b></div>
+  <div id="m1Slots" class="slots"></div>
+  <div id="m1Inv" class="chips"></div>
+  <div class="row"><button class="btn" id="m1Run">شغّل الآلية</button><button class="btn ghost" id="m1Clear">فكّ التروس</button></div>
+  <details class="learn"><summary>كيف تعمل نسبة التروس؟</summary>
+    <p>عندما يدير ترسٌ ترساً آخر، تكون نسبة السرعة = أسنان الترس المقود ÷ أسنان الترس القائد. الترسان على المحور نفسه يدوران معاً. في قطار التروس المركّب تُضرب نسب الأزواج: النسبة الكلية = (ب ÷ أ) × (د ÷ ج). وكلما تباطأ الدوران زاد العزم بالنسبة نفسها، ولهذا يستطيع عقرب الساعات الثقيل أن يتحرك.</p>
+  </details>
+</section>
+
+<!-- مهمة 2: البيمارستان -->
+<section id="m2" class="screen mission">
+  <header class="bar">
+    <button class="back" data-back>الخريطة</button>
+    <h2>ليلة الطرب في بيمارستان أرغون</h2>
+    <div class="timer"><span>اللحن</span><i><b id="m2Beat"></b></i></div>
+  </header>
+  <p class="brief" id="m2Brief"></p>
+  <div class="court" id="m2Court"><div class="dark" id="m2Dark"></div><svg id="m2Svg" viewBox="0 0 360 170"></svg></div>
+  <div class="readout">التيار: <b id="m2I">0</b> أمبير &nbsp;·&nbsp; المصهر يحتمل: <b id="m2Fuse">0</b> أمبير &nbsp;·&nbsp; البطارية 12 فولت</div>
+  <div id="m2Loads" class="loads"></div>
+  <details class="learn"><summary>التوالي والتوازي باختصار</summary>
+    <p>على التوازي: كل جهاز يأخذ 12 فولت كاملة، فيضيء بقوة، لكن تيار كل فرع يُجمع: I = V ÷ R لكل جهاز. على التوالي: الأجهزة في سلسلة واحدة تتقاسم الجهد، فالمقاومة الكلية تُجمع والتيار أقل: I = 12 ÷ (R1 + R2 + …). القدرة التي يحصل عليها كل جهاز P = I² × R. إذا تجاوز مجموع التيارات حد المصهر احترق.</p>
+  </details>
+</section>
+
+<!-- مهمة 3: السفرة -->
+<section id="m3" class="screen mission">
+  <header class="bar">
+    <button class="back" data-back>الخريطة</button>
+    <h2>سفرة حلب الكبرى</h2>
+    <div class="timer"><span>صبر الضيوف</span><i><b id="m3Patience"></b></i></div>
+  </header>
+  <p class="brief" id="m3Brief"></p>
+  <div id="m3Body"></div>
+</section>
+
+<!-- مهمة 4: القلعة -->
+<section id="m4" class="screen mission">
+  <header class="bar">
+    <button class="back" data-back>الخريطة</button>
+    <h2>اختراق قلعة حلب</h2>
+    <div class="stars" id="m4Stars"></div>
+  </header>
+  <p class="brief" id="m4Brief"></p>
+  <canvas id="m4Cv" class="stage tall"></canvas>
+  <div class="prog">
+    <div class="cmds" id="m4Cmds"></div>
+    <ol id="m4Prog" class="progList"></ol>
+    <label class="code">رمز باب قاعة العرش <input id="m4Code" inputmode="numeric" maxlength="6" placeholder="؟؟؟؟"></label>
+    <div class="row"><button class="btn" id="m4Run">نفّذ البرنامج</button><button class="btn ghost" id="m4Clear">امسح</button></div>
+  </div>
+  <details class="learn"><summary>نصائح البرمجة</summary>
+    <p>كل أمر يستغرق نبضة زمنية واحدة، والانعطاف لا يحرّك الروبوت. اضغط على أمر داخل البرنامج لتكرّره حتى 9 مرات، وهذه هي الحلقة. الليزر يعمل نبضتين ويتوقف نبضتين، والحارس يصعد وينزل في ممرّه بإيقاع ثابت. استعمل "انتظر" لتضبط توقيتك. وكلما كان برنامجك أقصر نلت نجوماً أكثر.</p>
+  </details>
+</section>
+
+<!-- نافذة النتائج -->
+<div id="modal" class="modal" hidden>
+  <div class="card">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <button class="btn" id="modalBtn">متابعة</button>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/m1-clock.js"></script>
+<script src="js/m2-bimaristan.js"></script>
+<script src="js/m3-feast.js"></script>
+<script src="js/m4-citadel.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
