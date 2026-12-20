@@ -94,8 +94,8 @@
   },
   {
    "gov": "SYR-HM",
-   "title": "سهل الغاب",
-   "skill": "نِسَب",
+   "title": "سرب العاصي",
+   "skill": "برمجة",
    "path": "hama/index.html#m2",
    "at": [
     36.33,
@@ -198,19 +198,6 @@
   },
   {
    "gov": "SYR-HI",
-   "title": "سرب حمص — المصفاة",
-   "skill": "برمجة",
-   "path": "homs/swarm/index.html",
-   "at": [
-    36.9,
-    34.78
-   ],
-   "mission": 4,
-   "mid": "swarm",
-   "reports": true
-  },
-  {
-   "gov": "SYR-HI",
    "title": "البرج الدخيل",
    "skill": "منطق",
    "path": "homs/tower/index.html",
@@ -218,7 +205,7 @@
     36.55,
     34.62
    ],
-   "mission": 5,
+   "mission": 4,
    "mid": "tower",
    "reports": true
   },

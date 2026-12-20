@@ -70,7 +70,7 @@ export const GOV = {
       { f: 'wooden_wheel_noria.glb', h: 0.55, dx: 0.45, dz: 0.15, spin: true, ry: 1.57 }],
     missions: [
       { t: 'شبح قلعة حماة', s: 'logic' },
-      { t: 'سهل الغاب', s: 'ratio' },
+      { t: 'سرب العاصي', s: 'code' },
       { t: 'محطة محردة', s: 'circuit' },
       { t: 'أفاميا', s: 'code' },
       { t: 'حلاوة أبو صبحي', s: 'ratio' },
@@ -92,7 +92,6 @@ export const GOV = {
       { t: 'المعمل المجنون — حسياء', s: 'ratio' },
       { t: 'محطة حمص: قطارات بلا سائق', s: 'logic' },
       { t: 'سرقة الزمن — ساعة حمص', s: 'gears' },
-      { t: 'سرب حمص — المصفاة', s: 'code' },
       { t: 'البرج الدخيل', s: 'logic' },
     ],
     rewards: [
