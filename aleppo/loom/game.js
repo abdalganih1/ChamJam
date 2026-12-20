@@ -232,6 +232,7 @@ function parse(L) { // الصف 0 = أسفل الصورة (يُنسج أولاً
 }
 const LEAD = 4.2;
 let vmul = 1, progMode = false, grid = [];
+let slowT = 0, gearUsed = false, zSaid = 0;
 function rowZ(r) { return CZ - (r + LEAD) * RS + t * Lv.v * vmul * RS; }
 /* أصفار مطبوعة على البطاقة: الثقب = 1 والفراغ = 0 */
 function digitTex(cells) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64; const g = cv.getContext('2d'); g.fillStyle = 'rgba(60,40,20,.55)'; g.font = '900 40px CairoLocal, Cairo, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -246,11 +247,12 @@ function loadLevel(i) {
     const holes = cells.map((c, k) => { if (!c) return null; if (c === 1) total++; if (progMode) return null;
       const ring = new THREE.Mesh(ringGeo, M2.ring); ring.rotation.x = -Math.PI / 2; ring.position.set(laneX(k), .012, 0); g.add(ring);
       const h = new THREE.Mesh(holeGeo, c === 2 ? M2.bug : M2.hole); h.rotation.x = -Math.PI / 2; h.position.set(laneX(k), .015, 0); g.add(h); return h; });
-    rows.push({ cells, g, holes, punched: cells.map(() => false), stain: cells.map(() => false), done: false });
+    rows.push({ cells, g, holes, punched: cells.map(() => false), stain: cells.map(() => false), zero: cells.map(() => false), cut: cells.map(() => false), zm: [], done: false });
   });
+  planZero(); slowT = 0; gearUsed = false; gearUI();
   $('#lvN').textContent = (i + 1) + '/' + LEVELS.length; drawTarget(); updateHUD(); placeStrip();
   card(`<h2>${Lv.name}</h2><canvas id="tgt2" width="140" height="${Math.round(140 / 7 * Lv.img.length)}"></canvas>
-    <div class="chips">${progMode ? '<span class="chip">✍️ إنت المبرمج: اكتب البطاقة بنفسك</span>' : ''}${i === 0 ? '<span class="chip">👆 اكبس كل ثقب قبل ما يوصل للمشط</span><span class="chip">🕳️ = 1 · ▢ = 0</span>' : ''}${Lv.zero ? '<span class="chip">🔴 لا تكبس الثقوب الحمرا</span>' : ''}</div><button class="cta" id="go">يلا</button>`);
+    <div class="chips">${progMode ? '<span class="chip">✍️ إنت المبرمج: اكتب البطاقة بنفسك</span>' : ''}${i === 0 ? '<span class="chip">👆 اكبس كل ثقب قبل ما يوصل للمشط</span><span class="chip">🕳️ = 1 · ▢ = 0</span>' : ''}${Lv.zt ? '<span class="chip">✂️ خيط زيرو الأحمر؟ اكبسه لتقطعه</span>' : ''}</div><button class="cta" id="go">يلا</button>`);
   paintImg($('#tgt2'), Lv.img.map(l => [...l].map(c => c === '#' ? 1 : c === 'z' ? 2 : 0)), Lv.color, true);
   $('#go').onclick = () => { audio(); hideCover(); if (progMode) openProg(); else countdown(); };
 }
@@ -271,8 +273,9 @@ function tapLane(k) {
   flashLane(k);
   // أقرب ثقب غير مكبوس في هذه الحارة، ظاهر وقبل المشط
   let best = null, bz = -1e9;
-  rows.forEach((R, r) => { if (R.done || !R.cells[k] || R.punched[k]) return; const z = rowZ(r); if (z > CZ + .3 || z < CZ - 6.5 * RS) return; if (z > bz) { bz = z; best = R; } });
+  rows.forEach((R, r) => { if (R.done || R.punched[k] || !(R.cells[k] || (R.zero[k] && R.zshow && !R.cut[k]))) return; const z = rowZ(r); if (z > CZ + .3 || z < CZ - 6.5 * RS) return; if (z > bz) { bz = z; best = R; } });
   if (best) {
+    if (!best.cells[k]) { cutZero(best, k, bz); updateHUD(); return; }
     best.punched[k] = true;
     if (best.cells[k] === 2) { bugs++; best.holes[k].material = M2.bug; best.holes[k].scale.setScalar(1.4); buzz(); sad = 1.5; combo = 0; toast('🐞 هاد ثقب فيروس!'); }
     else { hits++; best.holes[k].material = M2.punched; tone(HIJAZ[k], .35, 'triangle', .16); tone(HIJAZ[k] * 2, .15, 'sine', .05); sparks(laneX(k), bz, '#ffd76a', 6); }
@@ -289,6 +292,7 @@ function flashLane(k) { const l = loom.userData['lane' + k]; if (l) l.material.o
 // ================= النسج عند المشط =================
 function weaveRow(R, r) {
   R.done = true; R.g.visible = false;
+  R.zero.forEach((z, k) => { if (z && !R.cut[k]) { R.stain[k] = true; bugs++; zeroWins(); } });
   const res = R.cells.map((c, k) => (c === 1 && R.punched[k]) ? 1 : (c === 2 && R.punched[k]) || R.stain[k] ? 2 : c === 1 ? 3 : 0);
   woven.push(res);
   const perfect = res.every((v, k) => v !== 2 && v !== 3);
@@ -360,7 +364,8 @@ let last = performance.now(), T = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
   if (running) {
-    t += dt; rows.forEach((R, r) => { if (!R.done && rowZ(r) >= CZ) weaveRow(R, r); });
+    slowT = Math.max(0, slowT - dt); t += dt * (slowT > 0 ? .5 : 1); zeroTick(dt);
+    rows.forEach((R, r) => { if (!R.done && rowZ(r) >= CZ) weaveRow(R, r); });
     if (rows.every(R => R.done) && !ended) finish();
   }
   placeStrip();
@@ -392,6 +397,50 @@ loadLevel(Math.min(LEVELS.length - 1, save.stars.filter(Boolean).length));
 cam.position.copy(camGoal.pos).add(new THREE.Vector3(0, 6, 6)); camLook.copy(camGoal.look);
 $('#loading').hidden = true; requestAnimationFrame(frame); window.ready = true;
 
+// ================= خيوط زيرو: يتسلل خيط أحمر على البطاقة، اقطعه بكبسة في وقته وإلا خرّب القماش =================
+const zMat = new THREE.MeshBasicMaterial({ color: '#ff2a1a', transparent: true, opacity: .95 }), zHeadMat = new THREE.MeshBasicMaterial({ map: labelTex('◉', '#ffe0d0', '#d0180c'), transparent: true, depthWrite: false });
+const zHeadGeo = new THREE.CircleGeometry(.46, 24);
+const Z = () => window.RADAA_ZERO;
+function planZero() {
+  zSaid = 0; if (progMode || !Lv.zt) return;
+  const cand = []; rows.forEach((R, r) => { if (r < 2) return; R.cells.forEach((c, k) => { if (!c) cand.push([r, k]); }); });
+  const used = new Set(); let n = Lv.zt, guard = 0;
+  while (n > 0 && cand.length && guard++ < 200) { const [r, k] = cand[Math.floor(Math.random() * cand.length)]; if ([...used].some(u => Math.abs(u - r) < 2)) continue; used.add(r); rows[r].zero[k] = true; n--; }
+}
+function zeroTick(dt) {
+  rows.forEach((R, r) => {
+    if (R.done || R.zshow || !R.zero.some(Boolean)) return;
+    if (rowZ(r) < CZ - 6.2 * RS) return;
+    R.zshow = true; R.zt = 0;
+    R.zero.forEach((z, k) => { if (!z) return;
+      const from = k < N / 2 ? -1 : 1, x0 = from * (N * S / 2 + .3), x1 = laneX(k), len = Math.abs(x1 - x0);
+      const strand = new THREE.Mesh(new THREE.BoxGeometry(1, .08, .2), zMat); strand.position.set((x0 + x1) / 2, .04, 0); strand.userData = { len, x0, x1 }; strand.scale.x = .01; R.g.add(strand);
+      const head = new THREE.Mesh(zHeadGeo, zHeadMat); head.rotation.x = -Math.PI / 2; head.position.set(x0, .05, 0); R.g.add(head);
+      R.zm.push({ k, strand, head });
+    });
+    noise(.25, .2, 900, 0, 4); tone(90, .3, 'sawtooth', .06, 0, .5);
+    if (Z()) { Z().glitch(); if (!zSaid++) Z().say(['خيطي الأحمر أسرع من إيدك.', 'خيط غلط واحد… والصورة كلها بتخرب.'][LV % 2], 2600); }
+  });
+  rows.forEach(R => { if (!R.zshow || R.done) return; R.zt += dt; const k2 = Math.min(1, R.zt / .45);
+    R.zm.forEach(m => { const u = m.strand.userData; if (R.cut[m.k]) return; m.strand.scale.x = u.len * k2; m.strand.position.x = u.x0 + (u.x1 - u.x0) * k2 / 2; m.head.position.x = u.x0 + (u.x1 - u.x0) * k2; m.head.scale.setScalar(1 + Math.sin(T * 14) * .15); }); });
+}
+function cutZero(R, k, z) {
+  R.cut[k] = true; R.punched[k] = true;
+  const m = R.zm.find(m => m.k === k); if (m) { m.strand.visible = false; m.head.visible = false; }
+  combo++; best = Math.max(best, combo); cheer = 1; sparks(laneX(k), z, '#ff6a4a', 10); sparks(laneX(k), z, '#ffd76a', 6);
+  tone(1320, .08, 'square', .06); tone(880, .2, 'triangle', .12, .05); toast('✂️ قطعت خيط زيرو!', 'good');
+}
+function zeroWins() { sad = 1.2; if (Z()) Z().glitch(); }
+// ترس الزيتون (أداة من معصرة إدلب): صغير يدير كبيراً… فيُبطئ النول ثواني
+function gearUI() {
+  let b = $('#gear'); const has = !!(window.RADAA_TOOLS && window.RADAA_TOOLS.has && window.RADAA_TOOLS.has('olive_gear'));
+  if (!has || progMode) { if (b) b.hidden = true; return; }
+  if (!b) { b = document.createElement('button'); b.id = 'gear'; b.className = 'rb gear'; b.title = 'ترس الزيتون'; b.innerHTML = '⚙️<i>🫒</i>'; $('#ui').append(b);
+    b.onpointerdown = e => { e.preventDefault(); if (!running || gearUsed) return; gearUsed = true; slowT = 5; b.classList.add('used'); tone(160, .5, 'triangle', .14, 0, .6); toast('⚙️ ترس الزيتون: النول أبطأ', 'info'); }; }
+  b.hidden = false; b.classList.toggle('used', gearUsed);
+}
+if (window.RADAA_TOOLS && window.RADAA_TOOLS.ready) window.RADAA_TOOLS.ready.then(() => gearUI());
+
 // ================= وضع المبرمج: اللاعب يثقب البطاقة بنفسه، والنول ينفّذ حرفياً =================
 function openProg() {
   const H = rows.length; grid = rows.map(() => Array(N).fill(0));
@@ -408,5 +457,5 @@ function runProg() {
     R.punched[k] = true; if (c === 1) hits++; else { wrong++; R.stain[k] = true; } }); });
   toast('⚙️ النول عم ينفّذ برنامجك', 'info'); running = true; updateHUD();
 }
-window.__loom = { prog: () => grid, setGrid: g => { grid = g; }, runProg, openProg,  tap: tapLane, load: loadLevel, start: () => { hideCover(); running = true; }, st: () => ({ t, hits, wrong, bugs, total, ended, rows: rows.length }), rowZ: r => rowZ(r), rowsData: () => rows.map(R => R.cells), adv: s => { for (let i = 0; i < s * 60 && running; i++) { t += 1 / 60; rows.forEach((R, r) => { if (!R.done && rowZ(r) >= CZ) weaveRow(R, r); }); if (rows.every(R => R.done) && !ended) finish(); } } };
+window.__loom = { cz: () => [CZ, RS], rowsFull: () => rows, gear: () => { gearUsed = false; slowT = 5; }, zrows: () => rows.map(R => R.zero.some(Boolean) ? (R.zshow ? 'S' : 'z') : '.').join(''), prog: () => grid, setGrid: g => { grid = g; }, runProg, openProg,  tap: tapLane, load: loadLevel, start: () => { hideCover(); running = true; }, st: () => ({ t, hits, wrong, bugs, total, ended, rows: rows.length }), rowZ: r => rowZ(r), rowsData: () => rows.map(R => R.cells), adv: s => { for (let i = 0; i < s * 60 && running; i++) { t += 1 / 60; rows.forEach((R, r) => { if (!R.done && rowZ(r) >= CZ) weaveRow(R, r); }); if (rows.every(R => R.done) && !ended) finish(); } } };
 setInterval(async () => { try { const r = await fetch('../siege/version.txt?' + Date.now(), { cache: 'no-store' }); const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && !running) location.reload(); } catch (e) { } }, 60000);

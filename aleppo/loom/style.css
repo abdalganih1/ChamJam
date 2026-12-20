@@ -61,3 +61,7 @@ button { font: inherit; color: var(--ink); border: 0; background: none; padding:
 body.prog #tgtBox { right: auto; left: max(8px, env(safe-area-inset-left)); }
 body.prog #tgt { width: clamp(80px, 17vmin, 140px); }
 @media (orientation: portrait) { body.prog #tgtBox { left: auto; right: max(8px, env(safe-area-inset-right)); } }
+.gear { position: absolute; bottom: max(10px, env(safe-area-inset-bottom)); right: max(10px, env(safe-area-inset-right)); width: calc(var(--h) * 1.25); height: calc(var(--h) * 1.25); font-size: calc(var(--h) * .6); border-color: #9cd36b; box-shadow: 0 0 16px #9cd36b88; }
+.gear i { position: absolute; font-style: normal; font-size: .5em; bottom: 2px; left: 2px; }
+.gear.used { opacity: .35; box-shadow: none; }
+#cover:not([hidden]) ~ .gear { display: none; }
