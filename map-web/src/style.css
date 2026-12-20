@@ -314,3 +314,7 @@ html, body { width: 100%; height: 100%; position: fixed; inset: 0; }
   .tool { min-height: 66px; padding: 4px 2px; } .tool .ti { width: 30px; height: 30px; font-size: 16px; }
 }
 .pin.done i { font-size: 0; position: relative; } .pin.done i::after { font-size: 15px; color: #111; }
+
+/* iOS يتجاهل user-scalable=no: نمنع تكبير الصفحة نفسها حتى يروح القرص بإصبعين للخريطة */
+html, body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+#game iframe { touch-action: auto; }

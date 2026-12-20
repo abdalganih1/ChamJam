@@ -56,6 +56,7 @@ export const GOV = {
       { t: 'مأدبة حلب الكبرى', s: 'ratio' },
       { t: 'روبوت القلعة', s: 'code' },
       { t: 'حصار العقول', s: 'logic' },
+      { t: 'خربطها يا خياط', s: 'gears' },
     ],
     rewards: [
       { n: 'الترس الذهبي', d: 'أسنانه تتغيّر إذا نظرتَ إليه طويلاً.' },
@@ -69,7 +70,7 @@ export const GOV = {
     landmark: [{ f: 'wooden_wheel_noria.glb', h: 0.8, dx: 0, dz: 0, spin: true, ry: 1.57 },
       { f: 'wooden_wheel_noria.glb', h: 0.55, dx: 0.45, dz: 0.15, spin: true, ry: 1.57 }],
     missions: [
-      { t: 'شبح قلعة حماة', s: 'logic' },
+      { t: 'هروب حلاوة الجبن', s: 'logic' },
       { t: 'سرب العاصي', s: 'code' },
       { t: 'محطة محردة', s: 'circuit' },
       { t: 'أفاميا', s: 'code' },

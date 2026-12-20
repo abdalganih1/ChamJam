@@ -81,7 +81,7 @@
   },
   {
    "gov": "SYR-HM",
-   "title": "شبح قلعة حماة",
+   "title": "هروب حلاوة الجبن",
    "skill": "منطق",
    "path": "hama/index.html#m1",
    "at": [
@@ -272,6 +272,19 @@
    ],
    "mission": 4,
    "mid": 5,
+   "reports": true
+  },
+  {
+   "gov": "SYR-HL",
+   "title": "خربطها يا خياط",
+   "skill": "تروس",
+   "path": "aleppo/textile/index.html",
+   "at": [
+    37.02,
+    36.12
+   ],
+   "mission": 5,
+   "mid": 6,
    "reports": true
   },
   {

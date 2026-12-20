@@ -156,7 +156,7 @@ export function createIsland(ctx) {
     if (dio.spark) dio.spark.spark.position.copy(dio.spark.curve.getPoint((now * 0.12) % 1));
   }
   // إيماءات: تصغير بإصبعين داخل المحافظة = رجوع لسوريا، تكبير على محافظة من الخريطة = دخولها
-  let gest = null, busy = false; const ray = new THREE.Raycaster(); const center = new THREE.Vector2(0, 0);
+  let gest = null, busy = false; 
   controls.addEventListener('start', () => { if (!gest || gest.until) gest = { d0: gest && gest.until && performance.now() < gest.until ? gest.d0 : controls.getDistance() }; });
   controls.addEventListener('end', () => { if (gest) gest.until = performance.now() + 600; });
   controls.addEventListener('change', () => {
@@ -164,12 +164,25 @@ export function createIsland(ctx) {
     const d = controls.getDistance();
     if (dio) {
       if (dio.view && d > dio.view.dist * 1.45 && ctx.onBack) { busy = true; gest = null; Promise.resolve(ctx.onBack()).finally(() => { busy = false; }); }
-    } else if (ctx.onZoomIn && ctx.camera && d < 8.5 && d < gest.d0 - 0.4) {
-      ray.setFromCamera(center, ctx.camera);
-      const h = ray.intersectObjects(Object.values(P).map((p) => p.mesh))[0];
-      const iso = h && Object.values(P).find((p) => p.mesh === h.object)?.iso;
-      if (iso && (!ctx.canEnter || ctx.canEnter(iso))) { busy = true; gest = null; Promise.resolve(ctx.onZoomIn(iso)).finally(() => { busy = false; }); }
+    } else if (ctx.onZoomIn && ctx.camera && d < 9.5 && d < gest.d0 - 0.4) {
+      // المحافظة الأقرب لمكان الإصبعين (أو لوسط الشاشة)
+      const W = innerWidth, H = innerHeight; const pts = [...touches.values()];
+      const mx = pts.length ? pts.reduce((a, q) => a + q[0], 0) / pts.length : (lastMid ? lastMid[0] : W / 2);
+      const my = pts.length ? pts.reduce((a, q) => a + q[1], 0) / pts.length : (lastMid ? lastMid[1] : H / 2);
+      let best = null, bd = Math.min(W, H) * 0.45; const v = new THREE.Vector3();
+      for (const p of Object.values(P)) {
+        if (ctx.canEnter && !ctx.canEnter(p.iso)) continue;
+        v.set(p.cx, TOP, p.cz).project(ctx.camera); const sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * H;
+        const dd = Math.hypot(sx - mx, sy - my); if (dd < bd) { bd = dd; best = p.iso; }
+      }
+      if (best) { busy = true; gest = null; Promise.resolve(ctx.onZoomIn(best)).finally(() => { busy = false; }); }
     }
   });
+  const touches = new Map(); let lastMid = null;
+  const cvs = ctx.canvas || document.querySelector('#gl');
+  cvs.addEventListener('pointerdown', (e) => { touches.set(e.pointerId, [e.clientX, e.clientY]); });
+  cvs.addEventListener('pointermove', (e) => { if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size > 1) { const q = [...touches.values()]; lastMid = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2]; } });
+  const up = (e) => { touches.delete(e.pointerId); }; cvs.addEventListener('pointerup', up); cvs.addEventListener('pointercancel', up);
+  addEventListener('wheel', (e) => { lastMid = [e.clientX, e.clientY]; }, { passive: true });
   return { enter, exit, refresh, tick, stationPos, setTitle, setVisible, bar, get active() { return dio ? dio.iso : null; }, LIFT };
 }

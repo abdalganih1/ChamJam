@@ -1078,6 +1078,12 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
+// ───────────────────────── منع تكبير الصفحة بالإصبعين (iOS) ─────────────────────────
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && e.target !== canvas) e.preventDefault(); }, { passive: false });
+let lastTouchEnd = 0; document.addEventListener('touchend', (e) => { const t = Date.now(); if (t - lastTouchEnd < 300 && e.target === canvas) e.preventDefault(); lastTouchEnd = t; }, { passive: false });
+addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); });
+
 // ───────────────────────── الإقلاع ─────────────────────────
 initGames({ sfx }); loadRegistry();
 const vign = document.createElement('div'); vign.className = 'raid-vignette'; document.body.appendChild(vign);
@@ -1105,5 +1111,5 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
     const ready = Object.keys(S.prov).find((k) => S.prov[k].st === 1 && S.prov[k].m.length >= GOV[k].missions.length);
     if (ready) { const tryGo = () => { if (!started || anyOverlay()) return setTimeout(tryGo, 700); setTimeout(async () => { await revealRewards(ready); await liberate(ready); }, 1500); }; tryGo(); }
   }
-  window.__radaa = { S, P, startRaid, finishMission, tryBuild, openPanel, enterIsland, leaveIsland, get isl() { return isl; } }; window.__cam = camera;
+  window.__radaa = { controls, S, P, startRaid, finishMission, tryBuild, openPanel, enterIsland, leaveIsland, get isl() { return isl; } }; window.__cam = camera;
 })();
