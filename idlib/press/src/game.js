@@ -405,7 +405,7 @@ var UI = {
     var a = gearSvg(78, 82, 16, 46, 0), cx2 = 78 + Math.cos(-0.5) * 74, cy2 = 82 + Math.sin(-0.5) * 74;
     var ph = GE.meshAngle(0, 16, 10, -0.5), b = gearSvg(0, 0, 10, 28.75, ph);
     var cx3 = 78 + Math.cos(2.2) * 62, cy3 = 82 + Math.sin(2.2) * 62, ph3 = GE.meshAngle(0, 16, 6, 2.2), c3 = gearSvg(0, 0, 6, 17.25, ph3);
-    $('#logo').innerHTML = '<defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c6"/><stop offset=".5" stop-color="#f2b544"/><stop offset="1" stop-color="#9a5e0a"/></linearGradient><linearGradient id="lgT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eafcff"/><stop offset=".5" stop-color="#8fd3dc"/><stop offset="1" stop-color="#2f6a75"/></linearGradient></defs>' +
+    $('#logo').innerHTML = '<defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c6"/><stop offset=".5" stop-color="#f2b544"/><stop offset="1" stop-color="#9a5e0a"/></linearGradient><linearGradient id="lgT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0c4"/><stop offset=".5" stop-color="#d4793b"/><stop offset="1" stop-color="#7a3412"/></linearGradient></defs>' +
       '<g style="transform-origin:78px 82px;animation:spin 16s linear infinite"><path d="' + a + '" fill="url(#lgB)" stroke="#4a2c04" stroke-width="2"/><circle cx="78" cy="82" r="30" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="3"/>' + [0, 1, 2, 3].map(function (i) { var t = i * Math.PI / 2 + 0.4; return '<circle cx="' + (78 + Math.cos(t) * 19).toFixed(1) + '" cy="' + (82 + Math.sin(t) * 19).toFixed(1) + '" r="7" fill="#0c1a2c" stroke="#4a2c04" stroke-width="1.5"/>'; }).join('') + '<circle cx="78" cy="82" r="9" fill="#6b430a"/><circle cx="78" cy="82" r="4" fill="#081320"/></g>' +
       '<g transform="translate(' + cx2.toFixed(1) + ' ' + cy2.toFixed(1) + ')"><g style="animation:spinr 10s linear infinite"><path d="' + b + '" fill="url(#lgT)" stroke="#123840" stroke-width="2"/><circle r="7" fill="#23545c"/><circle r="3" fill="#081320"/></g></g>' +
       '<g transform="translate(' + cx3.toFixed(1) + ' ' + cy3.toFixed(1) + ')"><g style="animation:spinr 6s linear infinite"><path d="' + c3 + '" fill="url(#lgB)" stroke="#4a2c04" stroke-width="2"/><circle r="4.5" fill="#6b430a"/><circle r="2" fill="#081320"/></g></g>';
@@ -434,7 +434,7 @@ var UI = {
     s += grid;
     function G(cx, cy, T, rp, ph, f) { return '<path d="' + gearSvg(cx, cy, T, rp, ph || 0) + '" fill="url(#' + (f || 'aB') + ')" stroke="#3a2204" stroke-width="1.5"/><circle cx="' + cx + '" cy="' + cy + '" r="' + Math.max(4, rp * 0.18) + '" fill="#081320"/>'; }
     function arc(cx, cy, r, cw) { var a0 = -2.2, a1 = -0.9; if (!cw) { var t = a0; a0 = a1; a1 = t; } return '<path d="M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cy + r * Math.sin(a0)).toFixed(1) + 'A' + r + ' ' + r + ' 0 0 ' + (cw ? 1 : 0) + ' ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cy + r * Math.sin(a1)).toFixed(1) + '" fill="none" stroke="#4fd6c8" stroke-width="3" marker-end="url(#ah)"/>'; }
-    function T(x, y, t, c) { return '<text x="' + x + '" y="' + y + '" fill="' + (c || '#ffe1a0') + '" font-family="IBM Plex Sans Arabic" font-size="13" font-weight="600" text-anchor="middle">' + t + '</text>'; }
+    function T(x, y, t, c) { return '<text x="' + x + '" y="' + y + '" fill="' + (c || '#f0c69a') + '" font-family="Tajawal" font-size="13" font-weight="600" text-anchor="middle">' + t + '</text>'; }
     if (id === 'mesh') { s += G(120, 95, 16, 48, 0) + G(120 + 48 + 30, 95, 10, 30, GE.meshAngle(0, 16, 10, 0), 'aT') + arc(120, 95, 62, true) + arc(198, 95, 42, false) + T(120, 165, 'مع العقارب') + T(198, 160, 'عكسها', '#b9fff6') + T(300, 60, 'المسافة =', '#93a6ba') + T(300, 80, 'نصف قطر + نصف قطر', '#93a6ba'); }
     else if (id === 'ratio') { s += G(110, 92, 16, 52, 0) + G(110 + 52 + 26, 92, 8, 26, GE.meshAngle(0, 16, 8, 0), 'aT') + T(110, 20, '١٦ سنّاً · دورة واحدة') + T(190, 140, '٨ أسنان · دورتان', '#b9fff6') + T(300, 92, '١٦ ÷ ٨ = ×٢', '#4fd6c8'); }
     else if (id === 'torque') { s += G(70, 70, 8, 24, 0, 'aT') + G(70 + 24 + 72, 70, 24, 72, GE.meshAngle(0, 8, 24, 0)) + '<path d="M232 70V130" stroke="#d8c79a" stroke-width="2.5"/><rect x="214" y="128" width="36" height="32" rx="4" fill="#a8622a" stroke="#3a2008" stroke-width="2"/>' + T(70, 120, 'سريع ضعيف', '#b9fff6') + T(300, 40, 'بطيء ×٣ عزم') + T(300, 60, 'يرفع الثقل', '#93a6ba'); }
@@ -479,13 +479,28 @@ var BG = {
     for (var i = 0; i < 9; i++) this.g.push({ x: Math.random(), y: Math.random(), T: [8, 12, 16, 24, 32][i % 5], r: 20 + Math.random() * 60, a: Math.random() * 6, v: (Math.random() - 0.5) * 0.25 });
   },
   resize: function () { var d = 1; this.cv.width = innerWidth * d; this.cv.height = innerHeight * d; this.d = d; this.drawn = false; },
+  arches: function (c, W, H) {
+    // stars + silhouette of an old stone arcade (Aleppo look)
+    var rnd = 7; function R() { rnd = (rnd * 16807) % 2147483647; return rnd / 2147483647; }
+    for (var i = 0; i < 60; i++) { c.fillStyle = 'rgba(243,236,223,' + (0.15 + R() * 0.35) + ')'; c.fillRect(R() * W, R() * H * 0.55, 1.4, 1.4); }
+    var base = H * 0.86, aw = Math.max(70, W / 5), ah = aw * 0.9;
+    c.fillStyle = '#0b0f18';
+    c.beginPath(); c.moveTo(0, H); c.lineTo(0, base - ah - aw * 0.25);
+    for (var x = 0; x < W + aw; x += aw) { c.lineTo(x, base - ah - aw * 0.25); }
+    c.lineTo(W, H); c.closePath(); c.fill();
+    c.fillStyle = '#1a2133';
+    for (x = aw * 0.18; x < W; x += aw) { var w = aw * 0.64; c.beginPath(); c.moveTo(x, base); c.lineTo(x, base - ah + w / 2); c.quadraticCurveTo(x, base - ah - w * 0.15, x + w / 2, base - ah - w * 0.3); c.quadraticCurveTo(x + w, base - ah - w * 0.15, x + w, base - ah + w / 2); c.lineTo(x + w, base); c.closePath(); c.fill(); }
+    c.fillStyle = '#0b0f18'; c.fillRect(0, base, W, H - base);
+    var lg = c.createRadialGradient(W / 2, base, 0, W / 2, base, W * 0.7); lg.addColorStop(0, 'rgba(212,121,59,.16)'); lg.addColorStop(1, 'rgba(212,121,59,0)'); c.fillStyle = lg; c.fillRect(0, 0, W, H);
+  },
   frame: function (dt) {
     if (UI.cur === 'game' && this.drawn) return; this.drawn = UI.cur === 'game';
     var c = this.c, d = this.d, W = innerWidth, H = innerHeight; c.setTransform(d, 0, 0, d, 0, 0);
-    var g = c.createRadialGradient(W / 2, H * 0.3, 0, W / 2, H * 0.4, Math.max(W, H)); g.addColorStop(0, '#132a44'); g.addColorStop(1, '#08121f'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    var g = c.createRadialGradient(W / 2, H * 0.3, 0, W / 2, H * 0.4, Math.max(W, H)); g.addColorStop(0, '#1f2840'); g.addColorStop(1, '#101521'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    BG.arches(c, W, H);
     if (UI.cur === 'game') return;
     c.lineWidth = 1.2;
-    this.g.forEach(function (q) { q.a += q.v * dt * (Settings.perf ? 0 : 1); c.save(); c.translate(q.x * W, q.y * H); c.rotate(q.a); var m = 2 * q.r / q.T; gearPath(c, q.T, q.r, q.r + m, q.r - 1.25 * m); c.strokeStyle = 'rgba(140,200,255,.08)'; c.stroke(); c.beginPath(); c.arc(0, 0, q.r * 0.2, 0, Math.PI * 2); c.stroke(); c.restore(); });
+    this.g.forEach(function (q) { q.a += q.v * dt * (Settings.perf ? 0 : 1); c.save(); c.translate(q.x * W, q.y * H); c.rotate(q.a); var m = 2 * q.r / q.T; gearPath(c, q.T, q.r, q.r + m, q.r - 1.25 * m); c.strokeStyle = 'rgba(233,220,193,.07)'; c.stroke(); c.beginPath(); c.arc(0, 0, q.r * 0.2, 0, Math.PI * 2); c.stroke(); c.restore(); });
   }
 };
 

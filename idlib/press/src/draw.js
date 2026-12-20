@@ -1,11 +1,11 @@
 /* ===== board renderer: blueprint workshop, brass gears, belts, machines ===== */
 var STYLES = {
   b0: { a: '#fff1c6', b: '#f2b544', c: '#a8690c', e: '#4a2c04', hub: '#6b430a', hi: 'rgba(255,248,220,.55)' },
-  b1: { a: '#eafcff', b: '#8fd3dc', c: '#3f7c88', e: '#123840', hub: '#23545c', hi: 'rgba(240,255,255,.6)' },
+  b1: { a: '#ffe0c4', b: '#d4793b', c: '#8a3f16', e: '#3a1806', hub: '#5c2a10', hi: 'rgba(255,236,215,.55)' },
   lk: { a: '#e8edf2', b: '#9aa6b3', c: '#56616d', e: '#222a33', hub: '#3a444f', hi: 'rgba(255,255,255,.45)' },
   red: { a: '#ffd0c8', b: '#ff6b6b', c: '#a82a2a', e: '#4a0c0c', hub: '#701818', hi: 'rgba(255,230,230,.5)' }
 };
-var DEVC = { dial: '#4fd6c8', fan: '#5aa8ff', winch: '#ff7a59', mixer: '#ffd23f', clockM: '#a98bff', clockH: '#a98bff', piston: '#ff9d5c', wheel: '#3be2a0' };
+var DEVC = { dial: '#34c27a', fan: '#5aa8ff', winch: '#ff7a59', mixer: '#ffd23f', clockM: '#a98bff', clockH: '#a98bff', piston: '#ff9d5c', wheel: '#34c27a' };
 var DEVN = { dial: 'العدّاد', fan: 'المروحة', winch: 'الرافعة', mixer: 'المضرب', clockM: 'عقرب الدقائق', clockH: 'عقرب الساعات', piston: 'المكبس', wheel: 'العجلة' };
 
 function gearPath(c, T, rp, ro, rr) {
@@ -52,7 +52,7 @@ var Draw = {
     if (holes) {
       var hr = (rr - s * 0.9) * 0.36, hd = (rr + s * 0.9) * 0.5;
       for (var i = 0; i < holes; i++) { var a = i * Math.PI * 2 / holes + 0.3; c.beginPath(); c.arc(Math.cos(a) * hd, Math.sin(a) * hd, hr, 0, Math.PI * 2);
-        var hg = c.createRadialGradient(Math.cos(a) * hd, Math.sin(a) * hd, 0, Math.cos(a) * hd, Math.sin(a) * hd, hr); hg.addColorStop(0, '#07101b'); hg.addColorStop(1, '#0f2033');
+        var hg = c.createRadialGradient(Math.cos(a) * hd, Math.sin(a) * hd, 0, Math.cos(a) * hd, Math.sin(a) * hd, hr); hg.addColorStop(0, '#140c06'); hg.addColorStop(1, '#2a1a0e');
         c.fillStyle = hg; c.fill(); c.strokeStyle = S.e; c.lineWidth = Math.max(1, s * 0.06); c.stroke(); }
     }
     // gloss
@@ -61,7 +61,7 @@ var Draw = {
     // hub
     var hr2 = Math.max(s * 0.7, Math.min(rr * 0.35, s * 1.1));
     c.beginPath(); c.arc(0, 0, hr2, 0, Math.PI * 2); c.fillStyle = S.hub; c.fill(); c.strokeStyle = S.e; c.lineWidth = Math.max(1, s * 0.06); c.stroke();
-    c.beginPath(); c.arc(0, 0, hr2 * 0.45, 0, Math.PI * 2); c.fillStyle = '#081320'; c.fill();
+    c.beginPath(); c.arc(0, 0, hr2 * 0.45, 0, Math.PI * 2); c.fillStyle = '#1a120a'; c.fill();
     // index mark so slow rotation is visible
     c.beginPath(); c.arc(rr * 0.72, 0, Math.max(1.5, s * 0.16), 0, Math.PI * 2); c.fillStyle = S.e; c.fill();
     var o = { cv: cv, h: sz / 2 / d }; this.cache[k] = o; return o;
@@ -78,7 +78,7 @@ var Draw = {
     for (var i = 0; i < n; i++) { var a = i * Math.PI * 2 / n; c.beginPath(); c.moveTo(Math.cos(a) * s * 0.8, Math.sin(a) * s * 0.8); c.lineTo(Math.cos(a) * (R - s * 0.55), Math.sin(a) * (R - s * 0.55)); c.stroke(); }
     c.beginPath(); c.arc(0, 0, R - s * 0.55, 0, Math.PI * 2); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1; c.stroke();
     c.beginPath(); c.arc(0, 0, s * 0.8, 0, Math.PI * 2); c.fillStyle = st === 'lk' ? '#56616d' : '#2a3542'; c.fill();
-    c.beginPath(); c.arc(0, 0, s * 0.35, 0, Math.PI * 2); c.fillStyle = '#081320'; c.fill();
+    c.beginPath(); c.arc(0, 0, s * 0.35, 0, Math.PI * 2); c.fillStyle = '#1a120a'; c.fill();
     c.beginPath(); c.arc(R * 0.62, 0, Math.max(1.5, s * 0.17), 0, Math.PI * 2); c.fillStyle = '#ffd23f'; c.fill();
     var o = { cv: cv, h: sz / 2 / d }; this.cache[k] = o; return o;
   },
@@ -86,27 +86,43 @@ var Draw = {
   buildBase: function (L) {
     var d = this.dpr, cv = document.createElement('canvas'); cv.width = this.cv.width; cv.height = this.cv.height;
     var c = cv.getContext('2d'); c.scale(d, d); var s = this.s, x0 = this.ox, y0 = this.oy, bw = L.w * s, bh = L.h * s;
-    // panel
-    c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 24; c.shadowOffsetY = 8;
-    rr(c, x0 - 6, y0 - 6, bw + 12, bh + 12, 16); c.fillStyle = '#0d1d31'; c.fill(); c.restore();
-    var g = c.createLinearGradient(0, y0, 0, y0 + bh); g.addColorStop(0, '#13304f'); g.addColorStop(1, '#0d2340');
-    rr(c, x0 - 4, y0 - 4, bw + 8, bh + 8, 13); c.fillStyle = g; c.fill();
-    c.save(); rr(c, x0 - 4, y0 - 4, bw + 8, bh + 8, 13); c.clip();
-    // blueprint grid
-    c.lineWidth = 1;
-    for (var i = 0; i <= L.w; i++) { c.strokeStyle = i % 4 ? 'rgba(140,200,255,.06)' : 'rgba(140,200,255,.14)'; c.beginPath(); c.moveTo(x0 + i * s + 0.5, y0 - 4); c.lineTo(x0 + i * s + 0.5, y0 + bh + 4); c.stroke(); }
-    for (i = 0; i <= L.h; i++) { c.strokeStyle = i % 4 ? 'rgba(140,200,255,.06)' : 'rgba(140,200,255,.14)'; c.beginPath(); c.moveTo(x0 - 4, y0 + i * s + 0.5); c.lineTo(x0 + bw + 4, y0 + i * s + 0.5); c.stroke(); }
-    var vg = c.createRadialGradient(x0 + bw / 2, y0 + bh / 2, Math.min(bw, bh) * 0.2, x0 + bw / 2, y0 + bh / 2, Math.max(bw, bh) * 0.75);
-    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = vg; c.fillRect(x0 - 4, y0 - 4, bw + 8, bh + 8);
+    // limestone frame (Aleppo/Idlib ashlar) around a dark walnut press board
+    var fr = Math.max(10, s * 0.9);
+    c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowOffsetY = 8; c.shadowBlur = 18;
+    rr(c, x0 - fr, y0 - fr, bw + fr * 2, bh + fr * 2, 6); c.fillStyle = '#cdbb97'; c.fill(); c.restore();
+    c.save(); rr(c, x0 - fr, y0 - fr, bw + fr * 2, bh + fr * 2, 6); c.clip();
+    var sg = c.createLinearGradient(0, y0 - fr, 0, y0 + bh + fr); sg.addColorStop(0, '#efe3c9'); sg.addColorStop(1, '#bfa983'); c.fillStyle = sg; c.fillRect(x0 - fr, y0 - fr, bw + fr * 2, bh + fr * 2);
+    // ashlar joints
+    c.strokeStyle = 'rgba(90,66,36,.45)'; c.lineWidth = 1; var bl = fr * 2.6, row = 0;
+    function joints(X, Y, W, H, horiz) { if (horiz) { for (var q = X + (row++ % 2) * bl / 2; q < X + W; q += bl) { c.beginPath(); c.moveTo(q + 0.5, Y); c.lineTo(q + 0.5, Y + H); c.stroke(); } } else { for (var q2 = Y + (row++ % 2) * bl / 2; q2 < Y + H; q2 += bl) { c.beginPath(); c.moveTo(X, q2 + 0.5); c.lineTo(X + W, q2 + 0.5); c.stroke(); } } }
+    joints(x0 - fr, y0 - fr, bw + fr * 2, fr, true); joints(x0 - fr, y0 + bh, bw + fr * 2, fr, true); joints(x0 - fr, y0, fr, bh, false); joints(x0 + bw, y0, fr, bh, false);
+    // stone speckle
+    for (var sp = 0; sp < 160; sp++) { var px = x0 - fr + Math.random() * (bw + fr * 2), py = y0 - fr + Math.random() * (bh + fr * 2); c.fillStyle = Math.random() < 0.5 ? 'rgba(120,92,52,.18)' : 'rgba(255,250,235,.25)'; c.fillRect(px, py, 1.5, 1.5); }
     c.restore();
-    // corner rivets
-    [[x0 + 6, y0 + 6], [x0 + bw - 6, y0 + 6], [x0 + 6, y0 + bh - 6], [x0 + bw - 6, y0 + bh - 6]].forEach(function (p) { c.beginPath(); c.arc(p[0], p[1], 3, 0, Math.PI * 2); c.fillStyle = '#3a5674'; c.fill(); c.beginPath(); c.arc(p[0] - 0.8, p[1] - 0.8, 1.2, 0, Math.PI * 2); c.fillStyle = '#8fb0d0'; c.fill(); });
+    // inner board: walnut planks
+    c.save(); c.beginPath(); c.rect(x0 - 2, y0 - 2, bw + 4, bh + 4); c.clip();
+    var g = c.createLinearGradient(x0, y0, x0 + bw, y0 + bh); g.addColorStop(0, '#4a3020'); g.addColorStop(1, '#2c1c12'); c.fillStyle = g; c.fillRect(x0 - 2, y0 - 2, bw + 4, bh + 4);
+    var pw = Math.max(18, s * 3);
+    for (var i = 0, px2 = x0; px2 < x0 + bw; px2 += pw, i++) {
+      c.fillStyle = i % 2 ? 'rgba(255,220,170,.035)' : 'rgba(0,0,0,.06)'; c.fillRect(px2, y0 - 2, pw, bh + 4);
+      c.strokeStyle = 'rgba(15,8,3,.55)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(px2 + 0.5, y0 - 2); c.lineTo(px2 + 0.5, y0 + bh + 2); c.stroke();
+      c.strokeStyle = 'rgba(255,210,150,.05)'; c.lineWidth = 1; for (var k2 = 0; k2 < 4; k2++) { var gx = px2 + pw * (0.2 + k2 * 0.2); c.beginPath(); c.moveTo(gx, y0); c.bezierCurveTo(gx + 3, y0 + bh * 0.3, gx - 3, y0 + bh * 0.6, gx + 2, y0 + bh); c.stroke(); }
+    }
+    // faint chalk measuring grid (keeps the engineering feel)
+    for (i = 0; i <= L.w; i += 4) { c.strokeStyle = 'rgba(243,236,223,.06)'; c.beginPath(); c.moveTo(x0 + i * s + 0.5, y0); c.lineTo(x0 + i * s + 0.5, y0 + bh); c.stroke(); }
+    for (i = 0; i <= L.h; i += 4) { c.strokeStyle = 'rgba(243,236,223,.06)'; c.beginPath(); c.moveTo(x0, y0 + i * s + 0.5); c.lineTo(x0 + bw, y0 + i * s + 0.5); c.stroke(); }
+    var vg = c.createRadialGradient(x0 + bw / 2, y0 + bh * 0.35, Math.min(bw, bh) * 0.15, x0 + bw / 2, y0 + bh / 2, Math.max(bw, bh) * 0.75);
+    vg.addColorStop(0, 'rgba(255,190,110,.10)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); c.fillStyle = vg; c.fillRect(x0 - 2, y0 - 2, bw + 4, bh + 4);
+    c.restore();
+    c.strokeStyle = 'rgba(40,24,10,.8)'; c.lineWidth = 2; c.strokeRect(x0 - 1, y0 - 1, bw + 2, bh + 2);
+    // iron corner nails
+    [[x0 + 6, y0 + 6], [x0 + bw - 6, y0 + 6], [x0 + 6, y0 + bh - 6], [x0 + bw - 6, y0 + bh - 6]].forEach(function (p) { c.beginPath(); c.arc(p[0], p[1], 3, 0, Math.PI * 2); c.fillStyle = '#2a2622'; c.fill(); c.beginPath(); c.arc(p[0] - 0.8, p[1] - 0.8, 1.2, 0, Math.PI * 2); c.fillStyle = '#9a8f80'; c.fill(); });
     // walls
     L.walls.forEach(function (w) {
       var X = x0 + w[0] * s, Y = y0 + w[1] * s, W = w[2] * s, H = w[3] * s;
-      c.save(); rr(c, X, Y, W, H, 3); var wg = c.createLinearGradient(X, Y, X, Y + H); wg.addColorStop(0, '#5b6b7c'); wg.addColorStop(1, '#2b3846'); c.fillStyle = wg; c.fill(); c.clip();
-      c.strokeStyle = 'rgba(255,200,80,.5)'; c.lineWidth = 3; for (var k = -H; k < W + H; k += 9) { c.beginPath(); c.moveTo(X + k, Y + H); c.lineTo(X + k + H, Y); c.stroke(); }
-      c.restore(); rr(c, X, Y, W, H, 3); c.strokeStyle = '#1a232d'; c.lineWidth = 1.5; c.stroke();
+      c.save(); rr(c, X, Y, W, H, 3); var wg = c.createLinearGradient(X, Y, X, Y + H); wg.addColorStop(0, '#d9c8a4'); wg.addColorStop(1, '#a8916a'); c.fillStyle = wg; c.fill(); c.clip();
+      c.strokeStyle = 'rgba(90,66,36,.5)'; c.lineWidth = 1; var bk = Math.max(8, s * 1.6); for (var ry = Y, rI = 0; ry < Y + H; ry += bk * 0.6, rI++) { c.beginPath(); c.moveTo(X, ry + 0.5); c.lineTo(X + W, ry + 0.5); c.stroke(); for (var k = X + (rI % 2) * bk / 2; k < X + W; k += bk) { c.beginPath(); c.moveTo(k + 0.5, ry); c.lineTo(k + 0.5, ry + bk * 0.6); c.stroke(); } }
+      c.restore(); rr(c, X, Y, W, H, 3); c.strokeStyle = '#5a4224'; c.lineWidth = 1.5; c.stroke();
     });
     this.base = cv;
   },
@@ -120,18 +136,18 @@ var Draw = {
       var ea = dir > 0 ? 0.9 : -2.4 + 0; var ex = X + Math.cos(dir > 0 ? 0.9 : -2.4) * s * 1.45, ey = Y + Math.sin(dir > 0 ? 0.9 : -2.4) * s * 1.45;
       c.beginPath(); c.arc(ex, ey, Math.max(2, s * 0.22), 0, Math.PI * 2); c.fillStyle = '#ffb59c'; c.fill();
     } else if (p.k === 'o') {
-      c.beginPath(); c.arc(X, Y, s * 1.6, 0, Math.PI * 2); c.fillStyle = 'rgba(79,214,200,.12)'; c.fill(); c.strokeStyle = 'rgba(79,214,200,.7)'; c.lineWidth = 1.6; c.setLineDash([4, 3]); c.stroke(); c.setLineDash([]);
+      c.beginPath(); c.arc(X, Y, s * 1.6, 0, Math.PI * 2); c.fillStyle = 'rgba(52,194,122,.14)'; c.fill(); c.strokeStyle = 'rgba(120,230,160,.8)'; c.lineWidth = 1.6; c.setLineDash([4, 3]); c.stroke(); c.setLineDash([]);
     }
     c.beginPath(); c.arc(X, Y, r, 0, Math.PI * 2);
     var sg = c.createRadialGradient(X - r * 0.3, Y - r * 0.3, 0, X, Y, r); sg.addColorStop(0, p.k === 'p' ? '#c8d4e0' : '#ffe1a0'); sg.addColorStop(1, p.k === 'p' ? '#5c6b7a' : '#a8690c');
     c.fillStyle = sg; c.fill(); c.strokeStyle = '#0a1420'; c.lineWidth = 1.2; c.stroke();
-    c.beginPath(); c.arc(X, Y, r * 0.42, 0, Math.PI * 2); c.fillStyle = '#081320'; c.fill();
+    c.beginPath(); c.arc(X, Y, r * 0.42, 0, Math.PI * 2); c.fillStyle = '#1a120a'; c.fill();
     if (hi) { c.beginPath(); c.arc(X, Y, r + 4 + Math.sin(performance.now() / 180) * 2, 0, Math.PI * 2); c.strokeStyle = hi; c.lineWidth = 2.2; c.stroke(); }
   },
   label: function (c, x, y, t, col) {
-    c.font = '600 ' + Math.max(10, Math.min(13, this.s * 0.6)) + 'px "IBM Plex Sans Arabic",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '600 ' + Math.max(10, Math.min(13, this.s * 0.6)) + 'px "Tajawal",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     var w = c.measureText(t).width + 12, h = Math.max(16, Math.min(20, this.s * 0.9));
-    rr(c, x - w / 2, y - h / 2, w, h, h / 2); c.fillStyle = 'rgba(6,14,24,.82)'; c.fill(); c.strokeStyle = col; c.lineWidth = 1; c.stroke();
+    rr(c, x - w / 2, y - h / 2, w, h, h / 2); c.fillStyle = 'rgba(26,18,10,.85)'; c.fill(); c.strokeStyle = col; c.lineWidth = 1; c.stroke();
     c.fillStyle = col; c.fillText(t, x, y + 0.5);
   },
   belt: function (c, A, B, ra, rb, crossed, off, col) {
