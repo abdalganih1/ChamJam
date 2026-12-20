@@ -26,6 +26,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070f;font-family:Ca
 .pin-dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:900 22px Cairo;color:#fff;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .pin.open .pin-dot{background:#ff4b3e;animation:pulse 1.4s infinite}
 .pin.done .pin-dot{background:#2fd06a;box-shadow:0 0 18px #2fd06a}
+.pin.next .pin-dot{width:64px;height:64px;font-size:28px;background:radial-gradient(circle at 40% 35%,#ffe9a0,#ffb21e 55%,#ff6a00);color:#3a1600;border-color:#fff7d0;animation:sun 1.1s ease-in-out infinite}
+.pin.next .pin-lbl{background:#ffcf4a;color:#2a1400;font-weight:900;font-size:16px;box-shadow:0 0 22px #ffcf4a}
+.pin.next:after{content:'👆';position:absolute;top:100%;font-size:34px;animation:hand 1s ease-in-out infinite;pointer-events:none}
+@keyframes sun{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,200,60,.9),0 0 30px 8px rgba(255,190,40,.8)}50%{transform:scale(1.18);box-shadow:0 0 0 22px rgba(255,200,60,0),0 0 60px 22px rgba(255,190,40,.95)}}
+@keyframes hand{50%{transform:translateY(10px)}}
 .pin.locked .pin-dot{background:#333;border-color:#777;color:#aaa}
 .pin.locked .pin-lbl{opacity:.7}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,75,62,.7)}70%{box-shadow:0 0 0 18px rgba(255,75,62,0)}100%{box-shadow:0 0 0 0 rgba(255,75,62,0)}}
@@ -274,11 +279,12 @@ function toast(t){const el=h('div',{class:'toast'},t);layer.append(el);setTimeou
 function hub(){
   clearLayer();status();applyLighting();ctl.enabled=true;
   const portrait=VW<VH;
-  inHub=true;const hv=hubView();flyTo(hv.p,hv.t,2.2);
-  const pins=MISSIONS.map((m,i)=>{const st=isDone(m.id)?'done':(unlocked(i)?'open':'locked');const lbl=h('span',{class:'pin-lbl'},m.title,S.stars[m.id]?h('em',{},' '+'★'.repeat(S.stars[m.id])):null);
+  inHub=true;const hv=hubView();const nextI=MISSIONS.findIndex((m,i)=>!isDone(m.id)&&unlocked(i));
+  flyTo(hv.p,hv.t,2.2).then(()=>{if(!inHub||nextI<0)return;const [vp,vt]=VIEW[MISSIONS[nextI].id],L=(a,b,k)=>a.map((x,j)=>x+(b[j]-x)*k);flyTo(L(hv.p,vp,.42),L(hv.t,vt,.6),1.6);});
+  const pins=MISSIONS.map((m,i)=>{const st=isDone(m.id)?'done':(unlocked(i)?'open'+(i===nextI?' next':''):'locked');const lbl=h('span',{class:'pin-lbl'},m.title,S.stars[m.id]?h('em',{},' '+'★'.repeat(S.stars[m.id])):null);
     const pin=h('button',{class:'pin '+st,onclick:()=>st==='locked'?toast('🔒 خلّص «'+MISSIONS[i-1].title+'» أول'):focus(m.id)},lbl,h('span',{class:'pin-dot'},h('span',{},st==='done'?'✓':String(i+1))));layer.append(pin);return[pin,SPOT[m.id]];});
   const all=S.done.length===MISSIONS.length;
-  layer.append(h('div',{class:'card hint'},all?h('h3',{},'🟢 حمص خضراء'):null,h('p',{},all?'انطلقت القطارات ورجعت توربينات الزارة تدور. حمص مضيئة!':'اضغط الدائرة الحمراء لتبدأ.')));
+  layer.append(h('div',{class:'card hint'},all?h('h3',{},'🟢 حمص خضراء'):null,h('p',{},all?'انطلقت القطارات ورجعت توربينات الزارة تدور. حمص مضيئة!':'اضغط الدائرة اللي عم تلمع لتبدأ.')));
   pinTick=()=>pins.forEach(([el,p])=>{const s=project(p);el.style.transform=`translate(${s.x}px,${s.y}px) translate(-50%,-100%)`;el.style.display=s.behind?'none':'';});ticks.add(pinTick);
 }
 
@@ -325,7 +331,7 @@ function celebrate(id,first){
   inHub=false;const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;status();
   const [p,t]=VIEW[id];flyTo(p,t,1.6).then(()=>{setLit(id,1,2.5);BEAM[id].material.opacity=.22;const f=S.done.length/MISSIONS.length;setLit('city',f,3);setLit('river',f,3);sky.material.uniforms.uLit.value=S.done.length===MISSIONS.length?.7:f*.25;});
   layer.append(h('div',{class:'card'},h('h3',{},`✨ عاد النور إلى ${m.place}`),first?h('p',{},'🎁 مكافأة جديدة: '+m.reward):null,h('p',{},S.done.length===MISSIONS.length?'حمص كلها مضيئة الآن!':`باقي ${MISSIONS.length-S.done.length} أماكن مظلمة.`),
-    h('button',{class:'cta',onclick:hub},'إلى منظر حمص')));
+    S.done.length===MISSIONS.length&&EMBED?h('button',{class:'cta',onclick:()=>{try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}},'✓ للخريطة'):h('button',{class:'cta',onclick:hub},S.done.length===MISSIONS.length?'إلى منظر حمص':'التالي ←')));
 }
 // ---------- story ----------
 function story(){

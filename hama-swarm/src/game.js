@@ -578,7 +578,7 @@ if ($('#hArena')) $('#hArena').onclick = () => { Sound.click(); Arena.open(); };
 $('#hSet').onclick = () => { Sound.click(); applySettings(); sheet('setS'); };
 $('#hStats').onclick = () => { Sound.click(); UI.stats(); };
 $('#gNext').onclick = () => { Sound.click(); Guide.next(); };
-function toMap() { if (window.parent !== window) parent.postMessage(Game.doneMsg || { type: 'radaa:back', governorate: 'hama' }, '*'); else location.href = 'https://radaa-map.pages.dev'; }
+function toMap() { if (window.parent !== window) { if (Game.doneMsg) parent.postMessage(Game.doneMsg, '*'); setTimeout(() => parent.postMessage({ type: 'radaa:back', governorate: 'hama' }, '*'), 60); } else location.href = 'https://radaa-map.pages.dev'; }
 $('#gBack').onclick = () => { Sound.click(); Game.stop(true); Tutor.hide(); toMap(); };
 $('#gLesson').onclick = () => { Sound.click(); if (Game.L && Game.mode === 'level') showLesson(Game.L.ch); };
 $('#gHint').onclick = () => Game.hint();
