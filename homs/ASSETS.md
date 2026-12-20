@@ -31,5 +31,5 @@
 
 ## سرب حمص (`swarm/`)
 - مأخوذة من لعبة «سرب» في مشروع نِزال الخاص بصاحب المشروع (repo abdalganih1/nizal، مجلد swarm/). المحرك والواجهة والرسوم الإجرائية كما هي، مع تعديلات: مراحل جديدة بطابع تدمر ومصفاة حمص (6 مراحل)، دروس معدّلة، إزالة الحلبة، منع التمرير، فرض الوضع الطولي على الشاشات القصيرة، وربط بالخريطة (radaa:done).
-- three.js من `vendor/` (MIT). خط IBM Plex Sans Arabic من Google Fonts (SIL OFL 1.1). الأصوات مولّدة بـ Web Audio.
+- three.js من `vendor/` (MIT). خطوط Changa وIBM Plex Sans Arabic وJetBrains Mono من Google Fonts (SIL OFL 1.1). الأصوات مولّدة بـ Web Audio.
 - مكان «مصفاة حمص» في `world.html`: خزانات وشعلة مبنية بالكود في three.js.
