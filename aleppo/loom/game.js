@@ -228,8 +228,20 @@ const HIJAZ = [293.7, 311.1, 370, 392, 440, 466.2, 523.3, 587.3];
 const holeGeo = new THREE.CircleGeometry(.3, 24), ringGeo = new THREE.RingGeometry(.3, .38, 24), segGeo = new THREE.PlaneGeometry(N * S + .6, RS * .96);
 const pixGeo = new THREE.BoxGeometry(S * .94, .12, RS * .9);
 function parse(L) { // الصف 0 = أسفل الصورة (يُنسج أولاً فيظهر قرب اللاعب، فتبدو الصورة معتدلة)
-  return L.img.slice().reverse().map(line => [...line].map(c => c === '#' ? 1 : c === 'z' ? 2 : 0));
+  if (L.bits) { // وضع الألوان: كل سطر صورة = بطاقتان، الأولى خانة «2» والثانية خانة «1»؛ اللون = مجموعهما
+    const out = []; picRows(L).slice().reverse().forEach(p => { out.push({ cells: p.map(v => v >> 1 & 1), bit: 2, pix: p }); out.push({ cells: p.map(v => v & 1), bit: 1, pix: p }); }); return out;
+  }
+  return L.img.slice().reverse().map(line => ({ cells: [...line].map(c => c === '#' ? 1 : c === 'z' ? 2 : 0) }));
 }
+// ألوان البتّين: 00 خلفية، 01 فيروزي، 10 أحمر، 11 ذهبي
+const PAL = ['#0a4a3c', '#3fd0c0', '#e8352b', '#ffd23a'], PCH = { '.': 0, b: 1, r: 2, y: 3 };
+const picRows = L => L.img.map(l => [...l].map(c => PCH[c] ?? 0));
+// شبكة للرسم على canvas: أرقام 1/2/3 للنمط العادي، و 10+لون لنمط الألوان
+const imgGrid = L => L.bits ? picRows(L).map(r => r.map(v => 10 + v)) : L.img.map(l => [...l].map(c => c === '#' ? 1 : c === 'z' ? 2 : 0));
+const bitsOf = v => (v >> 1 & 1) + '' + (v & 1);
+function legendHTML() { return `<div class="legend">${PAL.map((c, v) => `<span><i style="background:${v ? c : 'transparent'}"></i>${bitsOf(v)}</span>`).join('')}</div>`; }
+const cardTint = { 2: M2.card.clone(), 1: M2.card.clone() }; cardTint[2].color.set('#f4b4a4'); cardTint[1].color.set('#a8eadf');
+const tagTex = { 2: labelTex('2', '#fff', '#b0302a'), 1: labelTex('1', '#fff', '#2a8f86') }, tagGeo = new THREE.PlaneGeometry(.6, .6);
 const LEAD = 4.2;
 let vmul = 1, progMode = false, grid = [];
 let slowT = 0, gearUsed = false, zSaid = 0;
@@ -239,21 +251,22 @@ function digitTex(cells) { const cv = document.createElement('canvas'); cv.width
   const W = 512, cw = W * S / (N * S + .6); cells.forEach((c, k) => { if (c) return; g.fillText('0', W / 2 + (k - (N - 1) / 2) * cw, 34); }); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 const digGeo = new THREE.PlaneGeometry(N * S + .6, RS * .96);
 function loadLevel(i) {
-  LV = i; Lv = LEVELS[i]; const data = parse(Lv); progMode = !!Lv.prog; vmul = progMode ? 1.7 : 1; $('#prog').hidden = true; document.body.classList.remove('prog'); strip.clear(); cloth.clear(); rows = []; woven = []; t = 0; running = false; ended = false; combo = 0; best = 0; hits = 0; wrong = 0; bugs = 0; total = 0;
-  data.forEach((cells, r) => {
+  LV = i; Lv = LEVELS[i]; const data = parse(Lv); progMode = !!Lv.prog; vmul = progMode ? 1.7 : 1; $('#prog').hidden = true; document.body.classList.remove('prog'); strip.clear(); cloth.clear(); rows.forEach(R => R.pend && scene.remove(R.pend)); rows = []; woven = []; t = 0; running = false; ended = false; combo = 0; best = 0; hits = 0; wrong = 0; bugs = 0; total = 0;
+  data.forEach((D, r) => { const cells = D.cells;
     const g = new THREE.Group(); strip.add(g);
-    const seg = new THREE.Mesh(segGeo, M2.card); seg.rotation.x = -Math.PI / 2; seg.receiveShadow = true; g.add(seg);
+    const seg = new THREE.Mesh(segGeo, D.bit ? cardTint[D.bit] : M2.card); seg.rotation.x = -Math.PI / 2; seg.receiveShadow = true; g.add(seg);
     if (!progMode) { const dg = new THREE.Mesh(digGeo, new THREE.MeshBasicMaterial({ map: digitTex(cells), transparent: true, depthWrite: false })); dg.rotation.x = -Math.PI / 2; dg.position.y = .008; g.add(dg); }
     const holes = cells.map((c, k) => { if (!c) return null; if (c === 1) total++; if (progMode) return null;
       const ring = new THREE.Mesh(ringGeo, M2.ring); ring.rotation.x = -Math.PI / 2; ring.position.set(laneX(k), .012, 0); g.add(ring);
       const h = new THREE.Mesh(holeGeo, c === 2 ? M2.bug : M2.hole); h.rotation.x = -Math.PI / 2; h.position.set(laneX(k), .015, 0); g.add(h); return h; });
-    rows.push({ cells, g, holes, punched: cells.map(() => false), stain: cells.map(() => false), zero: cells.map(() => false), cut: cells.map(() => false), zm: [], done: false });
+    if (D.bit) { const tg = new THREE.Mesh(tagGeo, new THREE.MeshBasicMaterial({ map: tagTex[D.bit], transparent: true, depthWrite: false })); tg.rotation.x = -Math.PI / 2; tg.position.set(-(N * S / 2 + .95), .25, 0); g.add(tg); }
+    rows.push({ bit: D.bit, pix: D.pix, cells, g, holes, punched: cells.map(() => false), stain: cells.map(() => false), zero: cells.map(() => false), cut: cells.map(() => false), zm: [], done: false });
   });
   planZero(); slowT = 0; gearUsed = false; gearUI();
   $('#lvN').textContent = (i + 1) + '/' + LEVELS.length; drawTarget(); updateHUD(); placeStrip();
   card(`<h2>${Lv.name}</h2><canvas id="tgt2" width="140" height="${Math.round(140 / 7 * Lv.img.length)}"></canvas>
-    <div class="chips">${progMode ? '<span class="chip">✍️ إنت المبرمج: اكتب البطاقة بنفسك</span>' : ''}${i === 0 ? '<span class="chip">👆 اكبس كل ثقب قبل ما يوصل للمشط</span><span class="chip">🕳️ = 1 · ▢ = 0</span>' : ''}${Lv.zt ? '<span class="chip">✂️ خيط زيرو الأحمر؟ اكبسه لتقطعه</span>' : ''}</div><button class="cta" id="go">يلا</button>`);
-  paintImg($('#tgt2'), Lv.img.map(l => [...l].map(c => c === '#' ? 1 : c === 'z' ? 2 : 0)), Lv.color, true);
+    <div class="chips">${progMode ? '<span class="chip">✍️ إنت المبرمج: اكتب البطاقة بنفسك</span>' : ''}${i === 0 ? '<span class="chip">👆 اكبس كل ثقب قبل ما يوصل للمشط</span><span class="chip">🕳️ = 1 · ▢ = 0</span>' : ''}${Lv.bits && progMode ? `<span class="chip">🎨 اختار لون وارسم: كل لون رقمه بتّين</span>${legendHTML()}` : ''}${Lv.bits && !progMode ? `<span class="chip">٢ بطاقة لكل سطر: خانة «2» + خانة «1» = اللون</span>${legendHTML()}` : ''}${Lv.zt ? '<span class="chip">✂️ خيط زيرو الأحمر؟ اكبسه لتقطعه</span>' : ''}</div><button class="cta" id="go">يلا</button>`);
+  paintImg($('#tgt2'), imgGrid(Lv), Lv.color, true);
   $('#go').onclick = () => { audio(); hideCover(); if (progMode) openProg(); else countdown(); };
 }
 function countdown() { let n = 3; const tick = () => { if (n === 0) { toast('🧵 انسج!', 'good'); tone(587, .3, 'triangle', .15); running = true; return; } toast(String(n), 'info'); tone(392, .12, 'triangle', .12); n--; setTimeout(tick, 600); }; tick(); }
@@ -293,6 +306,7 @@ function flashLane(k) { const l = loom.userData['lane' + k]; if (l) l.material.o
 function weaveRow(R, r) {
   R.done = true; R.g.visible = false;
   R.zero.forEach((z, k) => { if (z && !R.cut[k]) { R.stain[k] = true; bugs++; zeroWins(); } });
+  if (R.bit) { weaveColor(R, r); return; }
   const res = R.cells.map((c, k) => (c === 1 && R.punched[k]) ? 1 : (c === 2 && R.punched[k]) || R.stain[k] ? 2 : c === 1 ? 3 : 0);
   woven.push(res);
   const perfect = res.every((v, k) => v !== 2 && v !== 3);
@@ -305,6 +319,27 @@ function weaveRow(R, r) {
   // المكوك يطير ويرفع الخيوط
   shuttleT = 0; liftT = .35; tone(140, .12, 'sine', .25); noise(.08, .25, 2500);
   if (perfect) sparks(0, CZ, Lv.color, 10);
+  updateHUD();
+}
+// نمط الألوان: بطاقة «2» ترفع خيوطها وتنتظر، وبطاقة «1» بعدها تكمل اللون: قيمة البكسل = 2×الأولى + 1×الثانية
+function bitOf(R, k) { return (R.cells[k] ? R.punched[k] : R.stain[k]) ? 1 : 0; }
+function weaveColor(R, r) {
+  liftT = .35; tone(140, .1, 'sine', .2);
+  if (R.bit === 2) { // خانة «2» تنرفع وتستنى فوق المشط لحتى تجي خانة «1»
+    const pg = new THREE.Group(); pg.position.set(0, .55, CZ); scene.add(pg); R.pend = pg;
+    R.cells.forEach((c, k) => { if (!bitOf(R, k)) return; const m = new THREE.Mesh(pixGeo, new THREE.MeshBasicMaterial({ color: PAL[2], transparent: true, opacity: .8 })); m.scale.set(.6, 1, .6); m.position.x = laneX(k); pg.add(m); });
+    updateHUD(); return; }
+  const H = rows[r - 1]; if (H.pend) { scene.remove(H.pend); H.pend = null; }
+  const val = R.cells.map((c, k) => 2 * bitOf(H, k) + bitOf(R, k)), ok = val.map((v, k) => v === R.pix[k]);
+  woven.push(val.map((v, k) => v ? 10 + v : (R.pix[k] ? 3 : 0)));
+  const perfect = ok.every(Boolean);
+  if (perfect && R.pix.some(Boolean)) { combo++; best = Math.max(best, combo); if (combo >= 3) cheer = 1.2; } else if (!perfect) { combo = 0; sad = 1; }
+  const g = new THREE.Group(); cloth.add(g); g.position.set(0, .06, CZ + .45);
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(N * S, .06, RS * .96), new THREE.MeshStandardMaterial({ color: PAL[0], roughness: .85 })));
+  val.forEach((v, k) => { const miss = !v && R.pix[k]; if (!v && !miss) return; const col = miss ? '#555' : PAL[v];
+    const m = new THREE.Mesh(pixGeo, new THREE.MeshStandardMaterial({ color: col, roughness: .5, metalness: .2, emissive: col, emissiveIntensity: miss ? 0 : .25 })); m.position.set(laneX(k), .07, 0); if (miss) m.scale.set(.4, 1, .4); if (!ok[k] && !miss) m.scale.set(.75, 1, .75); m.castShadow = true; g.add(m); });
+  cloth.children.forEach(c => { if (c !== g) c.userData.tz = (c.userData.tz ?? c.position.z) + RS; }); g.userData.tz = CZ + .45;
+  shuttleT = 0; noise(.08, .25, 2500); if (perfect) sparks(0, CZ, PAL[3], 10);
   updateHUD();
 }
 let shuttleT = 9, liftT = 0, fx = [];
@@ -329,8 +364,8 @@ function layout() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h
 // ================= الواجهة =================
 function updateHUD() { $('#combo b').textContent = combo; $('#combo').classList.toggle('hot', combo >= 3); const seen = rows.reduce((a, R) => a + (R.done ? R.cells.filter(c => c === 1).length : 0), 0), den = ended ? total : Math.max(seen, hits), acc = den ? Math.max(0, Math.round((hits - wrong - bugs) / den * 100)) : 100; $('#acc b').textContent = acc + '%'; }
 function paintImg(cv, grid, color, isTarget) { if (!cv) return; const g = cv.getContext('2d'), w = cv.width, h = cv.height, cw = w / N, ch = h / grid.length; g.fillStyle = '#0a4a3c'; g.fillRect(0, 0, w, h);
-  grid.forEach((row, y) => row.forEach((v, x) => { if (!v) return; g.fillStyle = v === 1 ? color : v === 2 ? (isTarget ? '#ff3a2a55' : '#ff3a2a') : '#666'; const s = v === 3 ? .35 : .9; g.fillRect(x * cw + cw * (1 - s) / 2, y * ch + ch * (1 - s) / 2, cw * s, ch * s); })); }
-function drawTarget() { const cv = $('#tgt'); cv.height = Math.round(cv.width / N * Lv.img.length); paintImg(cv, Lv.img.map(l => [...l].map(c => c === '#' ? 1 : c === 'z' ? 2 : 0)), Lv.color, true); }
+  grid.forEach((row, y) => row.forEach((v, x) => { if (!v || v === 10) return; g.fillStyle = v > 10 ? PAL[v - 10] : v === 1 ? color : v === 2 ? (isTarget ? '#ff3a2a55' : '#ff3a2a') : '#666'; const s = v === 3 ? .35 : .9; g.fillRect(x * cw + cw * (1 - s) / 2, y * ch + ch * (1 - s) / 2, cw * s, ch * s); })); }
+function drawTarget() { const cv = $('#tgt'); cv.height = Math.round(cv.width / N * Lv.img.length); paintImg(cv, imgGrid(Lv), Lv.color, true); const lg = $('#tgtBox .legend'); if (lg) lg.remove(); if (Lv.bits) $('#tgtBox').insertAdjacentHTML('beforeend', legendHTML()); }
 let toastT = 0; function toast(tx, cls = '') { const el = $('#toast'); el.textContent = tx; el.className = cls; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 1200); }
 function hideCover() { $('#cover').hidden = true; }
 function card(html) { $('#card').innerHTML = html; $('#cover').hidden = false; }
@@ -346,7 +381,7 @@ function finish() {
     ${st ? `<div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>` : ''}<div class="chips"><span class="chip">🎯 ${Math.round(acc * 100)}%</span>${best >= 3 ? `<span class="chip">🔥 ×${best}</span>` : ''}<span class="chip">${Lv.fact}</span></div>
     ${st && last ? '<div class="reward"><small>🎁 مكافأة</small><b>بطاقة الجاكار المثقّبة</b><span>«ثقوبها تحفظ ما يتكرّر.»</span></div>' : ''}
     <div class="btns"><button class="cta alt" id="again">↺ مرة تانية</button>${st ? (last ? '<button class="cta" id="map">الخريطة</button>' : '<button class="cta" id="next">التالي</button>') : ''}</div>`);
-    paintImg($('#cA'), Lv.img.map(l => [...l].map(c => c === '#' ? 1 : c === 'z' ? 2 : 0)), Lv.color, true); paintImg($('#cB'), mine, Lv.color, false);
+    paintImg($('#cA'), imgGrid(Lv), Lv.color, true); paintImg($('#cB'), mine, Lv.color, false);
     $('#again').onclick = () => { SFX.click(); loadLevel(LV); hideCover(); countdown(); };
     if ($('#next')) $('#next').onclick = () => { SFX.click(); loadLevel(LV + 1); };
     if ($('#map')) $('#map').onclick = () => goBack();
@@ -443,6 +478,7 @@ if (window.RADAA_TOOLS && window.RADAA_TOOLS.ready) window.RADAA_TOOLS.ready.the
 
 // ================= وضع المبرمج: اللاعب يثقب البطاقة بنفسه، والنول ينفّذ حرفياً =================
 function openProg() {
+  if (Lv.bits) return openProgColor();
   const H = rows.length; grid = rows.map(() => Array(N).fill(0));
   const el = $('#prog'); el.hidden = false; document.body.classList.add('prog');
   el.innerHTML = `<div class="pgrid" style="--r:${H}">${rows.slice().reverse().map((R, ri) => { const r = H - 1 - ri; return R.cells.map((c, k) => `<button data-r="${r}" data-k="${k}">0</button>`).join(''); }).join('')}</div><button class="cta" id="run">▶ شغّل النول</button>`;
@@ -450,11 +486,34 @@ function openProg() {
   $('#run').onclick = () => { SFX.click(); runProg(); };
 }
 function runProg() {
+  if (Lv.bits) return runProgColor();
   $('#prog').hidden = true; document.body.classList.remove('prog');
   rows.forEach((R, r) => { R.cells.forEach((c, k) => { if (!grid[r][k]) return;
     const ring = new THREE.Mesh(ringGeo, M2.ring); ring.rotation.x = -Math.PI / 2; ring.position.set(laneX(k), .012, 0); R.g.add(ring);
     const h = new THREE.Mesh(holeGeo, M2.punched); h.rotation.x = -Math.PI / 2; h.position.set(laneX(k), .015, 0); R.g.add(h); R.holes[k] = h;
     R.punched[k] = true; if (c === 1) hits++; else { wrong++; R.stain[k] = true; } }); });
+  toast('⚙️ النول عم ينفّذ برنامجك', 'info'); running = true; updateHUD();
+}
+// وضع المبرمج بالألوان: اختر لوناً (يظهر رقمه بالبتّين) وارسم، ثم النول يثقب بطاقة «2» وبطاقة «1» لكل سطر
+let brush = 3;
+function openProgColor() {
+  const P = rows.length / 2; grid = Array.from({ length: P }, () => Array(N).fill(0));
+  const el = $('#prog'); el.hidden = false; document.body.classList.add('prog');
+  const cells = []; for (let pi = P - 1; pi >= 0; pi--) for (let k = 0; k < N; k++) cells.push(`<button data-p="${pi}" data-k="${k}">00</button>`);
+  el.innerHTML = `<div class="brushes">${PAL.map((c, v) => `<button data-v="${v}" style="--c:${v ? c : '#d9c9a4'}">${bitsOf(v)}</button>`).join('')}</div><div class="pgrid color" style="--r:${P}">${cells.join('')}</div><button class="cta" id="run">▶ شغّل النول</button>`;
+  const setBrush = v => { brush = v; el.querySelectorAll('.brushes button').forEach(b => b.classList.toggle('on', +b.dataset.v === v)); };
+  setBrush(brush);
+  el.querySelectorAll('.brushes button').forEach(b => b.onpointerdown = e => { e.preventDefault(); audio(); setBrush(+b.dataset.v); tone(300 + 120 * brush, .12, 'triangle', .1); });
+  el.querySelectorAll('.pgrid button').forEach(b => b.onpointerdown = e => { e.preventDefault(); audio(); const p = +b.dataset.p, k = +b.dataset.k; grid[p][k] = grid[p][k] === brush ? 0 : brush; const v = grid[p][k];
+    b.textContent = bitsOf(v); b.style.background = v ? PAL[v] : ''; b.classList.toggle('on', !!v); if (v) tone(HIJAZ[k], .2, 'triangle', .12); else tone(200, .08, 'sine', .08); });
+  $('#run').onclick = () => { SFX.click(); runProg(); };
+}
+function runProgColor() {
+  $('#prog').hidden = true; document.body.classList.remove('prog');
+  rows.forEach((R, r) => { const p = r >> 1; R.cells.forEach((c, k) => { const bit = R.bit === 2 ? grid[p][k] >> 1 & 1 : grid[p][k] & 1; if (!bit) return;
+    const ring = new THREE.Mesh(ringGeo, M2.ring); ring.rotation.x = -Math.PI / 2; ring.position.set(laneX(k), .012, 0); R.g.add(ring);
+    const h = new THREE.Mesh(holeGeo, M2.punched); h.rotation.x = -Math.PI / 2; h.position.set(laneX(k), .015, 0); R.g.add(h); R.holes[k] = h;
+    if (c === 1) { R.punched[k] = true; hits++; } else { wrong++; R.stain[k] = true; } }); });
   toast('⚙️ النول عم ينفّذ برنامجك', 'info'); running = true; updateHUD();
 }
 window.__loom = { cz: () => [CZ, RS], rowsFull: () => rows, gear: () => { gearUsed = false; slowT = 5; }, zrows: () => rows.map(R => R.zero.some(Boolean) ? (R.zshow ? 'S' : 'z') : '.').join(''), prog: () => grid, setGrid: g => { grid = g; }, runProg, openProg,  tap: tapLane, load: loadLevel, start: () => { hideCover(); running = true; }, st: () => ({ t, hits, wrong, bugs, total, ended, rows: rows.length }), rowZ: r => rowZ(r), rowsData: () => rows.map(R => R.cells), adv: s => { for (let i = 0; i < s * 60 && running; i++) { t += 1 / 60; rows.forEach((R, r) => { if (!R.done && rowZ(r) >= CZ) weaveRow(R, r); }); if (rows.every(R => R.done) && !ended) finish(); } } };

@@ -65,3 +65,14 @@ body.prog #tgt { width: clamp(80px, 17vmin, 140px); }
 .gear i { position: absolute; font-style: normal; font-size: .5em; bottom: 2px; left: 2px; }
 .gear.used { opacity: .35; box-shadow: none; }
 #cover:not([hidden]) ~ .gear { display: none; }
+.legend { display: flex; gap: 4px; justify-content: center; direction: ltr; margin-top: 4px; }
+.legend span { display: flex; flex-direction: column; align-items: center; font: 900 11px/1.1 CairoLocal, Cairo, sans-serif; color: #f3e6c4; }
+.legend i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #f3e6c488; margin-bottom: 2px; }
+.card .legend span { font-size: 14px; } .card .legend i { width: 22px; height: 22px; } .card .legend { gap: 10px; margin: 4px 0; }
+.brushes { display: flex; gap: 6px; direction: ltr; justify-content: center; margin-bottom: 6px; }
+.brushes button { min-width: 46px; height: 38px; border-radius: 10px; background: var(--c); color: #1a1208; font: 900 16px CairoLocal, Cairo, sans-serif; border: 3px solid transparent; }
+.brushes button.on { border-color: #fff; box-shadow: 0 0 12px #fff8; transform: translateY(-2px); }
+.pgrid.color button { font-size: calc(var(--cell) * .34); }
+.pgrid.color button.on { color: #1a1208; text-shadow: none; }
+.pgrid.color { --cell: min(calc((min(42vw, 420px) - 40px) / 7), calc((100dvh - var(--h) - 170px) / var(--r))); }
+@media (orientation: portrait) { .pgrid.color { --cell: min(calc((100vw - 60px) / 7), calc((56dvh - 160px) / var(--r))); } }
