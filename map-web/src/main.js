@@ -1158,6 +1158,7 @@ async function finale() {
 }
 
 function celebrateVictory() {
+  hideHint();
   const v = $('#victory'); v.classList.add('show'); sfx('win', 0.9);
   v.querySelector('.team-final')?.remove();
   if (TEAM.on && TEAM.state) { sendFinished(); const f = document.createElement('div'); f.className = 'team-final'; f.innerHTML = '⏱ زمن الفريق ' + fmt(elapsed()) + '<br>' + TEAM.state.players.map((x) => `<span class="tp" style="--c:${x.color}"><i>${(x.name || '؟')[0]}</i>${x.name.replace(/</g, '')} · ${x.wins || 0} ✓</span>`).join(''); v.querySelector('p').after(f); }
