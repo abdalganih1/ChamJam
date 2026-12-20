@@ -92,7 +92,7 @@ export function createDirector(ctx) {
     cur = null; for (const p of pins) p.w.visible = false;
     for (const p of Object.values(P)) p.label.visible = FIVE.includes(p.iso);
     isl.setTitle('خريطة المدير');
-    const [x, z] = proj(36.75, 34.8); flyTo(x, z, 15, 1.2);
+    const [x, z] = proj(36.75, 34.8); flyTo(x, z, innerHeight > innerWidth ? 26 : 15, 1.2);
   }
   return {
     async start() {

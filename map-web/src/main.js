@@ -1226,6 +1226,7 @@ function loop(t = 0) {
   for (const w of swords) w.rotation.y = now * 0.4;
   if (started && !DIRECTOR) { tickProduction(); updateRaid(dt); }
   if (DIRECTOR && director) director.tick(now);
+  if (!DIRECTOR && isl) isl.tick(now);
   updateBursts(dt);
   if (AR.on) drawArena(dt);
   // حدود الحركة

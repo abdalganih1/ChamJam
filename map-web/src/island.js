@@ -62,6 +62,15 @@ export function createIsland(ctx) {
     base.userData.st = st;
   }
 
+  // محطات متلاصقة (محافظة صغيرة متل دمشق): منوزّعها على حلقة حتى تنقرأ
+  function spread(stations) {
+    if (stations.length < 2) return stations;
+    let md = Infinity; for (let i = 0; i < stations.length; i++) for (let j = i + 1; j < stations.length; j++) md = Math.min(md, Math.hypot(stations[i].x - stations[j].x, stations[i].z - stations[j].z));
+    if (md >= 0.4) return stations;
+    const cx = stations.reduce((a, q) => a + q.x, 0) / stations.length, cz = stations.reduce((a, q) => a + q.z, 0) / stations.length;
+    const r = Math.max(0.55, stations.length * 0.13);
+    return stations.map((q, i) => { const a = -Math.PI / 2 + (i / stations.length) * Math.PI * 2; return { ...q, x: cx + Math.cos(a) * r, z: cz + Math.sin(a) * r }; });
+  }
   function buildStations(stations) {
     for (const s of dio.stations) { s.traverse((o) => { if (o.isCSS2DObject) o.element.remove(); }); scene.remove(s); }
     for (const o of dio.extra) scene.remove(o);
@@ -106,6 +115,7 @@ export function createIsland(ctx) {
       P0.landmark.position.y = ly + LIFT * e;
     }, null, easeOut);
     P0.label.visible = false; if (P0.pillar) { P0._pil = P0.pillar.visible; P0.pillar.visible = false; }
+    stations = spread(stations);
     buildStations(stations);
     let cx = P0.cx, cz = P0.cz;
     if (stations.length) { cx = stations.reduce((a, s) => a + s.x, 0) / stations.length; cz = stations.reduce((a, s) => a + s.z, 0) / stations.length; }
@@ -126,7 +136,7 @@ export function createIsland(ctx) {
     const me = dio; await flyTo(cx, cz, dio.view.dist, 1.6, yaw, 0.9);
     if (dio === me) { dio.ready = true; for (const l of dio.labels) l.visible = true; }
   }
-  function refresh(stations) { if (dio) buildStations(stations); }
+  function refresh(stations) { if (dio) { buildStations(spread(stations)); for (const l of dio.labels) l.visible = !!dio.ready; } }
   // تحديث شارات اللاعبين فقط بدون إعادة بناء المحطات
   function updateWho(lists) {
     if (!dio) return;
