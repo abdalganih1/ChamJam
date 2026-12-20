@@ -8,8 +8,9 @@ import { sfx, setMusic } from './audio.js';
 import { h } from './ui.js';
 import * as TX from './textures.js';
 
-const JUNCTIONS = [3, 3, 3, 10, 4, 5];   // عدد الأنفاق عند كل مفرق في الطريق إلى القمة
-const SPOOL = 10;                         // أطوال الكابل في البكرة: كل محاولة تستهلك طولاً
+// ثلاث مراحل، عدد الأنفاق يزداد: 3 ثم 6 ثم 10. لكل مرحلة 3 مفارق وبكرة جديدة (كل محاولة تستهلك طولاً)
+const STAGES = [{ n: 3, j: 3, spool: 6 }, { n: 6, j: 3, spool: 5 }, { n: 10, j: 3, spool: 4 }];
+const TOTAL = STAGES.reduce((a, s) => a + s.j, 0);
 const CAVE = new THREE.Vector3(3000, -600, 3000); // الكهف معزول بعيداً عن المدينة
 
 const rnd = n => (Math.random() * n) | 0;
@@ -121,15 +122,16 @@ export function startTunnels(ctx) {
   const say = t => { const s = $('say'); s.textContent = t || ''; s.classList.toggle('hidden', !t); };
   function banner(text, cls = '', dur = 1.5) { const b = $('banner'); b.className = 'banner ' + cls; b.textContent = text; clearTimeout(banner.t); banner.t = setTimeout(() => b.classList.add('hidden'), dur * 1000); }
 
-  let S = { j: 0, spool: SPOOL, phase: 'ready', stay: [0, 0], swap: [0, 0], showP: false };
+  let S = { st: 0, j: 0, done: 0, left: 0, spool: STAGES[0].spool, phase: 'ready', stay: [0, 0], swap: [0, 0], showP: false };
   let C = null, prize = 0, mine = -1, other = -1;
   const wait = ms => new Promise(r => setTimeout(r, ms));
   let alive = true;
 
   function hudUpd() {
-    $('depth').textContent = `⛏️ مفرق ${Math.min(S.j + 1, JUNCTIONS.length)} من ${JUNCTIONS.length} · 🗼 القمة`;
-    $('progBar').style.width = (S.j / JUNCTIONS.length * 100) + '%';
-    $('spool').innerHTML = ''; for (let i = 0; i < SPOOL; i++) $('spool').append(h('i', { class: i < S.spool ? 'on' : '' }));
+    const G = STAGES[S.st];
+    $('depth').textContent = `المرحلة ${S.st + 1}/3 · مفرق ${Math.min(S.j + 1, G.j)}/${G.j} · 🗼`;
+    $('progBar').style.width = (S.done / TOTAL * 100) + '%';
+    $('spool').innerHTML = ''; for (let i = 0; i < G.spool; i++) $('spool').append(h('i', { class: i < S.spool ? 'on' : '' }));
     $('stayW').textContent = `${S.stay[0]}/${S.stay[1]}`; $('swapW').textContent = `${S.swap[0]}/${S.swap[1]}`;
     $('stayB').style.width = (S.stay[1] ? S.stay[0] / S.stay[1] * 100 : 0) + '%';
     $('swapB').style.width = (S.swap[1] ? S.swap[0] / S.swap[1] * 100 : 0) + '%';
@@ -141,15 +143,14 @@ export function startTunnels(ctx) {
     return [CAVE.clone().add(new THREE.Vector3(0, 12 + up, d)), CAVE.clone().add(new THREE.Vector3(0, 5 + up, -20))];
   }
   function newJunction() {
-    const n = JUNCTIONS[S.j];
+    const n = STAGES[S.st].n;
     C = buildChamber(n); setLead(null);
     prize = rnd(n); mine = -1; other = -1;
     const [p, l] = camForChamber(n);
     E.setFollow(null); E.camera.position.copy(p).add(new THREE.Vector3(0, 0, 25)); E.camTo(p.toArray(), l.toArray(), 1.2);
     C.mouths.forEach(mo => { mo.tag.className = 'tn-tag pick'; });
     S.phase = 'pick'; hudUpd();
-    say(n === 10 && !S.saw10 ? 'عشرة أنفاق هالمرة!' : 'اختر نفقاً');
-    if (n === 10) S.saw10 = true;
+    say(S.j === 0 ? `المرحلة ${S.st + 1}: ${n} أنفاق` : 'اختر نفقاً');
   }
   function onPick(e) {
     if (S.phase !== 'pick') return;
@@ -168,10 +169,10 @@ export function startTunnels(ctx) {
     other = mine === prize ? others[rnd(others.length)] : prize;
     const seal = others.filter(k => k !== other).sort(() => Math.random() - 0.5);
     say('😏 Zero: خليني ساعدك...');
-    for (const k of seal) { await wait(JUNCTIONS[S.j] > 5 ? 170 : 420); if (!alive) return; sealMouth(k); }
+    for (const k of seal) { await wait(STAGES[S.st].n > 5 ? 170 : 420); if (!alive) return; sealMouth(k); }
     await wait(350); if (!alive) return;
     C.mouths[other].tag.className = 'tn-tag other';
-    if (S.showP) { const n = JUNCTIONS[S.j]; C.mouths[mine].tag.querySelector('.tn-mark').textContent = '🫵 1/' + n; C.mouths[other].tag.querySelector('.tn-mark').textContent = (n - 1) + '/' + n; }
+    if (S.showP) { const n = STAGES[S.st].n; C.mouths[mine].tag.querySelector('.tn-mark').textContent = '🫵 1/' + n; C.mouths[other].tag.querySelector('.tn-mark').textContent = (n - 1) + '/' + n; }
     say('بتضل على نفقك؟ ولا بتغيّر؟');
     $('choice').classList.remove('hidden');
     S.phase = 'decide';
@@ -209,13 +210,18 @@ export function startTunnels(ctx) {
       const mp = C.mouths[mine].m.getWorldPosition(new THREE.Vector3());
       await E.camTo(mp.clone().add(new THREE.Vector3(0, 6, 4)).toArray(), mp.clone().add(new THREE.Vector3(0, 6, -40)).toArray(), 1.0);
       if (!alive) return;
-      S.j++;
-      if (S.j >= JUNCTIONS.length) return finish();
+      S.j++; S.done++;
+      if (S.j >= STAGES[S.st].j) {
+        S.left += S.spool; S.st++; S.j = 0;
+        if (S.st >= STAGES.length) return finish();
+        S.spool = STAGES[S.st].spool;
+        banner(`✓ المرحلة ${S.st} · بكرة جديدة`, 'good', 1.6);
+      }
     } else {
       sfx('err', 0.6); E.shake(0.5); banner('🪨 مسدود! خسرت طول كابل', 'bad', 1.4);
       await wait(1500); if (!alive) return;
     }
-    const need = JUNCTIONS.length - S.j;
+    const need = STAGES[S.st].j - S.j;
     if (S.spool < need) return fail();
     newJunction();
   }
@@ -225,7 +231,7 @@ export function startTunnels(ctx) {
       h('h2', {}, 'خلص الكابل 🧵'),
       h('p', {}, `بقيت: ${S.stay[0]} من ${S.stay[1]} · غيّرت: ${S.swap[0]} من ${S.swap[1]}`),
       h('p', {}, 'قارن الرقمين... أيهما يربح أكثر؟'),
-      h('button', { class: 'cta', onclick: () => { box.remove(); S.j = 0; S.spool = SPOOL; newJunction(); } }, '↻ بكرة جديدة')));
+      h('button', { class: 'cta', onclick: () => { box.remove(); S.done -= S.j; S.j = 0; S.spool = STAGES[S.st].spool; newJunction(); } }, '↻ أعد المرحلة')));
     ui.append(box);
   }
   async function finish() {
@@ -245,7 +251,7 @@ export function startTunnels(ctx) {
     const grow = dt => { k = Math.min(1, k + dt * 0.4); glowLine.geometry.setDrawRange(0, Math.floor(total * k)); if (k >= 1) E.off(grow); };
     E.on(grow);
     await wait(3200); if (!alive) return;
-    const stars = S.spool >= 3 ? 3 : S.spool >= 1 ? 2 : 1;
+    const stars = S.left >= 4 ? 3 : S.left >= 2 ? 2 : 1;
     complete(stars, 'ألياف سيلك لينك عبرت قلب قاسيون ووصلت أبراج البث.');
   }
   const outside = [];
@@ -262,7 +268,7 @@ export function startTunnels(ctx) {
       if (f.rk.position.y <= f.y) { f.rk.position.y = f.y; falling.splice(i, 1); }
     }
     sealM.emissiveIntensity = Math.max(0.15, sealM.emissiveIntensity - dt * 0.5);
-    if (C && C.wound) C.wound.scale.set(1, 0.4 + 0.6 * S.spool / SPOOL, 0.4 + 0.6 * S.spool / SPOOL);
+    if (C && C.wound) C.wound.scale.set(1, 0.4 + 0.6 * S.spool / STAGES[Math.min(S.st, 2)].spool, 0.4 + 0.6 * S.spool / STAGES[Math.min(S.st, 2)].spool);
     if (C) C.mouths.forEach(mo => { if (mo.glowM.opacity > 0) mo.glowM.opacity = 0.75 + Math.sin(t * 3) * 0.15; });
   }
   E.on(step);
