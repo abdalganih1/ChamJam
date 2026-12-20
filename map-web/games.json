@@ -54,37 +54,6 @@
   },
   {
    "gov": "SYR-DI",
-   "title": "تلغراف الحجاز",
-   "skill": "منطق",
-   "path": "damascus/dist/index.html#m1",
-   "at": [
-    36.29,
-    33.51
-   ],
-   "mission": 0,
-   "reports": true,
-   "mid": "train",
-   "gives": "telegraph_key",
-   "uses": [
-    "jacquard_card",
-    "logic_ctrl"
-   ],
-   "plan": [
-    "jacquard_card",
-    "logic_ctrl"
-   ],
-   "learn": [
-    "ما فعلتَه اسمه الترميز: نقاط وشرطات تحمل كلاماً.",
-    "محطة الحجاز كانت تراسل المدن بالتلغراف قبل أكثر من قرن."
-   ],
-   "zero": [
-    "حرّرت أربع مدن. بس دمشق؟ دمشق بيتي.",
-    "نحاس وكهربا؟ هاد أقدم من إنه أشوفه."
-   ],
-   "silk": "فتحت وصلة سيلك لينك مع الأردن: سوريا مش معزولة بعد اليوم."
-  },
-  {
-   "gov": "SYR-DI",
    "title": "أنفاق قاسيون",
    "skill": "برمجة",
    "path": "damascus/dist/index.html#m4",
@@ -92,7 +61,7 @@
     36.27,
     33.58
    ],
-   "mission": 1,
+   "mission": 0,
    "mid": "tunnels",
    "reports": true,
    "gives": "light_spool",
@@ -123,13 +92,12 @@
     36.38,
     33.6
    ],
-   "mission": 3,
+   "mission": 2,
    "reports": true,
    "mid": "qasioun",
    "gives": "zero_core",
    "uses": [],
    "plan": [
-    "telegraph_key",
     "light_spool",
     "ring7",
     "fireflies",
@@ -155,7 +123,7 @@
     36.48,
     33.42
    ],
-   "mission": 2,
+   "mission": 1,
    "mid": "gates",
    "reports": true,
    "gives": "ring7",
@@ -461,11 +429,6 @@
    "n": "كاشف الكذب",
    "d": "لا يُخدع مرّتين.",
    "g": "البرج الدخيل"
-  },
-  "telegraph_key": {
-   "n": "مفتاح التلغراف",
-   "d": "نقطة وشرطة… تكفيان لقول كل شيء.",
-   "g": "تلغراف الحجاز"
   },
   "light_spool": {
    "n": "بكرة الضوء",

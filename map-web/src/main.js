@@ -60,6 +60,8 @@ function load() {
   if (!S.cut1) { S.cut1 = 1; const remap = (k, keep) => { const pv = S.prov[k]; if (!pv) return; const out = []; for (const i of keep) { if (pv.m[i] === undefined) break; out.push(pv.m[i]); } pv.m = out; };
     remap('SYR-HL', [1, 2, 3]); remap('SYR-DI', [0, 2, 4, 3]);
     S.tools = (S.tools || []).filter((t) => !OLD_TOOLS.has(t.n)); }
+  // الغاء تلغراف الحجاز (طلب المستخدم 20:50): دمشق = أنفاق، أبواب، قاسيون
+  if (!S.cut2) { S.cut2 = 1; const pv = S.prov['SYR-DI']; if (pv && pv.m.length) pv.m = pv.m.slice(1); S.tools = (S.tools || []).filter((t) => t.n !== 'مفتاح التلغراف'); }
   // عدد مهام المحافظات يتغيّر مع تطوير الألعاب: نقصّ الزائد من الحفظ القديم
   for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; pv.hacked = false; if (!GOV[k].main) { pv.st = 0; pv.m = []; } }
 }
