@@ -254,7 +254,7 @@ function enterSiege() {
     if (editor.errs.length && G.timeLeft > 0) { G.edTarget = k; armyUI(); loadEditor(); toast('⚠️ ' + editor.errs[0].msg, 'bad', 2600); AU.sfx('bad'); return false; }
   }
   if (!G.plan.army.length) { toast('أضف روبوتاً واحداً على الأقل', 'bad'); AU.sfx('bad'); return false; }
-  // على طريقة «برج الحصار»: جولتان. أولاً يهاجم System Zero حصنك، ثم يهاجم جيشك حصنه. الأسرع في إسقاط الراية يفوز.
+  // على طريقة «برج الحصار»: جولتان. أولاً يهاجم زيرو حصنك، ثم يهاجم جيشك حصنه. الأسرع في إسقاط الراية يفوز.
   G.runs = []; G.alt = null; hideCtx(); view.preview(null); view.showGrid(false);
   startRun(0); return true;
 }
@@ -272,7 +272,7 @@ function startRun(i) {
   showOnly(['#siegeBar', '#siegeSide', '#capBars']); $('#phaseName').textContent = att === 1 ? '🛡 دفاعك' : '⚔ حصارك';
   $('#capBars .t0').hidden = att !== 0; $('#capBars .t1').hidden = att !== 1;
   view.focus(att === 1 ? 'own' : 'overview'); view.heroBase = att === 1 ? 'observe' : 'command'; view.pose(att === 1 ? 'surprise' : 'command', 2);
-  AU.music('siege'); AU.sfx('phase'); banner(att === 1 ? 'النظام صفر يهاجم حصنك!' : 'أسقط رايتهم!', att === 1 ? 'red' : 'tq');
+  AU.music('siege'); AU.sfx('phase'); banner(att === 1 ? 'زيرو يهاجم حصنك!' : 'أسقط رايتهم!', att === 1 ? 'red' : 'tq');
   G.acc = 0; G.killLog = []; G.aim = null; G.speed = 1; $('#bSpeed').textContent = '1×';
   siegeBar();
 }

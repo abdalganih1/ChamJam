@@ -340,7 +340,7 @@ function finish() {
     card(`<h2>${st ? (st === 3 ? 'نسيج مثالي!' : 'انتسجت!') : 'القماش خربان!'}</h2>
     <div class="cmp"><div><canvas id="cA" width="120" height="${Math.round(120 / N * mine.length)}"></canvas><small>المطلوب</small></div><div><canvas id="cB" width="120" height="${Math.round(120 / N * mine.length)}"></canvas><small>قماشك</small></div></div>
     ${st ? `<div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>` : ''}<div class="chips"><span class="chip">🎯 ${Math.round(acc * 100)}%</span>${best >= 3 ? `<span class="chip">🔥 ×${best}</span>` : ''}<span class="chip">${Lv.fact}</span></div>
-    ${st && last ? '<div class="reward"><small>🎁 مكافأة</small><b>بطاقة جاكار الذهبية</b><span>«بطاقة مثقبة تحفظ صورة... أو أمراً»</span></div>' : ''}
+    ${st && last ? '<div class="reward"><small>🎁 مكافأة</small><b>بطاقة الجاكار المثقّبة</b><span>«ثقوبها تحفظ ما يتكرّر.»</span></div>' : ''}
     <div class="btns"><button class="cta alt" id="again">↺ مرة تانية</button>${st ? (last ? '<button class="cta" id="map">الخريطة</button>' : '<button class="cta" id="next">التالي</button>') : ''}</div>`);
     paintImg($('#cA'), Lv.img.map(l => [...l].map(c => c === '#' ? 1 : c === 'z' ? 2 : 0)), Lv.color, true); paintImg($('#cB'), mine, Lv.color, false);
     $('#again').onclick = () => { SFX.click(); loadLevel(LV); hideCover(); countdown(); };

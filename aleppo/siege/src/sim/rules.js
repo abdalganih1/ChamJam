@@ -1,4 +1,4 @@
-// حصار العقول — القواعد والأرقام الثابتة التي يلتزم بها الطرفان (اللاعب وSystem Zero) بلا استثناء
+// حصار العقول — القواعد والأرقام الثابتة التي يلتزم بها الطرفان (اللاعب وزيرو) بلا استثناء
 export const W = 24, H = 15, TICK = 0.1;
 export const PHASE_T = { build: 60, program: 45, siege: 120 };
 export const BUILD_BUDGET = 100, ARMY_BUDGET = 100, ARMY_MAX = 8, HOLD_WIN = 5;

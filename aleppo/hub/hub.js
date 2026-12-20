@@ -27,7 +27,7 @@ const ALL_PLACES = [
   { n: 5, name: 'حصار العقول', icon: '⚔️', color: '#ff7a6a', pos: [0, 0, -1], top: 5, cam: { dist: 30, pitch: .78, yaw: 0 } }
 ];
 /* المستخدم (2026-12-20): الساعة والبيمارستان والمأدبة انشالت من العالم (الملفات باقية). الباقي مرقّم من جديد 1..3 */
-const OFF = [1, 2, 3, 7], ORDER = [4, 5, 6, 8];
+const OFF = [1, 2, 3, 4, 7], ORDER = [5, 6, 8];
 const PLACES = ALL_PLACES.filter(p => !OFF.includes(p.n)); PLACES.forEach(p => p.d = ORDER.indexOf(p.n) + 1);
 const dOf = n => ORDER.indexOf(n) + 1;
 const view = new View($('#cv'), { lim: { x: 60, z: 55, dist: 130 }, clear: PLACES.filter(p => p.make).map(p => ({ x: p.pos[0], z: p.pos[2], r: 6 })) });
@@ -128,9 +128,9 @@ function story() {
   view.camS = { tx: -40, tz: 60, ty: 10, dist: 150, pitch: .25, yaw: -.6 };
   Object.assign(view.camT, { tx: 0, tz: 0, ty: -2, dist: 60, pitch: .35, yaw: .2 });
   const lines = [
-    ['2034', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.'],
-    ['النظام صفر', 'فيروس صنعه ذكاء اصطناعي خارق، ومن يومها نسي البشر كيف يفكّرون.'],
-    ['حلب', 'عقلك آخر عقل بشري يعمل. حلّ ألغاز حلب وحرّر قلعتها.']
+    ['2034', 'بنت سوريا «سيلك لينك»: ضوء يجري في ألياف زجاج ويصلها بالعالم. فجأة أطفأه فيروس اسمه «زيرو».'],
+    ['2044', 'عشر سنين والبشر نسيوا كيف يفكّرون. عقلك آخر عقل بشري يعمل.'],
+    ['حلب', 'هنا مركز تبديل سيلك لينك، وزيرو يحاصره. حلّ ألغاز حلب ورجّع الضوء.']
   ];
   let i = 0;
   const card = h('div', 'story-card'), title = h('div', 'story-title'), text = h('p'), next = h('button', 'cta', 'التالي'), skip = h('button', 'skip', 'تخطَّ');

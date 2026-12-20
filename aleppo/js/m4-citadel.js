@@ -149,7 +149,7 @@ if (typeof document !== 'undefined') {
   function win() {
     const blocks = prog.length, stars = blocks <= 16 ? 3 : blocks <= 22 ? 2 : 1;
     G.state.stars = Math.max(G.state.stars || 0, stars);
-    G.complete(4, 'حلب تضيء من جديد', `<p>انتزع الروبوت قلب النظام صفر من قاعة العرش، فانطلق النور من القلعة إلى كل أحياء حلب.</p>
+    G.complete(4, 'حلب تضيء من جديد', `<p>انتزع الروبوت قلب زيرو من قاعة العرش، فانطلق النور من القلعة إلى كل أحياء حلب.</p>
       <p style="font-size:22px;color:#d4793b">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</p><p>برنامجك من ${blocks} أمراً.${stars < 3 ? ' هل تستطيع اختصاره إلى 16 أو أقل؟' : ''}</p>
       <p>مكافآت حلب في حقيبتك:</p>${window.ALEPPO_REWARDS.map(r => `<div class="reward"><b>${r.vague}</b></div>`).join('')}
       <p>تحوّلت حلب إلى الأخضر، وأصبحت حماة حمراء: إنها متاحة الآن.</p>`);

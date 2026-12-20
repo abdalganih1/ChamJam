@@ -374,7 +374,7 @@
     enter() {
       if (!window.THREE) { $('m1Brief').textContent = 'تعذّر تحميل محرك الرسوم ثلاثية الأبعاد.'; return; }
       init3d(); Tower.ensure(three.renderer); Tower.setLit(0, true);
-      outside('ساعة باب الفرج متوقفة منذ ليلة النظام صفر.', true);
+      outside('ساعة باب الفرج متوقفة منذ ليلة زيرو.', true);
       cancelAnimationFrame(three.raf); three.last = performance.now(); three.raf = requestAnimationFrame(frame);
     },
     leave() { if (timer) timer.stop(); if (three) cancelAnimationFrame(three.raf); }

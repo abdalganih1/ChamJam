@@ -1,4 +1,4 @@
-// سباق السوق: عقلك ضد الخوارزمية — ارسم طريقك بإصبعك في سوق المدينة بحلب، وروبوت النظام صفر يبحث بخوارزمية حقيقية، ثم يتسابق الطريقان
+// سباق السوق: عقلك ضد الخوارزمية — ارسم طريقك بإصبعك في سوق المدينة بحلب، وروبوت زيرو يبحث بخوارزمية حقيقية، ثم يتسابق الطريقان
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -183,7 +183,7 @@ function finish() {
     <div class="score"><div class="me"><small>إنت</small><b>${mc}</b></div><div class="bot"><small>الروبوت</small><b>${rc}</b><em>🔍 ${robot.order.length}</em></div></div>
     <p class="lesson">${Lv.lesson}</p>
     <div class="chips"><span class="chip">${Lv.fact}</span>${smart ? `<span class="chip">⭐ A* كان لقى ${pathCost(G, smart.path)} وفحص ${smart.order.length} بس</span>` : ''}${st < 3 ? `<span class="chip">🎯 الأقصر: ${oc}</span>` : ''}</div>
-    ${st && last ? '<div class="reward"><small>🎁 مكافأة</small><b>خريطة زواريب السوق</b><span>«ذاكرة صغيرة تحفظ متاهات قديمة»</span></div>' : ''}
+    ${st && last ? '<div class="reward"><small>🎁 مكافأة</small><b>خوارزمية السوق</b><span>«تعرف أقصر طريق… إذا عرفتَ إلى أين.»</span></div>' : ''}
     <div class="btns"><button class="cta alt" id="again">↺ مرة تانية</button>${st ? (last ? '<button class="cta" id="map">الخريطة</button>' : '<button class="cta" id="next">التالي</button>') : '<button class="cta" id="show">👀 وريني الأقصر</button>'}</div>`);
     $('#again').onclick = () => { SFX.click(); loadLevel(LV); hideCover(); };
     if ($('#next')) $('#next').onclick = () => { SFX.click(); loadLevel(LV + 1); };

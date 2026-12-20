@@ -16,7 +16,7 @@
   window.ALEPPO_REWARDS = REWARDS;
 
   // ---------- شاشة القصة ----------
-  const STORY = 'سنة 2034 صنع ذكاء اصطناعي خارق فيروساً اسمه النظام صفر، فتوقف كل جهاز رقمي في سوريا ونسي البشر كيف يفكّرون.\nعقلك آخر عقل بشري يعمل.\nحلّ ألغاز حلب لتحرّرها';
+  const STORY = 'سنة 2034 أطفأ فيروس «زيرو» شبكة «سيلك لينك» التي بنتها سوريا، ونسي البشر كيف يفكّرون.\nاليوم 2044، وعقلك آخر عقل بشري يعمل.\nحلّ ألغاز حلب ورجّع الضوء';
   let typer = 0, introRaf = 0;
   function typeStory() {
     const el = $('storyLine'); let i = 0; el.textContent = '';
@@ -38,7 +38,7 @@
       c.fillRect(w * .12, base - h * .2, 8, h * .2);
       c.beginPath(); c.arc(w * .86, base, w * .06, Math.PI, 0); c.fill();
       c.fillRect(0, base, w, h - base);
-      // أضواء تومض ثم تموت: أثر System Zero
+      // أضواء تومض ثم تموت: أثر زيرو
       lights.forEach(l => { const a = Math.max(0, Math.sin(t / 400 + l.p)) * .5 * (Math.random() < .03 ? 0 : 1); c.fillStyle = `rgba(226,72,60,${a})`; c.fillRect(l.x, l.y, 2, 2); });
       introRaf = requestAnimationFrame(draw);
     }

@@ -1,4 +1,4 @@
-// ذكاء System Zero: أربع شخصيات، يبني ويبرمج ويتدخل بنفس القواعد والميزانيات المتاحة للاعب، ولا يرى ما لم يكتشفه
+// ذكاء زيرو: أربع شخصيات، يبني ويبرمج ويتدخل بنفس القواعد والميزانيات المتاحة للاعب، ولا يرى ما لم يكتشفه
 import { W, H, idx, ix, iz, CORE, DEV, BOT, BUILD_BUDGET, ARMY_BUDGET, LANE_KEYS, laneMid, buildable, cellAt, territory, rng, MAP } from './rules.js';
 import { dijkstra, astar } from './path.js';
 import { canPlace, planCost, baseGenFor, ownExits, PRESETS, act, believedCores, routeOpen } from './sim.js';
@@ -7,7 +7,7 @@ export const AI_LEVELS = [
   { k: 'rookie', n: 'المبتدئ', d: 'طرق بسيطة وقصيرة، ويكاد لا يرى الفخاخ' },
   { k: 'engineer', n: 'المهندس', d: 'جيش متوازن، يحمي مولداته ويصلحها' },
   { k: 'deceiver', n: 'المخادع', d: 'نوى خدّاعة، يقسم قواته ويشتت انتباهك' },
-  { k: 'commander', n: 'قائد النظام صفر', d: 'يتعلم من طرقه الفاشلة ويتجنب فخاخك المكشوفة' }
+  { k: 'commander', n: 'قائد زيرو', d: 'يتعلم من طرقه الفاشلة ويتجنب فخاخك المكشوفة' }
 ];
 let bid = 1; const B = o => ({ id: 'z' + (bid++), ...o });
 

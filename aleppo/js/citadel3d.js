@@ -1,4 +1,4 @@
-// قلعة حلب من الداخل (2.5D): ممرات حجرية، ليزر، حارس آلي، روبوت اللاعب، وقلب System Zero
+// قلعة حلب من الداخل (2.5D): ممرات حجرية، ليزر، حارس آلي، روبوت اللاعب، وقلب زيرو
 const Citadel3D = (() => {
   let S = null, pathG = null, robot, guard, lasers = [], door, core, coreLight, target = null, cur = null, doorOpen = 0, alarm = 0;
   const W = (x, y) => new THREE.Vector3(x - 5, 0, y - 5);

@@ -120,7 +120,7 @@ function buildLevel() {
   for (const t of L.thermals || []) { const h = groundAt(L, t.x); const ch = add(new THREE.Mesh(new THREE.CylinderGeometry(.9, 1.2, 4, 12), mats.stone)); ch.position.set(t.x, h + 2, -1);
     const fire = new THREE.PointLight('#ff7a2a', 30, 18, 1.5); fire.position.set(t.x, h + 4.5, 0); lvG.add(fire); const ov = add(new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), mats.dome)); ov.position.set(t.x + 3, h, -1);
     for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: .5 })); s.userData = { t, ph: Math.random(), base: h + 4 }; lvG.add(s); smoke.push(s); } }
-  // درونات System Zero
+  // درونات زيرو
   for (const d of L.drones || []) { const g = new THREE.Group(); add(g);
     const body = new THREE.Mesh(new THREE.SphereGeometry(.7, 16, 12), new THREE.MeshStandardMaterial({ color: '#202630', metalness: .8, roughness: .3 })); g.add(body);
     const eye = new THREE.Mesh(new THREE.SphereGeometry(.28, 12, 8), new THREE.MeshStandardMaterial({ color: '#000', emissive: '#ff2a1a', emissiveIntensity: 3 })); eye.position.z = .55; g.add(eye);
