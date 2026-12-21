@@ -124,21 +124,21 @@ export function startTunnels(ctx) {
   function banner(text, cls = '', dur = 1.5) { const b = $('banner'); b.className = 'banner ' + cls; b.textContent = text; clearTimeout(banner.t); banner.t = setTimeout(() => b.classList.add('hidden'), dur * 1000); }
 
   let S = { st: 0, j: 0, done: 0, left: 0, spool: STAGES[0].spool, phase: 'ready', stay: [0, 0], swap: [0, 0], showP: false };
-  let C = null, prize = 0, mine = -1, other = -1;
+  let C = null, prize = 0, mine = -1, other = -1, charged = 0; // charged = المرحلة التي شُحنت لها الأدوات
   const blocked = new Set(); // أنفاق كشفتها اليراعات
   let sign = null;           // لافتة الحكواتي عند المفرق: { swap, true }
   // أدوات الحقيبة: اليراعات تكشف نفقاً مسدوداً قبل اختيارك (نفس حركة زيرو)، وكاشف الكذب يجعل لافتة الحكواتي صادقة
   const AB = abilityBar(ui, {
-    fireflies: { charges: 1, ready: () => S.phase === 'pick' && C && STAGES[S.st].n - blocked.size > 2, use: () => {
+    fireflies: { charges: 1, ready: () => S.phase === 'pick' && C && STAGES[S.st].n - blocked.size > 3, use: () => {
       if (S.phase !== 'pick' || !C) return false;
       const cand = C.mouths.map(m => m.i).filter(k => k !== prize && !blocked.has(k));
-      if (cand.length < 2) return false;
+      if (cand.length < 2 || STAGES[S.st].n - blocked.size <= 3) return false; // مع 3 أنفاق تبقى مسألة مونتي هول كما هي
       const k = cand[rnd(cand.length)]; blocked.add(k); sealMouth(k);
       C.mouths[k].tag.querySelector('.tn-mark').textContent = '✨';
       banner('✨ اليراعات رجعت: هاد مسدود', 'good', 1.6);
     } },
-    lie_detector: { charges: 1, ready: () => S.phase === 'decide' && sign && !sign.checked, use: () => {
-      if (S.phase !== 'decide' || !sign || sign.checked) return false;
+    lie_detector: { charges: 1, ready: () => S.st > 0 && S.phase === 'decide' && sign && !sign.checked, use: () => {
+      if (S.st === 0 || S.phase !== 'decide' || !sign || sign.checked) return false;
       sign = { swap: other === prize, checked: true }; showSign();
     } }
   });
@@ -172,7 +172,7 @@ export function startTunnels(ctx) {
     C.mouths.forEach(mo => { mo.tag.className = 'tn-tag pick'; });
     S.phase = 'pick'; hudUpd();
     say(S.j === 0 ? `المرحلة ${S.st + 1}: ${n} أنفاق` : 'اختر نفقاً');
-    if (S.j === 0) { AB.recharge('fireflies'); AB.recharge('lie_detector'); if (S.st > 0) zero.glitch(); }
+    if (S.j === 0 && charged !== S.st) { charged = S.st; AB.recharge('fireflies'); AB.recharge('lie_detector'); if (S.st > 0) zero.glitch(); }
     AB.refresh();
   }
   function onPick(e) {
@@ -278,8 +278,9 @@ export function startTunnels(ctx) {
     E.on(grow);
     await wait(3200); if (!alive) return;
     const stars = S.left >= 4 ? 3 : S.left >= 2 ? 2 : 1;
-    const pc = a => a[1] ? Math.round(a[0] / a[1] * 100) + '%' : '—';
-    complete(stars, `ألياف سيلك لينك عبرت قلب قاسيون. ربحت لما بقيت ${pc(S.stay)} ولما غيّرت ${pc(S.swap)}: التغيير أذكى!`);
+    const pc = a => Math.round(a[0] / a[1] * 100) + '%';
+    const nums = (S.stay[1] ? `لما بقيت ربحت ${pc(S.stay)}` : 'ما جرّبت البقاء أبداً') + '، ' + (S.swap[1] ? `ولما غيّرت ربحت ${pc(S.swap)}` : 'وما جرّبت التغيير أبداً');
+    complete(stars, `ألياف سيلك لينك عبرت قلب قاسيون. أرقامك: ${nums}.`, '📐 مع 3 أنفاق: البقاء بيربح 1 من 3، والتغيير 2 من 3\nومع 10 أنفاق: التغيير بيربح 9 من 10');
   }
   const outside = [];
 

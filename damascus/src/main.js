@@ -170,13 +170,14 @@ function openMission(id) {
   layer.append(hud);
   mission = START[id]({
     E, W, hud,
-    complete(stars, text) {
+    complete(stars, text, fact) {
       const first = ST.complete(id, stars); status();
       const r = ST.REWARDS[m.reward];
       const box = h('div', { class: 'win-card' },
         h('div', { class: 'win-title' }, 'اكتملت المهمة'),
         h('div', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
         h('p', { class: 'win-text' }, text),
+        fact ? h('p', { class: 'win-fact' }, fact) : null,
         first ? h('div', { class: 'reward' }, h('small', {}, '🎁 مكافأة جديدة'), h('b', {}, r.name), h('span', {}, '«' + r.desc + '»')) : null,
         h('button', { class: 'cta green', onclick: () => deepLink && EMBED ? backToMap() : hub() }, deepLink && EMBED ? 'ارجع إلى خريطة سوريا' : ST.allDone() ? 'شاهد دمشق' : 'إلى خريطة دمشق'));
       // تكامل مع خريطة اللعبة الأساسية: نبلغ الصفحة الأم بانتهاء المهمة
