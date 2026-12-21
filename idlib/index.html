@@ -54,6 +54,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rwi{display:block;width:86px;height:86px;margin:0 auto 6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
 @media (orientation:landscape) and (max-height:560px){.rwi{width:54px;height:54px;margin-bottom:2px}}
 @media (orientation:landscape) and (max-height:320px){.ov{padding:6px}.ov h1{font-size:24px;margin:0}#win > div > p{display:none}.rw{margin-top:4px;gap:6px}.rw div{padding:5px 8px}.rwi{width:38px;height:38px;margin-bottom:0}.rw b{font-size:13px}.rw p{font-size:11px}.ov .go{display:inline-block!important;width:auto!important;min-width:170px;min-height:36px!important;margin:6px 4px 0!important;font-size:15px!important;padding:4px 16px}}
+@media (orientation:portrait) and (max-height:720px){.ov{padding:12px}.ov h1{font-size:40px;margin:4px 0}.ov p{font-size:15px;margin:6px auto}.rwi{width:60px;height:60px}.rw{gap:8px;margin-top:8px}.rw div{padding:10px}.ov .go{margin-top:10px!important;min-height:50px}}
 .ov .go{max-width:320px;width:100%;margin-top:18px}
 .rw{display:grid;gap:10px;max-width:440px;margin:14px auto 0;text-align:start}
 .rw div{padding:14px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(40,30,12,.85),rgba(10,14,24,.85));border:1px solid rgba(242,181,68,.35)}
@@ -324,12 +325,12 @@ const STORY = [
   ['إدلب', 'هون بلّش سيلك لينك من معصرة جدّك. زيرو حاسس إنو في عقل بشري لسا شغّال: أثبتلو إنك إنسان، وبعدين صحّي عقل أرشيف إيبلا.', () => { camT.pos.set(-8, 16, 30); camT.look.set(-2, 1, -6); }]
 ];
 let si = 0;
-function story() { mode = 'story'; $('#hub').classList.add('hidden'); $('#story').classList.remove('hidden'); pins.forEach(p => p.style.opacity = 0); si = 0; showStory(); camC.pos.set(-10, 30, 50); camC.look.set(0, 0, -8); }
+function story() { mode = 'story'; $('#hub').classList.add('hidden'); $('#story').classList.remove('hidden'); pins.forEach(p => { p.style.opacity = 0; p.style.pointerEvents = 'none'; }); si = 0; showStory(); camC.pos.set(-10, 30, 50); camC.look.set(0, 0, -8); }
 function showStory() { const [t, p, cm] = STORY[si]; $('#sT').textContent = t; $('#sT').classList.toggle('olive', si === STORY.length - 1); $('#sP').textContent = p; $('#sNext').textContent = si < STORY.length - 1 ? 'التالي' : 'ادخل إدلب'; cm(); const c = $('#story'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
 function storyDone() { try { localStorage.setItem('idlib.seenStory', '1'); localStorage.setItem('radaa.introSeen', '1'); } catch (e) {} hub(); }
 $('#sNext').onclick = () => { tone(660, .1); if (++si >= STORY.length) storyDone(); else showStory(); };
 $('#sSkip').onclick = () => { tone(520, .08); storyDone(); };
-function hub() { mode = 'hub'; $('#story').classList.add('hidden'); $('#hub').classList.remove('hidden'); ui(); hubAim(); }
+function hub() { mode = 'hub'; pins.forEach(p => p.style.pointerEvents = ''); $('#story').classList.add('hidden'); $('#hub').classList.remove('hidden'); ui(); hubAim(); }
 
 $('#labels').innerHTML = M.map((m, i) => `<button class="pin" data-i="${i}"><span class="pin-dot">${i + 1}</span><span class="pin-lbl">${m.name}</span></button>`).join('');
 const pins = [...document.querySelectorAll('.pin')];
@@ -407,7 +408,7 @@ function frame() {
   const k = mode === 'story' ? .018 : .045; camC.pos.lerp(camT.pos, k); camC.look.lerp(camT.look, k * 1.3);
   cam.position.copy(camC.pos).add(wob.set(Math.sin(t * .2) * .4, Math.sin(t * .3) * .15, 0)); cam.lookAt(camC.look);
   applyLight(t); R.render(scene, cam);
-  if (mode === 'hub') pins.forEach((l, i) => { v.copy(pinW(i)).project(cam); const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+  if (mode === 'hub') pins.forEach((l, i) => { v.copy(pinW(i)).project(cam); const x = Math.max(EMBED ? 70 : 40, Math.min(innerWidth - 40, (v.x + 1) / 2 * innerWidth)), /* off-screen pins stay reachable at the edge */ y = (1 - v.y) / 2 * innerHeight;
     l.style.transform = `translate(${x}px,${y - 26}px)`; l.style.opacity = v.z < 1 ? 1 : 0;
     const lb = l.lastChild, lw = lb._w || (lb._w = lb.offsetWidth); if (lw) { const dx = Math.max((EMBED ? 40 : 6) - (x - lw / 2), Math.min(0, innerWidth - 6 - (x + lw / 2))); if (lb._dx !== dx) { lb._dx = dx; lb.style.transform = dx ? `translateX(${dx}px)` : ''; } } }); /* the name never runs past the screen edge */
 }

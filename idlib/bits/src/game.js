@@ -487,7 +487,7 @@ const Game = {
     const nx = c.querySelector('#rNext');
     // user rule: one big green «التالي»: next stage, or after the last stage out to the map / next game (never the stage list)
     nx.onclick = () => { SND.tap(); UI.close('mResult'); if (!last) return this.play(L.i + 1); const a = document.getElementById('toNizal'); if (a) a.click(); else this.home(); };
-    c.querySelector('#rAgain').onclick = () => { SND.tap(); UI.close('mResult'); this.clearBoard(true); };
+    c.querySelector('#rAgain').onclick = () => { SND.tap(); UI.close('mResult'); this.wonId = null; this.clearBoard(true); };
   },
   clearBoard(quiet) {
     this.snapshot();

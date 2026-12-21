@@ -313,6 +313,7 @@ table.tt td.stp{color:var(--mute);font-size:11px}
 
 /* tutorial overlay */
 #tut{position:fixed;inset:0;z-index:28;pointer-events:none}
+body:has(.modal.on) #tut,body:has(.sheet.on) #tut{visibility:hidden} /* a card always wins over the tutor bubble */
 #tut .bub{position:fixed;left:50%;transform:translateX(-50%);width:min(92%,420px);padding:14px 16px 12px;border-radius:20px;background:linear-gradient(180deg,rgba(31,42,69,.98),rgba(16,21,34,.98));border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 30px rgba(250,170,65,.15);pointer-events:none;transition:top .35s ease,bottom .35s ease,opacity .3s}
 #tut .bub button{pointer-events:auto}
 #tut .bub .who{display:flex;align-items:center;gap:8px;font-family:var(--head);font-size:13px;color:var(--cy);margin-bottom:4px}
@@ -2920,7 +2921,7 @@ const Game = {
     const nx = c.querySelector('#rNext');
     // user rule: one big green «التالي»: next stage, or after the last stage out to the map / next game (never the stage list)
     nx.onclick = () => { SND.tap(); UI.close('mResult'); if (!last) return this.play(L.i + 1); const a = document.getElementById('toNizal'); if (a) a.click(); else this.home(); };
-    c.querySelector('#rAgain').onclick = () => { SND.tap(); UI.close('mResult'); this.clearBoard(true); };
+    c.querySelector('#rAgain').onclick = () => { SND.tap(); UI.close('mResult'); this.wonId = null; this.clearBoard(true); };
   },
   clearBoard(quiet) {
     this.snapshot();
