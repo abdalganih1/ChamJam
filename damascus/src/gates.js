@@ -472,7 +472,7 @@ export function startGates(ctx) {
   // أسماء الأبواب ولافتة اللوحة تبقى كاملة داخل الشاشة (بالطول كان «باب الفراديس» يطلع برّا)
   const lblV = new THREE.Vector3();
   function clampLabels() {
-    const W = E.dom.clientWidth || innerWidth, m0 = document.documentElement.classList.contains('rd-embed') ? 54 : 6;
+    const W = E.dom.clientWidth || innerWidth, m0 = (window.parent !== window && /^#m\d/.test(location.hash)) || document.documentElement.classList.contains('rd-embed') ? 54 : 6; // داخل الخريطة مباشرة (#m5): زر ✕ على اليسار
     labels.concat(plateM.map(p => p.chip)).forEach(({ el, lo }) => {
       if (!lo.visible || el.style.display === 'none') return;
       const w = el._w || (el._w = el.offsetWidth); if (!w) return;
