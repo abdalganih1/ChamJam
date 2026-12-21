@@ -61,9 +61,12 @@ function fitCam() {
   const cam = view.cam.clone(); cam.aspect = w / hh; cam.fov = P ? 54 : 40; cam.updateProjectionMatrix();
   const yaw = P ? -1.45 : 0, pitch = P ? .8 : (hh < 560 ? .6 : .34), pts = PLACES.map(pinPt);
   // البطاقة السفلية الحقيقية (مرفوعة 62px جوّا الخريطة، وبطاقة «حلب خضراء» فيها صف أزرار): ما نحط علامة تحتها
-  const card = document.querySelector('.hub-card'), cardTop = card ? card.getBoundingClientRect().top - r.top : hh;
-  const top = (hh < 560 ? 56 : 80) + 30, bot = Math.max((hh < 560 ? 74 : 96) + 10, hh - cardTop + 34), side = 64;
-  const yTop = 1 - 2 * top / hh, yBot = -1 + 2 * bot / hh, xMax = 1 - 2 * side / w;
+  const card = document.querySelector('.hub-card'), cr = card && card.getBoundingClientRect(), sideCard = cr && cr.width < w * .45 && cr.top - r.top < hh * .6;
+  const cardTop = cr && !sideCard ? cr.top - r.top : hh;
+  // +60: اسم العلامة تحت النقطة لازم كمان يضل فوق البطاقة؛ بطاقة جانبية (العرض القصير) = هامش جانبي بعرضها
+  const top = (hh < 560 ? 56 : 80) + 30, bot = Math.max((hh < 560 ? 74 : 96) + 10, hh - cardTop + 78), side = 64;
+  const sideL = sideCard && cr.left - r.left < w / 2 ? Math.max(side, cr.right - r.left + 80) : side, sideR = sideCard && cr.left - r.left >= w / 2 ? Math.max(side, r.right - cr.left + 80) : side;
+  const yTop = 1 - 2 * top / hh, yBot = -1 + 2 * bot / hh, xL = -1 + 2 * sideL / w, xR = 1 - 2 * sideR / w;
   const c = { tx: 0, tz: 0, ty: -6, dist: 60, yaw, pitch };
   const place = () => { const y = Math.sin(pitch) * c.dist, hz = Math.cos(pitch) * c.dist; cam.position.set(c.tx + Math.sin(yaw) * hz, y + c.ty + .8, c.tz + Math.cos(yaw) * hz); cam.lookAt(c.tx, c.ty, c.tz); cam.updateMatrixWorld(); };
   const bb = () => { place(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; pts.forEach(p => { const q = p.clone().project(cam); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }); return { x0, x1, y0, y1 }; };
@@ -71,10 +74,10 @@ function fitCam() {
   for (c.dist = 75; c.dist < 400; c.dist += 4) {
     for (let k = 0; k < 6; k++) { // توسيط العلامات في المساحة المتاحة
       const b = bb(), halfH = Math.tan(cam.fov * Math.PI / 360) * c.dist, halfW = halfH * cam.aspect;
-      const dx = (b.x0 + b.x1) / 2, dy = (b.y0 + b.y1) / 2 - (yTop + yBot) / 2;
+      const dx = (b.x0 + b.x1) / 2 - (xL + xR) / 2, dy = (b.y0 + b.y1) / 2 - (yTop + yBot) / 2;
       c.tx += right.x * dx * halfW + fwd.x * dy * halfH / Math.sin(pitch); c.tz += right.z * dx * halfW + fwd.z * dy * halfH / Math.sin(pitch);
     }
-    const b = bb(); if (b.x1 - b.x0 <= 2 * xMax && b.y1 - b.y0 <= yTop - yBot) break;
+    const b = bb(); if (b.x1 - b.x0 <= xR - xL && b.y1 - b.y0 <= yTop - yBot) break;
   }
   return c;
 }
@@ -128,7 +131,7 @@ function hub() {
 let focusT = 0;
 function focusNext() {
   clearTimeout(focusT); const p = PLACES.find(q => q.n === nextN()); if (!p) return;
-  focusT = setTimeout(() => { if (leaving) return; const c = view.camT, k = .8; Object.assign(c, { tx: c.tx + (p.pos[0] - c.tx) * k, tz: c.tz + (p.pos[2] - c.tz) * k, ty: c.ty + (p.pos[1] + p.top * .3 - c.ty) * k, dist: c.dist * .72 }); }, 900);
+  focusT = setTimeout(() => { if (leaving) return; const c = view.camT, k = .25; Object.assign(c, { tx: c.tx + (p.pos[0] - c.tx) * k, tz: c.tz + (p.pos[2] - c.tz) * k, ty: c.ty + (p.pos[1] + p.top * .3 - c.ty) * k, dist: c.dist }); }, 900); // ميلان خفيف بس: كل العلامات بتضل جوّا الشاشة
 }
 function enter(p) {
   if (leaving) return; leaving = true; initAudio(); sfx('phase');

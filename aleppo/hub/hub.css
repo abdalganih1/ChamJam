@@ -76,3 +76,8 @@ button { font: inherit; color: var(--ink); background: var(--navy); border: 1px 
 
 /* جوّا الخريطة: شريط الفريق/الوقت تحت يمين، فالبطاقات بتطلع لفوق شوي */
 html.rd-emb .story-card, html.rd-emb .hub-card { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 62px); }
+/* العرض القصير: بطاقة «حلب خضراء» على جنب (مو بنص الشاشة) لتضل العلامات مفرودة فوق المدينة */
+@media (orientation: landscape) and (max-height: 560px) {
+  .hub-card.good { inset-inline: auto; left: max(10px, env(safe-area-inset-left)); margin: 0; max-width: 210px; }
+  .hub-card.good .hc-btns { flex-direction: column; align-items: stretch; gap: 4px; }
+}
