@@ -38,9 +38,16 @@ export function syncFromMap() {
 syncFromMap();
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 export function reset() { Object.assign(state, fresh()); save(); }
-export const isDone = id => state.done.includes(id);
+// وضع الفريق (عقد خيط الفريق 2026-12-21): radaa.map.v1 prov['SYR-DI'].team = { done: { "<رقم المهمة>": نجوم } }.
+// إذا موجود: المهام المنجزة بالفريق تنعرض منجزة (وبتنعاد)، وكل المهام مفتوحة. ما منكتبها بحفظنا حتى ما تختلط باللعب الفردي.
+export function team() {
+  try { const M = JSON.parse(localStorage.getItem('radaa.map.v1')); const t = M && M.prov && M.prov['SYR-DI'] && M.prov['SYR-DI'].team; return t && typeof t === 'object' ? t : null; } catch (e) { return null; }
+}
+const teamStars = id => { const t = team(); if (!t || !t.done) return 0; const i = MISSIONS.findIndex(m => m.id === id); return +t.done[i] || +t.done[String(i)] || 0; };
+export const isDone = id => state.done.includes(id) || teamStars(id) > 0;
+export const starsOf = id => Math.max(state.stars[id] || 0, teamStars(id));
 export const FREE_ORDER = true; // المستخدم 2026-12-21 05:51: «افتحلي اياها لالعابها» (ارجعها false لترتيب التسليم)
-export function isOpen(id) { if (FREE_ORDER) return true; const i = MISSIONS.findIndex(m => m.id === id); return MISSIONS.slice(0, i).every(m => isDone(m.id)); }
+export function isOpen(id) { if (FREE_ORDER || team()) return true; const i = MISSIONS.findIndex(m => m.id === id); return MISSIONS.slice(0, i).every(m => isDone(m.id)); }
 export const allDone = () => MISSIONS.every(m => isDone(m.id));
 export function complete(id, stars) {
   const first = !isDone(id);

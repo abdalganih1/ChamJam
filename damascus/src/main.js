@@ -143,7 +143,7 @@ function hub() {
     const st = ST.isDone(m.id) ? 'done' : ST.isOpen(m.id) ? 'open' : 'locked';
     const pin = h('button', { class: 'pin ' + st + (m.id === nextId ? ' next' : ''), onclick: () => st === 'locked' ? toast(`🔒 ${m.place} مقفل. المهام بالترتيب: ابدأ بالعلامة الحمراء.`) : openMission(m.id) },
       h('span', { class: 'pin-dot' }, st === 'done' ? '✓' : st === 'locked' ? '🔒' : String(i + 1)),
-      h('span', { class: 'pin-lbl' }, m.place, ST.state.stars[m.id] ? h('em', {}, ' ' + '★'.repeat(ST.state.stars[m.id])) : null));
+      h('span', { class: 'pin-lbl' }, m.place, ST.starsOf(m.id) ? h('em', {}, ' ' + '★'.repeat(ST.starsOf(m.id))) : null));
     layer.append(pin); return [pin, SPOTS[m.id]()];
   });
   const card = ST.allDone()
@@ -253,7 +253,8 @@ function story() {
 status();
 if (deepLink) { ST.state.seenStory = true; applyHubLighting(); openMission(deepLink); }
 else ST.state.seenStory ? hub() : story();
-window.addEventListener('storage', e => { if (e.key === 'radaa.map.v1' && !mission && hubTick && ST.syncFromMap()) hub(); });
+// وضع الفريق كمان: الخريطة بتعيد كتابة radaa.map.v1 لما يربح زميل، فمنعيد رسم خريطة دمشق
+window.addEventListener('storage', e => { if (e.key === 'radaa.map.v1' && !mission && hubTick) { ST.syncFromMap(); hub(); } });
 window.addEventListener('radaa:orient', () => { if (!mission && hubTick) hub(); });
 window.addEventListener('hashchange', () => { const m = HASH_MAP[location.hash.slice(1)]; if (m) { deepLink = m; openMission(m); } });
 // زر إعادة البدء المخفي في الحقيبة
