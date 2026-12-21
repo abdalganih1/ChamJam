@@ -356,8 +356,10 @@ let camGoal = { pos: new THREE.Vector3(0, 14, 12), look: new THREE.Vector3(0, 0,
 const camLook = new THREE.Vector3();
 function fitCamera() {
   const w = innerWidth, h = innerHeight; cam.aspect = w / h; cam.fov = h > w ? 50 : 38; cam.updateProjectionMatrix();
-  const hw = N * S / 2 + .9, pts = [[-hw, BACK + 1.5], [hw, BACK + 1.5], [-hw, FRONT + 1], [hw, FRONT + 1]].map(([x, z]) => new THREE.Vector3(x, 0, z));
-  const shortL = !PORTRAIT && h < 520; if (!PORTRAIT && !shortL) pts.push(new THREE.Vector3(hw + 4, 3.4, 0));
+  // الموبايل (طول أو عرض قصير): الكاميرا بتقرّب لحد المشط وشوي من القماش، حتى تصير كل حارة ≥٤٠px تحت الإصبع
+  const shortL = !PORTRAIT && h < 520, near = PORTRAIT || shortL, hw = N * S / 2 + (near ? .2 : .9), fz = near ? CZ + 1.6 : FRONT + 1, bz = near ? BACK + 3 : BACK + 1.5;
+  const pts = [[-hw, bz], [hw, bz], [-hw, fz], [hw, fz]].map(([x, z]) => new THREE.Vector3(x, 0, z));
+  if (!PORTRAIT && !shortL) pts.push(new THREE.Vector3(hw + 4, 3.4, 0));
   const top = shortL ? 50 : 70, bot = shortL ? 8 : 70, yTop = 1 - 2 * top / h, yBot = -1 + 2 * bot / h, xm = 1 - 2 * 10 / w;
   const dir = new THREE.Vector3(0, PORTRAIT ? 1.5 : 1.15, 1).normalize(), look = new THREE.Vector3(PORTRAIT || shortL ? 0 : 1.6, 0, (BACK + FRONT) / 2 + .8), c = cam.clone();
   for (let d = 6; d < 80; d += .25) { c.position.copy(look).addScaledVector(dir, d); c.lookAt(look); c.updateMatrixWorld();
@@ -385,7 +387,7 @@ function finish() {
     <div class="cmp"><div><canvas id="cA" width="120" height="${Math.round(120 / N * mine.length)}"></canvas><small>المطلوب</small></div><div><canvas id="cB" width="120" height="${Math.round(120 / N * mine.length)}"></canvas><small>قماشك</small></div></div>
     ${st ? `<div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>` : ''}<div class="chips"><span class="chip">🎯 ${Math.round(acc * 100)}%</span>${best >= 3 ? `<span class="chip">🔥 ×${best}</span>` : ''}<span class="chip">${Lv.fact}</span></div>
     ${st && last ? '<div class="reward"><small>🎁 مكافأة</small><b>بطاقة الجاكار المثقّبة</b><span>«ثقوبها تحفظ ما يتكرّر.»</span></div>' : ''}
-    <div class="btns"><button class="cta alt" id="again">↺ مرة تانية</button>${st ? (last ? '<button class="cta next" id="map">الخريطة</button>' : '<button class="cta next" id="next">التالي</button>') : ''}</div>`);
+    <div class="btns"><button class="cta alt" id="again">↺ مرة تانية</button>${st ? (last ? '<button class="cta next" id="map">التالي</button>' : '<button class="cta next" id="next">التالي</button>') : ''}</div>`);
     paintImg($('#cA'), imgGrid(Lv), Lv.color, true); paintImg($('#cB'), mine, Lv.color, false);
     $('#again').onclick = () => { SFX.click(); loadLevel(LV); hideCover(); if (progMode) openProg(); else countdown(); };
     if ($('#next')) $('#next').onclick = () => { SFX.click(); loadLevel(LV + 1); };
@@ -397,7 +399,10 @@ $('#lvl').onclick = () => { audio(); SFX.click(); levelMenu(); };
 $('#back').onclick = () => goBack();
 $('#snd').onclick = () => { audio(); soundOn = !soundOn; $('#snd').textContent = soundOn ? '🔊' : '🔇'; };
 function notifyDone() { const tot = Math.max(1, Math.round(save.stars.reduce((a, b) => a + (b || 0), 0) / LEVELS.length)); localStorage.setItem('aleppo.loom.stars', String(tot)); if (EMBED) try { parent.postMessage({ type: 'radaa:done', stars: tot, game: 'aleppo', mission: 6, governorate: 'aleppo' }, '*'); } catch (e) { } }
-function goBack(final) { if (!(final && EMBED) && (sessionStorage.getItem('aleppo.fromWorld') || !EMBED)) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
+// من عالم حلب: زر الفوز الأخير بيرجّع للعالم والعلامة الجاية بتلمع؛ بس لما تخلص الألعاب الأربعة بيرجع للخريطة (بطاقات الاكتشاف + تحرير حلب)
+// كل ألعاب حلب الأربعة انحسبت؟ (حفظ الخريطة: m بالترتيب + ex اللي انربح جوّا العالم)
+function aleppoAllDone() { try { const pv = JSON.parse(localStorage.getItem('radaa.map.v1')).prov['SYR-HL'], a = (pv.m || []).slice(); for (const i in (pv.ex || {})) a[+i] = 1; return [0, 1, 2, 3].every(i => a[i] != null); } catch (e) { return false; } }
+function goBack(final) { if (!EMBED || (sessionStorage.getItem('aleppo.fromWorld') && !(final && aleppoAllDone()))) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
 
 // ================= الحلقة =================
 let last = performance.now(), T = 0;
@@ -535,5 +540,5 @@ function runProgColor() {
     if (c === 1) { R.punched[k] = true; hits++; } else { wrong++; R.stain[k] = true; } }); });
   toast('⚙️ النول عم ينفّذ برنامجك', 'info'); running = true; updateHUD();
 }
-window.__loom = { cz: () => [CZ, RS], rowsFull: () => rows, gear: () => { gearUsed = false; slowT = 5; }, zrows: () => rows.map(R => R.zero.some(Boolean) ? (R.zshow ? 'S' : 'z') : '.').join(''), prog: () => grid, setGrid: g => { grid = g; }, runProg, openProg,  tap: tapLane, load: loadLevel, start: () => { hideCover(); running = true; }, st: () => ({ t, hits, wrong, bugs, total, ended, rows: rows.length }), rowZ: r => rowZ(r), rowsData: () => rows.map(R => R.cells), adv: s => { for (let i = 0; i < s * 60 && running; i++) { t += 1 / 60; rows.forEach((R, r) => { if (!R.done && rowZ(r) >= CZ) weaveRow(R, r); }); if (rows.every(R => R.done) && !ended) finish(); } } };
+window.__loom = { lanes: () => Array.from({ length: N }, (_, k) => Math.round((new THREE.Vector3(laneX(k), 0, CZ - 1.5 * RS).project(cam).x + 1) / 2 * innerWidth)), cz: () => [CZ, RS], rowsFull: () => rows, gear: () => { gearUsed = false; slowT = 5; }, zrows: () => rows.map(R => R.zero.some(Boolean) ? (R.zshow ? 'S' : 'z') : '.').join(''), prog: () => grid, setGrid: g => { grid = g; }, runProg, openProg,  tap: tapLane, load: loadLevel, start: () => { hideCover(); running = true; }, st: () => ({ t, hits, wrong, bugs, total, ended, rows: rows.length }), rowZ: r => rowZ(r), rowsData: () => rows.map(R => R.cells), adv: s => { for (let i = 0; i < s * 60 && running; i++) { t += 1 / 60; rows.forEach((R, r) => { if (!R.done && rowZ(r) >= CZ) weaveRow(R, r); }); if (rows.every(R => R.done) && !ended) finish(); } } };
 setInterval(async () => { try { const r = await fetch('../siege/version.txt?' + Date.now(), { cache: 'no-store' }); const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && !running) location.reload(); } catch (e) { } }, 60000);
