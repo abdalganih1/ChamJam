@@ -56,7 +56,7 @@ function freshState() {
 }
 const SOLO = 'radaa.map.solo';
 // فوز محفوظ بعالم المحافظة نفسه (لو ما وصل radaa:done للخريطة، مثلاً لعبها من رابط العالم مباشرة): منقراه ومندخله بـ ex
-const WORLD_SAVES = { 'SYR-DI': { key: 'chamjam.damascus.v3', ids: ['tunnels', 'gates', 'umayyad', 'qasioun'] } };
+const WORLD_SAVES = { 'SYR-DI': { key: 'chamjam.damascus.v3', ids: ['umayyad', 'gates', 'tunnels'] } };
 function reconcileWorlds() {
   for (const iso in WORLD_SAVES) {
     try {
@@ -81,6 +81,10 @@ function load() {
   if (!S.cut2) { S.cut2 = 1; const pv = S.prov['SYR-DI']; if (pv && pv.m.length) pv.m = pv.m.slice(1); S.tools = (S.tools || []).filter((t) => t.n !== 'مفتاح التلغراف'); }
   S.tools = (S.tools || []).map((t) => (t.n === 'بت التحقق الذهبي' || t.n === 'مقصّ الجدار الناري') ? { ...t, n: 'قطعة بردى الذهبية' } : t);
   // دمشق (21/12 03:42): انضافت «لوحة بردى المزيّفة» قبل قاسيون، فقاسيون صارت رقم 3
+  // 21/12 10:48 (المستخدم): انشالت قمة قاسيون وصار الترتيب بردى ← الأبواب ← الأنفاق. منصفّر تقدّم دمشق وreconcileWorlds بيرجّعه من حفظ دمشق نفسه
+  // 21/12 10:50 (المستخدم): انشالت «الإنقاذ بالخيط» من حلب (صارت 3 مهام)؛ المهمة التالتة لو كانت منجزة بتنحط بـ ex فبتتحرر حلب عبر drainEx
+  if (!S.cut5) { S.cut5 = 1; const pv = S.prov['SYR-HL']; if (pv) { pv.ex = pv.ex || {}; delete pv.ex[3]; if (pv.m.length > 3) pv.m.length = 3; if (pv.st !== 2 && pv.m.length === 3) { pv.ex[2] = pv.m[2]; pv.m.length = 2; } } S.tools = (S.tools || []).filter((t) => t.n !== 'بكرة الخيط الذكي' && t.n !== 'نواة زيرو المطفأة'); }
+  if (!S.cut4) { S.cut4 = 1; S.cut3 = 1; const pv = S.prov['SYR-DI']; if (pv && pv.st !== 2) { pv.m = []; pv.ex = {}; } else if (pv) { pv.m = pv.m.slice(0, 3); while (pv.m.length < 3) pv.m.push(3); pv.ex = {}; } }
   if (!S.cut3) { S.cut3 = 1; const pv = S.prov['SYR-DI']; if (pv) { pv.ex = pv.ex || {}; if (pv.ex[2] !== undefined) { pv.ex[3] = pv.ex[2]; delete pv.ex[2]; } if (pv.m.length >= 3) { pv.ex[3] = Math.max(pv.ex[3] || 0, pv.m[2]); pv.m.length = 2; } } }
   // عدد مهام المحافظات يتغيّر مع تطوير الألعاب: نقصّ الزائد من الحفظ القديم
   // فوز مسجّل من عالم المحافظة بغير الترتيب (ex): بندخله بالترتيب
