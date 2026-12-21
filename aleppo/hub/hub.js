@@ -9,7 +9,7 @@ const EMBED = window.parent !== window;
 const S = (() => { try { return JSON.parse(localStorage.getItem('chamjam-aleppo-v1') || '{}'); } catch (e) { return {}; } })();
 const cleared = new Set(S.cleared || []);
 const siegeStars = +(localStorage.getItem('siege.stars') || 0);
-const textileStars = +(localStorage.getItem('aleppo.loom.stars') || 0);
+const textileStars = +(localStorage.getItem('aleppo.patch.stars') || 0); // المهمة ٦ صارت «رقعة الحرير» (patch/)، النول محفوظ بـ loom/
 // تقدّم الخريطة الموحدة أولاً (نفس الأصل): m.length = عدد المهام المخلّصة بالترتيب، m[i] = نجومها. بلا حفظ للخريطة نرجع لحفظ حلب.
 // الفوز اللي صار جوّا العالم بتحفظه الخريطة بـ prov.ex (معلّق لحد ما يطلع اللاعب): بنضمّه هون حتى ما ترجع العلامة حمرا، وما منزّل نجمة أبداً
 const MAPM = (() => { try { const m = JSON.parse(localStorage.getItem('radaa.map.v1') || 'null'), pv = m && m.prov && m.prov['SYR-HL']; if (!pv || !Array.isArray(pv.m)) return null; const a = pv.m.slice(); for (const i in (pv.ex || {})) a[+i] = Math.max(+a[+i] || 0, +pv.ex[i] || 1); return a; } catch (e) { return null; } })();
@@ -25,7 +25,7 @@ const ALL_PLACES = [
   { n: 8, name: 'سباق السوق', icon: '🏁', color: '#7ffcff', pos: [27, -8, -24], make: feastKhan, top: 6, cam: { dist: 20, pitch: .6, yaw: .9 } },
   { n: 9, name: 'الإنقاذ بالخيط', icon: '🧵', color: '#ffd36b', pos: [31, -8, 16], make: bimaristan, top: 6, cam: { dist: 20, pitch: .62, yaw: .45 } },
   { n: 7, name: 'قدود العود', icon: '🎶', color: '#7ffcf0', pos: [31, -8, 16], make: bimaristan, top: 6, cam: { dist: 20, pitch: .62, yaw: .45 } },
-  { n: 6, name: 'نول الصور', icon: '🧵', color: '#f2b632', pos: [-30, -8, -22], make: silkKhan, top: 6, cam: { dist: 20, pitch: .55, yaw: -.8 } },
+  { n: 6, name: 'رقعة الحرير', icon: '🧩', color: '#f2b632', pos: [-30, -8, -22], make: silkKhan, top: 6, cam: { dist: 20, pitch: .55, yaw: -.8 } },
   { n: 5, name: 'حصار العقول', icon: '⚔️', color: '#ff7a6a', pos: [0, 0, -1], top: 5, cam: { dist: 30, pitch: .78, yaw: 0 } }
 ];
 /* المستخدم (2026-12-20): الساعة والبيمارستان والمأدبة انشالت من العالم (الملفات باقية). الباقي مرقّم من جديد 1..3 */
@@ -125,7 +125,7 @@ function focusNext() {
 function enter(p) {
   if (leaving) return; leaving = true; initAudio(); sfx('phase');
   sessionStorage.setItem('aleppo.fromWorld', '1');
-  const go = p.n === 5 ? 'siege/index.html' : p.n === 6 ? 'loom/index.html' : p.n === 7 ? 'oud/index.html' : p.n === 8 ? 'souk/index.html' : p.n === 9 ? 'bridge/index.html' : 'missions.html#m' + p.n;
+  const go = p.n === 5 ? 'siege/index.html' : p.n === 6 ? 'patch/index.html' : p.n === 7 ? 'oud/index.html' : p.n === 8 ? 'souk/index.html' : p.n === 9 ? 'bridge/index.html' : 'missions.html#m' + p.n;
   Object.assign(view.camT, { tx: p.pos[0], tz: p.pos[2], ty: p.pos[1] + p.top * .45, dist: p.cam.dist * (view.portrait ? 1.3 : .9), pitch: p.cam.pitch, yaw: p.cam.yaw });
   layer.querySelectorAll('.pin').forEach(e => e.style.opacity = e === pins[PLACES.indexOf(p)][0] ? 1 : 0);
   setTimeout(() => { location.href = go; }, 1100);
