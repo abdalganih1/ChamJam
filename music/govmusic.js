@@ -14,6 +14,10 @@
 //   preloadGov(nextGovs(currentIso));          // whenever progress changes (current + next governorate)
 //   setGovMuted(muted);                         // from the mute button
 
+// user (2026-12-21 09:14): the governorate song plays through the WHOLE governorate (world, menus, levels, wins).
+// Set WHOLE = false to return to the earlier rule set in want() (song on main screens + wins, game loop in levels).
+const WHOLE = true;
+
 export const ROUTE = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'];
 const SONGS = { 'SYR-ID': 'idlib-qawsar.mp3', 'SYR-HL': 'aleppo-ajjel.mp3', 'SYR-HM': 'hama-mely.mp3', 'SYR-HI': 'homs-janna.mp3' };
 const DIRS = { idlib: 'SYR-ID', aleppo: 'SYR-HL', hama: 'SYR-HM', homs: 'SYR-HI', damascus: 'SYR-DI' };
@@ -106,7 +110,7 @@ function hushAll() {
 }
 function tick() {
   let w = 'none', g = null;
-  if (shownFrame()) { try { hushAll(); const d = innerDoc(); if (d && d.body) { g = govOf(d); if (g && SONGS[g]) w = want(d); } } catch (e) {} }
+  if (shownFrame()) { try { hushAll(); const d = innerDoc(); if (d && d.body) { g = govOf(d); if (g && SONGS[g]) w = WHOLE ? 'tone' : want(d); } } catch (e) {} }
   if (g && SONGS[g] && !blobs[g]) preloadGov([g]);
   const act = w !== 'none' || (g && SONGS[g]);
   if (act !== active) { active = !!act; onActive(active); }
