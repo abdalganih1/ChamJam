@@ -48,6 +48,15 @@ html.emb #card{bottom:74px}html.emb .story{bottom:74px}@media (max-height:520px)
 #ovx{position:fixed;top:50%;left:0;transform:translateY(-50%);z-index:21;width:28px;height:52px;border-radius:0 14px 14px 0;opacity:.75;border:1px solid #fff4;background:#000a;color:#fff;font-size:18px;display:none}
 .full{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(#0b1020cc,#000e);transition:opacity .6s}
 .full.hide{opacity:0;pointer-events:none}
+#fin{background:radial-gradient(120% 70% at 50% 110%,rgba(255,190,90,.35),transparent 60%),linear-gradient(#0d1d3a 0%,#123a4a 55%,#0f4f5c 75%,#0a2f3a 100%)}
+#fin::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23d9a441' stroke-opacity='.16' stroke-width='3'%3E%3Ccircle cx='100' cy='100' r='88'/%3E%3Ccircle cx='100' cy='100' r='16'/%3E%3Cpath d='M100 12V188M12 100H188M38 38L162 162M162 38L38 162M66 18L134 182M134 18L66 182M18 66L182 134M18 134L182 66'/%3E%3C/g%3E%3C/svg%3E") no-repeat 50% 42%/min(80vmin,560px);pointer-events:none}
+#fin::after{content:'';position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,#1c1c20 0 26px,#e9dcc1 26px 52px);opacity:.75;pointer-events:none}
+#fin .box{position:relative;z-index:1}
+.rwc{display:flex;gap:12px;justify-content:center;margin-top:10px}
+.rwc>div{background:rgba(10,24,40,.75);border:2px solid #d9a441;border-radius:16px;padding:10px 12px;width:150px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rwc svg{width:72px;height:72px}.rwc b{font-family:Lalezar;font-weight:400;font-size:17px;color:#ffe3a8}
+.rwi svg{width:30px;height:30px;vertical-align:middle}#tic svg{width:48px;height:48px}
+@media (max-height:420px){.rwc svg{width:44px;height:44px}.rwc>div{padding:6px 8px;width:130px;flex-direction:row}.rwc b{font-size:14px}.rwc{margin-top:4px}}
 .box{text-align:center;max-width:520px;padding:20px}
 .box .big{font-size:64px;filter:drop-shadow(0 0 20px #f33)}
 .box h1{font-family:Lalezar;font-weight:400;font-size:44px;margin:.2em 0;text-shadow:0 0 30px #f44}
@@ -106,10 +115,11 @@ if (EMB) document.documentElement.classList.add('emb');
 const KEY = 'chamjam.hama.world.v2';
 
 // ---------- المهام ----------
+const RW_STEP = `<svg viewBox="0 0 96 96"><defs><radialGradient id="sg" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff6d8"/><stop offset=".7" stop-color="#efd391"/><stop offset="1" stop-color="#c99a4a"/></radialGradient></defs><circle cx="48" cy="48" r="44" fill="#123a4a"/><circle cx="48" cy="48" r="44" fill="none" stroke="#d9a441" stroke-width="3"/><path d="M14 64 Q22 60 28 64 M12 54 Q20 50 26 54 M16 74 Q24 70 30 74" stroke="#7fd6e8" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M50 22 C66 22 72 40 70 56 C68 72 60 80 52 80 C42 80 38 70 40 58 C42 46 36 34 40 28 C42 24 46 22 50 22 Z" fill="url(#sg)" stroke="#a87b33" stroke-width="2"/><ellipse cx="54" cy="72" rx="10" ry="6" fill="#fffdf6" stroke="#d9cfb8"/><circle cx="50" cy="40" r="2.6" fill="#7f9e36"/><circle cx="58" cy="48" r="2.4" fill="#7f9e36"/><circle cx="51" cy="56" r="2.2" fill="#8fb43e"/><circle cx="60" cy="62" r="2" fill="#8fb43e"/><circle cx="40" cy="16" r="4.2" fill="#efd391" stroke="#a87b33" stroke-width="1.4"/><circle cx="50" cy="12" r="4.6" fill="#efd391" stroke="#a87b33" stroke-width="1.4"/><circle cx="60" cy="13" r="4.2" fill="#efd391" stroke="#a87b33" stroke-width="1.4"/><circle cx="68" cy="18" r="3.6" fill="#efd391" stroke="#a87b33" stroke-width="1.4"/><circle cx="74" cy="25" r="3" fill="#efd391" stroke="#a87b33" stroke-width="1.4"/><text x="78" y="82" font-size="18" text-anchor="middle" fill="#ffd36b" font-family="sans-serif">🤫</text></svg>`, RW_FF = `<svg viewBox="0 0 96 96"><defs><radialGradient id="fg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd36b"/><stop offset="1" stop-color="#ffb627" stop-opacity="0"/></radialGradient></defs><circle cx="48" cy="48" r="44" fill="#123a4a"/><circle cx="48" cy="48" r="44" fill="none" stroke="#d9a441" stroke-width="3"/><path d="M14 70 Q48 52 82 70" stroke="#3aa7c4" stroke-width="5" fill="none" opacity=".6"/><path d="M18 76 Q48 60 78 76" stroke="#2b7f96" stroke-width="3" fill="none" opacity=".5"/><path d="M22 58 Q36 30 52 40 T78 26" stroke="#ffd36b" stroke-width="2" stroke-dasharray="2 5" fill="none" stroke-linecap="round" opacity=".8"/><g transform="translate(50 42)"><circle r="16" fill="url(#fg)"/><ellipse cx="-8" cy="-7" rx="7" ry="4" fill="#cfe9f5" opacity=".75" transform="rotate(-25 -8 -7)"/><ellipse cx="8" cy="-7" rx="7" ry="4" fill="#cfe9f5" opacity=".75" transform="rotate(25 8 -7)"/><circle r="6.5" fill="#b9853a" stroke="#7a5420" stroke-width="1.4"/><circle cx="-2.2" cy="-1.2" r="1.3" fill="#2a1a0c"/><circle cx="2.2" cy="-1.2" r="1.3" fill="#2a1a0c"/></g><g transform="translate(24 30) scale(.6)"><circle r="16" fill="url(#fg)"/><circle r="6" fill="#b9853a" stroke="#7a5420" stroke-width="1.4"/></g><g transform="translate(74 54) scale(.55)"><circle r="16" fill="url(#fg)"/><circle r="6" fill="#b9853a" stroke="#7a5420" stroke-width="1.4"/></g></svg>`;   // صور المكافآت (مرسومة بالكود)
 const FINAL_RW = null;   // مكافآت حماة: خطوة السلورة الصامتة (silent_step) + يراعات العاصي (fireflies)
 const M = [
-  { ic: '<svg viewBox="0 0 40 40" width="34" height="34"><ellipse cx="20" cy="31" rx="15" ry="3" fill="#0006"/><rect x="5" y="14" width="27" height="15" rx="7.5" fill="#efd391" stroke="#b8924a" stroke-width="1.2"/><path d="M8 17 Q18 14 28 17" stroke="#fff6d8" stroke-width="1.5" fill="none"/><ellipse cx="31" cy="21.5" rx="5" ry="7" fill="#fffdf6" stroke="#d9cfb8" stroke-width="1"/><circle cx="30" cy="19" r="1.3" fill="#8fb43e"/><circle cx="32.5" cy="22" r="1.1" fill="#8fb43e"/><circle cx="30.3" cy="24.5" r="1" fill="#8fb43e"/><circle cx="12" cy="15.5" r="1" fill="#7f9e36"/><circle cx="17" cy="15" r="1" fill="#7f9e36"/><circle cx="22" cy="15.3" r="1" fill="#7f9e36"/></svg>', t: 'حلاوة جبن سلورة', src: 'escape.html', rw: { ic: '🤫', t: 'خطوة السلورة الصامتة' } },
-  { ic: '<svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="21" r="15" fill="#ffd36a" opacity=".28"/><path d="M12 22 Q12 10 20 10 Q28 10 28 22 Z" fill="#b9853a" stroke="#7a5420" stroke-width="1.2"/><rect x="11" y="21" width="18" height="9" rx="3" fill="#fff1b0" stroke="#7a5420" stroke-width="1.2"/><circle cx="20" cy="25.5" r="3.2" fill="#ffb627"/><rect x="18.8" y="5.5" width="2.4" height="5" rx="1" fill="#7a5420"/><circle cx="15.5" cy="18" r="1.6" fill="#2a1a0c"/><circle cx="24.5" cy="18" r="1.6" fill="#2a1a0c"/></svg>', t: 'سرب العاصي', src: 'swarm/index.html', rw: { ic: '✨', t: 'يراعات العاصي' } },
+  { ic: '<svg viewBox="0 0 40 40" width="34" height="34"><ellipse cx="20" cy="31" rx="15" ry="3" fill="#0006"/><rect x="5" y="14" width="27" height="15" rx="7.5" fill="#efd391" stroke="#b8924a" stroke-width="1.2"/><path d="M8 17 Q18 14 28 17" stroke="#fff6d8" stroke-width="1.5" fill="none"/><ellipse cx="31" cy="21.5" rx="5" ry="7" fill="#fffdf6" stroke="#d9cfb8" stroke-width="1"/><circle cx="30" cy="19" r="1.3" fill="#8fb43e"/><circle cx="32.5" cy="22" r="1.1" fill="#8fb43e"/><circle cx="30.3" cy="24.5" r="1" fill="#8fb43e"/><circle cx="12" cy="15.5" r="1" fill="#7f9e36"/><circle cx="17" cy="15" r="1" fill="#7f9e36"/><circle cx="22" cy="15.3" r="1" fill="#7f9e36"/></svg>', t: 'حلاوة جبن سلورة', src: 'escape.html', rw: { ic: '🤫', t: 'خطوة السلورة الصامتة', svg: RW_STEP } },
+  { ic: '<svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="21" r="15" fill="#ffd36a" opacity=".28"/><path d="M12 22 Q12 10 20 10 Q28 10 28 22 Z" fill="#b9853a" stroke="#7a5420" stroke-width="1.2"/><rect x="11" y="21" width="18" height="9" rx="3" fill="#fff1b0" stroke="#7a5420" stroke-width="1.2"/><circle cx="20" cy="25.5" r="3.2" fill="#ffb627"/><rect x="18.8" y="5.5" width="2.4" height="5" rx="1" fill="#7a5420"/><circle cx="15.5" cy="18" r="1.6" fill="#2a1a0c"/><circle cx="24.5" cy="18" r="1.6" fill="#2a1a0c"/></svg>', t: 'سرب العاصي', src: 'swarm/index.html', rw: { ic: '✨', t: 'يراعات العاصي', svg: RW_FF } },
 ];
 let S = { stars: M.map(() => 0), seen: false };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.stars) && o.stars.length === M.length) S = Object.assign(S, o); } catch (e) {}
@@ -564,7 +574,7 @@ function refreshUI() {
   pins.forEach((el, i) => { const lk = locked(i); el.classList.toggle('done', !!S.stars[i]); el.classList.toggle('next', i === nx); el.classList.toggle('locked', lk);
     el.querySelector('.dot').textContent = S.stars[i] ? '✓' : lk ? '🔒' : String(i + 1); el.querySelector('em').textContent = S.stars[i] ? ' ' + '★'.repeat(S.stars[i]) : ''; });
   dots.forEach((d, i) => d.classList.toggle('on', !!S.stars[i]));
-  $('bag').innerHTML = M.map((m, i) => S.stars[i] ? `<span title="${m.rw.t}">${m.rw.ic}</span>` : '').join('');
+  $('bag').innerHTML = M.map((m, i) => S.stars[i] ? `<span class="rwi" title="${m.rw.t}">${m.rw.svg}</span>` : '').join('');
 }
 const tv = new THREE.Vector3();
 function placePins() {
@@ -602,7 +612,7 @@ async function restore(i, stars) {
   focus = i; refreshUI();
   await camTo(placePose(i), 1.4);
   play('sfx_success_chime_jingle', .8);
-  if (first) { $('tic').textContent = M[i].rw.ic; $('ttt').textContent = M[i].rw.t; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 3200); }
+  if (first) { $('tic').innerHTML = M[i].rw.svg; $('ttt').textContent = M[i].rw.t; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 3200); }
   await new Promise(r => setTimeout(r, 2600));
   focus = -1; await camTo(overviewPose(), 2.2);
   if (S.stars.every(s => s)) { if (first) finale(); } else autoFocus(400);
@@ -620,7 +630,7 @@ addEventListener('message', e => {
 });
 function finale() {
   const tot = S.stars.reduce((a, b) => a + b, 0);
-  $('fst').innerHTML = '★ ' + tot + ' / ' + M.length * 3 + '<br>' + M.map(m => m.rw).map(r => r.ic + ' ' + r.t).join('<br>');
+  $('fst').innerHTML = '★ ' + tot + ' / ' + M.length * 3 + '<div class="rwc">' + M.map(m => m.rw).map(r => `<div>${r.svg}<b>${r.t}</b></div>`).join('') + '</div>';
   $('fgo').style.display = EMB ? '' : 'none';
   $('fin').classList.remove('hide'); play('confirmation_002');
 }
