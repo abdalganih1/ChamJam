@@ -144,7 +144,9 @@ const M = [
 const REW = [['ترس الزيتون', 'صغير يدير كبيراً… فيُبطئ ما يركض.'], ['لوح إيبلا المنطقي', 'يعرف متى تكون الجملة صادقة.']]; // same tools the Syria map gives (games.json tools: olive_gear, ebla_tablet)
 // the Syria map's save (same origin) is the source of truth when present: S.prov['SYR-ID'].m = stars of missions done in order
 function mapDone() { try { const v = JSON.parse(localStorage.getItem('radaa.map.v1')); const pv = v && v.prov && v.prov['SYR-ID']; return pv && Array.isArray(pv.m) ? pv.m : null; } catch (e) { return null; } }
-const state = () => { const md = mapDone(); return M.map((m, i) => { const st = state1(m); if (md && i < md.length) { const sv = Math.max(1, Math.min(3, +md[i] || 3)); return { done: m.n, full: true, stars: Math.max(st.stars, sv * m.n), avg: Math.max(st.avg, sv) }; } return st; }); };
+// team mode (map writes prov['SYR-ID'].team = { done: { "<mission>": stars } }): any order, teammates' wins count as done, all replayable
+function mapTeam() { try { const v = JSON.parse(localStorage.getItem('radaa.map.v1')); const pv = v && v.prov && v.prov['SYR-ID']; return pv && pv.team && typeof pv.team === 'object' ? (pv.team.done || {}) : null; } catch (e) { return null; } }
+const state = () => { const md = mapDone(), tm = mapTeam(); return M.map((m, i) => { const st = state1(m); if (tm && tm[i] != null && !st.full) { const sv = Math.max(1, Math.min(3, +tm[i] || 3)); return { done: m.n, full: true, stars: sv * m.n, avg: sv }; } if (tm) return st; if (md && i < md.length) { const sv = Math.max(1, Math.min(3, +md[i] || 3)); return { done: m.n, full: true, stars: Math.max(st.stars, sv * m.n), avg: Math.max(st.avg, sv) }; } return st; }); };
 const state1 = m => { const v = Object.values(m.f(LS.get(m.key))).filter(x => x > 0); const done = Math.min(v.length, m.n); return { done, full: done >= m.n, stars: v.reduce((a, b) => a + b, 0), avg: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0 }; };
 
 /* ---------- renderer & scene ---------- */
@@ -326,7 +328,7 @@ $('#labels').innerHTML = M.map((m, i) => `<button class="pin" data-i="${i}"><spa
 const pins = [...document.querySelectorAll('.pin')];
 if (document.fonts) document.fonts.ready.then(() => pins.forEach(l => { l.lastChild._w = 0; }));
 pins.forEach(l => l.onclick = () => { const i = +l.dataset.i; if (locked(i)) { l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); tone(200, .12); return; } enter(i); });
-function locked(i) { return i > 0 && !S[i - 1].full; }
+function locked(i) { return !mapTeam() && i > 0 && !S[i - 1].full; }
 function enter(i) { sel = i; tone(780, .12); try { localStorage.setItem('idlib.sel', sel); sessionStorage.setItem('idlib.fromWorld', '1'); } catch (e) {} location.href = M[i].id + '/index.html'; }
 function ui() {
   S = state(); const all = S.every(x => x.full), nd = S.filter(x => x.full).length;
@@ -369,10 +371,11 @@ function applyLight(t) {
 
 /* ---------- report progress to the Syria map ---------- */
 function report() {
-  const rep = LS.get('idlib.reported'); let changed = false;
-  S.forEach((s, i) => { if (s.full && !rep[i]) { rep[i] = 1; changed = true; post({ type: 'radaa:done', mission: i, stars: Math.max(1, Math.min(3, s.avg || 3)) }); } });
+  const tm = mapTeam(), RK = tm ? 'idlib.reported.team' : 'idlib.reported', rep = LS.get(RK); let changed = false;
+  if (!tm) LS.set('idlib.reported.team', {});
+  S.forEach((s, i) => { if (s.full && !rep[i] && (!tm || state1(M[i]).full)) { rep[i] = 1; changed = true; post({ type: 'radaa:done', mission: i, stars: Math.max(1, Math.min(3, s.avg || 3)) }); } });
   if (S.every(x => x.full) && !rep.all) { rep.all = 1; changed = true; showWin(); }
-  if (changed) LS.set('idlib.reported', rep);
+  if (changed) LS.set(RK, rep);
 }
 function showWin() { $('#winReplay').classList.remove('hidden'); winLeave = EMBED; $('#winGo').textContent = EMBED ? 'إلى حلب ←' : 'تابع'; $('#win h1').classList.remove('hidden'); $('#win > div > p').classList.remove('hidden'); $('#rw').innerHTML = REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join(''); $('#win').classList.add('on'); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
 let winLeave = false; /* the win overlay after the last mission leaves the world: the map then shows the discovery cards and opens Aleppo */
