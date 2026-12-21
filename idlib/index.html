@@ -51,9 +51,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @keyframes fl{0%,92%,100%{opacity:.85}94%{opacity:.2}96%{opacity:.9}97%{opacity:.3}}
 .ov h1{font-family:var(--head);font-size:clamp(44px,13vw,76px);line-height:1.1;margin:10px 0;background:linear-gradient(180deg,#fff7e0,#ffe1a0 35%,#f2b544 65%,#b06f10);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ov p{color:var(--mute);max-width:440px;margin:10px auto;font-size:17px}.ov p b{color:var(--ink)}
+.rwi{display:block;width:86px;height:86px;margin:0 auto 6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+@media (orientation:landscape) and (max-height:560px){.rwi{width:54px;height:54px;margin-bottom:2px}}
 .ov .go{max-width:320px;width:100%;margin-top:18px}
 .rw{display:grid;gap:10px;max-width:440px;margin:14px auto 0;text-align:start}
-.rw div{padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(242,181,68,.15),rgba(255,255,255,.03));border:1px solid rgba(242,181,68,.35)}
+.rw div{padding:14px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(40,30,12,.85),rgba(10,14,24,.85));border:1px solid rgba(242,181,68,.35)}
 .rw b{font-family:var(--head);color:var(--gold2);font-size:19px}.rw p{margin:2px 0 0;font-size:15px;font-style:italic}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);z-index:6;background:#03060c;transition:opacity .6s}
 #load.off{opacity:0;pointer-events:none}
@@ -113,7 +115,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </div>
 <div id="labels"></div>
 
-<div class="ov" id="win"><div>
+<div class="ov" id="win" style="background:linear-gradient(rgba(6,10,20,.35),rgba(6,10,20,.7)),url(rewards/bg.svg) center/cover"><div>
   <h1 style="background:linear-gradient(180deg,#fff,#d8f5a6 40%,#9bc53d 75%,#4e7a12);-webkit-background-clip:text;background-clip:text">عاد النور إلى إدلب</h1>
   <p>حقيبتك فيها أداتان. أوصافهما غامضة عن قصد: عليك أن تقرر أين تفيدك كل واحدة.</p>
   <div class="rw" id="rw"></div>
@@ -141,7 +143,7 @@ const M = [
   { id: 'bits', name: 'عقل إيبلا', sub: 'بوابات منطقية', n: 3, key: 'idlib.bits.save', f: p => { const d = p.done || {}, o = {}; ['night', 'door', 'fire'].forEach(k => { if (d[k]) o[k] = d[k]; }); return o; }, /* only the 3 stages the game still has */
     story: 'المولّد يدور، لكن عقل أرشيف إيبلا صامت. ابنه من البوابات المنطقية لتضيء سراقب وأريحا.', pos: [6, 0, -3] }
 ];
-const REW = [['ترس الزيتون', 'صغير يدير كبيراً… فيُبطئ ما يركض.'], ['لوح إيبلا المنطقي', 'يعرف متى تكون الجملة صادقة.']]; // same tools the Syria map gives (games.json tools: olive_gear, ebla_tablet)
+const REW = [['ترس الزيتون', 'صغير يدير كبيراً… فيُبطئ ما يركض.', 'rewards/olive_gear.svg'], ['لوح إيبلا المنطقي', 'يعرف متى تكون الجملة صادقة.', 'rewards/ebla_tablet.svg']]; // same tools the Syria map gives (games.json tools: olive_gear, ebla_tablet)
 // the Syria map's save (same origin) is the source of truth when present: S.prov['SYR-ID'].m = stars of missions done in order
 function mapDone() { try { const v = JSON.parse(localStorage.getItem('radaa.map.v1')); const pv = v && v.prov && v.prov['SYR-ID']; return pv && Array.isArray(pv.m) ? pv.m : null; } catch (e) { return null; } }
 // team mode (map writes prov['SYR-ID'].team = { done: { "<mission>": stars } }): any order, teammates' wins count as done, all replayable
@@ -340,7 +342,7 @@ function ui() {
   h.innerHTML = all ? (EMBED ? '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة. <b style="color:#ffcf4a">إلى حلب ←</b></p>' : '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة على خريطة سوريا</p>') + '<p style="font-size:13px;opacity:.85;margin-top:2px">↺ المس أي علامة خضرا لتلعبها من جديد</p>' : `<p>التالي: <b style="color:#ffcf4a">${M[nx].name}</b>، المس العلامة اللامعة</p>`;
 }
 $('#sndBtn').onclick = () => { mute = !mute; $('#sndBtn').textContent = mute ? '🔇' : '🔊'; if (!mute) tone(660, .1); };
-$('#bagBtn').onclick = () => { $('#winReplay').classList.add('hidden'); winLeave = false; $('#winGo').textContent = 'تابع'; const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>أنهِ مهام إدلب لتحصل على مكافآتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
+$('#bagBtn').onclick = () => { $('#winReplay').classList.add('hidden'); winLeave = false; $('#winGo').textContent = 'تابع'; const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d, im]) => `<div><img class="rwi" src="${im}" alt=""><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>أنهِ مهام إدلب لتحصل على مكافآتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
 if (EMBED) { $('#syriaBtn').classList.remove('hidden'); $('#syriaBtn').onclick = () => post({ type: 'radaa:back' }); }
 
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
@@ -377,7 +379,7 @@ function report() {
   if (S.every(x => x.full) && !rep.all) { rep.all = 1; changed = true; showWin(); }
   if (changed) LS.set(RK, rep);
 }
-function showWin() { $('#winReplay').classList.remove('hidden'); winLeave = EMBED; $('#winGo').textContent = EMBED ? 'إلى حلب ←' : 'تابع'; $('#win h1').classList.remove('hidden'); $('#win > div > p').classList.remove('hidden'); $('#rw').innerHTML = REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join(''); $('#win').classList.add('on'); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
+function showWin() { $('#winReplay').classList.remove('hidden'); winLeave = EMBED; $('#winGo').textContent = EMBED ? 'إلى حلب ←' : 'تابع'; $('#win h1').classList.remove('hidden'); $('#win > div > p').classList.remove('hidden'); $('#rw').innerHTML = REW.map(([n, d, im]) => `<div><img class="rwi" src="${im}" alt=""><b>${n}</b><p>«${d}»</p></div>`).join(''); $('#win').classList.add('on'); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
 let winLeave = false; /* the win overlay after the last mission leaves the world: the map then shows the discovery cards and opens Aleppo */
 function toMap() { tone(660, .1); post({ type: 'radaa:back' }); }
 $('#winGo').onclick = () => { $('#win').classList.remove('on'); if (winLeave) toMap(); };

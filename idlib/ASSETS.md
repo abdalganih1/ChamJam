@@ -60,3 +60,6 @@ The code-drawn versions of these parts were removed from press/src/room3d.js, bi
 - Background: the Ebla archive hall from «عقل إيبلا» (human/hall.js is generated from bits/src/hall3d.js, using the code-built Blender models in models/08_ebla.gltf.json).
 - Sounds are Web Audio oscillators generated in code.
 - Fonts: Cairo and Lalezar (SIL OFL), the same local copies used across idlib/.
+
+## rewards/ (2026-12-21)
+- rewards/olive_gear.svg, rewards/ebla_tablet.svg, rewards/bg.svg: hand-written SVG (drawn in code in this repo, no external or AI assets). Reward pictures + Idlib background (night sky, sunset, clock tower, red soil, olive groves) for the liberation card.
