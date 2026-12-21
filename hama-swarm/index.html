@@ -1079,17 +1079,8 @@ const CHAPTERS = [
 ];
 
 const LEVELS = [
-  { id: 'h1', ch: 0, name: 'درب القلعة',
-    story: '<b>زيرو</b> قطع كابل سيلك لينك فوق القناطر: برمج اليراعات ترجّع الضو.<br>كل اليراعات بتنفّذ نفس البرنامج.',
-    goalTxt: 'وصّل اليراعات للحلقات',
-    map: ['#######', '#EEEEE#', '#.....#', '#.....#', '#.....#', '#^^^^^#', '#######'],
-    goal: { k: 'exit' }, max: 40, tools: ['F', 'L', 'R'], conds: [], tgts: [],
-    sol: 'F', parT: 4, parB: 1, bad: ['L', 'R'],
-    hints: ['كتلة وحدة بتكفي.', 'تقدّم.'],
-    learn: '' },
-
   { id: 'h2', ch: 0, name: 'درج الناعورة',
-    story: 'البرنامج بيعيد حاله لحاله.',
+    story: '<b>زيرو</b> قطع كابل سيلك لينك فوق القناطر: برمج اليراعات ترجّع الضو.<br>البرنامج بيعيد حاله لحاله.',
     goalTxt: 'اطلع الدرج للحلقات',
     map: ['#############', '######EEEEE##', '#####......##', '####......###', '###......####', '##......#####', '#......######', '#^^^^^#######', '#############'],
     goal: { k: 'exit' }, max: 60, tools: ['F', 'L', 'R'], conds: [], tgts: [],
@@ -2133,8 +2124,11 @@ $('#gpages').addEventListener('scroll', () => { const p = $('#gpages'); const i 
 
 /* ---------------- tutorial ---------------- */
 const TUTS = {
-  h1: [
-    { el: '#pal [data-op=F]', text: 'اضغط «تقدّم».', wait: 'insert' }
+  h2: [
+    { el: '#pal [data-op=F]', text: 'اضغط «تقدّم».', wait: 'insert' },
+    { el: '#pal [data-op=R]', text: '«يمين».', wait: 'insert' },
+    { el: '#pal [data-op=F]', text: '«تقدّم».', wait: 'insert' },
+    { el: '#pal [data-op=L]', text: '«يسار».', wait: 'insert' }
   ],
   h3: [
     { el: '#pal [data-op=if]', text: 'اضغط «إذا».', wait: 'insert' },

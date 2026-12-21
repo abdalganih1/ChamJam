@@ -91,8 +91,11 @@ $('#gpages').addEventListener('scroll', () => { const p = $('#gpages'); const i 
 
 /* ---------------- tutorial ---------------- */
 const TUTS = {
-  h1: [
-    { el: '#pal [data-op=F]', text: 'اضغط «تقدّم».', wait: 'insert' }
+  h2: [
+    { el: '#pal [data-op=F]', text: 'اضغط «تقدّم».', wait: 'insert' },
+    { el: '#pal [data-op=R]', text: '«يمين».', wait: 'insert' },
+    { el: '#pal [data-op=F]', text: '«تقدّم».', wait: 'insert' },
+    { el: '#pal [data-op=L]', text: '«يسار».', wait: 'insert' }
   ],
   h3: [
     { el: '#pal [data-op=if]', text: 'اضغط «إذا».', wait: 'insert' },
