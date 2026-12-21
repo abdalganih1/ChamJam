@@ -147,16 +147,18 @@ export function startGates(ctx) {
   const val = i => 1 << active.indexOf(i);
   const sum = () => [...S.on].reduce((a, i) => a + val(i), 0);
 
-  // أدوات الحقيبة (تعمل وحدها): حجر القلعة يحمي قلباً بكل مرحلة، والخطوة الصامتة تبطّئ الدرونات، والمتحكّم المنطقي يسقط درون قريب مرة بكل مرحلة
+  // أدوات الحقيبة (بالنقر فقط، طلب المستخدم 21/12): حجر القلعة بعد ما تنقره بيصدّ الضربة الجاية، الخطوة الصامتة بتبطّئ الدرونات لباقي المرحلة،
+  // والمتحكّم المنطقي بيسقط أقرب درون. كل أداة مرة بكل مرحلة
+  let quiet = false; // الخطوة الصامتة مفعّلة بهالمرحلة
   const AB = abilityBar(ui, {
-    citadel_stone: { charges: 1, passive: true },
-    silent_step: { charges: 1, passive: true },
-    logic_ctrl: { charges: 1, ready: () => S.phase === 'run' && drones.some(d => !d.dead && d.r < 0.35), use: () => {
+    citadel_stone: { charges: 1, passive: true, ready: () => S.phase === 'run' },
+    silent_step: { charges: 1, ready: () => S.phase === 'run' && !quiet, use: () => { if (quiet) return false; quiet = true; banner('👣 الدرونات صارت أبطأ', 'good', 1.2); } },
+    logic_ctrl: { charges: 1, ready: () => S.phase === 'run' && drones.some(d => !d.dead), use: () => {
       const d = drones.filter(d => !d.dead).sort((a, b) => a.r - b.r)[0]; if (!d) return false;
       kill(d, true); banner('🤖 المتحكّم أسقطه', 'good', 1.2);
     } }
-  });
-  const slow = () => (AB.left('silent_step') > 0 ? 0.8 : 1);
+  }, { left: 'auto', right: 'max(28px, env(safe-area-inset-right))', bottom: 'calc(max(10px, env(safe-area-inset-bottom)) + 66px)' });
+  const slow = () => (quiet ? 0.6 : 1);
 
   function bitsUpd() {
     const d = $('bits'); d.innerHTML = '';
@@ -221,7 +223,7 @@ export function startGates(ctx) {
     S.on.clear(); S.idx = 0; S.spawnT = 1.5; S.hearts = 3; S.got = 0; S.queue = cfg.nums.slice();
     S.on.add(K64());
     drones.splice(0).forEach(d => { model.remove(d.g); d.lo.element.remove(); });
-    AB.recharge('citadel_stone'); AB.recharge('logic_ctrl'); AB.recharge('silent_step');
+    AB.recharge('citadel_stone'); AB.recharge('logic_ctrl'); AB.recharge('silent_step'); quiet = false;
     GATES.forEach((g, i) => {
       const on = active.includes(i);
       pads[i].visible = on; arrows[i].visible = false; labels[i].lo.visible = on; labels[i].el.style.display = on ? '' : 'none';
@@ -254,7 +256,7 @@ export function startGates(ctx) {
   function pos(d) { d.g.position.set(Math.cos(d.ang) * A * d.R0 * d.r, 6 + Math.sin(S.t * 3 + d.ang) * 0.6, -Math.sin(d.ang) * B * d.R0 * d.r - 6 * (1 - d.r)); }
   function hit(d) {
     d.dead = true; model.remove(d.g); d.lo.element.remove();
-    if (AB.left('citadel_stone') > 0) { AB.recharge('citadel_stone', 0); AB.flash('citadel_stone'); banner('🪨 حجر القلعة صدّ الضربة', 'good', 1.4); return; }
+    if (AB.armed('citadel_stone')) { banner('🪨 حجر القلعة صدّ الضربة', 'good', 1.4); return; }
     S.hearts--; S.lost++; zero.glitch(); sfx('err', 0.6); E.shake(1); bitsUpd();
     S.queue.unshift(d.n); // الحرف المخطوف لازم يرجع
     banner(`💔 \u2066${String.fromCharCode(d.n)} = ${bin(d.n, 7)}\u2069`, 'bad', 1.8);

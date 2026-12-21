@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { sfx, setMusic } from './audio.js';
 import { h } from './ui.js';
-import { zero } from './radaa.js';
+import { zero, abilityBar } from './radaa.js';
 import { buildCourtyard } from './parity.js';
 
 const ORIGIN = new THREE.Vector3(3000, -600, -3000);
@@ -220,12 +220,26 @@ export function startPuzzle(ctx) {
     setTimeout(() => { spot.intensity = 70; if (S.st < STAGES.length - 1) { S.st++; buildStage(); startStage(); } else finale(); }, 2600);
   }
   function startStage() {
-    S.phase = 'play';
+    S.phase = 'play'; AB.recharge('logic_ctrl'); AB.recharge('citadel_stone');
     if (S.st === 0) { banner('زيرو ركّب القطع غلط! المس قطعتين لتبدّلهم', '', 3.4); setTimeout(showHand, 700); }
     if (S.st === 1) { banner('في قطع مقلوبة: المس القطعة المختارة مرة تانية لتلفّها… وزيرو رح يرجع يخربط', '', 4); setTimeout(() => zero.glitch(), 4200); }
   }
   // زيرو بالمرحلة 3: يبدّل قطعتين صحيحتين (يفكّهم) كل cfg.zero ثانية
+  // أدوات الحقيبة (بالنقر فقط): المتحكّم المنطقي يرجّع قطعة غلط لمكانها، وحجر القلعة (بعد ما تنقره) يصدّ خربطة زيرو الجاية
+  const AB = abilityBar(ui, {
+    logic_ctrl: { charges: 1, ready: () => S.phase === 'play' && tiles.some(t => !t.ok), use: () => {
+      if (S.phase !== 'play') return false;
+      const t = tiles.find(x => !x.ok && x !== sel) || tiles.find(x => !x.ok); if (!t) return false;
+      const u = tiles.find(x => x.slot === t.home);
+      if (sel) { sel.lift = 0; sel = null; }
+      if (u && u !== t) { [t.slot, u.slot] = [u.slot, t.slot]; place(u); check(u); }
+      t.rot = 0; place(t); check(t); hideHand(); sfx('drop', 0.35, 1.2); banner('🤖 المتحكّم رجّع قطعة لمكانها', 'good', 1.4); hudUpd();
+      if (tiles.every(x => x.ok)) stageDone();
+    } },
+    citadel_stone: { charges: 1, passive: true, ready: () => S.phase === 'play' && !!cfg.zero }
+  });
   function zeroStrike() {
+    if (AB.armed('citadel_stone')) { sfx('drop', 0.6, 0.6); banner('🪨 حجر القلعة صدّ زيرو', 'good', 1.2); return; }
     const ok = tiles.filter(t => t.ok && t !== sel);
     if (ok.length < 2) return;
     let a, b, tries = 0;
@@ -315,7 +329,7 @@ export function startPuzzle(ctx) {
     hint() { if (!showHand()) return null; return { off: hideHand }; },
     onReward() { return null; },
     stop() {
-      E.off(step); canvas.removeEventListener('pointerdown', pd); window.removeEventListener('radaa:orient', onOrient);
+      E.off(step); AB.remove(); canvas.removeEventListener('pointerdown', pd); window.removeEventListener('radaa:orient', onOrient);
       handEl.remove(); E.scene.remove(root); if (tex) tex.dispose();
       W.hemi.intensity = saved.hemi; W.moonL.intensity = saved.moon; E.scene.fog.density = saved.fog;
       setMusic('calm');

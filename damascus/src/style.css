@@ -252,10 +252,16 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 @keyframes tapHint { 0%,100% { transform: translateY(0); } 50% { transform: translateY(10px) scale(.9); } }
 
 /* شارات أدوات الحقيبة: صغيرة، تعمل وحدها */
-.ab-bar { position: absolute; right: max(6px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; gap: 4px; z-index: 6; pointer-events: none; }
-.ab { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #c79a3c; background: rgba(20,13,4,.8); display: grid; place-items: center; }
-.ab i { font-style: normal; font-size: 15px; }
-.ab.empty { opacity: .45; }
+.ab-bar { position: absolute; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 14px); display: flex; flex-direction: column-reverse; gap: 16px; z-index: 6; pointer-events: none; }
+.ab { pointer-events: auto; position: relative; width: 50px; height: 50px; padding: 0; border-radius: 50%; border: 2px solid #d8a640; background: radial-gradient(circle at 35% 30%, #4a3510, #1a1104 70%); box-shadow: 0 3px 10px rgba(0,0,0,.55); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; transition: transform .12s, opacity .25s, filter .25s; }
+.ab:active { transform: scale(.9); }
+.ab i { font-style: normal; font-size: 22px; }
+.ab .ab-n { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 800 10px/1.3 Cairo, Tahoma, sans-serif; color: #ffe2a0; text-shadow: 0 1px 2px #000, 0 0 3px #000; pointer-events: none; }
+.ab.dim { opacity: .45; filter: grayscale(.6); }
+.ab.empty { opacity: .3; filter: grayscale(1); }
+.ab.armed { border-color: #3dff9a; box-shadow: 0 0 0 4px rgba(61,255,154,.25), 0 0 18px rgba(61,255,154,.6); }
+.ab.no { animation: abno .35s; }
+@keyframes abno { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .ab.fire { animation: abfire .7s ease-out; }
 @keyframes abfire { 0% { box-shadow: 0 0 0 0 rgba(61,255,154,.9); transform: scale(1.4); } 100% { box-shadow: 0 0 0 18px rgba(61,255,154,0); transform: scale(1); } }
 
