@@ -11,8 +11,9 @@ const cleared = new Set(S.cleared || []);
 const siegeStars = +(localStorage.getItem('siege.stars') || 0);
 const textileStars = +(localStorage.getItem('aleppo.loom.stars') || 0);
 // تقدّم الخريطة الموحدة أولاً (نفس الأصل): m.length = عدد المهام المخلّصة بالترتيب، m[i] = نجومها. بلا حفظ للخريطة نرجع لحفظ حلب.
-const MAPM = (() => { try { const m = JSON.parse(localStorage.getItem('radaa.map.v1') || 'null'); const a = m && m.prov && m.prov['SYR-HL'] && m.prov['SYR-HL'].m; return Array.isArray(a) ? a : null; } catch (e) { return null; } })();
-const starsOf = n => { const d = ORDER.indexOf(n); return MAPM ? (d >= 0 && d < MAPM.length ? Math.max(1, +MAPM[d] || 0) : 0) : localStars(n); };
+// الفوز اللي صار جوّا العالم بتحفظه الخريطة بـ prov.ex (معلّق لحد ما يطلع اللاعب): بنضمّه هون حتى ما ترجع العلامة حمرا، وما منزّل نجمة أبداً
+const MAPM = (() => { try { const m = JSON.parse(localStorage.getItem('radaa.map.v1') || 'null'), pv = m && m.prov && m.prov['SYR-HL']; if (!pv || !Array.isArray(pv.m)) return null; const a = pv.m.slice(); for (const i in (pv.ex || {})) a[+i] = Math.max(+a[+i] || 0, +pv.ex[i] || 1); return a; } catch (e) { return null; } })();
+const starsOf = n => { const d = ORDER.indexOf(n); return MAPM ? (d >= 0 && MAPM[d] != null ? Math.max(1, +MAPM[d] || 0) : 0) : localStars(n); };
 const localStars = n => n === 5 ? siegeStars : n === 6 ? textileStars : n === 7 ? +(localStorage.getItem('aleppo.oud.stars') || 0) : n === 8 ? +(localStorage.getItem('aleppo.souk.stars') || 0) : n === 9 ? +(localStorage.getItem('aleppo.bridge.stars') || 0) : cleared.has(n - 1) ? (n === 4 ? (S.stars || 3) : 3) : 0;
 
 // الأماكن (إحداثيات العالم؛ أرض المدينة على ارتفاع −8 وساحة القلعة على 0)
@@ -99,7 +100,7 @@ view.scene.fog.near = 90; view.scene.fog.far = 360;
 // الخريطة: دبابيس مرقّمة (أحمر = متاحة، أخضر = منجزة) وبطاقة سفلية
 let pins = [], leaving = false;
 // ترتيب إجباري: 1 ← 2 ← … ← 6. العلامة التالية حمراء والباقي مقفل (‎?all للتجربة فقط)
-const ALL = !/[?&]order\b/.test(location.search); /* للتجربة الآن: كل العلامات مفتوحة (‎?order يرجّع الترتيب الإجباري) */
+const ALL = /[?&]all\b/.test(location.search); /* الترتيب الإجباري هو الأصل؛ ‎?all للتجربة فقط */
 const nextN = () => { for (const n of ORDER) if (!starsOf(n)) return n; return 0; };
 function hub() {
   layer.innerHTML = ''; overview();
@@ -109,7 +110,8 @@ function hub() {
     pin.onclick = () => { if (st !== 'locked') return enter(p); sfx('click'); const nx = pins[PLACES.findIndex(q => q.n === nextN())]; if (nx) { nx[0].classList.remove('nudge'); void nx[0].offsetWidth; nx[0].classList.add('nudge'); } }; layer.append(pin); return [pin, pinPt(p)];
   });
   focusNext();
-  layer.append(allDone ? h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p>') : h('div', 'hub-card', '<p>اكبس ع العلامة اللي عم تلمع ☀️</p>'));
+  layer.append(allDone ? h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p>' + (EMBED ? '<button class="next" id="toMap">التالي</button>' : '')) : h('div', 'hub-card', '<p>اكبس ع العلامة اللي عم تلمع ☀️</p>'));
+  if ($('#toMap')) $('#toMap').onclick = () => { sfx('click'); $('#syria').onclick(); }; // بعد ٤/٤: الخريطة بتعطي بطاقات الاكتشاف وبتحرّر حلب
 }
 // بعد نظرة عامة قصيرة، الكاميرا بتنزلق للعلامة الجاية وبتقرّب عليها (مثل عالم حماة)
 let focusT = 0;
@@ -128,7 +130,16 @@ function enter(p) {
 addEventListener('pageshow', e => { if (e.persisted) { leaving = false; hub(); } });
 function projectPins() {
   const r = view.canvas.getBoundingClientRect();
-  for (const [el, p] of pins) { const q = p.clone().project(view.cam); el.style.transform = `translate(${(q.x + 1) / 2 * r.width}px, ${(1 - q.y) / 2 * r.height}px)`; el.style.display = q.z > 1 ? 'none' : ''; }
+  for (const [el, p] of pins) {
+    const q = p.clone().project(view.cam), x = (q.x + 1) / 2 * r.width, y = (1 - q.y) / 2 * r.height;
+    el.style.transform = `translate(${x}px, ${y}px)`; el.style.display = q.z > 1 ? 'none' : '';
+    // اسم العلامة ما بيطلع برّا الشاشة: بنزيحه لجوّا، وإذا ما في محل تحت النقطة بنحطّه فوقها
+    const lb = el.lastChild, dot = el.firstChild; if (!lb || q.z > 1) continue;
+    const lw = lb.offsetWidth, lh = lb.offsetHeight, dh = dot.offsetHeight, top = y - 26 + dh + 4;
+    const onScr = x > 0 && x < r.width && y > 0 && y < r.height;
+    const dx = onScr ? Math.max(6 + lw / 2 - x, Math.min(0, r.width - 6 - lw / 2 - x)) : 0, dy = onScr && top + lh > r.height - 4 ? -(lh + dh + 8) : 0;
+    lb.style.transform = dx || dy ? `translate(${dx}px, ${dy}px)` : '';
+  }
 }
 
 // القصة (أول دخول فقط): نفس قصة اللعبة

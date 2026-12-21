@@ -67,3 +67,5 @@ button { font: inherit; color: var(--ink); background: var(--navy); border: 1px 
 .pin.cur .pin-lbl { background: #ffcf3a; color: #241000; }
 @keyframes sun { 0%,100% { transform: scale(1); box-shadow: 0 0 18px 6px #ffd23a, 0 0 0 0 rgba(255,210,58,.8); } 50% { transform: scale(1.18); box-shadow: 0 0 40px 16px #ffd23a, 0 0 0 26px rgba(255,210,58,0); } }
 @keyframes tapme { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.hub-card .next { margin-top: 4px; min-height: 44px; padding: 8px 30px; font-weight: 900; font-size: 18px; background: linear-gradient(#3ee07f, #1e9e52); color: #04210f; border: 0; border-radius: 12px; box-shadow: 0 0 18px rgba(46,204,113,.6); animation: gpulse 1.4s infinite; }
+@keyframes gpulse { 0% { box-shadow: 0 0 0 0 rgba(46,204,113,.8); } 70% { box-shadow: 0 0 0 16px rgba(46,204,113,0); } 100% { box-shadow: 0 0 0 0 rgba(46,204,113,0); } }
