@@ -67,7 +67,7 @@ h1,h2{font-family:LalezarLocal,serif;font-weight:400;margin:0;color:var(--cy)}h1
 <div id="scan"></div>
 <div class="hud">
   <a class="ibtn" id="back" href="../index.html" aria-label="رجوع">↩</a>
-  <div class="chip" id="rnd">الجولة <b>١</b> من ٣</div>
+  <div class="chip" id="rnd">الجولة <b>١</b> من ٢</div>
   <div class="sp"></div>
   <div class="chip" id="hearts">🧠🧠🧠</div>
 </div>
@@ -84,7 +84,7 @@ h1,h2{font-family:LalezarLocal,serif;font-weight:400;margin:0;color:var(--cy)}h1
 <div class="card on" id="start"><div class="in">
   <h1>أثبت إنك إنسان</h1>
   <p>سنة ٢٠٤٤. البشر نسيوا يفكّروا… بس <b style="color:#ff6b5e">زيرو</b> لقط إشارة عقل لسا شغّال. رح يفحصك بسرعة. كل تحدّي إلو ثواني.</p>
-  <p style="font-size:13px;color:#cfc4ab">٣ جولات. بكل جولة معك ٣ 🧠، وكل جولة بتربحها = نجمة.</p>
+  <p style="font-size:13px;color:#cfc4ab">جولتين. بكل جولة معك ٣ 🧠. التانية أسرع.</p>
   <button class="go" id="play">شغّل عقلك</button>
 </div></div>
 <div class="card" id="end"><div class="in">
@@ -270,18 +270,18 @@ requestAnimationFrame(fxLoop);
 let beatT = null;
 function beat(on) { clearInterval(beatT); if (!on || !AC) return; let k = 0; const ms = [520, 430, 350][round] || 350; beatT = setInterval(() => { if (busy) return; tone(k % 2 ? 98 : 73, .12, 'sine', .16); if (k % 4 === 2) tone(1400, .02, 'square', .025); k++; }, ms); }
 let combo = 0, zHP = 15;
-function zbar() { $('zbar').firstElementChild.style.transform = `scaleX(${Math.max(0, zHP / 15)})`; $('cracks').setAttribute('opacity', Math.min(1, (15 - zHP) / 12)); }
+function zbar() { $('zbar').firstElementChild.style.transform = `scaleX(${Math.max(0, zHP / (PER * 2))})`; $('cracks').setAttribute('opacity', Math.min(1, (PER * 2 - zHP) / (PER * 2 - 3))); }
 function comboShow() { const c = $('combo'); if (combo < 2) { c.classList.remove('on'); return; } c.textContent = '🔥 ×' + AR(combo); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); }
 
 /* ---------- game flow ---------- */
-let roundsWon = 0, cur = null, round = 0, idx = 0, hearts = 3, bag = [], busy = false, timer = null, tLeft = 0, tMax = 0, holdT = false, raf = 0, wins = 0;
+let miss = 0, roundsWon = 0, cur = null, round = 0, idx = 0, hearts = 3, bag = [], busy = false, timer = null, tLeft = 0, tMax = 0, holdT = false, raf = 0, wins = 0;
 const ROUND_T = [5.5, 4.5, 3.6], PER = 5;
 const LINES = { start: ['إنت آلة… متلي. كسّر دروعي إذا بتقدر.'], ok: ['صدفة.', 'همم…', 'مستحيل!', 'كيف عرفت؟', 'هاد مو منطقي!', 'عقل بشري؟!'], bad: ['آلة! كنت عارف.', 'هههه… متلي.', 'غلط. نسيت تفكّر؟'], round: ['جولة أسرع…', 'خلّينا نشوف هلّق.'] };
-function hud() { $('hearts').innerHTML = [0, 1, 2].map(i => `<span class="${i < hearts ? '' : 'off'}">🧠</span>`).join(''); $('rnd').innerHTML = `الجولة <b>${AR(round + 1)}</b> من ٣ <span style="color:#ffcf4a;letter-spacing:2px">${'★'.repeat(roundsWon)}</span>`; }
-function startGame() { $('eye').style.transform = ''; $('eye').style.opacity = ''; $('cracks').setAttribute('opacity', 0); round = 0; roundsWon = 0; hearts = 3; wins = 0; combo = 0; zHP = PER * 3; zbar(); comboShow(); hud(); say(LINES.start[0]); startRound(); }
+function hud() { $('hearts').innerHTML = [0, 1, 2].map(i => `<span class="${i < hearts ? '' : 'off'}">🧠</span>`).join(''); $('rnd').innerHTML = `الجولة <b>${AR(round + 1)}</b> من ٢ <span style="color:#ffcf4a;letter-spacing:2px">${'★'.repeat(roundsWon)}</span>`; }
+function startGame() { $('eye').style.transform = ''; $('eye').style.opacity = ''; $('cracks').setAttribute('opacity', 0); round = 0; roundsWon = 0; hearts = 3; wins = 0; combo = 0; zHP = PER * 2; miss = 0; zbar(); comboShow(); hud(); say(LINES.start[0]); startRound(); }
 function startRound() { idx = 0; hearts = 3; bag = shuffle(KEYS.slice()).slice(0, PER); hud(); beat(true); setTimeout(next, 900); }
 function next() {
-  if (idx >= PER) { roundsWon++; hud(); tone(784, .15); tone(1047, .25, 'triangle', .12, .12); if (round === 2) return finish(true); round++; say(pick(LINES.round)); mood(2, 900); tone(220, .3, 'square', .06); return startRound(); }
+  if (idx >= PER) { roundsWon++; hud(); tone(784, .15); tone(1047, .25, 'triangle', .12, .12); if (round === 1) return finish(true); round++; say(pick(LINES.round)); mood(2, 900); tone(220, .3, 'square', .06); return startRound(); }
   const m = MG[bag[idx]](); busy = false; holdT = false;
   const st = $('stage'); st.classList.remove('in'); void st.offsetWidth; st.classList.add('in'); st.innerHTML = `<svg class="mg" viewBox="0 -10 400 250" preserveAspectRatio="xMidYMid meet"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#3be27d"/></marker></defs><style>.spin{animation:sp 2.4s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes sp{to{transform:rotate(360deg)}}</style>${m.svg}</svg>`;
   const q = $('q'); q.textContent = m.q; q.classList.add('pop'); setTimeout(() => q.classList.remove('pop'), 250);
@@ -307,11 +307,11 @@ function result(ok) {
     const up = Math.min(combo, 8); tone(523 * Math.pow(1.122, up), .09); tone(784 * Math.pow(1.122, up), .16, 'triangle', .12, .07);
     burst(lastPt.x, lastPt.y, 14, ['#ffcf4a', '#3be27d', '#fff'], 220); beam(lastPt, Math.min(4, combo) + (fast ? 1 : 0)); setTimeout(zbar, 200);
     comboShow(); mood(1, 600); say(fast && combo > 2 ? pick(['لا لا لا!', 'كيف بهالسرعة؟!', 'دروعي!']) : pick(LINES.ok)); if (navigator.vibrate) navigator.vibrate(15); }
-  else { sBad(); hearts--; combo = 0; comboShow(); hud(); mood(2, 800); say(pick(LINES.bad)); document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake');
+  else { sBad(); hearts--; miss++; combo = 0; comboShow(); hud(); mood(2, 800); say(pick(LINES.bad)); document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake');
     const e = eyeC(); burst(e.x, e.y + 20, 16, ['#ff2a1a', '#ff7a4a'], 200); try { if (window.RADAA_ZERO) RADAA_ZERO.glitch(); } catch (e) {} if (navigator.vibrate) navigator.vibrate([40, 40, 40]); }
   idx++;
   if (hearts <= 0) { // this round is lost, but the duel goes on: the next round can still earn a star
-    if (round === 2) return setTimeout(() => finish(roundsWon > 0), 700);
+    if (round === 1) return setTimeout(() => finish(roundsWon > 0), 700);
     return setTimeout(() => { round++; say('خسرت هالجولة… بس لسا ما خلصنا.'); mood(2, 900); startRound(); }, 800);
   }
   setTimeout(next, ok ? 620 : 800);
@@ -319,7 +319,7 @@ function result(ok) {
 function fit(card) { const c = card.querySelector('.in'); c.style.zoom = ''; requestAnimationFrame(() => { const h = c.scrollHeight, a = innerHeight - 16; if (h > a) c.style.zoom = Math.max(.5, a / h); }); }
 function finish(win) {
   busy = true; beat(false); cancelAnimationFrame(raf); $('stage').innerHTML = ''; $('q').textContent = ''; combo = 0; comboShow();
-  const sN = win ? Math.max(1, Math.min(3, roundsWon)) : 0;
+  const sN = win ? (roundsWon >= 2 ? (miss <= 1 ? 3 : 2) : 1) : 0; /* 2 rounds: both won = 2★ (+1★ with at most one mistake), one won = 1★ */
   if (win) { try { const o = JSON.parse(localStorage.getItem(SAVE)) || {}; o[0] = Math.max(o[0] || 0, sN); localStorage.setItem(SAVE, JSON.stringify(o)); } catch (e) {} }
   if (win) { $('cracks').setAttribute('opacity', 1); mood(1, 3000); say('لااا… في إنسان لسا بيفكّر!'); // the eye shatters
     const e = eyeC(); [0, 250, 500, 800].forEach((d, k) => setTimeout(() => { burst(e.x + (Math.random() - .5) * 80, e.y + (Math.random() - .5) * 40, 40, ['#ffcf4a', '#ff7a4a', '#fff', '#ff2a1a'], 380 + k * 60); tone(200 + k * 120, .25, 'sawtooth', .08); document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }, d));
@@ -328,7 +328,7 @@ function finish(win) {
   setTimeout(() => {
     $('eT').textContent = win ? 'أثبتّ إنك إنسان!' : 'زيرو شكّ فيك…';
     $('eS').innerHTML = win ? [0, 1, 2].map(i => `<span class="${i < sN ? '' : 'o'}">★</span>`).join('') : '';
-    $('eP').innerHTML = win ? `ربحت ${AR(roundsWon)} من ٣ جولات (${AR(wins)} تحدّي صح). عين زيرو انشقّت… وباب أرشيف <b>إيبلا</b> انفتح قدّامك.` : 'عقلك شغّال، بس استعجلت. ركّز وجرّب مرة تانية.';
+    $('eP').innerHTML = win ? `ربحت ${AR(roundsWon)} من ٢ جولات (${AR(wins)} تحدّي صح). عين زيرو انشقّت… وباب أرشيف <b>إيبلا</b> انفتح قدّامك.` : 'عقلك شغّال، بس استعجلت. ركّز وجرّب مرة تانية.';
     $('eR').style.display = $('ePath').style.display = win ? '' : 'none';
     $('eNext').textContent = win ? 'التالي ◀' : 'جرّب من جديد';
     $('eNext').onclick = () => { $('end').classList.remove('on'); if (win) $('back').click(); else { $('cracks').setAttribute('opacity', 0); startGame(); } };

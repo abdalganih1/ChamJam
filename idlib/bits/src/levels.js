@@ -57,9 +57,9 @@ const LEVELS = [
     parts: 'AND OR NOT', sol: 'o=OR a b;x=AND a b;w=AND o c;m=OR x w;y=m', f: (a, b, c) => [+(a + b + c >= 2)], par: 4,
     hint: 'إمّا أن يوافق ١ و٢ معاً، أو يوافق ٣ مع واحد منهما على الأقل: (١ و ٢) أو (٣ و (١ أو ٢)).' }
 ];
-// user (2026-12-21): just 3 stages: easy (learn to play), medium, a bit harder
-const KEEP = ['night', 'door', 'fire'];
+const KEEP = ['night', 'door']; /* user 2026-12-21: every mission has exactly 2 stages */
 LEVELS.splice(0, LEVELS.length, ...KEEP.map(id => LEVELS.find(L => L.id === id)));
+LEVELS.forEach((L, i) => { L.ch = Math.min(i, CHAPTERS.length - 1); }); /* one stage per town: Saraqib, then Ariha (no empty chapter) */
 LEVELS.forEach((L, i) => {
   L.i = i;
   // parse parts "AND OR NOT:1"
