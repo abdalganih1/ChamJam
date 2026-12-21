@@ -68,3 +68,10 @@ button { font: inherit; color: var(--ink); border: 0; background: none; padding:
 @media (max-aspect-ratio: 1/1) { .tools { bottom: calc(max(10px, env(safe-area-inset-bottom)) + var(--h) + 14px); } }
 #thr { justify-self: start; }
 #thr { white-space: nowrap; }
+
+/* زر التلميح */
+.rb.hintb { background: radial-gradient(circle at 35% 30%, #7a5a10, #3a2504); border-color: #ffd76a; box-shadow: 0 0 14px #ffd76a88, 0 4px 12px #0009; }
+.cta.hintb { background: linear-gradient(#ffe48a, #e0a82a); color: #2a1800; }
+#toast { white-space: normal; max-width: min(92vw, 520px); text-align: center; font-size: 16px; }
+.btns .cta { white-space: nowrap; }
+.card { min-width: min(340px, 88vw); }

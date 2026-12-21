@@ -277,7 +277,7 @@ function refresh() {
   const u = usage(Lv, design); $('#thr b').textContent = (Lv.budget ? u.thread.toFixed(1) + '/' + Lv.budget : u.thread.toFixed(1)) + 'م';
   $('#thr').classList.toggle('low', !!Lv.budget && u.thread > Lv.budget * .85);
   $('#tPlank').classList.toggle('on', tool === 'plank'); $('#tThread').classList.toggle('on', tool === 'thread');
-  $('#go').hidden = mode !== 'edit'; $('#stop').hidden = mode === 'edit'; $('#wipe').hidden = mode !== 'edit'; $('#tools').classList.toggle('off', mode !== 'edit');
+  $('#go').hidden = mode !== 'edit'; $('#stop').hidden = mode === 'edit'; $('#wipe').hidden = mode !== 'edit'; $('#hint').hidden = mode === 'run'; $('#tools').classList.toggle('off', mode !== 'edit');
   if (mode === 'edit') syncBridge(design.nodes, design.edges);
   save.designs[LV] = design; persist(); autoGo();
 }
@@ -300,7 +300,7 @@ function loadLevel(i, keep) {
   syncCarts(); layout(); refresh(); $('#lvN').textContent = (i + 1) + '/' + LEVELS.length;
   const goal = Lv.carts.length > 1 ? '🛒⬅️➡️🛒' : (Lv.carts[0].kind === 'generator' ? '⚡🛒 ➡️' : '🛒 ➡️');
   card(`<h2>${Lv.name}</h2>${i === 0 ? '<div class="story">زيرو قطع جسور السوق، وكابل سيلك لينك متدلّي فوق الأسطح: شدّ خيطك الذكي وعدّي البضاعة</div>' : ''}<div class="goalrow">${goal}</div>
-    <div class="chips">${i === 0 ? '<span class="chip">👆 اسحب من حلقة لحلقة</span><span class="chip">🪵 لوح = أرض للعربة</span><span class="chip">🧵 خيط ذكي = بيشدّ لفوق</span>' : ''}${Lv.wind ? '<span class="chip">🌬️ ريح بتهزّ الجسر</span>' : ''}${Lv.budget ? `<span class="chip">🧵 عندك ${Lv.budget} م خيط بس</span>` : ''}<span class="chip">⭐ ≤ ${Lv.par} م خيط</span></div>
+    <div class="chips">${i === 0 ? '<span class="chip">👆 اسحب من حلقة لحلقة</span><span class="chip">🪵 لوح = أرض للعربة</span><span class="chip">🧵 خيط ذكي = بيشدّ لفوق</span>' : ''}${Lv.wind ? '<span class="chip">🌬️ ريح بتهزّ الجسر</span>' : ''}${Lv.budget ? `<span class="chip">🧵 عندك ${Lv.budget} م خيط بس</span>` : ''}<span class="chip">⭐ ≤ ${Lv.par} م خيط</span><span class="chip">💡 علقت؟ كل كبسة = خطوة</span></div>
     <button class="cta" id="ok">يلا</button>`);
   $('#ok').onclick = () => { audio(); SFX.click(); hideCover(); autoGo(); };
 }
@@ -324,8 +324,9 @@ function finish() {
       <div class="chips"><span class="chip">🧵 ${u.thread.toFixed(1)} م</span><span class="chip ${pct > 85 ? 'hot' : ''}">💪 أقصى شد ${pct}%</span>${save.best[LV] ? `<span class="chip">🏅 أفضل تصميم إلك ${save.best[LV]} م</span>` : ''}</div>
       <div class="fact">${Lv.fact}</div>
       ${st && last ? '<div class="reward"><small>🎁 مكافأة</small><b>بكرة الخيط الذكي</b><span>«بتشدّ كل شي… إذا عرفت من وين»</span></div>' : ''}
-      <div class="btns"><button class="cta ${st ? 'alt' : ''}" id="edit">🔧 عدّل التصميم</button>${st ? (last ? '<button class="cta next" id="map">التالي</button>' : '<button class="cta next" id="next">التالي</button>') : ''}</div>`);
+      <div class="btns">${st ? '' : '<button class="cta hintb" id="hintC">💡 ساعدني</button>'}<button class="cta ${st ? 'alt' : ''}" id="edit">🔧 عدّل التصميم</button>${st ? (last ? '<button class="cta next" id="map">التالي</button>' : '<button class="cta next" id="next">التالي</button>') : ''}</div>`);
     $('#edit').onclick = () => { SFX.click(); hideCover(); stopRun(); };
+    if ($('#hintC')) $('#hintC').onclick = () => { SFX.click(); hint(); };
     if ($('#next')) $('#next').onclick = () => { SFX.click(); loadLevel(LV + 1, true); };
     if ($('#map')) $('#map').onclick = () => goBack(true);
   }, W.win ? 700 : 1500);
@@ -346,10 +347,40 @@ $('#tThread').onclick = () => { audio(); tool = 'thread'; SFX.click(); refresh()
 $('#go').onclick = () => { audio(); launch(); };
 $('#stop').onclick = () => { SFX.click(); stopRun(); };
 $('#wipe').onclick = () => { SFX.del(); design = anchorsDesign(Lv); refresh(); };
+$('#hint').onclick = () => { SFX.click(); hint(); };
 $('#lvl').onclick = () => { audio(); SFX.click(); levelMenu(); };
 $('#back').onclick = () => goBack();
 $('#snd').onclick = () => { audio(); soundOn = !soundOn; $('#snd').textContent = soundOn ? '🔊' : '🔇'; };
 
+// 💡 زر التلميح: كل كبسة خطوة وحدة نحو حلّ مجرّب بالفيزياء نفسها (levels.js sol).
+// أول شي بيشيل قطعة مو بمحلها، وبعدين بيحط القطعة الجاية وبيشرح ليش.
+function solEdges() { const S = Lv.sol, out = []; if (!S) return out; const xs = Array.from({ length: S.deck + 1 }, (_, i) => Lv.gap * i / S.deck);
+  for (let i = 0; i < S.deck; i++) out.push({ p: [xs[i], 0, xs[i + 1], 0], type: 'plank' });
+  S.thr.forEach(t => out.push({ p: t, type: 'thread' })); return out; }
+const near = (a, b) => Math.abs(a - b) < .01;
+function sameEdge(e, s) { const A = design.nodes[e.a], B = design.nodes[e.b], [x1, y1, x2, y2] = s.p; return e.type === s.type && ((near(A.x, x1) && near(A.y, y1) && near(B.x, x2) && near(B.y, y2)) || (near(A.x, x2) && near(A.y, y2) && near(B.x, x1) && near(B.y, y1))); }
+function nodeAt(x, y) { let i = design.nodes.findIndex(n => near(n.x, x) && near(n.y, y)); if (i < 0) { design.nodes.push({ x, y }); i = design.nodes.length - 1; } return i; }
+function hintWhy(s) { const [x1, y1, x2, y2] = s.p;
+  if (s.type === 'plank') return '🪵 كمّل الأرض: لوح ورا لوح من السطح للسطح';
+  const lo = Math.min(y1, y2) < -.1, top = Math.max(y1, y2), vert = near(x1, x2);
+  if (lo) return '🌬️ خيط لتحت: بيمسك الجسر لا تهزّه الريح';
+  if (vert) return '🧵 خيط عمودي: أقل شد، بيشيل نص الأرض';
+  if (top > 5) return '🧵 خيط للنقطة العالية: كل ما كان أعمَد، كل ما شدّه أقل';
+  return '🧵 خيط من الأرض لفوق: بيشيل الوزن وبيوزّعه'; }
+let hints = 0;
+function hint() {
+  if (mode === 'run') return; if (mode === 'done') { hideCover(); stopRun(); }
+  audio(); hints++; const sol = solEdges();
+  const bad = design.edges.findIndex(e => !sol.some(s => sameEdge(e, s)));
+  if (bad >= 0) { const e = design.edges[bad], A = design.nodes[e.a], B = design.nodes[e.b]; sparks((A.x + B.x) / 2, (A.y + B.y) / 2, '#ff5a4a', 10, 2); SFX.del(); deleteEdge(bad); toast('❌ هالقطعة مو بمحلها: شلتها', ''); refresh(); return; }
+  const miss = sol.find(s => !design.edges.some(e => sameEdge(e, s)));
+  if (!miss) { toast('✅ الجسر جاهز! اكبس ▶ انطلق', 'good'); $('#go').classList.remove('rhint'); void $('#go').offsetWidth; $('#go').classList.add('rhint'); return; }
+  const [x1, y1, x2, y2] = miss.p, a = nodeAt(x1, y1), b = nodeAt(x2, y2);
+  design.edges.push({ a, b, type: miss.type }); tool = miss.type;
+  miss.type === 'thread' ? SFX.twang(Math.hypot(x2 - x1, y2 - y1)) : SFX.knock();
+  sparks(x1, y1, '#ffd76a', 8, 1.5); sparks(x2, y2, '#ffd76a', 8, 1.5); pulse.position.set(x2, y2, DEPTH / 2 + .02); pulseT = 0;
+  toast(hintWhy(miss), 'info'); refresh();
+}
 // ضو بينبض بعد ٥ ثواني وقوف: حلقة البداية، أو زر الخيط، أو زر الانطلاق
 const pulse = new THREE.Mesh(new THREE.RingGeometry(.3, .45, 28), new THREE.MeshBasicMaterial({ color: '#ffd76a', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); scene.add(pulse); let pulseT = 9;
 function deckDone() { // في أرضية ألواح موصولة من السطح الأيسر للأيمن؟
@@ -362,8 +393,9 @@ idleHint(() => {
   if (mode !== 'edit') return null;
   if (!deckDone()) { if (tool !== 'plank') return $('#tPlank'); const ends = design.nodes.map((n, i) => i).filter(i => design.nodes[i].y === 0 && design.nodes[i].x < Lv.gap); const far = ends.reduce((b, i) => design.nodes[i].x > design.nodes[b].x && (design.nodes[i].fixed || design.edges.some(e => e.type === 'plank' && (e.a === i || e.b === i))) ? i : b, ends[0]); const n = design.nodes[far]; return () => { pulse.position.set(n.x, n.y, DEPTH / 2 + .02); pulseT = 0; }; }
   if (!design.edges.some(e => e.type === 'thread')) { if (tool !== 'thread') return $('#tThread'); const a = design.nodes.find(n => n.fixed && n.y > .5); return a ? () => { pulse.position.set(a.x, a.y, DEPTH / 2 + .02); pulseT = 0; } : null; }
-  return $('#go');
+  return idleN++ % 2 ? $('#hint') : $('#go');
 });
+let idleN = 0;
 
 // ================= الحلقة =================
 let last = performance.now(), T = 0, creakT = 0;
@@ -390,5 +422,5 @@ layout();
 loadLevel(Math.min(LEVELS.length - 1, save.stars.filter(Boolean).length), true);
 cam.position.copy(camGoal.pos).add(new THREE.Vector3(0, 3, 6)); camLook.copy(camGoal.look);
 $('#loading').hidden = true; requestAnimationFrame(frame); window.ready = true;
-window.__bridge = { scr: (x, y) => { const v = new THREE.Vector3(x, y, DEPTH / 2 - .02).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, snap: () => { cam.position.copy(camGoal.pos); camLook.copy(camGoal.look); cam.lookAt(camLook); }, load: loadLevel, design: () => design, setDesign: d => { design = d; refresh(); }, launch, stop: stopRun, st: () => simW && { t: simW.t, over: simW.over, win: simW.win, broke: simW.broke.length, max: simW.maxRatio }, start: hideCover };
+window.__bridge = { scr: (x, y) => { const v = new THREE.Vector3(x, y, DEPTH / 2 - .02).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, snap: () => { cam.position.copy(camGoal.pos); camLook.copy(camGoal.look); cam.lookAt(camLook); }, load: loadLevel, hint, design: () => design, setDesign: d => { design = d; refresh(); }, launch, stop: stopRun, st: () => simW && { t: simW.t, over: simW.over, win: simW.win, broke: simW.broke.length, max: simW.maxRatio }, start: hideCover };
 setInterval(async () => { try { const r = await fetch('../siege/version.txt?' + Date.now(), { cache: 'no-store' }); const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && mode !== 'run') location.reload(); } catch (e) { } }, 60000);
