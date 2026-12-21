@@ -51,7 +51,7 @@ export const GOV = {
     landmark: [{ kind: 'citadel' }],
     missions: [
       { t: 'حصار العقول', s: 'logic' },
-      { t: 'نول الصور', s: 'gears' },
+      { t: 'رقعة الحرير', s: 'logic' },
       { t: 'سباق السوق', s: 'logic' },
       { t: 'الإنقاذ بالخيط', s: 'ratio' },
     ],
