@@ -126,3 +126,31 @@
     if (document.readyState === 'complete') go(); else addEventListener('load', go);
   }
 })();
+
+/* تصرّف كلعبة مو كمتصفح (طلب المستخدم 21/12): بلا تحديد نص، بلا «ابحث عن» عند الضغط المطوّل،
+ * بلا قائمة سياق، بلا تكبير بالنقر المزدوج أو بالقرص على مستوى الصفحة. حقول الكتابة مستثناة. */
+(function () {
+  if (self.RADAA_APPLIKE) return; self.RADAA_APPLIKE = 1;
+  var d = document, ED = 'input,textarea,select,[contenteditable],[contenteditable] *';
+  var css = '*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}' +
+    'input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}' +
+    'html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}';
+  function style() { if (d.getElementById('radaa-applike')) return; var s = d.createElement('style'); s.id = 'radaa-applike'; s.textContent = css; (d.head || d.documentElement).appendChild(s); }
+  function viewport(make) {
+    var ms = d.querySelectorAll('meta[name=viewport]');
+    if (!ms.length) { if (!make || !d.head) return; var n = d.createElement('meta'); n.name = 'viewport'; n.content = 'width=device-width,initial-scale=1'; d.head.appendChild(n); ms = [n]; }
+    for (var i = 0; i < ms.length; i++) {
+      var m = ms[i], c = m.content || '';
+      if (/user-scalable\s*=\s*no/i.test(c) && /maximum-scale\s*=\s*1\b/i.test(c)) continue;
+      c = c.replace(/\s*(maximum-scale|minimum-scale|user-scalable)\s*=\s*[^,]*,?/gi, '').replace(/,\s*$/, '');
+      m.content = (c ? c + ',' : '') + 'maximum-scale=1,minimum-scale=1,user-scalable=no';
+    }
+  }
+  function editable(t) { return t && t.closest && t.closest(ED); }
+  style(); viewport(false);
+  d.addEventListener('DOMContentLoaded', function () { style(); viewport(true); });
+  d.addEventListener('contextmenu', function (e) { if (!editable(e.target)) e.preventDefault(); }, true);
+  d.addEventListener('selectstart', function (e) { if (!editable(e.target)) e.preventDefault(); }, true);
+  d.addEventListener('dblclick', function (e) { if (!editable(e.target)) e.preventDefault(); }, { passive: false });
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { d.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+})();
