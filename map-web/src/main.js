@@ -66,6 +66,8 @@ function load() {
     S.tools = (S.tools || []).filter((t) => !OLD_TOOLS.has(t.n)); }
   // الغاء تلغراف الحجاز (طلب المستخدم 20:50): دمشق = أنفاق، أبواب، قاسيون
   if (!S.cut2) { S.cut2 = 1; const pv = S.prov['SYR-DI']; if (pv && pv.m.length) pv.m = pv.m.slice(1); S.tools = (S.tools || []).filter((t) => t.n !== 'مفتاح التلغراف'); }
+  // دمشق (21/12 03:42): انضافت «لوحة بردى المزيّفة» قبل قاسيون، فقاسيون صارت رقم 3
+  if (!S.cut3) { S.cut3 = 1; const pv = S.prov['SYR-DI']; if (pv) { pv.ex = pv.ex || {}; if (pv.ex[2] !== undefined) { pv.ex[3] = pv.ex[2]; delete pv.ex[2]; } if (pv.m.length >= 3) { pv.ex[3] = Math.max(pv.ex[3] || 0, pv.m[2]); pv.m.length = 2; } } }
   // عدد مهام المحافظات يتغيّر مع تطوير الألعاب: نقصّ الزائد من الحفظ القديم
   // فوز مسجّل من عالم المحافظة بغير الترتيب (ex): بندخله بالترتيب
   for (const k in S.prov) drainEx(S.prov[k]);
