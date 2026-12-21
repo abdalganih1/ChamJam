@@ -162,8 +162,11 @@ function hub() {
     // إذا اسمين علامتين تراكبوا، اسم التانية بيطلع فوق نقطتها (مراجعة اللمس: ما في اسم يغطّي اسم)
     if ((flipT += dt || 0.016) < 0.3) return; flipT = 0;
     pins.forEach(([el]) => el.classList.remove('flip'));
+    const X = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     const L = pins.map(([el]) => el.querySelector('.pin-lbl').getBoundingClientRect());
-    for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) { const a = L[i], b = L[j]; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) pins[i][0].classList.add('flip'); }
+    const D = pins.map(([el]) => el.querySelector('.pin-dot').getBoundingClientRect());
+    // الاسم ما لازم يغطّي اسم تاني ولا نقطة علامة تانية (وإلا اللمس بيفتح مهمة غلط)
+    for (let i = 0; i < L.length; i++) for (let j = 0; j < L.length; j++) if (j !== i && ((j < i && X(L[i], L[j])) || X(L[i], D[j]))) { pins[i][0].classList.add('flip'); break; }
   };
   E.on(hubTick);
 }
