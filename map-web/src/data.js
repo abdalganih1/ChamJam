@@ -97,7 +97,7 @@ export const GOV = {
     landmark: [{ f: 'damascus_scimitar.glb', h: 0.9, dx: 0, dz: 0, sword: true }],
     missions: [
       { t: 'أنفاق قاسيون', s: 'math' },
-      { t: 'أبواب الأرقام', s: 'logic' },
+      { t: 'الأبواب السبعة', s: 'logic' },
       { t: 'قمة قاسيون', s: 'all' },
     ],
     rewards: [
