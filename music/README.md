@@ -5,6 +5,7 @@ Played by the **Syria map page**, not by the games, so it never restarts between
 - `govmusic.js`: ES module. `initGovMusic({frame, songsBase, onActive})`, `preloadGov(isoList)`, `nextGovs(iso)`, `setGovMuted(bool)`.
 - `songs/`: files the user supplied (their own assets):
   - `idlib-qawsar.mp3`: «نغمة القوصر» 47 s (from the user's idlib-qawsar-47.ogg, re-encoded 48 kHz / 192 kbps).
+  - `hama-mely.mp3`: «ميلي يا حماة» melody 60 s (from the user's hama-mely-melody.ogg, re-encoded 48 kHz / 192 kbps).
   - `homs-janna.mp3`: «جنة جنة» 32 s (from the user's homs-janna-deep.ogg, re-encoded 48 kHz / 192 kbps).
 - In-level loop: written note by note in `govmusic.js` (maqam Hijaz on D, Web Audio synthesis, no samples, no AI).
 
@@ -22,3 +23,5 @@ Silent: System Zero story slides, lose cards. In a level: the game loop. The map
    ```
    and call `setGovMuted(m)` next to `toggleMute()`.
 3. Optional: add `assets/audio/gov/*.mp3` to the service-worker precache list.
+
+While a governorate with a song is open, looping ambient tracks inside its pages (`music_*` files, e.g. the Hama world's calm music) are kept silent so they never clash with the song.

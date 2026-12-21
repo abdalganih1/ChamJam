@@ -15,7 +15,7 @@
 //   setGovMuted(muted);                         // from the mute button
 
 export const ROUTE = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'];
-const SONGS = { 'SYR-ID': 'idlib-qawsar.mp3', 'SYR-HI': 'homs-janna.mp3' };
+const SONGS = { 'SYR-ID': 'idlib-qawsar.mp3', 'SYR-HM': 'hama-mely.mp3', 'SYR-HI': 'homs-janna.mp3' };
 const DIRS = { idlib: 'SYR-ID', aleppo: 'SYR-HL', hama: 'SYR-HM', homs: 'SYR-HI', damascus: 'SYR-DI' };
 
 let base = 'assets/audio/gov/', frameEl = null, onActive = () => {}, muted = false;
@@ -54,22 +54,26 @@ export function initGovMusic(o) {
 function shownFrame() { return frameEl && getComputedStyle(frameEl).display !== 'none' && frameEl.style.visibility !== 'hidden' && frameEl.getAttribute('src') && frameEl.getAttribute('src') !== 'about:blank'; }
 function innerDoc() { // the game page, even inside a world's own iframe (Homs)
   let d = frameEl.contentDocument; if (!d) return null;
-  const inner = d.getElementById('frame');
-  if (inner && inner.tagName === 'IFRAME' && inner.style.display === 'block') { try { if (inner.contentDocument) d = inner.contentDocument; } catch (e) {} }
+  const inner = d.getElementById('frame'), ifr = d.getElementById('ifr'), ov = d.getElementById('ov');
+  if (inner && inner.tagName === 'IFRAME' && inner.style.display === 'block') { try { if (inner.contentDocument) d = inner.contentDocument; } catch (e) {} }  // Homs world
+  else if (ifr && ov && ov.style.display === 'block') { try { if (ifr.contentDocument && ifr.contentDocument.body) d = ifr.contentDocument; } catch (e) {} } // Hama world
   return d;
 }
 function govOf(doc) { const m = /\/games\/(\w+)\//.exec(doc.location.pathname) || /\/(idlib|aleppo|hama|homs|damascus)\//.exec(doc.location.pathname); return m ? DIRS[m[1]] || null : null; }
 function want(d) {
-  const $ = (id) => d.getElementById(id), on = (id) => { const e = $(id); return !!e && e.classList.contains('on'); }, shown = (id) => { const e = $(id); return !!e && !e.classList.contains('hidden'); };
+  const $ = (id) => d.getElementById(id), on = (id) => { const e = $(id); return !!e && (e.classList.contains('on') || e.classList.contains('show')); }, shown = (id) => { const e = $(id); return !!e && !e.classList.contains('hidden'); };
   const txt = (id) => (($(id) || {}).textContent || '').trim();
   // win / lose cards
   if (on('win') && !($('win').querySelector('h1') && $('win').querySelector('h1').classList.contains('hidden'))) return 'tone';
   if (on('mResult')) return 'tone';
-  if (on('end')) return /^أثبت/.test(txt('eT')) ? 'tone' : 'none';
+  if (on('end')) return $('eT') ? (/^أثبت/.test(txt('eT')) ? 'tone' : 'none') : 'tone';
   if (on('result')) return /انطفأت/.test(txt('rT')) ? 'none' : 'tone';
   if (on('glow') && $('crowd')) return 'tone';
   // Idlib world
   if ($('story') && $('sT')) { if (shown('story')) return txt('sT') === 'إدلب' ? 'tone' : 'none'; return 'tone'; }
+  // Hama world: story card #intro (.hide when closed), pins / final card otherwise
+  if ($('ifr') && $('intro')) { if (!$('intro').classList.contains('hide')) return txt('sT') === 'حماة' ? 'tone' : 'none'; return 'tone'; }
+  if (on('arEnd')) return 'tone';
   // Homs world (story card built on the fly; pins otherwise)
   if ($('frame') && $('frame').tagName === 'IFRAME') { const big = d.querySelector('.story .big'); if (big) return big.textContent.trim() === 'حمص' ? 'tone' : 'none'; return 'tone'; }
   // start screens
@@ -77,9 +81,19 @@ function want(d) {
   return 'game';
 }
 
+function hushOwnMusic(win) { // games/worlds may loop their own ambient track (e.g. music_calm_*): keep it quiet
+  try {
+    if (!win || win.__govHush) return; const P = win.HTMLMediaElement.prototype, orig = P.play;
+    P.play = function () { if (this.loop && /music_/i.test(this.currentSrc || this.src || '')) { return Promise.resolve(); } return orig.apply(this, arguments); };
+    win.__govHush = true;
+  } catch (e) {}
+}
+function hushAll() {
+  try { const w = frameEl.contentWindow; hushOwnMusic(w); const d = w.document; ['frame', 'ifr'].forEach((id) => { const f = d.getElementById(id); if (f && f.tagName === 'IFRAME') hushOwnMusic(f.contentWindow); }); } catch (e) {}
+}
 function tick() {
   let w = 'none', g = null;
-  if (shownFrame()) { try { const d = innerDoc(); if (d && d.body) { g = govOf(d); if (g && SONGS[g]) w = want(d); } } catch (e) {} }
+  if (shownFrame()) { try { const d = innerDoc(); if (d && d.body) { g = govOf(d); if (g && SONGS[g]) { hushAll(); w = want(d); } } } catch (e) {} }
   if (g && SONGS[g] && !blobs[g]) preloadGov([g]);
   const act = w !== 'none' || (g && SONGS[g]);
   if (act !== active) { active = !!act; onActive(active); }
@@ -153,7 +167,17 @@ const Loop = (() => {
     MAQ.forEach((s) => drum(t + s[0] * E, s[1]));
     LEAD.forEach((n) => { if (n[0] === b) ney(t + n[1] * E, n[3], n[2] * E); });
   }
-  function tick() { if (!running) return; while (next < c.currentTime + 0.6) { schedBar(next, bar); next += 8 * E; bar = (bar + 1) % 16; } }
+  function hushOwnMusic(win) { // games/worlds may loop their own ambient track (e.g. music_calm_*): keep it quiet
+  try {
+    if (!win || win.__govHush) return; const P = win.HTMLMediaElement.prototype, orig = P.play;
+    P.play = function () { if (this.loop && /music_/i.test(this.currentSrc || this.src || '')) { return Promise.resolve(); } return orig.apply(this, arguments); };
+    win.__govHush = true;
+  } catch (e) {}
+}
+function hushAll() {
+  try { const w = frameEl.contentWindow; hushOwnMusic(w); const d = w.document; ['frame', 'ifr'].forEach((id) => { const f = d.getElementById(id); if (f && f.tagName === 'IFRAME') hushOwnMusic(f.contentWindow); }); } catch (e) {}
+}
+function tick() { if (!running) return; while (next < c.currentTime + 0.6) { schedBar(next, bar); next += 8 * E; bar = (bar + 1) % 16; } }
   return {
     start(ctx, dest) { if (running) return; c = ctx; bus = c.createGain(); bus.gain.value = 0; duckG = c.createGain(); bus.connect(duckG); duckG.connect(dest); bus.gain.setValueAtTime(0, c.currentTime); bus.gain.linearRampToValueAtTime(0.7, c.currentTime + 1.2); running = true; next = c.currentTime + 0.1; bar = 0; tick(); timer = setInterval(tick, 200); },
     stop() { if (!running) return; running = false; clearInterval(timer); const b = bus; b.gain.setTargetAtTime(0, c.currentTime, 0.2); setTimeout(() => b.disconnect(), 1500); },
