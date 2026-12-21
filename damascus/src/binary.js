@@ -117,6 +117,7 @@ export function startGates(ctx) {
     h('div', { class: 'hud-top' },
       h('div', { class: 'gt-meta' }, h('div', { class: 'gt-round', id: 'round' }, ''), h('div', { class: 'bn-hearts', id: 'hearts' }, '')),
       h('div', { class: 'gt-bin', id: 'bits' })),
+    h('div', { class: 'bn-target hidden', id: 'target' }, h('b', { id: 'tgL' }, ''), h('span', { id: 'tgS', dir: 'ltr' }, '')),
     h('div', { class: 'bn-msg', id: 'msg' }),
     h('div', { class: 'banner hidden', id: 'banner' }),
     h('div', { class: 'center-start', id: 'startBox' },
@@ -127,6 +128,17 @@ export function startGates(ctx) {
         h('button', { class: 'cta', id: 'goBtn' }, '▶ يلا'))));
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
+  // أسماء الأبواب ما تغطّي بعضها ولا تنقص عن حافة الشاشة: الاسم يختفي ويبقى الرقم
+  function declutter() {
+    const W = innerWidth, vis = labels.filter(l => l.el.style.display !== 'none' && l.el.isConnected);
+    vis.forEach(l => l.el.classList.remove('compact'));
+    const R = vis.map(l => l.el.getBoundingClientRect());
+    vis.forEach((l, i) => {
+      let hit = R[i].left < 4 || R[i].right > W - 4;
+      for (let j = 0; j < vis.length && !hit; j++) if (j !== i) { const a = R[i], b = R[j]; hit = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }
+      if (hit) l.el.classList.add('compact');
+    });
+  }
   function banner(text, cls = '', dur = 1.6) { const b = $('banner'); b.className = 'banner ' + cls; b.textContent = text; clearTimeout(banner.t); banner.t = setTimeout(() => b.classList.add('hidden'), dur * 1000); }
 
   // ---------- الحالة ----------
@@ -214,7 +226,7 @@ export function startGates(ctx) {
     GATES.forEach((g, i) => {
       const on = active.includes(i);
       pads[i].visible = on; arrows[i].visible = false; labels[i].lo.visible = on; labels[i].el.style.display = on ? '' : 'none';
-      if (on) { labels[i].el.innerHTML = ''; labels[i].el.append(h('em', {}, String(val(i)) + (val(i) === 64 ? ' 🔒' : '')), ' ' + g.name); }
+      if (on) { labels[i].el.innerHTML = ''; labels[i].el.append(h('em', {}, String(val(i)) + (val(i) === 64 ? ' 🔒' : '')), h('span', { class: 'gn' }, ' ' + g.name)); }
       gateLook(i);
     });
     bitsUpd();
@@ -232,7 +244,7 @@ export function startGates(ctx) {
     const ang = Math.random() * Math.PI * 2, R0 = 1.45;
     const d = { n, g, r: 1, ang, R0, boss, born: S.t, dead: false, speed: cfg.speed * (boss ? 0.75 : 1) };
     // على الدرون: الحرف وترتيبه بالأبجدية (الشيفرة = 64 + الترتيب)
-    const el = h('div', { class: 'bn-drone' + (boss ? ' boss' : '') }, h('b', {}, String.fromCharCode(n)), h('small', { dir: 'ltr' }, '64 + ' + ord(n))); const lo = new CSS2DObject(el); lo.position.set(0, boss ? 6 : 4.5, 0); g.add(lo);
+    const el = h('div', { class: 'bn-drone mini' + (boss ? ' boss' : '') }, h('b', {}, String.fromCharCode(n))); const lo = new CSS2DObject(el); lo.position.set(0, boss ? 7 : 5.5, 0); g.add(lo);
     d.el = el; d.lo = lo; model.add(g); drones.push(d);
     pos(d);
     sfx('glitch', 0.3, 1.3);
@@ -302,6 +314,9 @@ export function startGates(ctx) {
     for (let k = drones.length - 1; k >= 0; k--) if (drones[k].dead && !drones[k].g.parent) drones.splice(k, 1);
     // أسهم ذهبية فوق الأبواب اللي لازم تتبدّل للدرون الأقرب (بالمرحلة 1 دايماً، وبعدها لما يقرّب)
     const fr = drones.filter(d => !d.dead).sort((a, b) => a.r - b.r)[0];
+    // بطاقة الحرف المطلوب ثابتة تحت (ما بتتداخل مع الأبواب) — ملاحظة المستخدم 2026-12-21
+    if ((declutter.t = (declutter.t || 0) + dt) > 0.25) { declutter.t = 0; declutter(); }
+    const tg = $('target'); tg.classList.toggle('hidden', !fr); if (fr) { $('tgL').textContent = String.fromCharCode(fr.n); $('tgS').textContent = `= 64 + ${ord(fr.n)}`; tg.classList.toggle('near', fr.r < 0.4); }
     GATES.forEach((g, i) => { arrows[i].visible = !!fr && fr.r < (cfg.guide ? cfg.guide : 9) && active.includes(i) && !!(fr.n & val(i)) !== S.on.has(i); if (arrows[i].visible) arrows[i].position.y = 11 + Math.sin(time * 5 + i) * 1.2; });
     if (S.phase === 'run' && !S.queue.length && !drones.some(d => !d.dead)) stageDone();
   }
@@ -311,7 +326,7 @@ export function startGates(ctx) {
     const P = portrait();
     model.rotation.y = P ? Math.PI / 2 : 0;
     const c = ORIGIN;
-    if (P) E.camTo([c.x, c.y + 170, c.z + 70], [c.x, c.y, c.z + 6], 1.2);
+    if (P) E.camTo([c.x, c.y + 175, c.z + 58], [c.x, c.y, c.z - 6], 1.2);
     else { const asp = (E.dom.clientWidth || innerWidth) / (E.dom.clientHeight || innerHeight), k = Math.max(1, 2.05 / asp) * 1.15; E.camTo([c.x, c.y + 70 * k, c.z + 6 + 60 * k], [c.x, c.y, c.z + 6], 1.2); }
   }
   E.setFollow(null); E.camera.position.copy(ORIGIN).add(new THREE.Vector3(0, 200, 200));
