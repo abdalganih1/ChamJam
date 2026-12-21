@@ -305,7 +305,7 @@ function siegeBar() {
   const DEF = ['gate', 'trap', 'decoy', 'repair', 'power'], ATK = ['redirect', 'reinf'];
   const acts = Object.keys(ACTS).filter(k => (G.run.att === 1 ? DEF : ATK).includes(k)).filter(k => !(k === 'trap' && !has('trap')) && !(k === 'gate' && !has('gate')) && !(k === 'decoy' && !has('decoy')));
   const N0 = needs();
-  $('#acts').innerHTML = acts.map(k => `<button class="act${ACTS[k].cost > cmd ? ' off' : ''}${G.aim === k ? ' on' : ''}${N0.has(k) && ACTS[k].cost <= cmd ? ' need' : ''}" data-k="${k}"><b class="c">${'⚡'.repeat(ACTS[k].cost)}</b><div class="em">${ACT_ICON[k]}</div><span>${ACT_SHORT[k]}</span></button>`).join('')
+  $('#acts').innerHTML = acts.map(k => `<button class="act${ACTS[k].cost > cmd ? ' off' : ''}${G.aim === k ? ' on' : ''}${N0.has(k) && ACTS[k].cost <= cmd ? ' need' : ''}" data-k="${k}"><b class="c">⚡${ACTS[k].cost}</b><div class="em">${ACT_ICON[k]}</div><span>${ACT_SHORT[k]}</span></button>`).join('')
     + st.tools[0].filter(t => (G.run.att === 0 || t.k === 'swarm') && (t.k !== 'analyzer' || t.left > 0)).map(t => `<button class="act tool${t.left ? '' : ' off'}${G.aim === 'tool:' + t.k ? ' on' : ''}" ${N0.has('tool:' + t.k) && t.left ? ' need' : ''}" data-t="${t.k}"><b class="c u">×${t.left}</b><div class="em">${TOOL_ICON[t.k]}</div><span>${TOOL_SHORT[t.k] || TOOLS[t.k].n.split(' ')[0]}</span></button>`).join('');
   $$('#acts .act').forEach(b => b.onclick = () => b.dataset.t ? toolPress(b.dataset.t) : actPress(b.dataset.k));
   $('#bLaunch').hidden = G.run.att !== 0; $('#bLaunch').classList.toggle('wait', !st.units.some(u => u.team === 0 && u.held && !u.dead));
