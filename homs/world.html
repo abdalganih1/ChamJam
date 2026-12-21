@@ -343,7 +343,10 @@ function celebrate(id,first){
 // ---------- story ----------
 function story(){
   clearLayer();cam.position.set(-300,260,-420);ctl.target.set(0,10,0);ctl.enabled=false;flyTo([40,190,300],[-30,10,-10],7);
-  const lines=[['2034','سوريا بنت «سيلك لينك»: كابلات نور بتوصل مدنها. بهالسنة، فيروس «زيرو» تبع العقل الآلي وقّفه وأطفأ كل شي رقمي.'],['2044','عشر سنين والبشر نسيوا يفكّروا… إلا أنت. زيرو ترك بحمص ألغاز ليتأكد إنه ما ضل عقل بشري.'],['حمص','كابل سيلك لينك ماشي جنب السكة، وكهرباه من محطة الزارة. رجّع القطارات، وبعدين اكشف البرج الدخيل.']];
+  const seen=(()=>{try{return localStorage.getItem('radaa.introSeen')==='1'}catch(e){return false}})();
+  const general=[['2034','سوريا بنت «سيلك لينك»: كابلات نور بتوصل مدنها. بهالسنة، فيروس «زيرو» تبع العقل الآلي وقّفه وأطفأ كل شي رقمي.'],['2044','عشر سنين والبشر نسيوا يفكّروا… إلا أنت. زيرو ترك ألغاز ليتأكد إنه ما ضل عقل بشري.']];
+  const lines=[...(seen?[]:general),['حمص','قلب الشبكة: من هون بيكمّل الكابل جنب السكة لدمشق، وكهرباه من محطة الزارة. زيرو جنّن القطارات وزرع برج دخيل بالزارة.']];
+  if(!seen){try{localStorage.setItem('radaa.introSeen','1')}catch(e){}}
   let i=0;const title=h('div',{class:'big'}),text=h('p',{}),next=h('button',{class:'cta'},'التالي');
   const wrap=h('div',{class:'story'},h('div',{class:'card'},title,text,next,h('button',{class:'cta gh',onclick:go},'تخطَّ')));layer.append(wrap);
   function show(){title.textContent=lines[i][0];text.textContent=lines[i][1];next.textContent=i<lines.length-1?'التالي':'شغّل عقلك';}
