@@ -54,6 +54,17 @@ function freshState() {
   return s;
 }
 const SOLO = 'radaa.map.solo';
+// فوز محفوظ بعالم المحافظة نفسه (لو ما وصل radaa:done للخريطة، مثلاً لعبها من رابط العالم مباشرة): منقراه ومندخله بـ ex
+const WORLD_SAVES = { 'SYR-DI': { key: 'chamjam.damascus.v3', ids: ['tunnels', 'gates', 'umayyad', 'qasioun'] } };
+function reconcileWorlds() {
+  for (const iso in WORLD_SAVES) {
+    try {
+      const w = WORLD_SAVES[iso], v = JSON.parse(localStorage.getItem(w.key) || 'null'), pv = S.prov[iso];
+      if (!v || !pv || !Array.isArray(v.done)) continue;
+      w.ids.forEach((id, i) => { if (!v.done.includes(id)) return; const st = Math.max(1, Math.min(3, +(v.stars && v.stars[id]) || 3)); if (i < pv.m.length) pv.m[i] = Math.max(pv.m[i], st); else { pv.ex = pv.ex || {}; pv.ex[i] = Math.max(pv.ex[i] || 0, st); } });
+    } catch (e) {}
+  }
+}
 function drainEx(pv) { if (!pv || !pv.ex) return 0; let n = 0; while (pv.ex[pv.m.length] !== undefined) { pv.m.push(pv.ex[pv.m.length]); n++; } for (const i in pv.ex) if (+i < pv.m.length) { pv.m[i] = Math.max(pv.m[i], pv.ex[i]); delete pv.ex[i]; } return n; }
 const OLD_TOOLS = new Set(['ترس إيبلا النحاسي', 'خلية الزيتون الشمسية', 'شريحة الملاحة', 'الترس الذهبي', 'ملفّ النحاس الحلبي', 'شريحة الأزقّة', 'ناظم سرعة الناعورة', 'مفتاح التوزيع المائي', 'ذاكرة روبوت أفاميا', 'مفتاح الدارة', 'بوصلة القوافل', 'فانوس الحميدية', 'خريطة الأبواب السبعة', 'شظية نواة الصفر']);
 function load() {
@@ -72,6 +83,7 @@ function load() {
   if (!S.cut3) { S.cut3 = 1; const pv = S.prov['SYR-DI']; if (pv) { pv.ex = pv.ex || {}; if (pv.ex[2] !== undefined) { pv.ex[3] = pv.ex[2]; delete pv.ex[2]; } if (pv.m.length >= 3) { pv.ex[3] = Math.max(pv.ex[3] || 0, pv.m[2]); pv.m.length = 2; } } }
   // عدد مهام المحافظات يتغيّر مع تطوير الألعاب: نقصّ الزائد من الحفظ القديم
   // فوز مسجّل من عالم المحافظة بغير الترتيب (ex): بندخله بالترتيب
+  reconcileWorlds();
   for (const k in S.prov) drainEx(S.prov[k]);
   for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; pv.hacked = false; if (!GOV[k].main) { pv.st = 0; pv.m = []; } }
 }
@@ -1055,7 +1067,8 @@ function enterCampaignWorld(iso, path) {
       document.body.classList.remove('on-island'); syncAll(false);
       if (TEAM.on) setAt(null);
       await flyTo(p.cx, p.cz, 14, 1.1);
-      const s = S.prov[iso], ex = s.ex || {};
+      reconcileWorlds();
+      const s = S.prov[iso], ex = (S.prov[iso].ex = S.prov[iso].ex || {});
       // كل فوز جديد بالترتيب بيمرّ على finishMission (بطاقة الاكتشاف + التحرير)
       while (ex[s.m.length] !== undefined && s.st >= 1 && s.m.length < p.g.missions.length) { const i = s.m.length, st = ex[i]; delete ex[i]; await finishMission(iso, i, st); }
       for (const i in ex) if (+i < s.m.length) { s.m[i] = Math.max(s.m[i], ex[i]); delete ex[i]; }
