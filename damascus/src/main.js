@@ -148,7 +148,9 @@ function hub() {
   });
   const card = ST.allDone()
     ? h('div', { class: 'hub-card good' }, h('h3', {}, '🟢 دمشق خضراء'), h('p', {}, 'نواة زيرو المطفأة بين يديك، وسيلك لينك يضيء من جديد.'),
-      h('div', { class: 'govs' }, ['إدلب', 'حلب', 'حماة', 'حمص', 'دمشق'].map(g => h('span', {}, h('i', { class: 'dot g' }), g))))
+      h('div', { class: 'govs' }, ['إدلب', 'حلب', 'حماة', 'حمص', 'دمشق'].map(g => h('span', {}, h('i', { class: 'dot g' }), g))),
+      // المستخدم 2026-12-21: دايماً زر يرجعني ألعب بنفس المدينة
+      h('button', { class: 'cta replay', onclick: () => { card.remove(); sfx('click'); toast('↺ اختار أي علامة وارجع العبها'); } }, '↺ العب دمشق من جديد'))
     : h('div', { class: 'hub-card' }, h('p', {}, 'ابدأ بالعلامة الحمراء'));
   layer.append(card);
   hubTick = () => pins.forEach(([el, p]) => { const s = E.project(p); el.style.transform = `translate(${s.x}px, ${s.y}px)`; el.style.display = s.behind ? 'none' : ''; });
