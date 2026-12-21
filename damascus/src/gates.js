@@ -122,7 +122,7 @@ export function startGates(ctx) {
       const sh = add(model, new THREE.SphereGeometry(SHIELD_R, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), sm, pp.x, 0.6, pp.y);
       sh.castShadow = false; shields[g.id] = { mesh: sh, mat: sm, pos: pp, open: false };
       const le = h('div', {}, h('span', { class: 'gt-lock' }, '🔒')); const llo = new CSS2DObject(le);
-      const edge = pp.clone().add(START.clone().sub(pp).setLength(SHIELD_R)); llo.position.set(edge.x, 4, edge.y); model.add(llo);
+      llo.position.set(pp.x * 0.9, 2, pp.y * 0.9); model.add(llo); // جوّا الدرع، بعيد عن اسم الباب
       shields[g.id].chip = { el: le, lo: llo, in: le.firstChild };
     }
   });
@@ -135,7 +135,7 @@ export function startGates(ctx) {
     const c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(p.x, 0.9, p.z), mid, new THREE.Vector3(gp.x, 0.9, gp.y));
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(40)), new THREE.LineDashedMaterial({ color: 0x4aa3ff, dashSize: 1.2, gapSize: 0.8, transparent: true, opacity: 0.8 }));
     line.computeLineDistances(); model.add(line);
-    const ce = h('div', {}, h('span', { class: 'gt-rule', style: 'display:inline-block; position:relative; top:-26px' }, '🟦 نسخة هون بتفتح الدرع')); const clo = new CSS2DObject(ce); clo.position.set(p.x, 0.9, p.z); model.add(clo);
+    const ce = h('div', {}, h('span', { class: 'gt-rule', style: 'display:inline-block; position:relative; top:22px' }, '👥 هون = 🔓')); const clo = new CSS2DObject(ce); clo.position.set(p.x, 0.9, p.z); model.add(clo);
     return { m, mesh: model.children[model.children.length - 3], line, opens: p.opens, chip: { el: ce, lo: clo, in: ce.firstChild } };
   });
   // درونات زيرو

@@ -298,6 +298,7 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .gt-lock { font-size: 18px; line-height: 1; pointer-events: none; text-shadow: 0 0 6px #000; }
 .gt-rule.warn, .gt-lock.warn { animation: gtwarn .5s ease-in-out infinite; }
 @keyframes gtwarn { 50% { transform: scale(1.25); filter: brightness(1.6); } }
+.gt-hud .banner { width: max-content; max-width: 92vw; } /* بالطول ما تنكسر على 3 أسطر */
 /* الأنفاق: الشريط تحت (مكان أزرار أبقى/أغيّر وهي مخفية) حتى ما يغطّي أرقام الأنفاق */
 .tn-hud .banner { top: auto; bottom: max(24px, env(safe-area-inset-bottom)); width: max-content; max-width: 92vw; }
 @media (max-height: 560px) { .tn-hud .banner { bottom: 8px; padding: 6px 16px; } }
