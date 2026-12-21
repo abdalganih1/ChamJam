@@ -1,0 +1,24 @@
+# Governorate music (ردع الظلام)
+
+Played by the **Syria map page**, not by the games, so it never restarts between pages and never doubles.
+
+- `govmusic.js`: ES module. `initGovMusic({frame, songsBase, onActive})`, `preloadGov(isoList)`, `nextGovs(iso)`, `setGovMuted(bool)`.
+- `songs/`: files the user supplied (their own assets):
+  - `idlib-qawsar.mp3`: «نغمة القوصر» 47 s (from the user's idlib-qawsar-47.ogg, re-encoded 48 kHz / 192 kbps).
+  - `homs-janna.mp3`: «جنة جنة» 32 s (from the user's homs-janna-deep.ogg, re-encoded 48 kHz / 192 kbps).
+- In-level loop: written note by note in `govmusic.js` (maqam Hijaz on D, Web Audio synthesis, no samples, no AI).
+
+## Rules (user, 2026-12-21)
+Song: world story slide naming the governorate, world map with pins, mission celebration, game start screens, win cards.
+Silent: System Zero story slides, lose cards. In a level: the game loop. The map's own calm music pauses while a governorate has music (`onActive`).
+
+## Wiring in map-web
+1. Copy `songs/*.mp3` to `map-web/public/assets/audio/gov/` and `govmusic.js` to `map-web/src/`.
+2. In `main.js`:
+   ```js
+   import { initGovMusic, preloadGov, nextGovs, setGovMuted } from './govmusic.js';
+   initGovMusic({ frame: $('#game-frame'), songsBase: 'assets/audio/gov/', onActive: (on) => setMusic(on ? null : 'calm') });
+   preloadGov(nextGovs(currentOpenIso));   // at start and whenever progress changes
+   ```
+   and call `setGovMuted(m)` next to `toggleMute()`.
+3. Optional: add `assets/audio/gov/*.mp3` to the service-worker precache list.
