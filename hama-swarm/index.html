@@ -2166,14 +2166,32 @@ const Tutor = {
 /* ---------------- game ---------------- */
 const BASE_MS = 430;
 const FAIL = { time: ['ما وصلوا', 'غيّر البرنامج وجرّب كمان مرة.'], fell: ['سقطت يراعات في الهاوية', 'حسّاس «الطريق سالك» يمنع السقوط: لا تتقدّم إلا إذا كان صحيحاً.'], burn: ['احترقت أشجار كثيرة', 'أسرع إلى النار، ولا تترك يراعات واقفة بلا عمل.'], ore: ['لم تعد البلّورات كافية', 'هل سقطت يراعات تحمل بلّورات؟']};
-/* ChamJam map tools (injected by the map; all optional): ebla_tablet adds the «إذا» block, jacquard_card adds a ready «كرّر» block */
+/* ChamJam map tools (injected by the map; all optional). User rule 21/12: nothing applies by itself.
+   The player taps a small tool button: ebla_tablet adds the «إذا» block, jacquard_card adds a ready «كرّر» block, for this level */
 function withTools(L0) {
-  const T = window.RADAA_TOOLS; if (!T || !T.has) return L0;
-  const L = Object.assign({}, L0, { tools: L0.tools.slice(), conds: L0.conds.slice() });
-  if (T.has('ebla_tablet') && L.tools.indexOf('if') < 0) { L.tools.push('if'); if (L.conds.indexOf('wall') < 0) L.conds.push('wall'); }
-  if (T.has('jacquard_card') && L.tools.indexOf('rep') < 0) L.tools.push('rep');
-  return L;
+  return Object.assign({}, L0, { tools: L0.tools.slice(), conds: L0.conds.slice() });
 }
+function toolBtns() {
+  const T = window.RADAA_TOOLS; if (!T || !T.button) return;
+  const live = () => UI.cur === 'game' && Game.mode === 'level' && !!Game.L && !Game.running && !Game.finished && !$('.sheet.on');
+  const pos = { left: 'max(10px, env(safe-area-inset-left))', top: 'calc(max(10px, env(safe-area-inset-top)) + 64px)' };
+  const mk = (id, op, txt) => {
+    let lvl = null;
+    const b = T.button(id, {
+      pos, show: () => UI.cur === 'game' && Game.mode === 'level' && !!Game.L,
+      ready: () => live() && Game.L.tools.indexOf(op) < 0,
+      use: () => {
+        if (!live() || Game.L.tools.indexOf(op) >= 0) return false;
+        Game.L.tools.push(op); if (op === 'if' && Game.L.conds.indexOf('wall') < 0) Game.L.conds.push('wall');
+        Editor.palette(); Game.tip(txt, 2600);
+      }
+    });
+    if (b) setInterval(() => { if (Game.L !== lvl) { lvl = Game.L; b.recharge(1); } }, 400);
+  };
+  mk('ebla_tablet', 'if', '📜 لوح إيبلا: صار عندك «إذا»');
+  mk('jacquard_card', 'rep', '🎴 بطاقة الجاكار: صار عندك «كرّر»');
+}
+if (document.readyState === 'complete') toolBtns(); else addEventListener('load', toolBtns);
 /* idle helper: 5 s without a touch → a pulsing ring + hand on the next thing to press (no text) */
 const Idle = {
   last: performance.now(), on: false,
@@ -2222,7 +2240,6 @@ const Idle = {
 };
 document.addEventListener('pointerdown', () => Idle.poke(), true);
 setInterval(() => Idle.tick(), 400);
-if (window.RADAA_TOOLS && window.RADAA_TOOLS.ready) window.RADAA_TOOLS.ready.then(() => { if (Game.L && Game.mode === 'level' && !Game.running) Game.start(Game.idx); });
 const Game = {
   L: null, prog: [], W: null, running: false, speed: 1, next: 0, mode: 'level', follow: -1, hintI: 0, sol: false, finished: false,
   start(idx) {
