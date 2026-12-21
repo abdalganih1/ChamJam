@@ -84,8 +84,9 @@ function want(d) {
 function hushOwnMusic(win) { // games/worlds may loop their own ambient track (e.g. music_calm_*): keep it quiet
   try {
     if (!win || win.__govHush) return; const P = win.HTMLMediaElement.prototype, orig = P.play;
-    P.play = function () { if (this.loop && /music_/i.test(this.currentSrc || this.src || '')) { return Promise.resolve(); } return orig.apply(this, arguments); };
+    P.play = function () { if (gov && SONGS[gov] && this.loop && /music_/i.test(this.currentSrc || this.src || '')) { return Promise.resolve(); } return orig.apply(this, arguments); };
     win.__govHush = true;
+    ['pointerdown', 'touchend', 'click'].forEach((ev) => win.addEventListener(ev, gesture, { capture: true, passive: true }));
   } catch (e) {}
 }
 function hushAll() {
@@ -93,7 +94,7 @@ function hushAll() {
 }
 function tick() {
   let w = 'none', g = null;
-  if (shownFrame()) { try { const d = innerDoc(); if (d && d.body) { g = govOf(d); if (g && SONGS[g]) { hushAll(); w = want(d); } } } catch (e) {} }
+  if (shownFrame()) { try { hushAll(); const d = innerDoc(); if (d && d.body) { g = govOf(d); if (g && SONGS[g]) w = want(d); } } catch (e) {} }
   if (g && SONGS[g] && !blobs[g]) preloadGov([g]);
   const act = w !== 'none' || (g && SONGS[g]);
   if (act !== active) { active = !!act; onActive(active); }
@@ -107,11 +108,28 @@ function fadeTo(v, ms) {
 }
 function toneOn() {
   const src = blobs[gov]; if (!src) return; // still downloading: starts from preloadGov's callback
-  if (elIso !== gov) { if (el) el.pause(); el = new Audio(src); el.loop = true; el.volume = 0; elIso = gov; }
+  if (!el) mkEl();
+  if (elIso !== gov) { el.pause(); el.src = src; el.volume = 0; elIso = gov; }
   if (el.paused) { if (el.volume < 0.05) el.currentTime = 0; el.play().catch(() => {}); }
   fadeTo(0.6, 250);
 }
 function toneOff() { if (el && !el.paused) fadeTo(0, 400); }
+function mkEl() { el = new Audio(); el.loop = true; el.volume = 0; el.setAttribute('playsinline', ''); el.preload = 'auto'; }
+let unlocked = false;
+function gesture() { // runs inside a real tap (map page or any game page): unlock media + audio context, then start what is wanted
+  if (!el) mkEl();
+  if (!unlocked) {
+    const any = blobs[gov] || Object.values(blobs)[0];
+    if (any && !(mode === 'tone' && !muted && blobs[gov])) { // silent play/pause inside the tap primes the element (iOS) for later programmatic play
+      unlocked = true;
+      if (!el.src) { el.src = any; elIso = Object.keys(blobs).find((k) => blobs[k] === any); }
+      el.muted = true; const pr = el.play(); const done = () => { if (!(mode === 'tone' && !muted)) el.pause(); el.muted = false; };
+      if (pr && pr.then) pr.then(done, done); else done();
+    } else if (mode === 'tone' && !muted && blobs[gov]) unlocked = true; // apply() below plays it inside this tap
+  }
+  ensureCtx(); apply();
+}
+['pointerdown', 'touchend', 'click', 'keydown'].forEach((ev) => addEventListener(ev, gesture, { capture: true, passive: true }));
 function ensureCtx() {
   if (!ac) {
     try {
@@ -170,8 +188,9 @@ const Loop = (() => {
   function hushOwnMusic(win) { // games/worlds may loop their own ambient track (e.g. music_calm_*): keep it quiet
   try {
     if (!win || win.__govHush) return; const P = win.HTMLMediaElement.prototype, orig = P.play;
-    P.play = function () { if (this.loop && /music_/i.test(this.currentSrc || this.src || '')) { return Promise.resolve(); } return orig.apply(this, arguments); };
+    P.play = function () { if (gov && SONGS[gov] && this.loop && /music_/i.test(this.currentSrc || this.src || '')) { return Promise.resolve(); } return orig.apply(this, arguments); };
     win.__govHush = true;
+    ['pointerdown', 'touchend', 'click'].forEach((ev) => win.addEventListener(ev, gesture, { capture: true, passive: true }));
   } catch (e) {}
 }
 function hushAll() {
