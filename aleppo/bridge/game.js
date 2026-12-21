@@ -279,23 +279,30 @@ function refresh() {
   $('#tPlank').classList.toggle('on', tool === 'plank'); $('#tThread').classList.toggle('on', tool === 'thread');
   $('#go').hidden = mode !== 'edit'; $('#stop').hidden = mode === 'edit'; $('#wipe').hidden = mode !== 'edit'; $('#tools').classList.toggle('off', mode !== 'edit');
   if (mode === 'edit') syncBridge(design.nodes, design.edges);
-  save.designs[LV] = design; persist();
+  save.designs[LV] = design; persist(); autoGo();
 }
+// قاعدة «الفوز لحاله»: لما الألواح توصل السطحين والتصميم يثبت ١.٥ ثانية، بنجرّبه بالسرّ بنفس الفيزياء (حتمية)؛ إذا بيعدّي العربة بتنطلق لحالها.
+// التصميم الناقص ما بينهار بنص البنا؛ زر ▶ باقي لتجربة أي تصميم بإيدك (وبيضوي بعد ٥ ثواني وقوف)
+let autoT = 0, lastRun = '';
+const sig = () => JSON.stringify([design.nodes, design.edges]);
+function autoGo() { clearTimeout(autoT); if (mode !== 'edit') return; autoT = setTimeout(() => {
+  if (mode !== 'edit' || drag || !$('#cover').hidden || !deckDone() || sig() === lastRun) return;
+  const W = createWorld(Lv, design); for (let i = 0; i < 3000 && !W.over; i++) step(W, 1 / 60, 24); if (W.win) launch(); }, 1500); }
 function loadLevel(i, keep) {
-  LV = i; Lv = LEVELS[i]; mode = 'edit'; simW = null; result = null; buildWorld(Lv);
+  LV = i; Lv = LEVELS[i]; mode = 'edit'; simW = null; result = null; lastRun = ''; buildWorld(Lv);
   design = keep && save.designs[i] && save.designs[i].nodes.length >= Lv.anchors.length ? JSON.parse(JSON.stringify(save.designs[i])) : anchorsDesign(Lv);
   bridgeG.clear(); edgeObjs.length = 0; nodeObjs.length = 0; cartsG.clear(); Lv.carts.forEach(c => cartsG.add(makeCart(c.kind)));
   syncCarts(); layout(); refresh(); $('#lvN').textContent = (i + 1) + '/' + LEVELS.length;
   const goal = Lv.carts.length > 1 ? '🛒⬅️➡️🛒' : (Lv.carts[0].kind === 'generator' ? '⚡🛒 ➡️' : '🛒 ➡️');
-  card(`<h2>${Lv.name}</h2>${i === 0 ? '<div class="story">زيرو قطع جسور السوق، والبضاعة لازم تعبر: شدّ خيطك صح</div>' : ''}<div class="goalrow">${goal}</div>
-    <div class="chips">${i === 0 ? '<span class="chip">👆 اسحب من حلقة لحلقة</span><span class="chip">🪵 لوح = أرض للعربة</span><span class="chip">🧵 خيط = بيشدّ لفوق</span>' : ''}${Lv.wind ? '<span class="chip">🌬️ ريح بتهزّ الجسر</span>' : ''}${Lv.budget ? `<span class="chip">🧵 عندك ${Lv.budget} م خيط بس</span>` : ''}<span class="chip">⭐ ≤ ${Lv.par} م خيط</span></div>
+  card(`<h2>${Lv.name}</h2>${i === 0 ? '<div class="story">زيرو قطع جسور السوق، وكابل سيلك لينك متدلّي فوق الأسطح: شدّ خيطك الذكي وعدّي البضاعة</div>' : ''}<div class="goalrow">${goal}</div>
+    <div class="chips">${i === 0 ? '<span class="chip">👆 اسحب من حلقة لحلقة</span><span class="chip">🪵 لوح = أرض للعربة</span><span class="chip">🧵 خيط ذكي = بيشدّ لفوق</span>' : ''}${Lv.wind ? '<span class="chip">🌬️ ريح بتهزّ الجسر</span>' : ''}${Lv.budget ? `<span class="chip">🧵 عندك ${Lv.budget} م خيط بس</span>` : ''}<span class="chip">⭐ ≤ ${Lv.par} م خيط</span></div>
     <button class="cta" id="ok">يلا</button>`);
-  $('#ok').onclick = () => { audio(); SFX.click(); hideCover(); };
+  $('#ok').onclick = () => { audio(); SFX.click(); hideCover(); autoGo(); };
 }
 function launch() {
   if (mode !== 'edit') return;
   if (!design.edges.some(e => e.type === 'plank')) { toast('🪵 ارسم ألواح من السطح للسطح أول', ''); return; }
-  mode = 'run'; simW = createWorld(Lv, design); simT = 0; stressMax = 0; lastBroke = 0; SFX.go(); refresh();
+  clearTimeout(autoT); lastRun = sig(); mode = 'run'; simW = createWorld(Lv, design); simT = 0; stressMax = 0; lastBroke = 0; SFX.go(); refresh();
 }
 function stopRun() { mode = 'edit'; simW = null; syncCarts(); refresh(); }
 let lastBroke = 0;
@@ -304,7 +311,7 @@ function finish() {
   const st = W.win ? (u.thread <= Lv.par + .05 ? 3 : u.thread <= Lv.par * 1.35 ? 2 : 1) : 0;
   const last = LV === LEVELS.length - 1;
   if (st) { save.stars[LV] = Math.max(save.stars[LV] || 0, st); if (!save.best[LV] || u.thread < save.best[LV]) save.best[LV] = +u.thread.toFixed(1); persist(); SFX.win(); if (last) notifyDone(); } else SFX.crash();
-  const why = W.win ? '' : W.stuck ? '🐢 العربة علقت: الجسر مايل كتير' : (W.broke[0] ? (W.broke[0].e.type === 'thread' ? '🧵 انقطع خيط: انشدّ أكتر من طاقته' : '🪵 انكسر لوح: ما في شي شايله') : '💥 وقعت العربة');
+  const why = W.win ? '' : W.stuck ? '🐢 العربة علقت: الجسر مايل كتير' : (W.broke[0] ? (W.broke[0].e.type === 'thread' ? '🧵 انقطع الخيط الذكي: انشدّ أكتر من طاقته' : '🪵 انكسر لوح: ما في شي شايله') : '💥 وقعت العربة');
   const pct = Math.round(Math.min(1.5, W.maxRatio) * 100);
   setTimeout(() => {
     card(`<h2>${W.win ? (st === 3 ? 'مهندس حلبي!' : 'عبرت العربة!') : 'انهار الجسر!'}</h2>
@@ -312,14 +319,17 @@ function finish() {
       <div class="chips"><span class="chip">🧵 ${u.thread.toFixed(1)} م</span><span class="chip ${pct > 85 ? 'hot' : ''}">💪 أقصى شد ${pct}%</span>${save.best[LV] ? `<span class="chip">🏅 أفضل تصميم إلك ${save.best[LV]} م</span>` : ''}</div>
       <div class="fact">${Lv.fact}</div>
       ${st && last ? '<div class="reward"><small>🎁 مكافأة</small><b>بكرة الخيط الذكي</b><span>«بتشدّ كل شي… إذا عرفت من وين»</span></div>' : ''}
-      <div class="btns"><button class="cta ${st ? 'alt' : ''}" id="edit">🔧 عدّل التصميم</button>${st ? (last ? '<button class="cta next" id="map">الخريطة</button>' : '<button class="cta next" id="next">التالي</button>') : ''}</div>`);
+      <div class="btns"><button class="cta ${st ? 'alt' : ''}" id="edit">🔧 عدّل التصميم</button>${st ? (last ? '<button class="cta next" id="map">التالي</button>' : '<button class="cta next" id="next">التالي</button>') : ''}</div>`);
     $('#edit').onclick = () => { SFX.click(); hideCover(); stopRun(); };
     if ($('#next')) $('#next').onclick = () => { SFX.click(); loadLevel(LV + 1, true); };
     if ($('#map')) $('#map').onclick = () => goBack(true);
   }, W.win ? 700 : 1500);
 }
 function notifyDone() { const tot = Math.max(1, Math.round(save.stars.reduce((a, b) => a + (b || 0), 0) / LEVELS.length)); localStorage.setItem('aleppo.bridge.stars', String(tot)); if (EMBED) try { parent.postMessage({ type: 'radaa:done', stars: tot, game: 'aleppo', mission: 9, governorate: 'aleppo' }, '*'); } catch (e) { } }
-function goBack(final) { if (!(final && EMBED) && (sessionStorage.getItem('aleppo.fromWorld') || !EMBED)) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
+// من عالم حلب: زر الفوز الأخير بيرجّع للعالم والعلامة الجاية بتلمع؛ بس لما تخلص الألعاب الأربعة بيرجع للخريطة (بطاقات الاكتشاف + تحرير حلب)
+// كل ألعاب حلب الأربعة انحسبت؟ (حفظ الخريطة: m بالترتيب + ex اللي انربح جوّا العالم)
+function aleppoAllDone() { try { const pv = JSON.parse(localStorage.getItem('radaa.map.v1')).prov['SYR-HL'], a = (pv.m || []).slice(); for (const i in (pv.ex || {})) a[+i] = 1; return [0, 1, 2, 3].every(i => a[i] != null); } catch (e) { return false; } }
+function goBack(final) { if (!EMBED || (sessionStorage.getItem('aleppo.fromWorld') && !(final && aleppoAllDone()))) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
 let toastT = 0; function toast(tx, cls = '') { const el = $('#toast'); el.textContent = tx; el.className = cls; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2200); }
 function hideCover() { $('#cover').hidden = true; }
 function card(html) { $('#card').innerHTML = html; $('#cover').hidden = false; fitCard($('#card')); }
