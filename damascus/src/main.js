@@ -86,7 +86,7 @@ function applyHubLighting() {
 const SPOTS = { train: () => W.hejaz.group.position.clone().add(new THREE.Vector3(0, 30, 0)), umayyad: () => new THREE.Vector3(0, 66, -60), qasioun: () => W.towerTop.clone().add(new THREE.Vector3(0, 5, 0)), gates: () => new THREE.Vector3(-175, 22, 45), tunnels: () => { const T = W.towerTop, x = T.x - 360, z = T.z + 260; return new THREE.Vector3(x, W.H(x, z) + 8, z); } };
 
 // نختار مسافة الكاميرا بحيث تقع العلامات الثلاث داخل الشاشة مهما كان حجمها أو اتجاهها
-function hubCamera() {
+function hubCamera(cardH = 140) {
   const { THREE, camera, dom } = E;
   const w = dom.clientWidth || innerWidth, hh = dom.clientHeight || innerHeight, portrait = w < hh;
   const pts = ST.MISSIONS.map(m => SPOTS[m.id]());
@@ -94,7 +94,7 @@ function hubCamera() {
   const dirs = portrait ? [[15, 260, 760]] : [[40, 120, 500], [260, 170, 420], [420, 190, 300]];
   const cam = camera.clone(); cam.aspect = w / hh; cam.fov = portrait ? 68 : w / hh > 1.9 ? 58 : 50; cam.updateProjectionMatrix();
   // المساحة المتاحة بين الشريط العلوي وبطاقة الأسفل (بإحداثيات NDC من -1 إلى 1)
-  const yTop = 1 - 2 * (80 / hh), yBot = -1 + 2 * (140 / hh), xMax = 1 - 2 * (72 / w);
+  const yTop = 1 - 2 * (80 / hh), yBot = -1 + 2 * (Math.max(140, cardH + 40) / hh), xMax = 1 - 2 * (72 / w);
   const bbox = () => { cam.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, behind = false;
     pts.forEach(p => { const q = p.clone().project(cam); if (q.z > 1) behind = true; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
     return { x0, x1, y0, y1, behind }; };
@@ -131,12 +131,6 @@ function hub() {
   stopMission(); status(); applyHubLighting();
   $('mapBtn').classList.add('hidden');
   layer.innerHTML = '';
-  const [cp, cl] = hubCamera();
-  const nx = ST.MISSIONS.find(m => !ST.isDone(m.id) && ST.isOpen(m.id));
-  if (nx) {
-    const p = SPOTS[nx.id](), v = new THREE.Vector3(...cp).sub(new THREE.Vector3(...cl)).multiplyScalar(0.45);
-    E.camTo(p.clone().add(v).toArray(), p.toArray(), 1.6).then(() => E.camTo(cp, cl, 1.4));
-  } else E.camTo(cp, cl, 2.5);
   // المهمة التالية: تلمع وعليها سهم، والكاميرا تقترب منها ثم تعرض الكل
   const nextId = (ST.MISSIONS.find(m => !ST.isDone(m.id) && ST.isOpen(m.id)) || {}).id;
   const pins = ST.MISSIONS.map((m, i) => {
@@ -155,6 +149,13 @@ function hub() {
         h('button', { class: 'cta ghost replay', onclick: () => { card.remove(); sfx('click'); toast('↺ اختار أي علامة وارجع العبها'); } }, '↺ العب دمشق من جديد')))
     : h('div', { class: 'hub-card' }, h('p', {}, 'ابدأ بالعلامة الحمراء'));
   layer.append(card);
+  // الكاميرا بعد ما تنوجد البطاقة، بارتفاعها الحقيقي (مراجعة اللمس DI-02)
+  const [cp, cl] = hubCamera(card.offsetHeight);
+  const nx = ST.MISSIONS.find(m => !ST.isDone(m.id) && ST.isOpen(m.id));
+  if (nx) {
+    const p = SPOTS[nx.id](), v = new THREE.Vector3(...cp).sub(new THREE.Vector3(...cl)).multiplyScalar(0.45);
+    E.camTo(p.clone().add(v).toArray(), p.toArray(), 1.6).then(() => E.camTo(cp, cl, 1.4));
+  } else E.camTo(cp, cl, 2.5);
   hubTick = () => pins.forEach(([el, p]) => { const s = E.project(p); el.style.transform = `translate(${s.x}px, ${s.y}px)`; el.style.display = s.behind ? 'none' : ''; });
   E.on(hubTick);
 }

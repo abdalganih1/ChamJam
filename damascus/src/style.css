@@ -376,7 +376,8 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .pz-ref img { width: 96px; border: 2px solid #ffd76a; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,.6); }
 .pz-ref small { font: 13px LalezarLocal, Lalezar, sans-serif; color: #ffe9a8; }
 @media (max-height: 420px) { .pz-ref { top: 112px; } .pz-ref img { width: 72px; } }
-@media (orientation: portrait) { .pz-ref { top: auto; bottom: 120px; left: 50%; transform: translateX(-50%); } .pz-ref img { width: 140px; } }
+/* بالطول: الأصل فوق بالنص بين الساعة والعدّاد، واللوحة نازلة لتحت (مراجعة اللمس DI-03: ما يغطّي ولا قطعة) */
+@media (orientation: portrait) { .pz-ref { top: calc(max(10px, env(safe-area-inset-top)) + 58px); left: 50%; transform: translateX(-50%); } .pz-ref img { width: 92px; } }
 /* صورة المكافأة + خلفية دمشقية لبطاقة الفوز (طلب المستخدم 2026-12-21) */
 .reward.has-art { flex-direction: row; align-items: center; gap: 12px; text-align: start; }
 .reward-art { flex: 0 0 72px; width: 72px; height: 72px; filter: drop-shadow(0 0 10px rgba(255,215,106,.45)); animation: rise .6s ease; }
@@ -408,3 +409,9 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .hub-card.lib .lib-btns .cta { white-space: nowrap; }
 .hub-card.lib .lib-btns .cta.replay { font-size: 16px; padding: 6px 12px; }
 @media (max-height: 560px) { .hub-card.lib { padding: 4px 10px 6px; } .hub-card.lib h3 { font-size: 18px; } .hub-card.lib p { font-size: 13px; margin: 0; } .hub-card.lib .lib-btns { margin-top: 4px; } .hub-card.lib .lib-btns .cta { min-height: 38px; font-size: 16px; padding: 4px 14px; } .hub-card.lib .lib-btns .cta.replay { font-size: 14px; } }
+
+/* مراجعة اللمس DI-01: بس النقطة والاسم بيلتقطوا اللمس، مش الصندوق الشفاف */
+#ui .pin { pointer-events: none; }
+#ui .pin .pin-dot, #ui .pin .pin-lbl { pointer-events: auto; }
+/* لوحة بردى بالطول: أدوات الحقيبة صفّ بالنص فوق الشريط، ما بتغطّي الرسالة ولا بتنقص أسماؤها عن الحافة */
+@media (orientation: portrait) { .pz-hud .ab-bar { flex-direction: row; gap: 34px; left: 50%; transform: translateX(-50%); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 70px); } }

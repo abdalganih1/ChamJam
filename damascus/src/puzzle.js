@@ -315,7 +315,7 @@ export function startPuzzle(ctx) {
     const t = Math.tan(E.camera.fov * Math.PI / 360);
     const hw = P ? 12.3 : 15, hv = 11.8;
     const d = Math.max(hv / t, hw / (t * asp)) * (P ? 1.02 : 1.08);
-    const c = W0(PANEL.clone().add(new THREE.Vector3(0, P ? -0.5 : 0.8, 0)));
+    const c = W0(PANEL.clone().add(new THREE.Vector3(0, P ? 3.5 : 0.8, 0)));
     E.camTo([c.x, c.y + d * 0.18, c.z + d], [c.x, c.y, c.z], 1.6);
   }
   E.setFollow(null);
