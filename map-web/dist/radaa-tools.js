@@ -1,92 +1,138 @@
-/* ردع الظلام — حقيبة الأدوات المشتركة (خطة المسابقة)
+/* ردع الظلام — حقيبة الأدوات المشتركة
  * تحقنه الخريطة في كل صفحة لعبة بعد radaa-zero.js.
  * كل لعبة تعطي أداة (games.json gives) والأداة تنفع في ألعاب لاحقة.
- * إذا كانت اللعبة قد طبّقت أدوات (games.json uses غير فارغة) ومع اللاعب أداة واحدة على الأقل،
- * الأدوات تشتغل تلقائياً: كل أداة مع اللاعب وموجودة بـ uses للّعبة، وتظهر شارة صغيرة باسمها (لا شاشة اختيار).
- * الأداة الخاطئة لا تفعل شيئاً، ولا تضيع أبداً.
+ *
+ * قاعدة المستخدم (2026-12-21 07:53): الأداة لا تشتغل لحالها أبداً.
+ * اللاعب يرى زراً صغيراً لكل أداة يملكها وتنفع في هذه اللعبة فقط، وهو الذي ينقر عليه ليستعملها.
+ * لا شاشة اختيار، ولا قائمة بكل الأدوات.
  *
  * واجهة للألعاب:
- *   RADAA_TOOLS.ready            Promise تنتهي بعد الاختيار (أو فوراً إذا لا شاشة)
- *   RADAA_TOOLS.has('olive_gear') هل اختار اللاعب هذه الأداة لهذه اللعبة؟
- *   RADAA_TOOLS.chosen()         قائمة ids المختارة
- *   RADAA_TOOLS.info(id)         { n, d, g } اسم الأداة ووصفها ولعبتها
+ *   RADAA_TOOLS.owns('olive_gear')      هل الأداة في حقيبة اللاعب؟ (متزامن)
+ *   RADAA_TOOLS.has(id)                 نفس owns (للتوافق مع الكود القديم: لا تطبّق أثراً بسببها، اعرض زراً)
+ *   RADAA_TOOLS.button(id, opts)        يرسم زر الأداة إذا كان اللاعب يملكها، وإلا يرجع null
+ *       opts.use()    يُنفَّذ عند النقر. يرجع false إذا اللحظة غير مناسبة (الشحنة لا تضيع)
+ *       opts.ready()  اختياري: هل تنفع الآن؟ (الزر يخفت إذا لا)
+ *       opts.show()   اختياري: هل يظهر الزر الآن؟ (مثلاً لا يظهر فوق بطاقة البداية أو الفوز)
+ *       opts.charges  عدد مرات الاستعمال (افتراضي 1)
+ *       opts.parent   عنصر توضع فيه الأزرار (افتراضي: عمود صغير ثابت أسفل يسار الشاشة)
+ *       opts.pos      { left, right, top, bottom } لمكان العمود الافتراضي
+ *     يرجع { el, left(), recharge(n), refresh(), remove() }
+ *   RADAA_TOOLS.info(id)                { n, i } اسم الأداة وأيقونتها
+ *   RADAA_TOOLS.ready                   Promise جاهزة فوراً (للتوافق)
+ * للتجربة: ?tools=all أو ?tools=olive_gear,ebla_tablet في رابط الصفحة.
  */
 (function () {
   if (window.RADAA_TOOLS) return;
-  var chosen = [], reg = null, game = null, resolveReady;
-  var ready = new Promise(function (r) { resolveReady = r; });
-  var api = {
-    ready: ready,
-    has: function (id) { return chosen.indexOf(id) >= 0; },
-    chosen: function () { return chosen.slice(); },
-    info: function (id) { return (reg && reg.tools && reg.tools[id]) || null; },
+  var T = {
+    olive_gear: { n: 'ترس الزيتون', i: '⚙️' },
+    ebla_tablet: { n: 'لوح إيبلا المنطقي', i: '📜' },
+    citadel_stone: { n: 'حجر القلعة', i: '🪨' },
+    jacquard_card: { n: 'بطاقة الجاكار المثقّبة', i: '🎴' },
+    souk_algo: { n: 'خوارزمية السوق', i: '🧭' },
+    silent_step: { n: 'خطوة السلورة الصامتة', i: '👣' },
+    fireflies: { n: 'يراعات العاصي', i: '✨' },
+    logic_ctrl: { n: 'المتحكّم المنطقي', i: '🤖' },
+    lie_detector: { n: 'كاشف الكذب', i: '🔍' },
+    light_spool: { n: 'بكرة الضوء', i: '🧵' },
+    ring7: { n: 'خاتم الأبواب السبعة', i: '💍' },
+    barada_tile: { n: 'قطعة بردى الذهبية', i: '🟨' }
   };
-  window.RADAA_TOOLS = api;
-  var gp = window.RADAA_GAME || Promise.resolve(null), rp = window.RADAA_REG || Promise.resolve(null);
-  function key() { return 'radaa.loadout.' + game.gov + '.' + game.mission; }
-  function owned() {
-    var S; try { S = JSON.parse(localStorage.getItem('radaa.map.v1')) || {}; } catch (e) { S = {}; }
-    var names = (S.tools || []).map(function (t) { return t.n; }), out = [];
-    for (var id in reg.tools) if (names.indexOf(reg.tools[id].n) >= 0 && id !== game.gives) out.push(id);
-    return out;
+  function fake() {
+    var q = '';
+    try { q = new URLSearchParams(location.search).get('tools') || ''; } catch (e) {}
+    if (!q) try { q = new URLSearchParams(parent.location.search).get('tools') || ''; } catch (e) {}
+    return q.split(',').filter(Boolean);
   }
-  var css = '.rt-ov{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;background:rgba(4,6,14,.88);font-family:Cairo,Tahoma,sans-serif;direction:rtl;color:#e8ecff}'
-    + '.rt-w{width:min(640px,94vw);max-height:96vh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px;text-align:center}'
-    + '.rt-w h2{margin:0;font-size:clamp(18px,3.6vw,26px);color:#ffd36b}'
-    + '.rt-g{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;overflow:hidden}'
-    + '.rt-c{width:clamp(110px,22vw,140px);padding:8px;border-radius:14px;border:2px solid #4a3a1a;background:linear-gradient(160deg,#2b2210,#120d04);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s,border-color .15s}'
-    + '.rt-c b{font-size:13px;color:#ffd36b;line-height:1.3}.rt-c small{font-size:11.5px;color:#d9ccb0;line-height:1.4}'
-    + '.rt-c i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,#ffe9a6,#a86b10);color:#2a1600;font:900 17px Cairo;font-style:normal}'
-    + '.rt-c.on{border-color:#3dff9a;transform:translateY(-3px);box-shadow:0 0 18px rgba(61,255,154,.35)}'
-    + '.rt-b{min-height:44px;padding:6px 28px;border-radius:14px;border:0;background:#3dff9a;color:#04210f;font:900 17px Cairo;cursor:pointer}'
-    + '.rt-n{font-size:13px;color:#9aa6cc}'
-    + '@media (max-height:430px){.rt-c{width:118px;padding:5px}.rt-c small{display:none}.rt-w{gap:6px}.rt-b{min-height:38px}}';
-  function chip(ids) {
-    var st = document.createElement('style');
-    st.textContent = '.rt-chip{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-150%);z-index:2147482998;display:flex;gap:6px;align-items:center;padding:5px 12px;border-radius:999px;background:rgba(20,14,4,.9);border:1px solid #a8823a;color:#ffd36b;font:800 13px Cairo,Tahoma,sans-serif;direction:rtl;pointer-events:none;transition:transform .4s,opacity .4s;opacity:0}.rt-chip.on{transform:translate(-50%,0);opacity:1}';
-    document.head.appendChild(st);
-    var c = document.createElement('div'); c.className = 'rt-chip';
-    c.textContent = '🎒 ' + ids.map(function (id) { return reg.tools[id].n; }).join(' · ');
-    document.body.appendChild(c);
-    setTimeout(function () { c.classList.add('on'); }, 600);
-    setTimeout(function () { c.classList.remove('on'); setTimeout(function () { c.remove(); }, 500); }, 4200);
+  function owns(id) {
+    if (!T[id]) return false;
+    var f = fake(); if (f.indexOf('all') >= 0 || f.indexOf(id) >= 0) return true;
+    try {
+      var S = JSON.parse(localStorage.getItem('radaa.map.v1')) || {};
+      return (S.tools || []).some(function (t) { return t && t.n === T[id].n; });
+    } catch (e) { return false; }
   }
-  function show(ids) {
-    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    var ov = document.createElement('div'); ov.className = 'rt-ov';
-    var pick = [];
-    ov.innerHTML = '<div class="rt-w"><h2>🎒 خذ أداتين من حقيبتك</h2><div class="rt-g"></div><div class="rt-n">أداة واحدة منها قد تنفعك هنا… أو لا شيء.</div><button class="rt-b">ابدأ</button></div>';
-    var grid = ov.querySelector('.rt-g');
-    ids.forEach(function (id) {
-      var t = reg.tools[id], c = document.createElement('button'); c.className = 'rt-c'; c.type = 'button';
-      c.innerHTML = '<i></i><b></b><small></small>';
-      c.querySelector('i').textContent = t.n.replace(/^ال/, '').trim()[0];
-      c.querySelector('b').textContent = t.n; c.querySelector('small').textContent = t.d;
-      c.onclick = function () {
-        var k = pick.indexOf(id);
-        if (k >= 0) pick.splice(k, 1); else { pick.push(id); if (pick.length > 2) pick.shift(); }
-        grid.querySelectorAll('.rt-c').forEach(function (x, i) { x.classList.toggle('on', pick.indexOf(ids[i]) >= 0); });
-      };
-      grid.appendChild(c);
+  var css = '.rt-col{position:fixed;z-index:2147482990;display:flex;flex-direction:column;gap:8px;pointer-events:none;direction:rtl}'
+    + '.rt-btn{pointer-events:auto;position:relative;width:54px;height:54px;border-radius:50%;border:2px solid #d8a640;background:radial-gradient(circle at 35% 30%,#4a3510,#1a1104 70%);box-shadow:0 3px 10px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,211,107,.12);color:#ffd36b;font:22px/1 sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s,opacity .25s,filter .25s}'
+    + '.rt-btn:active{transform:scale(.9)}'
+    + '.rt-btn .rt-k{position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;height:18px;border-radius:9px;background:#3dff9a;color:#04210f;font:900 11px/18px Cairo,Tahoma,sans-serif;text-align:center;padding:0 3px}'
+    + '.rt-btn .rt-l{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;white-space:nowrap;font:800 10px/1.2 Cairo,Tahoma,sans-serif;color:#ffe2a0;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}'
+    + '.rt-btn.dim{opacity:.45;filter:grayscale(.6)}'
+    + '.rt-btn.empty{opacity:.3;filter:grayscale(1);pointer-events:none}'
+    + '.rt-btn.empty .rt-k{background:#666;color:#222}'
+    + '.rt-btn.glow{animation:rtg 1.3s ease-in-out infinite}'
+    + '.rt-btn.fire{animation:rtf .7s ease-out}'
+    + '.rt-btn.no{animation:rtn .35s}'
+    + '@keyframes rtg{50%{box-shadow:0 0 0 7px rgba(255,211,107,.28),0 0 22px rgba(255,211,107,.7)}}'
+    + '@keyframes rtf{0%{box-shadow:0 0 0 0 rgba(61,255,154,.9)}100%{box-shadow:0 0 0 22px rgba(61,255,154,0)}}'
+    + '@keyframes rtn{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}'
+    + '@media (max-height:430px){.rt-btn{width:46px;height:46px;font-size:19px}.rt-col{gap:14px}}';
+  var styled = false, col = null;
+  function style() { if (styled) return; styled = true; var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }
+  function column(pos) {
+    if (col && col.isConnected) return col;
+    col = document.createElement('div'); col.className = 'rt-col';
+    pos = pos || {};
+    var d = { left: 'calc(12px + env(safe-area-inset-left,0px))', bottom: 'calc(14px + env(safe-area-inset-bottom,0px))' };
+    if (pos.right != null || pos.left != null) delete d.left;
+    if (pos.top != null || pos.bottom != null) delete d.bottom;
+    for (var k in d) col.style[k] = d[k];
+    for (var p in pos) col.style[p] = typeof pos[p] === 'number' ? pos[p] + 'px' : pos[p];
+    document.body.appendChild(col);
+    return col;
+  }
+  var all = [];
+  function button(id, o) {
+    o = o || {};
+    if (!owns(id) || !document.body) return null;
+    style();
+    var t = T[id], left = o.charges == null ? 1 : o.charges, seenReady = false, glowT = 0;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'rt-btn'; b.title = t.n; b.setAttribute('aria-label', t.n);
+    b.innerHTML = '<span class="rt-i"></span><span class="rt-k"></span><span class="rt-l"></span>';
+    b.querySelector('.rt-i').textContent = t.i;
+    b.querySelector('.rt-l').textContent = t.n.split(' ').slice(0, 2).join(' ');
+    (o.parent || column(o.pos)).appendChild(b);
+    function isReady() { try { return !o.ready || !!o.ready(); } catch (e) { return false; } }
+    function refresh() {
+      if (!b.isConnected) return;
+      var vis = true; try { vis = !o.show || !!o.show(); } catch (e) {}
+      b.style.display = vis ? '' : 'none';
+      var r = vis && isReady();
+      b.querySelector('.rt-k').textContent = left;
+      b.classList.toggle('empty', left <= 0);
+      b.classList.toggle('dim', left > 0 && !r);
+      // أول مرة تصير الأداة مفيدة: تلمع لثوانٍ حتى ينتبه اللاعب (بدون أي نافذة)
+      if (left > 0 && r && !seenReady) { seenReady = true; b.classList.add('glow'); clearTimeout(glowT); glowT = setTimeout(function () { b.classList.remove('glow'); }, 4500); }
+      if (!r) seenReady = false;
+    }
+    b.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (left <= 0) return;
+      b.classList.remove('glow');
+      var ok = false;
+      if (isReady()) { try { ok = o.use() !== false; } catch (err) { ok = false; } }
+      if (ok) { left--; b.classList.remove('fire'); void b.offsetWidth; b.classList.add('fire'); }
+      else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); }
+      refresh();
     });
-    ov.querySelector('.rt-b').onclick = function () {
-      chosen = pick.slice();
-      try { sessionStorage.setItem(key(), JSON.stringify(chosen)); } catch (e) {}
-      ov.remove(); resolveReady(chosen);
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { b.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+    var iv = setInterval(refresh, 300); refresh();
+    var h = {
+      el: b,
+      left: function () { return left; },
+      recharge: function (n) { left = n == null ? (o.charges == null ? 1 : o.charges) : n; seenReady = false; refresh(); },
+      refresh: refresh,
+      remove: function () { clearInterval(iv); b.remove(); var i = all.indexOf(h); if (i >= 0) all.splice(i, 1); }
     };
-    document.body.appendChild(ov);
+    all.push(h);
+    return h;
   }
-  Promise.all([gp, rp]).then(function (r) {
-    game = r[0]; reg = r[1];
-    if (!game || !reg || !reg.tools || !(game.uses && game.uses.length)) return resolveReady([]);
-    try { chosen = JSON.parse(sessionStorage.getItem(key()) || 'null'); } catch (e) { chosen = null; }
-    if (chosen) return resolveReady(chosen);
-    chosen = [];
-    // تلقائي (طلب المستخدم 21:19): بلا شاشة اختيار. كل أداة مع اللاعب وبتنفع بهاللعبة بتشتغل لحالها، مع شارة صغيرة
-    var ids = owned().filter(function (id) { return game.uses.indexOf(id) >= 0; });
-    chosen = ids;
-    try { sessionStorage.setItem(key(), JSON.stringify(chosen)); } catch (e) {}
-    resolveReady(chosen);
-    if (ids.length) { if (document.body) chip(ids); else document.addEventListener('DOMContentLoaded', function () { chip(ids); }); }
-  });
+  window.RADAA_TOOLS = {
+    ready: Promise.resolve([]),
+    owns: owns,
+    has: owns,
+    chosen: function () { return Object.keys(T).filter(owns); },
+    info: function (id) { return T[id] || null; },
+    button: button,
+    clear: function () { all.slice().forEach(function (h) { h.remove(); }); }
+  };
 })();
