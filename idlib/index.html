@@ -118,6 +118,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <p>حقيبتك فيها أداتان. أوصافهما غامضة عن قصد: عليك أن تقرر أين تفيدك كل واحدة.</p>
   <div class="rw" id="rw"></div>
   <button class="go" id="winGo">تابع</button>
+  <button class="go hidden" id="winReplay" style="margin-top:10px;background:rgba(255,255,255,.08);color:#f3ecdf;border:1px solid rgba(255,255,255,.25);box-shadow:none;font-size:17px">↺ العب إدلب من جديد</button>
 </div></div>
 
 <script type="module">
@@ -334,10 +335,10 @@ function ui() {
     l.classList.toggle('done', S[i].full); l.classList.toggle('locked', locked(i)); l.querySelector('.pin-dot').textContent = S[i].full ? '✓' : locked(i) ? '🔒' : (i + 1); });
   const h = $('#hub'); h.classList.toggle('good', all);
   h.onclick = all ? (EMBED ? toMap : null) : () => enter(nx); h.style.cursor = all && !EMBED ? '' : 'pointer';
-  h.innerHTML = all ? (EMBED ? '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة. <b style="color:#ffcf4a">إلى حلب ←</b></p>' : '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة على خريطة سوريا</p>') : `<p>التالي: <b style="color:#ffcf4a">${M[nx].name}</b>، المس العلامة اللامعة</p>`;
+  h.innerHTML = all ? (EMBED ? '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة. <b style="color:#ffcf4a">إلى حلب ←</b></p>' : '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة على خريطة سوريا</p>') + '<p style="font-size:13px;opacity:.85;margin-top:2px">↺ المس أي علامة خضرا لتلعبها من جديد</p>' : `<p>التالي: <b style="color:#ffcf4a">${M[nx].name}</b>، المس العلامة اللامعة</p>`;
 }
 $('#sndBtn').onclick = () => { mute = !mute; $('#sndBtn').textContent = mute ? '🔇' : '🔊'; if (!mute) tone(660, .1); };
-$('#bagBtn').onclick = () => { winLeave = false; $('#winGo').textContent = 'تابع'; const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>أنهِ مهام إدلب لتحصل على مكافآتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
+$('#bagBtn').onclick = () => { $('#winReplay').classList.add('hidden'); winLeave = false; $('#winGo').textContent = 'تابع'; const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>أنهِ مهام إدلب لتحصل على مكافآتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
 if (EMBED) { $('#syriaBtn').classList.remove('hidden'); $('#syriaBtn').onclick = () => post({ type: 'radaa:back' }); }
 
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
@@ -373,10 +374,12 @@ function report() {
   if (S.every(x => x.full) && !rep.all) { rep.all = 1; changed = true; showWin(); }
   if (changed) LS.set('idlib.reported', rep);
 }
-function showWin() { winLeave = EMBED; $('#winGo').textContent = EMBED ? 'إلى حلب ←' : 'تابع'; $('#win h1').classList.remove('hidden'); $('#win > div > p').classList.remove('hidden'); $('#rw').innerHTML = REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join(''); $('#win').classList.add('on'); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
+function showWin() { $('#winReplay').classList.remove('hidden'); winLeave = EMBED; $('#winGo').textContent = EMBED ? 'إلى حلب ←' : 'تابع'; $('#win h1').classList.remove('hidden'); $('#win > div > p').classList.remove('hidden'); $('#rw').innerHTML = REW.map(([n, d]) => `<div><b>${n}</b><p>«${d}»</p></div>`).join(''); $('#win').classList.add('on'); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
 let winLeave = false; /* the win overlay after the last mission leaves the world: the map then shows the discovery cards and opens Aleppo */
 function toMap() { tone(660, .1); post({ type: 'radaa:back' }); }
 $('#winGo').onclick = () => { $('#win').classList.remove('on'); if (winLeave) toMap(); };
+// user: always a way back to play the liberated city again: close the card, stay in the world, every pin stays open
+$('#winReplay').onclick = () => { tone(660, .1); winLeave = false; $('#win').classList.remove('on'); hub(); };
 
 let AC; function tone(f, t) { if (mute) return; try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.08, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + t); } catch (e) {} }
 
