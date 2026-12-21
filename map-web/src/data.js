@@ -37,7 +37,7 @@ export const GOV = {
       { f: 'ancient_column.glb', h: 0.5, dx: 0.15, dz: -0.35 },
     ],
     missions: [
-      { t: 'معصرة الزيتون', s: 'gears' },
+      { t: 'أثبت إنك إنسان', s: 'logic' },
       { t: 'عقل إيبلا', s: 'logic' },
     ],
     rewards: [
