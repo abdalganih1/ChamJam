@@ -704,3 +704,25 @@ idleHint(() => {
   if (G.phase === 'program') return planCount() ? (visible($('#bConfirm')) ? $('#bConfirm') : null) : firstVisible('#unitRow button');
   return null;
 });
+
+// ===== أداة الحقيبة من إدلب (بالنقر فقط، طلب المستخدم 21/12) =====
+// ترس الزيتون «صغير يدير كبيراً… فيُبطئ ما يركض»: وقت البناء/البرمجة = +20 ثانية، وبالحصار = المعركة كلها بطيئة 6 ثواني لتلحق تأمر
+let gearUsed = false;
+function siegeTools() {
+  const RT = window.RADAA_TOOLS; if (!RT || !RT.button) return;
+  const live = () => !G.paused && (G.phase === 'build' || G.phase === 'program' || G.phase === 'siege');
+  const b = RT.button('olive_gear', {
+    pos: { left: 'max(10px, env(safe-area-inset-left))', top: 'calc(max(8px, env(safe-area-inset-top)) + 96px)' },
+    show: () => G.phase === 'build' || G.phase === 'program' || G.phase === 'siege' || G.phase === 'between',
+    ready: () => live() && !gearUsed,
+    use: () => {
+      if (!live() || gearUsed) return false;
+      gearUsed = true; AU.sfx('click');
+      if (G.phase === 'siege') { G.slow = 6; toast('⚙️ ترس الزيتون بطّأ المعركة', 'good', 1800); }
+      else { G.timeLeft += 20; toast('⚙️ +20 ثانية', 'good', 1800); }
+    }
+  });
+  // شحنة جديدة بكل مباراة
+  if (b) setInterval(() => { if (G.phase === 'setup' && gearUsed) { gearUsed = false; b.recharge(1); } }, 500);
+}
+if (document.readyState === 'complete') siegeTools(); else addEventListener('load', siegeTools);

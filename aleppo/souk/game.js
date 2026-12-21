@@ -275,3 +275,25 @@ cam.position.copy(camGoal.pos).add(new THREE.Vector3(0, 5, 5)); camLook.copy(cam
 $('#loading').hidden = true; requestAnimationFrame(frame); window.ready = true;
 window.__souk = { lift: () => { drawing = true; stop(); }, snap: () => { cam.position.copy(camGoal.pos); camLook.copy(camGoal.look); cam.lookAt(camLook); }, load: loadLevel, start: hideCover, setPath: p => { me = p; drawMe(); }, opt: () => opt.path, robot: () => robot, race, adv: s => { for (let i = 0; i < s * 60; i++) step(1 / 60); }, st: () => ({ phase, me: pathCost(G, me), bot: pathCost(G, robot.path), opt: pathCost(G, opt.path) }), extend };
 setInterval(async () => { try { const r = await fetch('../siege/version.txt?' + Date.now(), { cache: 'no-store' }); const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && phase !== 'race' && phase !== 'search') location.reload(); } catch (e) { } }, 60000);
+
+// ================= أداة الحقيبة (بالنقر فقط) =================
+// لوح إيبلا المنطقي «يعرف متى تكون الجملة صادقة»: نقرة واحدة بكل جولة = لمحة ثانية ونص عن الطريق الصادق (الأقصر) ثم يختفي
+let eblaT = 0, eblaLv = -1;
+const eblaMat = new THREE.MeshBasicMaterial({ color: '#ffd76a', transparent: true, opacity: .75 });
+const eblaG = new THREE.Group(); scene.add(eblaG);
+function eblaTool() {
+  const RT = window.RADAA_TOOLS; if (!RT || !RT.button) return;
+  const b = RT.button('ebla_tablet', {
+    pos: { left: 'max(10px, env(safe-area-inset-left))', bottom: 'calc(max(10px, env(safe-area-inset-bottom)) + var(--h, 52px) + 22px)' },
+    show: () => $('#cover').hidden,
+    ready: () => phase === 'draw' && $('#cover').hidden && eblaLv !== LV && !!opt,
+    use: () => {
+      if (phase !== 'draw' || !opt || eblaLv === LV) return false;
+      eblaLv = LV; ribbon(eblaG, opt.path, eblaMat, .13, .12); SFX.bell(); toast('📜 هاد الطريق الصادق… احفظه', 'good');
+      clearTimeout(eblaT); eblaT = setTimeout(() => eblaG.clear(), 1600);
+    }
+  });
+  // شحنة جديدة لكل جولة
+  if (b) setInterval(() => { if (eblaLv !== LV && b.left() <= 0) b.recharge(1); }, 400);
+}
+if (document.readyState === 'complete') eblaTool(); else addEventListener('load', eblaTool);

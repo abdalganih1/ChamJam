@@ -441,3 +441,31 @@ function grabPoint(p) { // نقطة على قماش القطعة (للتجربة
   let dx = (u - p.i0 - p.bw / 2) * lay.cs * sc, dy = (v - p.j0 - p.bh / 2) * lay.cs * sc; return [p.x + dx * Math.cos(ang) - dy * Math.sin(ang), p.y + dx * Math.sin(ang) + dy * Math.cos(ang)]; }
 window.__patch = { grab: id => grabPoint(pieces.find(p => p.id === id)),  load: loadLevel, pieces: () => pieces.map(p => ({ id: p.id, n: p.g.length, rot: p.rot, on: p.on, locked: p.locked, fake: !!p.fake, home: homeOf(p), x: p.x, y: p.y, single: p.single })), lay: () => lay, solveOne: () => { hint(); hintsUsed--; }, start: () => { $('#ok') ? $('#ok').click() : hideCover(); }, st: () => ({ won, mistakes, hintsUsed, zN }), zap: zapp };
 setInterval(async () => { try { const r = await fetch('../siege/version.txt?' + Date.now(), { cache: 'no-store' }); const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && !dragging) location.reload(); } catch (e) { } }, 60000);
+
+// ================= أدوات الحقيبة (بالنقر فقط) =================
+// ترس الزيتون «صغير يدير كبيراً… فيُبطئ ما يركض»: نقرة = الشاحنة بتستنّى 20 ثانية زيادة (وهزّة زيرو بتتأخّر معها)
+// لوح إيبلا «يعرف متى تكون الجملة صادقة»: نقرة = القطع المزيّفة بتبهت فتعرف الصادقة
+const toolLv = {};
+function patchTools() {
+  const RT = window.RADAA_TOOLS; if (!RT || !RT.button) return;
+  const pos = { left: 'max(10px, env(safe-area-inset-left))', bottom: 'calc(max(10px, env(safe-area-inset-bottom)) + var(--h, 52px) + 22px)' };
+  const live = () => !!Lv && !won && $('#cover').hidden && !!t0;
+  const gear = RT.button('olive_gear', {
+    pos, show: () => $('#cover').hidden, ready: () => live() && toolLv.gear !== LV,
+    use: () => {
+      if (!live() || toolLv.gear === LV) return false;
+      toolLv.gear = LV; t0 += 20000; zT += 20000; truck((performance.now() - t0) / 1000 / Lv.par);
+      SFX.rot(); toast('⚙️ الترس بطّأ الشاحنة: +20 ثانية', 'good');
+    }
+  });
+  const tab = RT.button('ebla_tablet', {
+    pos, show: () => $('#cover').hidden, ready: () => live() && toolLv.tab !== LV && pieces.some(q => q.fake && !q.exposed),
+    use: () => {
+      const f = pieces.filter(q => q.fake && !q.exposed); if (!live() || !f.length || toolLv.tab === LV) return false;
+      toolLv.tab = LV; f.forEach(q => { q.exposed = true; q.el.style.transition = 'opacity .5s, filter .5s'; q.el.style.opacity = '.25'; q.el.style.filter = 'grayscale(1)'; });
+      SFX.rot(); toast('📜 هدول مزيّفين: ما إلهن مكان', 'good');
+    }
+  });
+  setInterval(() => { if (gear && toolLv.gear !== LV && gear.left() <= 0) gear.recharge(1); if (tab && toolLv.tab !== LV && tab.left() <= 0) tab.recharge(1); }, 400);
+}
+if (document.readyState === 'complete') patchTools(); else addEventListener('load', patchTools);
