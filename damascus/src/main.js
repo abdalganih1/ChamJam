@@ -10,13 +10,12 @@ import { startTunnels } from './tunnels.js';
 import { startGates } from './binary.js'; // الأبواب السبعة = أبواب الأرقام (gates.js القديمة بالنسخ غير مربوطة)
 import { rewardArt } from './rewardArt.js';
 import { startPuzzle } from './puzzle.js'; // الأموي = لوحة بردى (إعادة تركيب)؛ lamps.js و parity.js و mosaic.js غير مربوطة
-import { startQasioun } from './qasioun.js';
 import { idleHint, fitCards } from './radaa.js';
 
 const E = createEngine(document.getElementById('game'));
 const W = buildWorld(E);
 const UI = document.getElementById('ui');
-const START = { train: startTelegraph, tunnels: startTunnels, gates: startGates, umayyad: startPuzzle, qasioun: startQasioun };
+const START = { train: startTelegraph, tunnels: startTunnels, gates: startGates, umayyad: startPuzzle };
 let mission = null, hubTick = null;
 
 // ---------- شريط علوي ----------
@@ -78,9 +77,9 @@ function applyHubLighting() {
   W.setLit('hejaz', d('tunnels') ? 1 : 0.06);
   W.setLit('umayyad', d('umayyad') ? 1 : 0.1); // لوحة بردى تضيء الأموي
   W.umayyad.beam.material.opacity = d('umayyad') ? 0.45 : 0;
-  W.setLit('mountain', d('qasioun') ? 1.05 : 0);
-  W.setLit('city', d('qasioun') ? 1.05 : 0.04 + ST.state.done.length * 0.06);
-  W.setLit('sky', d('qasioun') ? 0.75 : 0);
+  W.setLit('mountain', ST.allDone() ? 1.05 : 0);
+  W.setLit('city', ST.allDone() ? 1.05 : 0.04 + ST.state.done.length * 0.06);
+  W.setLit('sky', ST.allDone() ? 0.75 : 0);
 }
 
 // ---------- الخريطة (هب) ----------
@@ -210,7 +209,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 // ---------- التكامل مع خريطة اللعبة ----------
 // الرابط #m1 / #m2 / #m3 يفتح مهمة معيّنة مباشرة. عند الانتهاء نرسل للصفحة الأم:
 // parent.postMessage({ type: 'radaa:done', stars, mission, governorate: 'damascus' }, '*')
-const HASH_MAP = { m2: 'umayyad', m3: 'qasioun', m4: 'tunnels', m5: 'gates' };
+const HASH_MAP = { m2: 'umayyad', m4: 'tunnels', m5: 'gates' };
 let deepLink = HASH_MAP[(location.hash || '').slice(1)] || null;
 // الصفحة مضمّنة داخل خريطة اللعبة (iframe)، مع رابط مهمة أو بدونه
 const EMBED = window.parent !== window;
@@ -246,7 +245,7 @@ function story() {
   const lines = [
     ...(introSeen ? [] : general),
     ['دمشق', 'آخر محطة. من إدلب لحمص رجع الضو، وخيط سيلك لينك صار ناطرك هون ليكمل.'],
-    ['قاسيون', 'زيرو مستخبّي بقلب الجبل وحاسس إنك جاي. الأنفاق، الأبواب، لوحة بردى… وبعدين المواجهة الأخيرة.']
+    ['قاسيون', 'زيرو مستخبّي بقلب الجبل وحاسس إنك جاي. لوحة بردى بالأموي، الأبواب السبعة، وآخر شي الأنفاق.']
   ];
   if (!introSeen) try { localStorage.setItem('radaa.introSeen', '1'); } catch (e) {}
   let i = 0;

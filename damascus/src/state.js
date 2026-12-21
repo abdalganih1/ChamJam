@@ -16,10 +16,11 @@ export const REWARDS = {
 // خطة المسابقة (موافقة المستخدم 2026-12-20): حُذفت مهمة الأموي من العالم (الملف باقٍ)، وقمة قاسيون صارت المواجهة الأخيرة
 export const MISSIONS = [
   // تلغراف الحجاز أُلغي (طلب المستخدم 2026-12-20 23:50)، الملف src/telegraph.js باقٍ وغير مربوط
-  { id: 'tunnels', title: 'أنفاق قاسيون',     place: 'أنفاق قاسيون',    reward: 'spool' },
-  { id: 'gates',   title: 'الأبواب السبعة',   place: 'الأبواب السبعة',  reward: 'ring7' },
+  // ترتيب المستخدم 2026-12-21 10:48: لوحة بردى، الأبواب، الأنفاق
   { id: 'umayyad', title: 'لوحة بردى',        place: 'الجامع الأموي',   reward: 'falcon' },
-  { id: 'qasioun', title: 'قمة قاسيون',       place: 'قمة قاسيون',      reward: 'core' }
+  { id: 'gates',   title: 'الأبواب السبعة',   place: 'الأبواب السبعة',  reward: 'ring7' },
+  { id: 'tunnels', title: 'أنفاق قاسيون',     place: 'أنفاق قاسيون',    reward: 'spool' }
+  // قمة قاسيون أُلغيت (المستخدم 2026-12-21 10:46 «بدي نستغني عن قمة قاسيون»)، src/qasioun.js باقٍ وغير مربوط
 ];
 
 const fresh = () => ({ done: [], inventory: ['noria', 'circkey', 'navchip', 'olive'], stars: {}, seenStory: false });
