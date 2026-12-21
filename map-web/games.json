@@ -1,5 +1,5 @@
 {
- "_help": "ownBack = true يخبّي لسان ✕ تبع الخريطة لأن اللعبة فيها زر رجوع خاص (يبعت radaa:back). خريطة المدير: أضف أو احذف لعبة بسطر واحد. gov = رمز المحافظة، branch = فرع الثريد، dir = المجلد الذي يُنسخ من الفرع، path = صفحة اللعبة داخله، at = [خط الطول، خط العرض] لمكان النقطة (اختياري). mission = رقم المهمة في الحملة (0 أول مهمة) أو all لصفحة فيها كل المهام. track = كيف نعرف أن اللعبة انتهت من تقدّمها المحفوظ (key/field/levels). أي لعبة تقدر كمان تبعت: parent.postMessage({type:'radaa:done', stars:3}, '*'). reports = true إذا اللعبة تبعت radaa:done بنفسها. worlds = عالم ثلاثي الأبعاد خاص بالمحافظة (صفحة المحور) يُفتح من زر «ادخل العالم». gives = الأداة التي تعطيها اللعبة (من tools). uses = أدوات طبّقتها اللعبة فعلاً (RADAA_TOOLS.has) وتظهر لها شاشة «خذ أداتين». plan = أدوات مخطّط أن تستعملها (لم تُطبّق بعد). learn = سطرا بطاقة الاكتشاف بعد الفوز. zero = جملة زيرو في البداية وجملته عند الخسارة أمام اللاعب. silk = سطر قصة سيلك لينك (مشروع الألياف السوري الحقيقي): أي قطعة منه رجّعتها هذه اللعبة.",
+ "_help": "ownBack = true يخبّي لسان ✕ تبع الخريطة لأن اللعبة فيها زر رجوع خاص (يبعت radaa:back). خريطة المدير: أضف أو احذف لعبة بسطر واحد. gov = رمز المحافظة، branch = فرع الثريد، dir = المجلد الذي يُنسخ من الفرع، path = صفحة اللعبة داخله، at = [خط الطول، خط العرض] لمكان النقطة (اختياري). mission = رقم المهمة في الحملة (0 أول مهمة) أو all لصفحة فيها كل المهام. track = كيف نعرف أن اللعبة انتهت من تقدّمها المحفوظ (key/field/levels). أي لعبة تقدر كمان تبعت: parent.postMessage({type:'radaa:done', stars:3}, '*'). reports = true إذا اللعبة تبعت radaa:done بنفسها. worlds = عالم ثلاثي الأبعاد خاص بالمحافظة (صفحة المحور) يُفتح من زر «ادخل العالم». gives = الأداة التي تعطيها اللعبة (من tools). uses = أدوات طبّقتها اللعبة فعلاً (RADAA_TOOLS.has) وتظهر لها شاشة «خذ أداتين». plan = أدوات مخطّط أن تستعملها (لم تُطبّق بعد). learn = سطرا بطاقة الاكتشاف بعد الفوز. zero = جملة زيرو في البداية وجملته عند الخسارة أمام اللاعب. silk = سطر قصة سيلك لينك (مشروع الألياف السوري الحقيقي): أي قطعة منه رجّعتها هذه اللعبة. exclude = صفحات ومجلدات قديمة ما بيفتحها أي عالم أو لعبة (مفحوصة بالزحف على كل العوالم والألعاب): collect.mjs بيحذفها بعد النسخ، ومعها كل مجلد test/tests.",
  "sources": [
   {
    "branch": "claude/project-thread-6bwtti",
@@ -21,6 +21,37 @@
    "branch": "claude/project-thread-0czekl",
    "dir": "damascus"
   }
+ ],
+ "exclude": [
+  "idlib/rail",
+  "idlib/orchard",
+  "idlib/route",
+  "idlib/bara",
+  "idlib/sand",
+  "idlib/wind",
+  "idlib/ebla",
+  "idlib/cable",
+  "idlib/press2",
+  "idlib/bits2",
+  "idlib/human",
+  "idlib/list.html",
+  "idlib/copies.html",
+  "aleppo/textile",
+  "aleppo/silk",
+  "aleppo/oud",
+  "aleppo/missions.html",
+  "aleppo/js",
+  "aleppo/style.css",
+  "aleppo/vendor",
+  "aleppo/assets",
+  "aleppo/siege/viewtest.html",
+  "hama/sweets.html",
+  "hama/play.html",
+  "hama/ghost.html",
+  "homs/hasya.html",
+  "homs/krak.html",
+  "homs/time-heist.html",
+  "homs/swarm"
  ],
  "games": [
   {
