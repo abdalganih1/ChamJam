@@ -22,6 +22,7 @@ button{font-family:inherit;cursor:pointer}
 #back{display:none;font-size:16px;font-weight:700}
 .pin{position:fixed;left:0;top:0;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:opacity .3s;background:none;border:0;color:#f3ecdf}
 .pin .dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:Lalezar;font-size:22px;border:3px solid #fff;background:#ff4b3e;color:#fff}
+.pin.next{z-index:4}
 .pin.next .dot{animation:pulse 1.4s infinite,nbob 1.4s ease-in-out infinite;width:58px;height:58px;font-size:28px;background:#ff3b2e;box-shadow:0 0 26px #ffd36b}
 .pin.next::before{content:'';position:absolute;top:-14px;left:50%;width:88px;height:88px;margin-left:-44px;border-radius:50%;border:4px solid #ffd36b;animation:halo 1.4s ease-out infinite;pointer-events:none}
 .pin.next .n{border:2px solid #ffd36b;box-shadow:0 0 14px rgba(255,211,107,.6)}
@@ -586,7 +587,7 @@ function placePins() {
     tv.set(p.x, (p.y || 20) + H(p.x, p.z) * (p.g ? 0 : 1), p.z).project(camera);
     const el = pins[i], hide = tv.z > 1 || (focus >= 0 && focus !== i) || ovOpen;
     el.style.opacity = hide ? 0 : 1; el.style.pointerEvents = hide ? 'none' : 'auto';
-    el.style.left = ((tv.x + 1) / 2 * resize.w) + 'px'; el.style.top = ((1 - tv.y) / 2 * resize.h) + 'px';
+    el.style.left = ((tv.x + 1) / 2 * resize.w) + 'px'; el.style.top = Math.max(84, (1 - tv.y) / 2 * resize.h) + 'px';   // ما يطلع تحت أزرار فوق
   });
 }
 
