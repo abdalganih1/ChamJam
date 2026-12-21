@@ -733,8 +733,17 @@ async function liberate0(iso) {
     const nb = ROUTES[nextMain].b;
     await tryBuild(nextMain, true);
     await wait(0.6);
-    if (!anyOverlay()) enterIsland(nb);
+    // طلب المستخدم (21/12 05:47): دايماً في زر يرجعك تلعب بنفس المدينة
+    if (!anyOverlay()) { const go = await nextOrReplay(iso, nb); enterIsland(go); }
   }
+}
+function nextOrReplay(iso, nb) {
+  return new Promise((res) => {
+    const ov = document.createElement('section'); ov.className = 'overlay show'; ov.id = 'next-or-replay';
+    ov.innerHTML = `<div class="glass sheet" style="text-align:center;max-width:420px"><h2 style="margin:0 0 6px">عاد النور إلى ${GOV[iso].name}</h2><p style="margin:0 0 14px;color:#c9cfe6">${GOV[nb].name} صارت متاحة.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn primary big" data-go="next">إلى ${GOV[nb].name} ←</button><button class="btn big" data-go="replay">↺ العب ${GOV[iso].name} من جديد</button></div></div>`;
+    ov.onclick = (e) => { const b = e.target.closest('[data-go]'); if (!b) return; sfx('click', 0.5); ov.remove(); res(b.dataset.go === 'next' ? nb : iso); };
+    document.body.appendChild(ov);
+  });
 }
 
 let handEl = null;
