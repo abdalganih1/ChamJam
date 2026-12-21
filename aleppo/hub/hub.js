@@ -110,7 +110,10 @@ function hub() {
     pin.onclick = () => { if (st !== 'locked') return enter(p); sfx('click'); const nx = pins[PLACES.findIndex(q => q.n === nextN())]; if (nx) { nx[0].classList.remove('nudge'); void nx[0].offsetWidth; nx[0].classList.add('nudge'); } }; layer.append(pin); return [pin, pinPt(p)];
   });
   focusNext();
-  layer.append(allDone ? h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p>' + (EMBED ? '<button class="next" id="toMap">التالي</button>' : '')) : h('div', 'hub-card', '<p>اكبس ع العلامة اللي عم تلمع ☀️</p>'));
+  layer.append(allDone ? h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p><div class="hc-btns">' + (EMBED ? '<button class="next" id="toMap">التالي</button>' : '') + '<button class="again" id="replay">↺ العب حلب من جديد</button></div>') : h('div', 'hub-card', '<p>اكبس ع العلامة اللي عم تلمع ☀️</p>'));
+  if ($('#replay')) $('#replay').onclick = () => { sfx('click'); // بنضل بعالم حلب: كل العلامات مفتوحة وبتلمع، اختار أي لعبة
+    const c = layer.querySelector('.hub-card'); c.className = 'hub-card'; c.innerHTML = '<p>اختار أي لعبة والعبها من جديد ☀️</p>';
+    layer.querySelectorAll('.pin.done').forEach(e => e.classList.add('replay')); overview(); };
   if ($('#toMap')) $('#toMap').onclick = () => { sfx('click'); $('#syria').onclick(); }; // بعد ٤/٤: الخريطة بتعطي بطاقات الاكتشاف وبتحرّر حلب
 }
 // بعد نظرة عامة قصيرة، الكاميرا بتنزلق للعلامة الجاية وبتقرّب عليها (مثل عالم حماة)
