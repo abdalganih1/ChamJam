@@ -1,7 +1,7 @@
 // صوت مولَّد بالكامل بالكود (WebAudio): لا ملفات خارجية.
 // موسيقى تتكيّف مع المرحلة على مقام الحجاز: قانون (نقر سريع مرتعش)، عود (نقر منخفض)، دربكة (إيقاع المقسوم)، وتريات، وطبقة إلكترونية في الحصار.
 let ac = null, master = null, musicBus = null, sfxBus = null, rev = null;
-let on = true, musicOn = true, timer = null, step = 0, nextT = 0, mood = 'calm', intensity = 0;
+let on = true, musicOn = false /* أغنية حلب من الخريطة هي الموسيقى الوحيدة (طلب المستخدم)؛ المؤثرات باقية */, timer = null, step = 0, nextT = 0, mood = 'calm', intensity = 0;
 const HIJAZ = [0, 1, 4, 5, 7, 8, 10, 12, 13, 16, 17, 19]; // ري: ري مي♭ فا# صول لا سي♭ دو
 const BASE = 146.83; // D3
 const hz = (deg, oct = 0) => BASE * Math.pow(2, (HIJAZ[((deg % 7) + 7) % 7] + 12 * (Math.floor(deg / 7) + oct)) / 12);
