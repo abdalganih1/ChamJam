@@ -69,7 +69,7 @@ function enterBuild() {
 function buildBar() {
   const left = BUILD_BUDGET - planCost(G.plan.devs);
   $('#buildBar').innerHTML = ['electric', 'magnet', 'detect', 'wall', 'trap', 'gen', 'gate', 'decoy', 'cable'].map(k =>
-    `<button class="tool${G.tool === k ? ' on' : ''}${DEV[k].cost > left ? ' off' : ''}" data-k="${k}" title="${DEV[k].n}">${k === 'cable' ? `<div class="em">〰️</div>` : img('d_' + k, DEV_EMOJI[k])}<span>${DEV[k].cost}</span></button>`).join('');
+    `<button class="tool${G.tool === k ? ' on' : ''}${DEV[k].cost > left ? ' off' : ''}" data-k="${k}" title="${DEV[k].n}">${k === 'cable' ? `<div class="em">〰️</div>` : img('d_' + k, DEV_EMOJI[k])}<span class="cost">${DEV[k].cost}</span><span class="nm">${DEV_SHORT[k]}</span></button>`).join('');
   $$('#buildBar .tool').forEach(b => b.onclick = () => { const k = b.dataset.k; G.tool = G.tool === k ? null : k; AU.sfx('click'); buildBar(); hideCtx(); if (G.tool) { const r = DEV[G.tool].rng; toast(DEV[G.tool].n + (r ? ` · مدى ${r}` : '') + (DEV[G.tool].pow > 0 ? ` · ${DEV[G.tool].pow}⚡` : DEV[G.tool].pow < 0 ? ` · +${-DEV[G.tool].pow}⚡` : '')); } });
   hud();
 }
@@ -476,6 +476,7 @@ function endMatch() {
     $('#endRes').innerHTML = card('⚔ حصارك', mine, win) + card('🛡 حصار ' + AI_LEVELS[G.level].n, theirs, b === 1);
     $('#endStars').textContent = win ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
     $('#reward').hidden = !win;
+    $('#bMap').textContent = win ? 'التالي' : '↩ رجوع'; $('#bMap').className = win ? 'cta next' : 'sec'; // الأخضر للفوز فقط
     $('#endStats').innerHTML = statsHTML2(theirs, mine);
     $('#end').hidden = false;
   }, win ? 3800 : 1800);
@@ -491,7 +492,10 @@ function emeraldCore() {
   const L = view.cores[1].children.find(o => o.isPointLight); if (L) L.color.set('#2fe0a0');
 }
 $('#bAgain').onclick = () => { $('#end').hidden = true; $('#replayBar').hidden = true; $('#setup').hidden = false; $('#hud').hidden = true; showOnly([]); G.phase = 'setup'; view.nightT = 0; G.cityTarget = 0; G.flagFall = [0, 0]; resetCores(); AU.music('calm'); setupScreen(); view.focus('cinema'); };
-const backMap = final => { if (!(final && EMBED) && (sessionStorage.getItem('aleppo.fromWorld') === '1' || !EMBED)) location.href = '../index.html'; else parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); };
+// من عالم حلب: «التالي» بيرجّع للعالم والعلامة الجاية بتلمع؛ بس لما تخلص الألعاب الأربعة بيرجع للخريطة
+// كل ألعاب حلب الأربعة انحسبت؟ (حفظ الخريطة: m بالترتيب + ex اللي انربح جوّا العالم)
+function aleppoAllDone() { try { const pv = JSON.parse(localStorage.getItem('radaa.map.v1')).prov['SYR-HL'], a = (pv.m || []).slice(); for (const i in (pv.ex || {})) a[+i] = 1; return [0, 1, 2, 3].every(i => a[i] != null); } catch (e) { return false; } }
+const backMap = final => { if (!EMBED || (sessionStorage.getItem('aleppo.fromWorld') === '1' && !(final && aleppoAllDone()))) location.href = '../index.html'; else parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); };
 $('#bMap').onclick = () => backMap(true); $('#bExit').onclick = () => backMap(false);
 // إعادة العرض: من لقطات المحاكاة المسجّلة
 $('#bReplay').onclick = () => openReplay(1); $('#bReplay0').onclick = () => openReplay(0);
@@ -617,7 +621,7 @@ function hud() {
   const P = G.phase === 'siege' || G.phase === 'end' ? G.st : G.preview;
   const left = BUILD_BUDGET - planCost(G.plan ? G.plan.devs : []);
   $('#sEnergy span').textContent = G.phase === 'siege' ? Math.floor(G.st.cmd[0]) + '/' + CMD_MAX : left;
-  $('#sEnergy b').textContent = G.phase === 'siege' ? '🎛️' : '⚡';
+  $('#sEnergy b').textContent = G.phase === 'siege' ? '🎛️' : '⚡'; { const lb = G.phase === 'siege' ? 'أوامر' : 'رصيد<i class="lw"> البناء</i>', el = $('#sEnergy small'); if (el.innerHTML !== lb) el.innerHTML = lb; }
   if (P && P.grid && P.grid[0]) { let cap = 0, used = 0, over = false; P.grid[0].forEach(c => { cap += c.cap; used += c.used; over = over || c.over; }); const dem = P.grid[0].reduce((s, c) => s + c.demand, 0); $('#sPower span').textContent = dem + '/' + cap; $('#sPower').classList.toggle('bad', over); }
 }
 function timerUI() { $('#timer').textContent = fmt(G.timeLeft); $('#timer').classList.toggle('low', G.timeLeft <= 10 && G.phase !== 'end'); }

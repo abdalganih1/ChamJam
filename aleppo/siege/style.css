@@ -192,3 +192,24 @@ h1{margin:0;font-size:clamp(20px,4.5vmin,34px);color:var(--brass2);text-shadow:0
 .ch small{display:block!important;font-size:12px}
 .endbtns .sec{font-size:13px;padding:6px 10px}
 @media (orientation:landscape) and (max-height:500px){#planPanel{width:min(calc(100vw - var(--ib)*1.45 - 40px),640px)}.lane .q{min-height:calc(var(--ib)*.6)}.lane .q i{width:calc(var(--ib)*.6);height:calc(var(--ib)*.6)}}
+
+/* المراجعة النهائية: لا نص أصغر من 12px، اسم تحت كل قطعة بناء، كلمة تحت أرقام الشريط، «ابدأ» 48px */
+.ch b{font-size:max(13px,.95em)}
+.flow{font-size:15px;letter-spacing:1px}
+.row-title{font-size:13px}
+.vs span{font-size:16px}
+#bStart{min-height:48px}
+#phaseName{font-size:12px}
+.stat{display:grid;grid-template-columns:auto auto;column-gap:4px;row-gap:0;align-items:center;font-size:max(13px,1em);line-height:1.15}
+.stat small{grid-column:1/3;font-size:12px;font-weight:600;color:#bcd;white-space:nowrap;text-align:center}.stat small i{font-style:normal}
+@media (orientation:portrait){.stat small .lw{display:none}}
+.tool{width:clamp(48px,8.6vmin,68px)}
+.tool span.cost{position:absolute;top:-6px;left:-4px;font-size:12px;line-height:1;padding:2px 4px;border-radius:7px;background:#0a1830;border:1px solid #c9a05288}
+.tool span.nm{font-size:12px;font-weight:700;color:#eef3ff;line-height:1.15;white-space:nowrap}
+.tool img,.tool .em{width:78%}
+@media (orientation:portrait){#buildBar{flex-wrap:wrap;justify-content:center;row-gap:8px}#buildBar .tool{width:64px;flex:0 0 auto}}
+@media (orientation:landscape) and (max-height:500px){#setup .card{width:min(calc(100vw - 40px),720px)}#setup .vs{display:none}}
+@media (orientation:portrait){.screen .card{width:min(calc(100vw - 110px),560px)}}
+.why{font-size:13px}.rc small,.reward small{font-size:12px}.rc{padding:4px 6px}.rc b{font-size:1.4em}
+.lane b{font-size:12px}.unit span,.unit .un{font-size:12px}.gold{font-size:13px}.gold small{font-size:12px}
+.act span{font-size:12px!important}.act .c{font-size:12px;letter-spacing:-3px}
