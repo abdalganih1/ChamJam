@@ -169,6 +169,9 @@ canvas,svg{direction:ltr}
 .pal::-webkit-scrollbar{display:none}
 .pt{flex:none;width:76px;height:78px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;touch-action:none;transition:transform .12s, border-color .2s}
 .pt:active{transform:scale(.94)}
+.pt:not(.rom){background:linear-gradient(180deg,#22304d,#121a2b);border:1.5px solid rgba(255,190,90,.55);box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.pt:not(.rom) span{color:#fff;font-weight:700}
+
 .pt svg{width:46px;height:34px}
 .pt span{font-size:12px;font-family:var(--head);color:var(--ink);white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis}
 .pt .cn{position:absolute;top:4px;left:5px;font-family:var(--mono);font-size:12px;color:var(--mute)}
