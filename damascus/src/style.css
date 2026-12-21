@@ -345,3 +345,7 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .pr-seal { font-size: 26px; padding: 4px 10px; border-radius: 12px; background: rgba(110,16,16,.8); border: 2px solid var(--red); }
 .pr-seal.ok { background: rgba(14,70,40,.85); border-color: var(--green); }
 .pr-eye.hidden, .pr-seal.hidden { display: none; }
+.pr-clock { display: flex; align-items: center; gap: 8px; background: rgba(10,20,40,.8); border: 1px solid #4aa3ff; border-radius: 12px; padding: 4px 12px; font-family: LalezarLocal, Lalezar, sans-serif; direction: ltr; }
+.pr-clock b { font-size: 24px; min-width: 3.2em; text-align: center; } .pr-clock small { color: #ffd76a; font-size: 14px; } .pr-clock i { font-style: normal; color: #ff9a3a; font-size: 18px; }
+.pr-resend { position: absolute; right: 12px; bottom: max(70px, env(safe-area-inset-bottom)); min-height: 48px; padding: 8px 18px; border-radius: 14px; font: 20px LalezarLocal, Lalezar, sans-serif; color: #fff; background: #b8892f; border: 2px solid #ffd76a; box-shadow: 0 0 18px rgba(255,215,106,.6); animation: tapHint 1s infinite; }
+.pr-resend.hidden { display: none; }
