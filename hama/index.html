@@ -52,6 +52,7 @@ button{font-family:inherit;cursor:pointer}
 .box h1{font-family:Lalezar;font-weight:400;font-size:44px;margin:.2em 0;text-shadow:0 0 30px #f44}
 .box p{font-size:17px;opacity:.85;margin:.4em 0 1.2em}
 .full .box{max-height:100%;overflow:hidden}@media (max-height:420px){.box{padding:8px}.box .big{font-size:40px}.box h1{font-size:30px}.box p{font-size:14px;margin:.2em 0 .6em}.go{padding:8px 24px;font-size:18px}}
+.fbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.go.alt{background:linear-gradient(#5be38f,#22a75a);color:#05210f;box-shadow:0 6px 0 #11693a}
 .go{border:0;border-radius:18px;padding:14px 34px;font-size:22px;font-weight:800;background:linear-gradient(#ffd35a,#f0a019);color:#3b2400;box-shadow:0 6px 0 #9b5f00}
 #toast{position:fixed;top:70px;left:50%;transform:translate(-50%,-30px);opacity:0;z-index:8;background:#10261acc;border:1px solid #5be37d;border-radius:18px;padding:10px 18px;display:flex;align-items:center;gap:12px;transition:.5s;pointer-events:none;backdrop-filter:blur(6px)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -87,7 +88,7 @@ button{font-family:inherit;cursor:pointer}
 <div id="ov"><iframe id="ifr" title="المهمة" allow="autoplay"></iframe></div>
 <button id="ovx" aria-label="إغلاق المهمة">✕</button>
 <div class="story hide" id="intro"><div class="story-t" id="sT"></div><p id="sP"></p><button class="go" id="igo">التالي</button><button class="skip" id="sSkip">تخطَّ</button></div>
-<div class="full hide" id="fin"><div class="box"><div class="big" style="filter:drop-shadow(0 0 24px #5be37d)">☀️</div><h1 style="text-shadow:0 0 30px #5be37d">حماة عادت للنور</h1><p id="fst"></p><button class="go" id="fgo">🗺 الخريطة</button></div></div>
+<div class="full hide" id="fin"><div class="box"><div class="big" style="filter:drop-shadow(0 0 24px #5be37d)">☀️</div><h1 style="text-shadow:0 0 30px #5be37d">حماة عادت للنور</h1><p id="fst"></p><div class="fbtns"><button class="go" id="fgo">🗺 الخريطة</button><button class="go alt" id="frep">↺ العب حماة من جديد</button></div></div></div>
 <div id="load">حماة…</div>
 
 <script type="module">
@@ -600,7 +601,7 @@ async function restore(i, stars) {
   if (first) { $('tic').textContent = M[i].rw.ic; $('ttt').textContent = M[i].rw.t; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 3200); }
   await new Promise(r => setTimeout(r, 2600));
   focus = -1; await camTo(overviewPose(), 2.2);
-  if (S.stars.every(s => s)) finale(); else autoFocus(400);
+  if (S.stars.every(s => s)) { if (first) finale(); } else autoFocus(400);
 }
 addEventListener('message', e => {
   const d = e.data; if (!d || typeof d !== 'object' || !ovOpen) return;
@@ -621,6 +622,8 @@ function finale() {
 }
 $('fin').onclick = e => { if (e.target === $('fin')) $('fin').classList.add('hide'); };
 $('fgo').onclick = () => notifyParent({ type: 'radaa:back' });
+// العب حماة من جديد: نسكّر البطاقة ونضل بالعالم، كل العلامات مفتوحة والنجوم محفوظة
+$('frep').onclick = () => { play('click_002'); $('fin').classList.add('hide'); focus = -1; camTo(overviewPose(), 1.4).then(() => openCard(0)); };
 if (EMB) { $('back').style.display = 'block'; $('back').onclick = () => notifyParent({ type: 'radaa:back' }); $('rst').style.display = 'none'; }   // التقدّم بالخريطة: ما في مسح من جوّا العالم
 $('rst').onclick = () => { if (ovOpen) return; S.stars = M.map(() => 0); save(); refreshUI(); play('click_002'); };
 
