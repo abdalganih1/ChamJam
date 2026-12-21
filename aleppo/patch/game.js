@@ -140,9 +140,9 @@ const LEVELS = [
   { name: 'مخدّة الخان', w: 3, h: 3, rot: false, split: 1, size: [2, 3], par: 60, cells: framed(3, 3, () => 'S0'),
     story: 'زيرو اخترق ملف النقشة اللي وصل للنول عبر سيلك لينك، فطلع القماش ممزّق. طلبية حماة ناطرة: رجّع النقشة!',
     fact: '🧵 النقشة الحلبية بتبلّش من حاشية بتحوّط القماش، وبنصّها نجمة ثمانية: كل قطعة إلها مكان واحد بس' },
-  { name: 'شال الأقواس', w: 3, h: 3, rot: false, split: 1, size: [2, 3], par: 60, cells: Array.from({ length: 9 }, (_, k) => 'A' + ((k % 3 + Math.floor(k / 3)) % 2)),
+  { name: 'شال المعيّن', w: 3, h: 3, rot: false, split: 1, size: [2, 3], par: 60, cells: framed(3, 3, () => 'D0'),
     story: 'المقص المخترق صار يقصّ مايل: مثلثات وأشكال غريبة. شوف الخيوط وين بتكمل',
-    fact: '🔄 كل الخانات فيها نفس القوس، بس مدوّر ٩٠° مرة ومرة لأ. هاد اسمه «التناظر الدوراني»' },
+    fact: '🔄 الحاشية نفسها بتندار ٩٠° عند كل زاوية: هاد اسمه «التناظر الدوراني»، ومنه بتطلع كل الزخارف الحلبية' },
   { name: 'زنّار المعيّنات', w: 4, h: 4, rot: false, split: 1, size: [2, 3], par: 120, cells: framed(4, 4, () => 'D0'),
     story: 'المعيّنات بتتكرّر: القطع المتشابهة بتركب بأي مكان متلها',
     fact: '🔺 مثلثين قائمين بيعملوا مربّع، وأربع مثلثات بيعملوا معيّن: هيك بيقصّ الخيّاط الحلبي القماش بدون هدر' },
@@ -262,9 +262,12 @@ function paintPiece(P) { // القطعة = جزء من الصورة مقصوص �
 }
 
 // ================= التخطيط =================
+const P0 = () => innerHeight > innerWidth;
 function layout() {
   const W = innerWidth, H = innerHeight, h = parseFloat(getComputedStyle($('.plate')).height) || 46;
-  const top = h + 30, bot = h + 22, side = 10, P = H > W;
+  // الحدود من مكان الأزرار الحقيقي (جوّا الخريطة في هامش آمن فوق للجزيرة/الكاميرا)
+  const tb = $('#trkBar').getBoundingClientRect(), tg = $('#tgtBox').getBoundingClientRect(), bl = $('.bl').getBoundingClientRect();
+  const top = Math.max(h + 30, tb.bottom + 8, P0() ? tg.bottom + 6 : 0), bot = Math.max(h + 22, H - bl.top + 8), side = 10, P = H > W;
   const A = { x0: side + (EMBED ? 46 : 0), y0: top, x1: W - side, y1: H - bot };
   const aw = A.x1 - A.x0, ah = A.y1 - A.y0, ratio = Lv.w / Lv.h;
   let bw, bh;
@@ -334,11 +337,8 @@ function drop(p) {
   const near = homes(p).map(q => [q, Math.hypot(p.x - homeOf(q)[0], p.y - homeOf(q)[1])]).filter(([, d]) => d < lay.cs * .55).sort((a, b) => a[1] - b[1])[0];
   if (near) { const q = near[0]; if (q !== p) { [p.i0, q.i0] = [q.i0, p.i0]; [p.j0, q.j0] = [q.j0, p.j0]; [p.g, q.g] = [q.g, p.g]; if (p.single) { p.rot = 0; } } lockPiece(p); return; }
   if (p.fake && onBoard(p.x, p.y)) { mistakes++; SFX.bad(); bump(p); toast('🐞 خيط أحمر! هي قطعة مزيّفة من زيرو', 'bad'); toTable(p); return; }
-  if (onBoard(p.x, p.y)) { // على الإطار بس مو بمحلها: بتضل هونيك كبيرة (متل البزل الحقيقي)
-    const sameHome = pieces.some(q => !q.fake && Math.hypot(p.x - homeOf(q)[0], p.y - homeOf(q)[1]) < lay.cs * .38);
-    if (sameHome) { mistakes++; SFX.bad(); bump(p); }
-    else SFX.drop();
-    p.on = true; clamp(p); place(p); return;
+  if (onBoard(p.x, p.y)) { // مو بمحلها: بتهتز وبترجع عالطاولة (ما في قطع ضايعة فوق الإطار)
+    mistakes++; SFX.bad(); toast('مو هون… قارن مع الرسمة الباهتة تحتها', 'bad'); toTable(p); bump(p); return;
   }
   SFX.drop(); p.on = false; clamp(p); place(p);
 }

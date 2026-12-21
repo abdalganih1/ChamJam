@@ -31,7 +31,7 @@ button { font: inherit; color: var(--ink); border: 0; background: none; padding:
 .pc { position: absolute; left: 0; top: 0; pointer-events: none; touch-action: none; transition: transform .28s cubic-bezier(.3,1.4,.5,1), width .2s, height .2s; will-change: transform; filter: drop-shadow(0 5px 6px rgba(0,0,0,.6)); }
 .pc canvas { width: 100%; height: 100%; display: block; }
 .pc.drag { transition: width .2s, height .2s; z-index: 50; filter: drop-shadow(0 14px 14px rgba(0,0,0,.6)) brightness(1.08); }
-.pc.on { filter: none; }
+.pc.lock { filter: none; }
 .pc.lock { pointer-events: none; }
 .pc.lock canvas { animation: lockp .5s; }
 @keyframes lockp { 40% { filter: brightness(1.8) drop-shadow(0 0 10px #ffd76a); } }
@@ -89,7 +89,7 @@ button { font: inherit; color: var(--ink); border: 0; background: none; padding:
 .pc.fake { }
 
 /* المرجع الكبير: السجادة الأصلية باهتة تحت القطع */
-#ref { position: absolute; inset: var(--fr, 14px); width: calc(100% - 2 * var(--fr, 14px)); height: calc(100% - 2 * var(--fr, 14px)); opacity: .32; filter: saturate(.7) brightness(.9); pointer-events: none; }
+#ref { position: absolute; inset: var(--fr, 14px); width: calc(100% - 2 * var(--fr, 14px)); height: calc(100% - 2 * var(--fr, 14px)); opacity: .5; filter: grayscale(.35) brightness(.75); pointer-events: none; }
 #board.woven #ref { opacity: 0; transition: opacity .4s; }
 #tgt { height: calc(var(--h) * 1.5 - 10px) !important; width: calc(var(--h) * 1.5 - 10px) !important; }
 #tgtBox { height: calc(var(--h) * 1.5); }
