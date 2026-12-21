@@ -35,8 +35,11 @@ function connect() {
     let d; try { d = JSON.parse(e.data); } catch (x) { return; }
     if (d.type === 'state') {
       const prev = TEAM.state; TEAM.state = d; TEAM.off = d.now - Date.now();
+      // إشعار لما حدا ينضم أو يرجع (بيبيّن حتى فوق اللعبة المفتوحة)
+      if (prev) for (const p of d.players) { if (p.pid === TEAM.pid || !p.online) continue; const o = prev.players.find((x) => x.pid === p.pid); if (!o) notify(p, `${p.name} انضم للفريق 👋`); else if (!o.online) notify(p, `${p.name} رجع 👋`); }
       renderLobby(); renderHud();
-      if (d.started && !TEAM.on) { TEAM.on = true; closeLobby(); document.body.classList.add('team-on'); H.onStart && H.onStart(d); }
+      // اللي بينضم بعد ما بلّش الفريق: بيكتب اسمه أول، وبعدين «ادخل»
+      if (d.started && !TEAM.on && (TEAM.name || joinNow)) begin();
       else if (TEAM.on) H.onState && H.onState(d, prev);
     } else if (d.type === 'win') { H.onWin && H.onWin(d); }
   };
@@ -44,8 +47,16 @@ function connect() {
   ws.onerror = () => {};
   clearInterval(pingT); pingT = setInterval(() => send({ type: 'ping' }), 25000);
 }
+let joinNow = false;
+function begin() { if (TEAM.on) return; TEAM.on = true; closeLobby(); document.body.classList.add('team-on'); H.onStart && H.onStart(TEAM.state); }
 function setNet(ok) { const h = $('#team-hud'); if (h) h.classList.toggle('offline', !ok); }
 
+export function notify(p, text) {
+  let box = $('#team-win-toast'); if (!box) { box = document.createElement('div'); box.id = 'team-win-toast'; document.body.appendChild(box); }
+  const el = document.createElement('span'); el.className = 'tp'; el.style.setProperty('--c', p.color);
+  const i = document.createElement('i'); i.textContent = (p.name || '؟')[0]; el.append(i, text);
+  box.appendChild(el); setTimeout(() => el.remove(), 3200); H.sfx && H.sfx('ok', 0.5, 1.3);
+}
 export function setAt(at) { TEAM.at = at; send({ type: 'at', at }); }
 export function sendDone(gov, mission, stars, finished) { send({ type: 'done', gov, mission, stars, finished: !!finished }); }
 export function sendFinished() { send({ type: 'finished' }); }
@@ -72,11 +83,11 @@ function buildUI() {
   document.body.appendChild(hud);
   $('#tl-name').addEventListener('change', () => { const v = $('#tl-name').value.trim(); if (!v) return; TEAM.name = v; localStorage.setItem('radaa.name', v); persist(); send({ type: 'name', name: v }); });
   $('#tl-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
-  $('#tl-start').onclick = () => { $('#tl-name').dispatchEvent(new Event('change')); H.sfx && H.sfx('ok', 0.5); send({ type: 'start' }); };
+  $('#tl-start').onclick = () => { $('#tl-name').dispatchEvent(new Event('change')); H.sfx && H.sfx('ok', 0.5); if (TEAM.state && TEAM.state.started) { joinNow = true; if (TEAM.on) closeLobby(); else begin(); } else send({ type: 'start' }); };
   $('#tl-share').onclick = async () => { const u = joinUrl(TEAM.code); try { if (navigator.share) await navigator.share({ title: 'ردع الظلام · فريق', url: u }); else { await navigator.clipboard.writeText(u); H.toast && H.toast('تم نسخ الرابط'); } } catch (e) {} };
   $('#tl-leave').onclick = () => { leave(); H.onLeave && H.onLeave(); };
   $('#tl-close').onclick = () => closeLobby();
-  setInterval(() => { const t = $('#th-time'); if (t && TEAM.on) t.textContent = '⏱ ' + fmt(elapsed()); }, 500);
+  setInterval(() => { const t = $('#th-time'); if (t && TEAM.on) t.textContent = '⏱ ' + fmt(elapsed()); const g = document.getElementById('game'); document.body.classList.toggle('game-open', !!g && g.classList.contains('show')); }, 500);
 }
 function persist() { localStorage.setItem(KEY, JSON.stringify({ code: TEAM.code, name: TEAM.name })); }
 function renderQR() {
@@ -87,7 +98,8 @@ function renderQR() {
 function renderLobby() {
   const el = $('#tl-players'); if (!el || !TEAM.state) return;
   el.innerHTML = TEAM.state.players.map((p) => `<span class="tp${p.online ? '' : ' off'}${p.pid === TEAM.pid ? ' me' : ''}" style="--c:${p.color}"><i>${esc((p.name || '؟')[0])}</i>${esc(p.name)}</span>`).join('');
-  $('#tl-start').hidden = !!TEAM.state.started;
+  $('#tl-start').hidden = TEAM.on;
+  $('#tl-start').textContent = TEAM.state.started ? '▶ ادخل اللعب' : '▶ ابدأ اللعب';
 }
 function renderHud() {
   const el = $('#th-players'); if (!el || !TEAM.state) return;
