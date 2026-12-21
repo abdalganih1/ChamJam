@@ -8,6 +8,7 @@ import { initAudio, sfx, toggleMute } from './audio.js';
 import { startTelegraph } from './telegraph.js';
 import { startTunnels } from './tunnels.js';
 import { startGates } from './binary.js'; // الأبواب السبعة = أبواب الأرقام (gates.js القديمة بالنسخ غير مربوطة)
+import { rewardArt } from './rewardArt.js';
 import { startPuzzle } from './puzzle.js'; // الأموي = لوحة بردى (إعادة تركيب)؛ lamps.js و parity.js و mosaic.js غير مربوطة
 import { startQasioun } from './qasioun.js';
 import { idleHint, fitCards } from './radaa.js';
@@ -180,7 +181,7 @@ function openMission(id) {
         h('div', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
         h('p', { class: 'win-text' }, text),
         fact ? h('p', { class: 'win-fact' }, fact) : null,
-        first ? h('div', { class: 'reward' }, h('small', {}, '🎁 مكافأة جديدة'), h('b', {}, r.name), h('span', {}, '«' + r.desc + '»')) : null,
+        first ? (() => { const art = h('div', { class: 'reward-art' }); art.innerHTML = rewardArt(m.reward); return h('div', { class: 'reward has-art' }, art, h('div', { class: 'reward-txt' }, h('small', {}, '🎁 مكافأة جديدة'), h('b', {}, r.name), h('span', {}, '«' + r.desc + '»'))); })() : null,
         h('button', { class: 'cta green', onclick: () => deepLink && EMBED ? backToMap() : hub() }, deepLink && EMBED ? 'ارجع إلى خريطة سوريا' : ST.allDone() ? 'شاهد دمشق' : 'إلى خريطة دمشق'));
       // تكامل مع خريطة اللعبة الأساسية: نبلغ الصفحة الأم بانتهاء المهمة
       notifyDone(id, stars);

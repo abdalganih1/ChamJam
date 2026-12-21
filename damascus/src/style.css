@@ -371,3 +371,14 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .pz-ref small { font: 13px LalezarLocal, Lalezar, sans-serif; color: #ffe9a8; }
 @media (max-height: 420px) { .pz-ref { top: 112px; } .pz-ref img { width: 72px; } }
 @media (orientation: portrait) { .pz-ref { top: auto; bottom: 120px; left: 50%; transform: translateX(-50%); } .pz-ref img { width: 140px; } }
+/* صورة المكافأة + خلفية دمشقية لبطاقة الفوز (طلب المستخدم 2026-12-21) */
+.reward.has-art { flex-direction: row; align-items: center; gap: 12px; text-align: start; }
+.reward-art { flex: 0 0 72px; width: 72px; height: 72px; filter: drop-shadow(0 0 10px rgba(255,215,106,.45)); animation: rise .6s ease; }
+.reward-txt { display: flex; flex-direction: column; gap: 2px; }
+@media (max-height: 560px) { .reward-art { flex-basis: 52px; width: 52px; height: 52px; } }
+.win-card {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60 L0 38 L40 30 L90 14 L140 24 L190 8 L240 22 L300 16 L350 30 L400 26 L400 60Z' fill='%23060a16'/%3E%3Cg fill='%23ffcf6a'%3E%3Ccircle cx='60' cy='50' r='1.4'/%3E%3Ccircle cx='120' cy='46' r='1.2'/%3E%3Ccircle cx='200' cy='52' r='1.5'/%3E%3Ccircle cx='280' cy='48' r='1.2'/%3E%3Ccircle cx='340' cy='54' r='1.4'/%3E%3C/g%3E%3C/svg%3E") bottom / 100% 34px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 2 L30 18 L46 24 L30 30 L24 46 L18 30 L2 24 L18 18Z' fill='none' stroke='%23d9a441' stroke-opacity='.10' stroke-width='1.2'/%3E%3C/svg%3E"),
+    linear-gradient(170deg, #14234a 0%, #0b1530 55%, #060b1c 100%);
+}
