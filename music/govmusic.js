@@ -20,6 +20,8 @@ const WHOLE = true;
 
 export const ROUTE = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'];
 const SONGS = { 'SYR-ID': 'idlib-qawsar.mp3', 'SYR-HL': 'aleppo-ajjel.mp3', 'SYR-HM': 'hama-mely.mp3', 'SYR-HI': 'homs-janna.mp3' };
+// liberation songs (vocal), keyed by the governorate that was just liberated: played once when it turns green
+const LIB = { 'SYR-HL': 'lib-aleppo-ala-hama.mp3' };   // Aleppo liberated → «ع حماة يلا ودوني» on the way to Hama
 const DIRS = { idlib: 'SYR-ID', aleppo: 'SYR-HL', hama: 'SYR-HM', homs: 'SYR-HI', damascus: 'SYR-DI' };
 
 let base = 'assets/audio/gov/', frameEl = null, onActive = () => {}, muted = false;
@@ -32,8 +34,8 @@ export function nextGovs(iso) { const i = ROUTE.indexOf(iso); return i < 0 ? [RO
 
 /** download songs in the background (idle time), keep them in memory + Cache Storage */
 export function preloadGov(list) {
-  const run = () => (list || []).forEach((iso) => {
-    const f = SONGS[iso]; if (!f || blobs[iso] || loading[iso]) return;
+  const run = () => (list || []).flatMap((iso) => [iso, LIB[iso] ? 'lib:' + iso : null]).filter(Boolean).forEach((iso) => {
+    const f = iso.startsWith('lib:') ? LIB[iso.slice(4)] : SONGS[iso]; if (!f || blobs[iso] || loading[iso]) return;
     const url = new URL(base + f, location.href).href;
     loading[iso] = (async () => {
       let r = null;
@@ -108,7 +110,25 @@ function hushOwnMusic(win) { // games/worlds may loop their own ambient track (e
 function hushAll() {
   try { const w = frameEl.contentWindow; hushOwnMusic(w); const d = w.document; ['frame', 'ifr'].forEach((id) => { const f = d.getElementById(id); if (f && f.tagName === 'IFRAME') hushOwnMusic(f.contentWindow); }); } catch (e) {}
 }
+let libPlaying = false;
+/** call when a governorate turns green: plays its liberation song once (map's own music should stay quiet: onActive(true) while it plays) */
+export function playLiberation(iso) {
+  const f = LIB[iso]; if (!f) return Promise.resolve(false);
+  return new Promise((res) => {
+    const go = () => {
+      const src = blobs['lib:' + iso]; if (!src || muted) return res(false);
+      if (!el) mkEl();
+      libPlaying = true; clearInterval(fadeT); onActive(true); if (Loop.running()) Loop.stop();
+      el.pause(); el.loop = false; el.src = src; elIso = null; el.currentTime = 0; el.volume = 0.9;
+      const end = () => { el.removeEventListener('ended', end); el.loop = true; libPlaying = false; mode = 'none'; gov = null; active = false; onActive(false); res(true); };
+      el.addEventListener('ended', end);
+      el.play().catch(end);
+    };
+    if (blobs['lib:' + iso]) go(); else { preloadGov([iso]); let n = 0; const w = setInterval(() => { if (blobs['lib:' + iso] || ++n > 40) { clearInterval(w); go(); } }, 100); }
+  });
+}
 function tick() {
+  if (libPlaying) return;
   let w = 'none', g = null;
   if (shownFrame()) { try { hushAll(); const d = innerDoc(); if (d && d.body) { g = govOf(d); if (g && SONGS[g]) w = WHOLE ? 'tone' : want(d); } } catch (e) {} }
   if (g && SONGS[g] && !blobs[g]) preloadGov([g]);
@@ -139,7 +159,7 @@ function gesture() { // runs inside a real tap (map page or any game page): unlo
     if (any && !(mode === 'tone' && !muted && blobs[gov])) { // silent play/pause inside the tap primes the element (iOS) for later programmatic play
       unlocked = true;
       if (!el.src) { el.src = any; elIso = Object.keys(blobs).find((k) => blobs[k] === any); }
-      el.muted = true; const pr = el.play(); const done = () => { if (!(mode === 'tone' && !muted)) el.pause(); el.muted = false; };
+      el.muted = true; const pr = el.play(); const done = () => { if (!libPlaying && !(mode === 'tone' && !muted)) el.pause(); el.muted = false; };
       if (pr && pr.then) pr.then(done, done); else done();
     } else if (mode === 'tone' && !muted && blobs[gov]) unlocked = true; // apply() below plays it inside this tap
   }
@@ -158,6 +178,7 @@ function ensureCtx() {
   return true;
 }
 function apply() {
+  if (libPlaying) return;
   const m = muted ? 'none' : mode;
   if (m === 'tone') toneOn(); else toneOff();
   if (m === 'game') { if (ensureCtx()) { if (!Loop.running()) Loop.start(ac, out); Loop.duck(false); } }
@@ -222,4 +243,4 @@ function tick() { if (!running) return; while (next < c.currentTime + 0.6) { sch
 })();
 
 // test hook
-if (typeof window !== 'undefined') window.__govMusic = { state: () => ({ mode, gov, active, song: !!(el && !el.paused), loop: Loop.running(), loaded: Object.keys(blobs) }) };
+if (typeof window !== 'undefined') window.__govMusic = { state: () => ({ lib: libPlaying, mode, gov, active, song: !!(el && !el.paused), loop: Loop.running(), loaded: Object.keys(blobs) }) };

@@ -26,3 +26,6 @@ Silent: System Zero story slides, lose cards. In a level: the game loop. The map
 3. Optional: add `assets/audio/gov/*.mp3` to the service-worker precache list.
 
 While a governorate with a song is open, looping ambient tracks inside its pages (`music_*` files, e.g. the Hama world's calm music) are kept silent so they never clash with the song.
+
+## Liberation songs
+`playLiberation(iso)`: call when a governorate turns green. Plays its vocal liberation song once (Aleppo → `lib-aleppo-ala-hama.mp3`, «ع حماة يلا ودوني», the user's hama-ala-hama-lowvoice.ogg, 23 s), calls onActive(true) while it plays, and holds the next governorate's song until it ends. `preloadGov` fetches it together with the governorate.
