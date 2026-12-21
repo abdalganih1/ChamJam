@@ -17,7 +17,7 @@ export const REWARDS = {
 export const MISSIONS = [
   // تلغراف الحجاز أُلغي (طلب المستخدم 2026-12-20 23:50)، الملف src/telegraph.js باقٍ وغير مربوط
   { id: 'tunnels', title: 'أنفاق قاسيون',     place: 'أنفاق قاسيون',    reward: 'spool' },
-  { id: 'gates',   title: 'الأبواب السبعة',   place: 'الأبواب السبعة',  reward: 'ring7' },
+  { id: 'gates',   title: 'أبواب الأرقام',   place: 'أبواب الأرقام',  reward: 'ring7' },
   { id: 'qasioun', title: 'قمة قاسيون',       place: 'قمة قاسيون',      reward: 'core' }
 ];
 
