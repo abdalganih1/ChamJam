@@ -46,3 +46,16 @@ export function initPWA() {
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; });
   addEventListener('appinstalled', () => { btn.hidden = true; $('#install').classList.remove('show'); });
 }
+
+// ملء الشاشة تلقائي على أندرويد (المتصفح بيخبي شريط العنوان وشريط الأدوات):
+// أول لمسة على الخريطة بتطلبه، وإذا طلع منه اللاعب منرجع نطلبه باللمسة الجاية. iOS ما فيه Fullscreen API للصفحات.
+(function autoFullscreen() {
+  const de = document.documentElement;
+  if (standalone || ios || !de.requestFullscreen || !matchMedia('(pointer: coarse)').matches) return;
+  const go = () => {
+    if (document.fullscreenElement || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) return;
+    try { const p = de.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  };
+  addEventListener('click', go, true);
+  addEventListener('touchend', go, { capture: true, passive: true });
+})();
