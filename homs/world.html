@@ -44,6 +44,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070f;font-family:Ca
 .cta.gh{background:transparent;color:#ffd27a;box-shadow:none}
 .story{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(5,7,15,.35),rgba(5,7,15,.85));padding:16px}
 .story .card{position:static;transform:none}
+.card.won{border-color:#5fe08f;box-shadow:0 0 30px rgba(95,224,143,.25),0 20px 60px rgba(0,0,0,.6)}.card.won h3{color:#6ff0a0;font-size:26px}.won-btns{display:flex;gap:10px;justify-content:center;margin-top:8px}.cta.go{background:linear-gradient(#7ff0a8,#2fb867);color:#05230f;border-color:#bfffd5;font-size:20px;padding:10px 30px}
 .story .big{font-size:34px;font-weight:900;color:#ffd27a;text-shadow:0 0 20px rgba(255,190,80,.5)}
 #frame{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#05070f;z-index:20}
 #closeFrame{position:fixed;top:10px;left:10px;z-index:21;display:none;width:44px;height:44px;border-radius:50%;border:2px solid #b8893c;background:rgba(10,14,30,.85);color:#ffd27a;font:900 20px Cairo;cursor:pointer}
@@ -278,7 +279,7 @@ const $=id=>document.getElementById(id);
 if(EMBED){$('tbb').append(h('button',{title:'خريطة سوريا',onclick:()=>{try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}},'↩ سوريا'));}
 $('tbb').append(h('button',{title:'منظر حمص',onclick:()=>hub(false)},'🏙️'));
 function status(){const all=S.done.length===MISSIONS.length;$('status').innerHTML='';$('status').append(h('i',{class:'dot '+(all?'g':'r')}),`حمص · ${S.done.length}/${MISSIONS.length}`);}
-let pinTick=null;
+let pinTick=null,replay=false;
 function clearLayer(){layer.innerHTML='';if(pinTick){ticks.delete(pinTick);pinTick=null;}}
 function toast(t){const el=h('div',{class:'toast'},t);layer.append(el);setTimeout(()=>el.remove(),2600);}
 function hub(auto=true){
@@ -289,7 +290,9 @@ function hub(auto=true){
   const pins=MISSIONS.map((m,i)=>{const st=isDone(m.id)?'done':(unlocked(i)?'open'+(i===nextI?' next':''):'locked');const lbl=h('span',{class:'pin-lbl'},m.title,S.stars[m.id]?h('em',{},' '+'★'.repeat(S.stars[m.id])):null);
     const pin=h('button',{class:'pin '+st,onclick:()=>st==='locked'?toast('🔒 خلّص «'+MISSIONS[i-1].title+'» أول'):focus(m.id)},lbl,h('span',{class:'pin-dot'},h('span',{},st==='done'?'✓':String(i+1))));layer.append(pin);return[pin,SPOT[m.id]];});
   const all=S.done.length===MISSIONS.length;
-  layer.append(h('div',{class:'card hint'},all?h('h3',{},'🟢 حمص خضراء'):null,h('p',{},all?'انطلقت القطارات ورجعت توربينات الزارة تدور. حمص مضيئة!':'اضغط الدائرة اللي عم تلمع لتبدأ.')));
+  if(all&&!replay){const card=h('div',{class:'card hint won'},h('h3',{},'🟢 حمص خضراء'),h('p',{},'القطارات مشيت وتوربينات الزارة رجعت تدور.'),
+    h('div',{class:'won-btns'},h('button',{class:'cta go',onclick:()=>{if(EMBED){try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}else card.remove();}},'التالي'),h('button',{class:'cta gh',onclick:()=>{replay=true;card.remove();}},'↺ العب حمص من جديد')));layer.append(card);}
+  else if(!all)layer.append(h('div',{class:'card hint'},h('p',{},'اضغط الدائرة اللي عم تلمع لتبدأ.')));
   pinTick=()=>pins.forEach(([el,p])=>{const s=project(p);el.style.display=s.behind?'none':'';if(s.behind)return;const w=el.offsetWidth,ht=el.offsetHeight,x=Math.min(Math.max(s.x,w/2+8),VW-w/2-8),y=Math.min(Math.max(s.y,ht+8),VH-8);el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;});ticks.add(pinTick);
 }
 
@@ -334,6 +337,7 @@ addEventListener('message',e=>{
   }
 });
 function celebrate(id,first){
+  if(S.done.length===MISSIONS.length&&first){const [p,t]=VIEW[id];inHub=false;clearLayer();status();flyTo(p,t,1.4).then(()=>{setLit(id,1,2);BEAM[id].material.opacity=.22;setLit('city',1,2.5);setLit('river',1,2.5);sky.material.uniforms.uLit.value=.7;setTimeout(()=>{replay=false;hub();},1200);});return;}
   inHub=false;const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;status();
   const [p,t]=VIEW[id];flyTo(p,t,1.6).then(()=>{setLit(id,1,2.5);BEAM[id].material.opacity=.22;const f=S.done.length/MISSIONS.length;setLit('city',f,3);setLit('river',f,3);sky.material.uniforms.uLit.value=S.done.length===MISSIONS.length?.7:f*.25;});
   layer.append(h('div',{class:'card'},h('h3',{},`✨ عاد النور إلى ${m.place}`),first?h('div',{style:'background:url(rewards/bg.svg) center/cover;border:2px solid #d9a441;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;justify-content:center'},h('img',{src:m.img,alt:'',style:'width:72px;height:72px'}),h('b',{style:'color:#ffd27a;font-size:17px'},'🎁 '+m.reward)):null,h('p',{},S.done.length===MISSIONS.length?'حمص كلها مضيئة الآن!':`باقي ${MISSIONS.length-S.done.length} أماكن مظلمة.`),
