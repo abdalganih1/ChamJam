@@ -13,7 +13,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#05070f;font-family:Cairo,system-ui,sans-serif;color:#f3e6c4}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #ui{position:fixed;inset:0;pointer-events:none}
-#ui>*{pointer-events:auto}
+#ui>*:not(.topbar){pointer-events:auto}
 .topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
 .topbar>*{pointer-events:auto}
 .brand{background:rgba(10,14,30,.8);border:2px solid #b8893c;border-radius:999px;padding:6px 16px;display:flex;gap:10px;align-items:center}
@@ -48,7 +48,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070f;font-family:Ca
 .story .big{font-size:34px;font-weight:900;color:#ffd27a;text-shadow:0 0 20px rgba(255,190,80,.5)}
 #frame{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#05070f;z-index:20}
 #closeFrame{position:fixed;top:10px;left:10px;z-index:21;display:none;width:44px;height:44px;border-radius:50%;border:2px solid #b8893c;background:rgba(10,14,30,.85);color:#ffd27a;font:900 20px Cairo;cursor:pointer}
-.toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:rgba(10,14,30,.9);border:2px solid #9dffb0;border-radius:14px;padding:8px 18px;font-weight:900;color:#9dffb0}
+.toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:rgba(10,14,30,.9);border:2px solid #9dffb0;border-radius:14px;padding:8px 18px;font-weight:900;color:#9dffb0;pointer-events:none}
 .loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:900 20px Cairo;color:#ffd27a;background:#05070f;z-index:30}
 @media (max-height:500px) and (orientation:landscape){.card{left:auto;right:12px;transform:none;width:min(400px,46%);bottom:10px;padding:10px 14px}.card h3{font-size:18px}.card p{font-size:13px;line-height:1.5}.cta{padding:6px 18px;font-size:16px}.card.hint:not(:has(h3)){display:none}.pin-dot{width:34px;height:34px;font-size:15px}.pin-lbl{font-size:12px;padding:1px 8px}.pin{gap:3px}}
 @media (prefers-reduced-motion:reduce){.pin.open .pin-dot{animation:none}}
@@ -106,7 +106,7 @@ const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.maxPolarAngle
 var inHub=false,refit=0;function onSize(){vp();if(inHub){clearTimeout(refit);refit=setTimeout(()=>{if(inHub){const hv=hubView();flyTo(hv.p,hv.t,.8);}},250);}cam.aspect=VW/VH;cam.fov=VW<VH?62:45;cam.updateProjectionMatrix();R.setSize(VW,VH,false);}onSize();addEventListener('resize',onSize);if(window.ResizeObserver)new ResizeObserver(onSize).observe(document.documentElement);if(window.visualViewport)visualViewport.addEventListener('resize',onSize);
 const ticks=new Set();
 let fly=null;
-function flyTo(pos,target,dur=2){return new Promise(res=>{fly={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...pos),t1:new THREE.Vector3(...target),t:0,dur,res};});}
+function flyTo(pos,target,dur=2){const prev=fly;return new Promise(res=>{fly={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...pos),t1:new THREE.Vector3(...target),t:0,dur,res:()=>{res();if(prev)prev.res();}};});}
 const clock=new THREE.Clock();
 function loop(){const dt=Math.min(.05,clock.getDelta());
   if(fly){fly.t+=dt/fly.dur;const k=fly.t>=1?1:(1-Math.cos(Math.PI*fly.t))/2;cam.position.lerpVectors(fly.p0,fly.p1,k);ctl.target.lerpVectors(fly.t0,fly.t1,k);if(fly.t>=1){const r=fly.res;fly=null;r();}}
@@ -293,7 +293,7 @@ function hub(auto=true){
   if(all&&!replay){const card=h('div',{class:'card hint won'},h('h3',{},'🟢 حمص خضراء'),h('p',{},'القطارات مشيت وتوربينات الزارة رجعت تدور.'),
     h('div',{class:'won-btns'},h('button',{class:'cta go',onclick:()=>{if(EMBED){try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}else card.remove();}},'التالي'),h('button',{class:'cta gh',onclick:()=>{replay=true;card.remove();}},'↺ العب حمص من جديد')));layer.append(card);}
   else if(!all)layer.append(h('div',{class:'card hint'},h('p',{},'اضغط الدائرة اللي عم تلمع لتبدأ.')));
-  pinTick=()=>pins.forEach(([el,p])=>{const s=project(p);el.style.display=s.behind?'none':'';if(s.behind)return;const w=el.offsetWidth,ht=el.offsetHeight,x=Math.min(Math.max(s.x,w/2+8),VW-w/2-8),y=Math.min(Math.max(s.y,ht+8),VH-8);el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;});ticks.add(pinTick);
+  pinTick=()=>pins.forEach(([el,p])=>{const s=project(p);el.style.display=s.behind?'none':'';if(s.behind)return;const w=el.offsetWidth,ht=el.offsetHeight,x=Math.min(Math.max(s.x,w/2+8),VW-w/2-8),y=Math.min(Math.max(s.y,ht+62),VH-8);el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;});ticks.add(pinTick);
 }
 
 // camera that fits all 4 places on any screen shape (portrait or landscape)

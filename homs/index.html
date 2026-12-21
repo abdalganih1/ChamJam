@@ -59,6 +59,7 @@ p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
 <div class="ov" id="menu"><div class="card">
   <h2>سكة حمص: القطارات الخارجة عن السيطرة</h2>
   <p class="small">كل الجولات مفتوحة للتجربة</p>
+  <button class="btn go" id="resume" style="display:none" onclick="ov(null);paused=false">▶ كمّل</button>
   <div class="rounds" id="roundsBox"></div>
   <button class="btn gh" onclick="radaaBack()">↩ رجوع</button>
 </div></div>
@@ -428,7 +429,7 @@ function drawHUD(){
   ctx.restore();
   ctx.save();ctx.fillStyle='rgba(255,230,180,.85)';ctx.font=`700 ${F(15)}px Cairo`;ctx.textAlign='right';ctx.fillText(G.R.name,W-20,hudLayout(0).nameY);ctx.restore();
   // pause btn
-  ctx.save();ctx.translate(W-56,42);ctx.fillStyle='rgba(20,15,8,.85)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,24,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd27a';ctx.fillRect(-8,-9,5,18);ctx.fillRect(3,-9,5,18);ctx.restore();
+  {const PR=Math.max(24,22*dpr/scale),k=PR/24;ctx.save();ctx.translate(W-PR-12,PR+12);ctx.fillStyle='rgba(20,15,8,.85)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,PR,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd27a';ctx.fillRect(-8*k,-9*k,5*k,18*k);ctx.fillRect(3*k,-9*k,5*k,18*k);ctx.restore();}
   if(G.R.auto){ctx.save();ctx.globalAlpha=.6+.4*Math.sin(G.t*5);ctx.fillStyle='#ff6b6b';ctx.font=`900 ${F(17)}px Cairo`;ctx.textAlign='center';ctx.fillText(AUTO_TXT,W/2,hudLayout(0).bannerY);ctx.restore();}
 }
 
@@ -438,7 +439,8 @@ function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#05070f';ctx.fillRect(0,0,cv.width,cv.height);
   if(G){
-    if(!paused&&!G.over)update(dt);else if(G.over){G.t+=dt;}
+    const rotOn=document.getElementById('rot').style.display==='flex';
+    if(!paused&&!G.over&&!rotOn)update(dt);else if(G.over){G.t+=dt;}
     const sh=G.shake>0?G.shake*14:0;if(G.shake>0)G.shake-=dt;
     ctx.setTransform(scale,0,0,scale,ox+rnd(-sh,sh)*scale,oy+rnd(-sh,sh)*scale);
     ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
@@ -478,7 +480,7 @@ function addBackBtn(b,stars){const x=document.createElement('button');x.classNam
 // ---------- screens ----------
 function ov(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));}
 function startGame(){au();try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}catch(e){}SFX.click();showMenu();}
-function showMenu(){paused=true;if(!G){newRound(0);}renderRounds();ov('menu');}
+function showMenu(){paused=true;document.getElementById('resume').style.display=(G&&!G.over&&G.t>0)?'':'none';if(!G){newRound(0);}renderRounds();ov('menu');}
 function renderRounds(){const box=document.getElementById('roundsBox');box.innerHTML='';ROUNDS.forEach((r,i)=>{const s=save['r'+i]||0;const d=document.createElement('div');d.className='rd';d.innerHTML=`<b>${r.name}</b><span>${r.short}</span><div class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div>`;d.onclick=()=>{SFX.click();openBrief(i);};box.appendChild(d);});}
 function openBrief(i){
   const B=[
@@ -526,7 +528,7 @@ function lose(){
   ov('result');
 }
 // pause button
-cv.addEventListener('pointerdown',e=>{if(!G||paused)return;const x=(e.clientX*dpr-ox)/scale,y=(e.clientY*dpr-oy)/scale;if(Math.hypot(x-(W-56),y-42)<30){paused=true;showMenu();}},true);
+cv.addEventListener('pointerdown',e=>{if(!G||paused)return;const x=(e.clientX*dpr-ox)/scale,y=(e.clientY*dpr-oy)/scale;const PR=Math.max(24,22*dpr/scale);if(Math.hypot(x-(W-PR-12),y-(PR+12))<PR+10){paused=true;showMenu();}},true);
 // preview bg before start
 (function boot(){const first=MISSION!==null?MISSION:(save.r0?1:0);document.getElementById('intro').classList.remove('on');newRound(first);if(ROUNDS[first].auto){paused=true;openRules();}else{ov(null);paused=false;}})();
 window.__G=()=>G;window.__T={SIG,SW,RULE,newRound,ROUNDS};
