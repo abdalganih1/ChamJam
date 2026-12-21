@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ردع الظلام — بناء حزمة التسليم الكاملة ورفعها إلى R2
 #
-#   bash submission/build.sh            # كل شيء: ويب + أندرويد + آيفون + ويندوز + وثائق + ضغط + رفع
-#   bash submission/build.sh web android upload   # أجزاء فقط (الترتيب لا يهم)
+#   bash submission/build.sh            # الحزمة: ملفات اللعبة + EXE + الأصول ومصادرها + الشرح (PDF)، ثم ضغط ورفع
+#   bash submission/build.sh assets presentation zip upload   # أجزاء فقط (الترتيب لا يهم)
 #
-# الأجزاء: web android ios windows docs source zip upload
+# الأجزاء: web windows game assets zip upload   (presentation و android و ios متوفرة عند الطلب)
 # المتطلبات: node 22، java 21، Android SDK في $ANDROID_HOME (يُنزَّل تلقائياً إن غاب)، python3 + boto3،
 #            CLOUDFLARE_API_TOKEN و CLOUDFLARE_ACCOUNT_ID للرفع.
 set -euo pipefail
@@ -18,14 +18,15 @@ MAP_BRANCH="${MAP_BRANCH:-claude/project-thread-9h83pj}"
 BUCKET="${BUCKET:-hermes-share}"
 PREFIX="${PREFIX:-radaa/chamjam-2026}"
 PUBLIC="https://pub-644c69c8d7454f63a376767d070558e9.r2.dev"
-NAME="RadaaAlZalam-Submission"
+NAME="RadaaAlZalam-ChamJam2026"
 OUT="$WORK/$NAME"                                # الحزمة كما سيراها الحكّام
 export ANDROID_HOME="${ANDROID_HOME:-/opt/android}"
 SIGN="${SIGN:-$PF/submission/signing/keystore.properties}"   # مفتاح توقيع أندرويد (لا يُرفع أبداً)
 
-PARTS=("$@"); [ ${#PARTS[@]} -eq 0 ] && PARTS=(web android ios windows docs source zip upload)
+PARTS=("$@"); [ ${#PARTS[@]} -eq 0 ] && PARTS=(web windows game assets zip upload)
 has() { local p; for p in "${PARTS[@]}"; do [ "$p" = "$1" ] && return 0; done; return 1; }
 log() { printf '\n\033[1;32m== %s\033[0m\n' "$*"; }
+[ $# -eq 0 ] && rm -rf "$OUT" "$WORK/$NAME.zip"   # البناء الكامل يبدأ الحزمة نظيفة
 mkdir -p "$WORK" "$OUT"
 
 # ---------- 1) الويب: الخريطة + كل ألعاب المحافظات (نفس ما يُنشر على radaa-map.pages.dev) ----------
@@ -37,15 +38,14 @@ build_web() {
   cd "$WORK/map/map-web"; npm ci --silent; npx vite build; node collect.mjs; node postbuild.mjs
   python3 "$HERE/tools/clean_package.py" "$DIST"
   echo '{"cleanUrls": false}' > "$DIST/serve.json"   # npx serve بدون cleanUrls وإلا تنكسر روابط .html
-  mkdir -p "$OUT/Web"; rm -f "$OUT/Web/RadaaAlZalam-Web.zip"
-  python3 "$HERE/tools/zipdir.py" "$OUT/Web/RadaaAlZalam-Web.zip" "$DIST" .
 }
 need_dist() { [ -f "$DIST/index.html" ] || build_web; }
 
 # نسخة للتطبيقات الأصلية: بلا Service Worker وبلا زر «ثبّت كتطبيق»
 native_copy() {
   local dst="$1"; rm -rf "$dst"; mkdir -p "$dst"; cp -r "$DIST"/. "$dst"/
-  rm -f "$dst/sw.js" "$dst/_headers"
+  rm -f "$dst/sw.js" "$dst/_headers" "$dst/serve.json"
+  find "$dst" -name '*.md' -delete   # التوثيق كله PDF في 3-Assets/Sources
   sed -i 's|</head>|<style>#install-btn{display:none!important}</style><script>window.RADAA_NATIVE=1</script></head>|' "$dst/index.html"
 }
 
@@ -113,55 +113,71 @@ build_windows() {
   (cd "$HERE/tools" && [ -d node_modules ] || (cd "$HERE/tools" && npm i --silent resedit@2 pe-library))
   node "$HERE/tools/seticon.mjs" "$WORK/win/RadaaAlZalam-win32-x64/RadaaAlZalam.exe" "$E/icon.ico"
   rm -rf "$WORK/win/RadaaAlZalam"; mv "$WORK/win/RadaaAlZalam-win32-x64" "$WORK/win/RadaaAlZalam"
-  cp "$HERE/docs/Windows.md" "$WORK/win/RadaaAlZalam/اقرأني.md"
-  mkdir -p "$OUT/Windows"; rm -f "$OUT/Windows/RadaaAlZalam-Windows.zip"
-  python3 "$HERE/tools/zipdir.py" "$OUT/Windows/RadaaAlZalam-Windows.zip" "$WORK/win" RadaaAlZalam
-  cp "$HERE/docs/Windows.md" "$OUT/Windows/اقرأني-ويندوز.md"
+  # ملف exe واحد يعمل فوراً (portable) + النسخة المجلّدة احتياطاً
+  local B="$WORK/ebld"; mkdir -p "$B"; cp "$HERE/electron/builder.json" "$B/eb.json"
+  (cd "$B" && [ -d node_modules/electron-builder ] || (echo '{"name":"radaa-alzalam","version":"1.0.0","description":"Radaa Al-Zalam","author":"Techno Enjaz"}' > package.json && npm i --silent -D electron-builder@25))
+  (cd "$B" && rm -rf out && npx electron-builder --win portable --x64 --prepackaged "$WORK/win/RadaaAlZalam" --config eb.json >/dev/null)
+  mkdir -p "$OUT/2-EXE"; cp "$B/out/RadaaAlZalam.exe" "$OUT/2-EXE/RadaaAlZalam.exe"
+  python3 "$HERE/tools/zipdir.py" "$OUT/2-EXE/RadaaAlZalam-Windows-folder.zip" "$WORK/win" RadaaAlZalam
 }
 
-# ---------- 5) الوثائق والتقارير والفيديوهات من ملفات المشروع ----------
+# ---------- 5) ملفات اللعبة: الكود المصدري + النسخة المبنية الجاهزة للتشغيل ----------
 mirror() { rm -rf "$2"; mkdir -p "$(dirname "$2")"; cp -r "$1" "$2"; }   # نسخة طبق الأصل
-build_docs() {
-  log "docs: تقارير، عرض، فيديوهات، أصول بلندر"
-  need_dist; python3 "$HERE/tools/gen_readme.py" "$HERE/docs/README.md" "$DIST/games.json" "$OUT/اقرأني-أولاً.md"
-  cp "$HERE/docs/Web.md" "$OUT/Web/اقرأني-ويب.md" 2>/dev/null || { mkdir -p "$OUT/Web"; cp "$HERE/docs/Web.md" "$OUT/Web/اقرأني-ويب.md"; }
-  rm -rf "$OUT/Reports"   # تقارير التدقيق الداخلية (قوائم عيوب) لا تُسلَّم للمحكّمين؛ تقرير مصادر الأصول في Assets-Sources
-  mirror "$PF/presentation" "$OUT/Presentation"; rm -f "$OUT/Presentation/deck-source.tgz"
-  # فيديوهات Muse الترويجية ممنوع تسليمها (قرار صاحب المشروع 2026-12-21): لا تُضاف أبداً
-  rm -rf "$OUT/Videos"
-  # أصول بلندر: كل نموذج مع سكربته و.blend و.glb وفيديو البناء
-  mirror "$PF/blender-video" "$OUT/Assets-Blender"; find "$OUT/Assets-Blender" -name '*.blend1' -delete
-  mkdir -p "$OUT/Assets-Sources"; cp "$HERE/docs/MUSIC_SOURCES.md" "$OUT/Assets-Sources/MUSIC_SOURCES.md"
-  cp -f "$PF/reports/assets-sources-report.pdf" "$OUT/Assets-Sources/" 2>/dev/null || true
-  for g in aleppo presentation; do cp -f "$PF/$g/ASSETS_SOURCES.md" "$OUT/Assets-Sources/ASSETS_SOURCES-$g.md" 2>/dev/null || true; done
-  if [ -f "$DIST/index.html" ]; then
-    find "$DIST/games" -maxdepth 2 -iname 'ASSETS*.md' | while read -r f; do
-      cp "$f" "$OUT/Assets-Sources/$(echo "${f#$DIST/games/}" | tr '/' '-')"; done
-  fi
-  mirror "$PF/music" "$OUT/Music"
-  python3 "$HERE/tools/clean_package.py" "$OUT/Assets-Sources" "$OUT/Assets-Blender" "$OUT/Music"
+build_game() {
+  need_dist; log "game: ملفات اللعبة"
+  local G="$WORK/game/RadaaAlZalam-Game-Files"; rm -rf "$WORK/game"; mkdir -p "$G"
+  (cd "$WORK/map" && git archive HEAD map-web rooms | tar -x -C "$G")   # مصدر الخريطة وخادم اللعب الجماعي
+  rm -rf "$G/map-web/dist"; mv "$G/map-web" "$G/map-source"; mv "$G/rooms" "$G/team-server"
+  mirror "$DIST" "$G/game"                                               # اللعبة كاملة (الخريطة + ألعاب المحافظات الخمس بمصادرها)
+  rm -f "$G/game/serve.json"
+  mkdir -p "$G/windows-app"; cp "$HERE/electron/main.js" "$HERE/electron/package.json" "$G/windows-app/"
+  python3 "$HERE/tools/clean_package.py" "$G"
+  find "$G" -name '*.md' -delete                                         # لا ملفات ملاحظات داخل ملفات اللعبة؛ التوثيق كله في 3-Assets/Sources
+  mkdir -p "$OUT/1-Game-Files"
+  python3 "$HERE/tools/zipdir.py" "$OUT/1-Game-Files/RadaaAlZalam-Game-Files.zip" "$WORK/game" RadaaAlZalam-Game-Files
 }
 
-# ---------- 6) الكود المصدري الكامل ----------
-build_source() {
-  need_dist; log "source: الكود المصدري"
-  local S="$WORK/source/RadaaAlZalam-Source"; rm -rf "$WORK/source"; mkdir -p "$S"
-  (cd "$WORK/map" && git archive HEAD map-web rooms | tar -x -C "$S")
-  rm -rf "$S/map-web/dist"
-  cp -r "$DIST/games" "$S/games"           # مصدر كل محافظة كما جُمع من فرعها
-  find "$S/games" -name node_modules -prune -exec rm -rf {} +
-  mkdir -p "$S/blender"; (cd "$REPO" && git fetch -q origin claude/project-thread-86deqs && git archive origin/claude/project-thread-86deqs blender | tar -x -C "$S") || true
-  mkdir -p "$S/native-wrappers"; cp -r "$HERE/electron" "$HERE/mobile" "$S/native-wrappers/"   # غلاف ويندوز وأندرويد/آيفون
-  python3 "$HERE/tools/clean_package.py" "$S"
-  mkdir -p "$OUT/Source"; rm -f "$OUT/Source/RadaaAlZalam-Source.zip"
-  python3 "$HERE/tools/zipdir.py" "$OUT/Source/RadaaAlZalam-Source.zip" "$WORK/source" RadaaAlZalam-Source
+# ---------- 6) الأصول ومصدر كل أصل ----------
+build_assets() {
+  need_dist; log "assets: الأصول ومصادرها"
+  local A="$OUT/3-Assets"; rm -rf "$A"; mkdir -p "$A/Blender" "$A/Sources" "$A/Music"
+  # بلندر: ملف .blend و.glb لكل نموذج، وفيديوهات البناء بالفأرة داخل المحرر
+  local g f
+  for g in idlib aleppo hama homs damascus map; do
+    for f in "$PF/blender-video/$g"/*.blend "$PF/blender-video/$g"/*.glb "$PF/blender-video/mouse/$g"/*.blend "$PF/blender-video/mouse/$g"/*.glb; do
+      [ -f "$f" ] && { mkdir -p "$A/Blender/$g"; cp "$f" "$A/Blender/$g/"; }; done
+    for f in "$PF/blender-video/mouse/$g"/*.mp4; do [ -f "$f" ] && { mkdir -p "$A/Blender/$g/videos"; cp "$f" "$A/Blender/$g/videos/"; }; done
+  done
+  if [ -d "$PF/blender-video/mouse/godot" ]; then mkdir -p "$A/Godot"; cp "$PF/blender-video/mouse/godot"/* "$A/Godot/"; fi
+  # أصول الحزمة المستخدمة في اللعبة (مجسمات، أصوات، خرائط) كما هي
+  mirror "$WORK/map/map-web/public/assets" "$A/Game-Assets"
+  # الموسيقى
+  find "$PF/music" -name '*.mp3' -exec cp {} "$A/Music/" \;
+  # المصادر والتراخيص
+  cp "$HERE/docs/MUSIC_SOURCES.md" "$A/Sources/MUSIC_SOURCES.md"
+  cp -f "$PF/submission/KIT_ASSETS_SOURCES.md" "$A/Sources/GAME-ASSETS_SOURCES.md" 2>/dev/null || true
+  cp -f "$PF/reports/assets-sources-report.pdf" "$A/Sources/" 2>/dev/null || true
+  for g in aleppo presentation; do cp -f "$PF/$g/ASSETS_SOURCES.md" "$A/Sources/ASSETS_SOURCES-$g.md" 2>/dev/null || true; done
+  find "$DIST/games" -iname 'ASSETS*.md' | while read -r f; do
+    cp "$f" "$A/Sources/$(echo "${f#$DIST/games/}" | tr '/' '-')"; done
+  python3 "$HERE/tools/clean_package.py" "$A"
+  python3 "$HERE/tools/gen_readme.py" "$HERE/docs/README.md" "$DIST/games.json" "$OUT/اقرأني.md"
+}
+
+# ---------- 6ب) العرض التقديمي وما يُعرض معه ----------
+build_presentation() {
+  log "presentation"
+  local P="$OUT/4-Presentation"; rm -rf "$P"; mkdir -p "$P"
+  for f in radaa-alzalam-chamjam.pptx radaa-alzalam-chamjam-preview.pdf techno-enjaz-intro.mp4; do
+    cp -f "$PF/presentation/$f" "$P/" 2>/dev/null || true; done
+  for f in "$PF/blender-video/mouse"/*.mp4; do [ -f "$f" ] && cp "$f" "$P/"; done   # مقتطفات العمل على Blender وGodot
 }
 
 # ---------- 7) فحص الأسرار ثم الضغط ----------
 secret_scan() {
   log "فحص الأسرار"
   local hits
-  hits=$(grep -rIlE '(CLOUDFLARE_API_TOKEN|GH_TOKEN|EXPO_TOKEN)=[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9]{30,}|-----BEGIN (RSA |EC )?PRIVATE KEY' "$OUT" "$WORK/source" 2>/dev/null || true)
+  hits=$(grep -rIlE '(CLOUDFLARE_API_TOKEN|GH_TOKEN|EXPO_TOKEN)=[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9]{30,}|-----BEGIN (RSA |EC )?PRIVATE KEY' "$OUT" "$WORK/game" 2>/dev/null || true)
   for z in "$OUT"/*/*.zip; do
     if unzip -l "$z" 2>/dev/null | grep -qiE '\.env$|\.jks$|keystore\.properties|\.dev\.vars'; then hits="$hits $z"; fi
   done
@@ -170,7 +186,9 @@ secret_scan() {
 }
 build_zip() {
   secret_scan; log "zip: الحزمة الكاملة"
-  date -u +"%Y-%m-%d %H:%M UTC" > "$OUT/BUILD.txt"
+  python3 "$HERE/tools/tree.py" "$OUT" "شجرة-الملفات.pdf" > "$WORK/tree.txt"
+  { echo "# شجرة ملفات التسليم"; echo; echo '```'; cat "$WORK/tree.txt"; echo '```'; } > "$OUT/شجرة-الملفات.md"
+  python3 "$HERE/tools/md2pdf.py" "$OUT"     # كل ملفات md تتحوّل PDF بمحرك md2.dev
   python3 "$HERE/tools/zipdir.py" "$WORK/$NAME.zip" "$WORK" --store "$NAME"
   ls -lh "$WORK/$NAME.zip"
 }
@@ -182,11 +200,8 @@ upload() {
   python3 "$HERE/tools/make_index.py" "$OUT" "$PUBLIC/$PREFIX" "$WORK/index.html"
   local args=() f rel
   while IFS= read -r -d '' f; do rel="${f#$OUT/}"
-    case "$rel" in Assets-Blender/*|Music/*) continue;; esac   # تُرفع كحزم مضغوطة أدناه
     args+=("$f" "$PREFIX/$rel"); done < <(find "$OUT" -type f -print0)
-  for d in Assets-Blender Music; do
-    [ -d "$OUT/$d" ] || continue
-    python3 "$HERE/tools/zipdir.py" "$WORK/$d.zip" "$OUT" --store "$d"; args+=("$WORK/$d.zip" "$PREFIX/$d.zip"); done
+  python3 "$HERE/tools/zipdir.py" "$WORK/3-Assets.zip" "$OUT" --store 3-Assets; args+=("$WORK/3-Assets.zip" "$PREFIX/3-Assets.zip")
   [ -f "$WORK/$NAME.zip" ] && args+=("$WORK/$NAME.zip" "$PREFIX/$NAME.zip")
   args+=("$WORK/index.html" "$PREFIX/index.html")
   PRUNE="$PREFIX" python3 "$HERE/tools/r2up.py" "$BUCKET" "${args[@]}"
@@ -197,8 +212,9 @@ has web && build_web
 has android && build_android
 has ios && build_ios
 has windows && build_windows
-has docs && build_docs
-has source && build_source
+has game && build_game
+has assets && build_assets
+has presentation && build_presentation
 has zip && build_zip
 has upload && upload
 log "تم"

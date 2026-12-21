@@ -1,0 +1,4 @@
+{ "appId": "sy.technoenjaz.radaa", "productName": "RadaaAlZalam", "electronVersion": "33.2.1",
+  "win": { "target": [{"target": "portable", "arch": ["x64"]}], "signAndEditExecutable": false },
+  "portable": { "artifactName": "RadaaAlZalam.exe", "unpackDirName": "RadaaAlZalam" },
+  "compression": "normal", "directories": { "output": "out" } }

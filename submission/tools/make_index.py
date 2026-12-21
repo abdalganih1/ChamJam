@@ -4,17 +4,11 @@ from urllib.parse import quote
 out, base, dest = sys.argv[1], sys.argv[2].rstrip('/'), sys.argv[3]
 
 SECTIONS = [
-    ('Windows', '🪟 ويندوز', 'فك الضغط ثم شغّل RadaaAlZalam.exe — تعمل اللعبة أصلياً بلا متصفح وبلا إنترنت.'),
-    ('Android', '🤖 أندرويد', 'نزّل RadaaAlZalam.apk على الهاتف واسمح بالتثبيت من مصادر غير معروفة.'),
-    ('iPhone', '🍎 آيفون', 'افتح الرابط في Safari ← مشاركة ← «إضافة إلى الشاشة الرئيسية». ومعه مشروع Xcode جاهز.'),
-    ('Web', '🌐 نسخة الويب', 'العب مباشرة: radaa-map.pages.dev — أو نزّل النسخة الكاملة لتشغيلها من أي خادم.'),
-    ('Source', '💻 الكود المصدري', 'الخريطة وكل ألعاب المحافظات الخمس وغلاف التطبيقات.'),
-    ('Presentation', '🎤 العرض التقديمي', 'ملف PowerPoint ونسخة PDF ونص المقدّمين.'),
-    ('Assets-Sources', '📜 مصادر الأصول والتراخيص', 'كل أصل غير مصنوع بأيدينا موثّق المصدر والترخيص.'),
+    ('2-EXE', '⚡ الملف التنفيذي (EXE)', 'شغّل RadaaAlZalam.exe مباشرة: اللعبة كاملة على ويندوز بلا متصفح وبلا إنترنت.'),
+    ('1-Game-Files', '🎮 ملفات اللعبة', 'الكود المصدري الكامل واللعبة مبنية وجاهزة (الخريطة وألعاب المحافظات الخمس).'),
+    ('3-Assets/Sources', '📜 مصدر كل أصل', 'مصدر وترخيص كل أصل مستخدم في اللعبة.'),
 ]
-ZIPPED = [('Assets-Blender', '🧊 أصول بلندر', 'كل نموذج: ملف .blend و.glb وفيديو بنائه.'),
-          ('Music', '🎵 الموسيقى', 'أبحاث الألحان وتجارب الموسيقى الخلفية.')]
-
+ZIPPED = [('3-Assets', '🧊 الأصول المستخدمة', 'نماذج Blender (.blend و.glb وفيديوهات البناء)، وأصول اللعبة، والموسيقى، والمصادر.')]
 def size(n):
     for u in ('B', 'KB', 'MB', 'GB'):
         if n < 1024: return f'{n:.0f} {u}' if u == 'B' else f'{n:.1f} {u}'
@@ -32,7 +26,7 @@ for d, t, desc in SECTIONS:
         for f in sorted(fs):
             full = os.path.join(root, f); rel = os.path.relpath(full, out)
             files.append(f'<li><a href="{link(rel)}">{html.escape(os.path.relpath(full, p))}</a> <span dir="ltr">{size(os.path.getsize(full))}</span></li>')
-    extra = '<li><a href="https://radaa-map.pages.dev">▶ العب الآن: radaa-map.pages.dev</a></li>' if d == 'Web' else ''
+    extra = ''
     rows.append(f'<section><h2>{t}</h2><p>{desc}</p><ul>{extra}{"".join(files)}</ul></section>')
 for d, t, desc in ZIPPED:
     p = os.path.join(out, d)
@@ -42,7 +36,7 @@ for d, t, desc in ZIPPED:
 
 full = os.path.join(os.path.dirname(out), os.path.basename(out) + '.zip')
 big = f'<a class="big" href="{link(os.path.basename(full))}">⬇ الحزمة الكاملة في ملف واحد (<bdi dir="ltr">{size(os.path.getsize(full))}</bdi>)</a>' if os.path.exists(full) else ''
-readme = f'<a href="{link("اقرأني-أولاً.md")}">📖 اقرأني أولاً: شرح ما بنيناه</a>'
+readme = f'<a href="{link("اقرأني.pdf")}">📖 اقرأني: شرح اللعبة</a> · <a href="{link("شجرة-الملفات.pdf")}">🌳 شجرة الملفات</a>'
 stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
 
 page = f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
@@ -59,7 +53,7 @@ h2{{margin:.1em 0;font-size:1.2rem}} section p{{color:#9aa3c7;margin:.3em 0 .6em
 ul{{margin:0;padding:0 1.1em}} li span{{color:#6f7799;font-size:.85em}}
 </style></head><body><main>
 <h1>ردع الظلام</h1>
-<div class="sub">لعبة مغامرات تعليمية (STEM) في عالم سوري — حزمة التسليم لمسابقة ChamJam 2026 · تكنو إنجاز</div>
+<div class="sub">لعبة مغامرات تعليمية (STEM) في عالم سوري — حزمة التسليم لمسابقة ChamJam 2026 · تكنو إنجاز · <a href="https://radaa.technoenjaz.com">radaa.technoenjaz.com</a></div>
 <p>{readme} · <a href="https://radaa-map.pages.dev">▶ العب على الويب</a></p>
 {big}
 <div class="grid">{"".join(rows)}</div>
