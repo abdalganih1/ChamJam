@@ -354,3 +354,10 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .pr-tag s { opacity: .7; margin-inline-end: 3px; }
 @media (orientation: portrait) { .pr-hud .banner { top: 150px; bottom: auto; } }
 @media (max-height: 420px) { .pr-tag { font-size: 12px; padding: 0 4px; } }
+/* قناديل الأموي */
+.lm-hud .banner { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); width: max-content; max-width: 92vw; font-size: 21px; }
+@media (max-height: 560px) { .lm-hud .banner { bottom: 6px; padding: 6px 14px; font-size: 17px; } }
+.lm-cuts { font-size: 28px; letter-spacing: 2px; background: rgba(10,20,40,.8); border: 1px solid #7fe0ff; border-radius: 12px; padding: 2px 12px; color: #bff4ff; text-shadow: 0 0 8px #7fe0ff; }
+.lm-cuts.empty { opacity: .5; border-color: #556; }
+.lm-saved { font: 18px LalezarLocal, Lalezar, sans-serif; background: rgba(40,30,8,.8); border: 1px solid #ffd76a; border-radius: 10px; padding: 2px 10px; color: #ffe9a8; direction: ltr; }
+.lm-gold { font: 14px LalezarLocal, Lalezar, sans-serif; color: #ffe9a8; background: rgba(60,40,6,.8); border: 1px solid #ffd76a; border-radius: 8px; padding: 0 8px; pointer-events: none; white-space: nowrap; }
