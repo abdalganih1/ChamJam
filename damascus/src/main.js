@@ -7,7 +7,7 @@ import * as ST from './state.js';
 import { initAudio, sfx, toggleMute } from './audio.js';
 import { startTelegraph } from './telegraph.js';
 import { startTunnels } from './tunnels.js';
-import { startGates } from './gates.js';
+import { startGates } from './binary.js'; // الأبواب السبعة = أبواب الأرقام (gates.js القديمة بالنسخ غير مربوطة)
 import { startMosaic } from './mosaic.js';
 import { startQasioun } from './qasioun.js';
 import { idleHint, fitCards } from './radaa.js';

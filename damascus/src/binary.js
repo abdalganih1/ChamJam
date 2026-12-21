@@ -1,0 +1,323 @@
+// الأبواب السبعة: «أبواب الأرقام» (الأعداد الثنائية، طلب المستخدم 2026-12-21: بلا نسخ، ممتعة ومفهومة أثناء اللعب)
+// كل باب من أبواب دمشق = خانة ثنائية بقيمة (1، 2، 4، 8، 16، 32، 64). لمسة على الباب تشعل فانوسه أو تطفئه.
+// درونات زيرو تهجم على المدينة وعلى كل واحد رقم. إذا صار مجموع الأبواب المضاءة = رقم الدرون،
+// تطلق الأبواب أشعتها وتسقطه، فيتعلم اللاعب أن كل رقم = مجموعة أبواب مضاءة (1) ومطفأة (0).
+import * as THREE from 'three';
+import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { sfx, setMusic } from './audio.js';
+import { h } from './ui.js';
+import { zero, abilityBar } from './radaa.js';
+import * as TX from './textures.js';
+
+const PAD_R = 6;
+const A = 60, B = 34;
+const ORIGIN = new THREE.Vector3(-3000, -600, 3000);
+const GATES = [
+  { id: 'sharqi', name: 'باب شرقي', a: 0 },
+  { id: 'touma', name: 'باب توما', a: 38 },
+  { id: 'salam', name: 'باب السلام', a: 72 },
+  { id: 'faradis', name: 'باب الفراديس', a: 100 },
+  { id: 'jabiya', name: 'باب الجابية', a: 186 },
+  { id: 'saghir', name: 'باب الصغير', a: 252 },
+  { id: 'kisan', name: 'باب كيسان', a: 302 }
+];
+// المراحل: كل مرحلة تزيد أبواباً. القيم بترتيب gates: 1، 2، 4 …
+const STAGES = [
+  { gates: ['sharqi', 'jabiya', 'saghir'], nums: [1, 2, 4, 3, 5, 6, 7], speed: 4, gap: 6, max: 1 },
+  { gates: ['sharqi', 'touma', 'faradis', 'jabiya', 'saghir'], nums: [8, 16, 12, 21, 9, 30, 17, 27], speed: 4.3, gap: 5.5, max: 2 },
+  { gates: ['sharqi', 'touma', 'salam', 'faradis', 'jabiya', 'saghir', 'kisan'], nums: [64, 33, 100, 7, 85, 44], speed: 4.5, gap: 6, max: 2, boss: 44 }
+];
+const bin = (n, w) => n.toString(2).padStart(w, '0');
+const gatePos = (g, k = 0.9) => new THREE.Vector2(Math.cos(g.a * Math.PI / 180) * A * k, -Math.sin(g.a * Math.PI / 180) * B * k);
+
+export function startGates(ctx) {
+  const { E, W, hud, complete } = ctx;
+  const saved = { hemi: W.hemi.intensity, moon: W.moonL.intensity, fog: E.scene.fog.density };
+  W.hemi.intensity = 0.5; W.moonL.intensity = 0.2; E.scene.fog.density = 0.0015;
+  const portrait = () => innerWidth < innerHeight;
+  const root = new THREE.Group(); root.position.copy(ORIGIN); E.scene.add(root);
+  root.add(new THREE.Mesh(new THREE.SphereGeometry(420, 24, 16), new THREE.MeshBasicMaterial({ color: 0x06080f, side: THREE.BackSide, fog: false })));
+  const model = new THREE.Group(); root.add(model);
+  const add = (p, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; p.add(m); return m; };
+  const woodM = new THREE.MeshStandardMaterial({ color: 0x3a2214, roughness: 0.6 });
+  const groundM = new THREE.MeshStandardMaterial({ map: TX.stone([10, 6]), color: 0x8f8068, roughness: 1 });
+  const wallM = new THREE.MeshStandardMaterial({ map: TX.ablaq([20, 1]), color: 0xd8c7a6, roughness: 0.85 });
+  const houseM = new THREE.MeshStandardMaterial({ color: 0xa8977a, roughness: 0.95 });
+  const domeM = new THREE.MeshStandardMaterial({ color: 0x4a7aa8, roughness: 0.5, metalness: 0.2 });
+  // قاعدة المجسم
+  const table = add(model, new THREE.CylinderGeometry(A + 16, A + 18, 4, 64), woodM, 0, -2, 0); table.scale.z = (B + 16) / (A + 16);
+  const plate = add(model, new THREE.CylinderGeometry(A + 12, A + 12, 0.6, 64), groundM, 0, 0.3, 0); plate.scale.z = (B + 12) / (A + 12);
+  // نهر بردى شمال السور
+  const river = new THREE.CatmullRomCurve3([[-A - 10, 0, -B - 4], [-20, 0, -B - 6], [10, 0, -B - 3], [A + 10, 0, -B - 7]].map(p => new THREE.Vector3(...p)));
+  add(model, new THREE.TubeGeometry(river, 60, 1.6, 6), new THREE.MeshStandardMaterial({ color: 0x1d5f8a, emissive: 0x1d6fa0, emissiveIntensity: 0.6 }), 0, 0.4, 0).scale.y = 0.2;
+  // السور: قطع على محيط القطع الناقص مع فتحات عند الأبواب
+  const seg = 120;
+  for (let i = 0; i < seg; i++) {
+    const a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2, am = (a0 + a1) / 2;
+    const deg = (am * 180 / Math.PI + 360) % 360;
+    if (GATES.some(g => Math.abs(((deg - g.a + 540) % 360) - 180) < 3.2)) continue;
+    const p0 = new THREE.Vector2(Math.cos(a0) * A, -Math.sin(a0) * B), p1 = new THREE.Vector2(Math.cos(a1) * A, -Math.sin(a1) * B);
+    const len = p0.distanceTo(p1) + 0.2;
+    const w = add(model, new THREE.BoxGeometry(len, 3.2, 1.3), wallM, (p0.x + p1.x) / 2, 2.2, (p0.y + p1.y) / 2);
+    w.rotation.y = -Math.atan2(p1.y - p0.y, p1.x - p0.x);
+    if (i % 4 === 0) add(model, new THREE.BoxGeometry(2.2, 4.4, 2.2), wallM, p0.x, 2.8, p0.y);
+  }
+  // البيوت (مثبّتة كنسخ متعددة)
+  const houses = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), houseM, 900);
+  const dm = new THREE.Object3D(); let hc = 0;
+  for (let k = 0; k < 4000 && hc < 900; k++) {
+    const x = (Math.random() * 2 - 1) * A * 0.92, z = (Math.random() * 2 - 1) * B * 0.9;
+    if ((x / (A - 4)) ** 2 + (z / (B - 4)) ** 2 > 1) continue;
+    if (Math.abs(z - 4) < 2.2) continue;                                   // الشارع المستقيم
+    if (x > -22 && x < 10 && z > -14 && z < 0.5) continue;                 // الجامع الأموي
+    if (GATES.some(g => gatePos(g, 0.86).distanceTo(new THREE.Vector2(x, z)) < 6)) continue;
+    const s = 1.2 + Math.random() * 1.6, hh = 1 + Math.random() * 1.8;
+    dm.position.set(x, 0.6 + hh / 2, z); dm.scale.set(s, hh, s * (0.7 + Math.random() * 0.6)); dm.rotation.y = Math.random() * 0.3; dm.updateMatrix();
+    houses.setMatrixAt(hc++, dm.matrix);
+  }
+  houses.count = hc; houses.castShadow = true; houses.receiveShadow = true; model.add(houses);
+  // الجامع الأموي المصغّر
+  const um = new THREE.Group(); um.position.set(-6, 0.6, -7); model.add(um);
+  add(um, new THREE.BoxGeometry(30, 0.4, 13), new THREE.MeshStandardMaterial({ color: 0x9c9384 }), 0, 0.2, 0);
+  add(um, new THREE.BoxGeometry(30, 3.2, 4.5), wallM, 0, 1.6, -4.3);
+  add(um, new THREE.SphereGeometry(2.4, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), domeM, 0, 3.2, -4.3);
+  [[13.5, -5.5], [-13.5, -5.5], [0, 5.8]].forEach(([x, z]) => { add(um, new THREE.CylinderGeometry(0.55, 0.7, 7, 8), wallM, x, 3.5, z); add(um, new THREE.ConeGeometry(0.7, 1.6, 8), domeM, x, 7.8, z); });
+  // الشارع المستقيم: خط ضوء خافت
+  add(model, new THREE.BoxGeometry(A * 1.8, 0.05, 1.6), new THREE.MeshStandardMaterial({ color: 0x6b5a40, emissive: 0xffb060, emissiveIntensity: 0.15 }), 0, 0.65, 4);
+
+  // الأبواب: برج + قوس + لوحة طاقة + اسم + شعاع
+  const padM = [], beams = [], shields = {}, labels = [], arrows = [], pads = [];
+  GATES.forEach((g, i) => {
+    const gp = gatePos(g, 1), pp = gatePos(g, 0.9);
+    const ang = -Math.atan2(-Math.sin(g.a * Math.PI / 180) * B, Math.cos(g.a * Math.PI / 180) * A);
+    const tw = new THREE.Group(); tw.position.set(gp.x, 0.6, gp.y); tw.rotation.y = ang + Math.PI / 2; model.add(tw);
+    add(tw, new THREE.BoxGeometry(2.4, 6, 2.6), wallM, -3.2, 3, 0); add(tw, new THREE.BoxGeometry(2.4, 6, 2.6), wallM, 3.2, 3, 0);
+    add(tw, new THREE.TorusGeometry(2.2, 0.6, 6, 12, Math.PI), wallM, 0, 4, 0);
+    const m = new THREE.MeshStandardMaterial({ color: 0x222, emissive: 0xffc04a, emissiveIntensity: 0.15 });
+    padM.push(m);
+    add(model, new THREE.CylinderGeometry(PAD_R, PAD_R, 0.3, 28), m, pp.x, 0.75, pp.y);
+    const beam = add(model, new THREE.CylinderGeometry(1.2, 1.2, 60, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0x9fffc8, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }), pp.x, 30, pp.y);
+    beams.push(beam);
+    const arrow = add(model, new THREE.ConeGeometry(2.8, 5.5, 4), new THREE.MeshBasicMaterial({ color: 0xffd76a }), pp.x, 11, pp.y); arrow.rotation.x = Math.PI; arrows.push(arrow);
+    pads.push(model.children[model.children.length - 3]);
+    const el = h('div', { class: 'gt-gate' }, g.name); const lo = new CSS2DObject(el); lo.position.set(gp.x * 1.12, 7, gp.y * 1.15); model.add(lo); labels.push({ el, lo });
+  });
+  const fillL = new THREE.PointLight(0xffd8a0, 260, 220, 1.1); fillL.position.set(0, 60, 30); model.add(fillL);
+  // فانوس على كل باب (يضيء حين يُفتح الباب)
+  const lampL = GATES.map((g, i) => { const pp = gatePos(g, 0.9), L = new THREE.PointLight(0x9fffc8, 0, 30, 1.6); L.position.set(pp.x, 6, pp.y); model.add(L); return L; });
+  labels.forEach((l, i) => { l.el.style.pointerEvents = 'auto'; l.el.style.cursor = 'pointer'; l.el.addEventListener('pointerdown', e => { e.stopPropagation(); toggle(i); }); });
+  const handEl = h('div', {}, h('span', { class: 'gt-hand' }, '👆')); const hand = new CSS2DObject(handEl); hand.visible = false; model.add(hand);
+
+  // ---------- الواجهة ----------
+  const ui = h('div', { class: 'hud gt-hud bn-hud' },
+    h('div', { class: 'hud-top' },
+      h('div', { class: 'gt-meta' }, h('div', { class: 'gt-round', id: 'round' }, ''), h('div', { class: 'bn-hearts', id: 'hearts' }, '')),
+      h('div', { class: 'gt-bin', id: 'bits' })),
+    h('div', { class: 'banner hidden', id: 'banner' }),
+    h('div', { class: 'center-start', id: 'startBox' },
+      h('div', { class: 'brief' },
+        h('h2', {}, 'أبواب الأرقام'),
+        h('p', {}, 'على كل درون رقم. ضوّي الأبواب اللي مجموعها نفس الرقم، فبتسقطه.'),
+        h('div', { class: 'chips' }, h('span', {}, '👆 المس باب = ضوّيه'), h('span', {}, '1 + 4 = 5'), h('span', {}, '💥 الرقم الصح بيسقطه')),
+        h('button', { class: 'cta', id: 'goBtn' }, '▶ يلا'))));
+  hud.append(ui);
+  const $ = id => ui.querySelector('#' + id);
+  function banner(text, cls = '', dur = 1.6) { const b = $('banner'); b.className = 'banner ' + cls; b.textContent = text; clearTimeout(banner.t); banner.t = setTimeout(() => b.classList.add('hidden'), dur * 1000); }
+
+  // ---------- الحالة ----------
+  let ST = 0, cfg = STAGES[0], active = [];
+  const S = { phase: 'brief', on: new Set(), hearts: 3, lost: 0, idx: 0, spawnT: 0, kills: 0, fast: 0, t: 0, lastKill: 0 };
+  const drones = [];
+  const val = i => 1 << active.indexOf(i);
+  const sum = () => [...S.on].reduce((a, i) => a + val(i), 0);
+
+  // أدوات الحقيبة (تعمل وحدها): حجر القلعة يحمي قلباً بكل مرحلة، والخطوة الصامتة تبطّئ الدرونات، والمتحكّم المنطقي يسقط درون قريب مرة بكل مرحلة
+  const AB = abilityBar(ui, {
+    citadel_stone: { charges: 1, passive: true },
+    silent_step: { charges: 1, passive: true },
+    logic_ctrl: { charges: 1, ready: () => S.phase === 'run' && drones.some(d => !d.dead && d.r < 0.35), use: () => {
+      const d = drones.filter(d => !d.dead).sort((a, b) => a.r - b.r)[0]; if (!d) return false;
+      kill(d, true); banner('🤖 المتحكّم أسقطه', 'good', 1.2);
+    } }
+  });
+  const slow = () => (AB.left('silent_step') > 0 ? 0.8 : 1);
+
+  function bitsUpd() {
+    const d = $('bits'); d.innerHTML = '';
+    const row = h('div', { class: 'gt-bits' });
+    active.slice().reverse().forEach(i => row.append(h('i', { class: S.on.has(i) ? 'on' : '' }, h('b', {}, S.on.has(i) ? '1' : '0'), h('small', {}, String(val(i))))));
+    d.append(row, h('div', { class: 'gt-sum' }, h('span', {}, '= ' + sum())));
+    $('round').textContent = `${ST + 1}/3`;
+    $('hearts').textContent = '❤'.repeat(S.hearts) + '♡'.repeat(Math.max(0, 3 - S.hearts));
+  }
+  function gateLook(i) {
+    const on = S.on.has(i);
+    padM[i].emissive.set(on ? 0x3dff9a : 0xffc04a); padM[i].emissiveIntensity = on ? 1.6 : 0.3;
+    beams[i].material.opacity = on ? 0.32 : 0; lampL[i].intensity = on ? 300 : 0;
+    labels[i].el.classList.toggle('on', on);
+  }
+  function toggle(i) {
+    if (S.phase !== 'run' || !active.includes(i)) return;
+    if (S.on.has(i)) S.on.delete(i); else S.on.add(i);
+    sfx('click', 0.6, S.on.has(i) ? 1.5 : 0.9); gateLook(i); bitsUpd();
+    hand.visible = false; handEl.style.display = 'none';
+    check();
+  }
+  // أي درون رقمه = المجموع ينضرب
+  function check() {
+    const n = sum(); if (!n) return;
+    const d = drones.filter(d => !d.dead && d.n === n).sort((a, b) => a.r - b.r)[0];
+    if (d) kill(d);
+  }
+  function kill(d, auto) {
+    d.dead = true; S.kills++;
+    const lit = [...S.on];
+    const p = d.g.position.clone();
+    // أشعة من الأبواب المضاءة للدرون
+    lit.forEach((i, k) => {
+      const gp = gatePos(GATES[i], 0.9), a = new THREE.Vector3(gp.x, 6, gp.y), len = a.distanceTo(p);
+      const ray = add(model, new THREE.CylinderGeometry(0.5, 0.5, len, 8), new THREE.MeshBasicMaterial({ color: 0x9fffc8, transparent: true, opacity: 0.9 }), (a.x + p.x) / 2, (a.y + p.y) / 2, (a.z + p.z) / 2);
+      ray.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().sub(a).normalize());
+      fx.push({ m: ray, t: 0.5 });
+      setTimeout(() => sfx('ok', 0.5, 1 + k * 0.12), k * 80);
+    });
+    const ring = add(model, new THREE.RingGeometry(1, 1.4, 40), new THREE.MeshBasicMaterial({ color: 0xbfffe0, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }), p.x, p.y, p.z);
+    ring.rotation.x = -Math.PI / 2; fx.push({ m: ring, t: 0.7, grow: 18 });
+    sfx('boom', 0.5, 1.3); E.shake(0.4);
+    d.el.classList.add('hit'); setTimeout(() => { model.remove(d.g); d.lo.element.remove(); }, 350);
+    const fast = S.t - d.born < 6;
+    if (!auto) banner(`${d.n} = ${bin(d.n, active.length)}${fast ? ' ⚡' : ''}`, 'good', 1.4);
+    // الأبواب تنطفي لحالها بعد الضربة (الرقم الجاي من الصفر)
+    setTimeout(() => { S.on.clear(); active.forEach(gateLook); bitsUpd(); }, 450);
+  }
+  const fx = [];
+
+  // ---------- المراحل ----------
+  function setupStage() {
+    cfg = STAGES[ST]; active = cfg.gates.map(id => GATES.findIndex(g => g.id === id));
+    S.on.clear(); S.idx = 0; S.spawnT = 1.5; S.hearts = 3;
+    drones.splice(0).forEach(d => { model.remove(d.g); d.lo.element.remove(); });
+    AB.recharge('citadel_stone'); AB.recharge('logic_ctrl'); AB.recharge('silent_step');
+    GATES.forEach((g, i) => {
+      const on = active.includes(i);
+      pads[i].visible = on; arrows[i].visible = false; labels[i].lo.visible = on; labels[i].el.style.display = on ? '' : 'none';
+      if (on) { labels[i].el.innerHTML = ''; labels[i].el.append(h('em', {}, String(val(i))), ' ' + g.name); }
+      gateLook(i);
+    });
+    bitsUpd();
+    banner([`${active.length} أبواب: 1 · 2 · 4`, `${active.length} أبواب: لحد 16`, `الأبواب السبعة: لحد 64`][ST], '', 2.4);
+    if (ST) zero.glitch();
+    S.phase = 'run';
+  }
+  function spawn() {
+    const n = cfg.nums[S.idx++], boss = n === cfg.boss && S.idx === cfg.nums.length;
+    const g = new THREE.Group();
+    const m = new THREE.MeshStandardMaterial({ color: 0x220000, emissive: 0xff2a1a, emissiveIntensity: 1.6, flatShading: true });
+    add(g, new THREE.OctahedronGeometry(boss ? 3.2 : 2, 0), m, 0, 0, 0);
+    const r = add(g, new THREE.TorusGeometry(boss ? 4.5 : 3, 0.18, 6, 28), new THREE.MeshBasicMaterial({ color: 0xff3b30 }), 0, 0, 0); r.rotation.x = Math.PI / 2;
+    // من خارج السور، بزاوية عشوائية، باتجاه الجامع
+    const ang = Math.random() * Math.PI * 2, R0 = 1.45;
+    const d = { n, g, r: 1, ang, R0, boss, born: S.t, dead: false, speed: cfg.speed * (boss ? 0.75 : 1) };
+    const el = h('div', { class: 'bn-drone' + (boss ? ' boss' : '') }, String(n)); const lo = new CSS2DObject(el); lo.position.set(0, boss ? 6 : 4.5, 0); g.add(lo);
+    d.el = el; d.lo = lo; model.add(g); drones.push(d);
+    pos(d);
+    sfx('glitch', 0.3, 1.3);
+    // أول درون: اليد تشير للباب الصحيح
+    if (ST === 0 && S.idx === 1) { const gi = active.find(i => n & val(i)), gp = gatePos(GATES[gi], 0.9); hand.position.set(gp.x, 6, gp.y); hand.visible = true; handEl.style.display = ''; }
+    if (boss) banner('👾 الرقم الكبير: 44 … متل 2044', 'bad', 2.4);
+  }
+  function pos(d) { d.g.position.set(Math.cos(d.ang) * A * d.R0 * d.r, 6 + Math.sin(S.t * 3 + d.ang) * 0.6, -Math.sin(d.ang) * B * d.R0 * d.r - 6 * (1 - d.r)); }
+  function hit(d) {
+    d.dead = true; model.remove(d.g); d.lo.element.remove();
+    if (AB.left('citadel_stone') > 0) { AB.recharge('citadel_stone', 0); AB.flash('citadel_stone'); banner('🪨 حجر القلعة صدّ الضربة', 'good', 1.4); return; }
+    S.hearts--; S.lost++; zero.glitch(); sfx('err', 0.6); E.shake(1); bitsUpd();
+    banner(`💔 ${d.n} = ${bin(d.n, active.length)}`, 'bad', 1.8);
+    if (S.hearts <= 0) {
+      S.phase = 'lost';
+      drones.splice(0).forEach(x => { model.remove(x.g); x.lo.element.remove(); });
+      setTimeout(() => { banner('نعيد المرحلة', 'bad', 1.4); setupStage(); }, 1600);
+    }
+  }
+  function stageDone() {
+    S.phase = 'between'; sfx('win'); E.shake(0.6);
+    active.forEach(i => { beams[i].material.opacity = 0.8; padM[i].emissive.set(0x9fffc8); padM[i].emissiveIntensity = 3; });
+    banner(ST < 2 ? '✨ صدّيت الموجة!' : '✨ دمشق محمية!', 'good', 2.2);
+    setTimeout(() => { if (ST < STAGES.length - 1) { ST++; setupStage(); } else finale(); }, 2400);
+  }
+  function finale() {
+    S.phase = 'done'; setMusic('calm');
+    const c = ORIGIN.clone();
+    E.camTo([c.x + 30, c.y + 120, c.z + 140], [c.x, c.y + 20, c.z], 3).then(() => {
+      const stars = S.lost === 0 ? 3 : S.lost <= 3 ? 2 : 1;
+      complete(stars, 'كتبت كل رقم بأبواب مضاءة (1) ومطفأة (0): هاد هو النظام الثنائي، لغة كل حاسوب. 44 = 0101100.');
+    });
+  }
+
+  // ---------- الإدخال: لمسة قرب باب (≤ 60px) تبدّله ----------
+  const canvas = E.renderer.domElement;
+  const pd = e => {
+    if (S.phase !== 'run') return;
+    const r = canvas.getBoundingClientRect(); let best = null;
+    active.forEach(i => { const gp = gatePos(GATES[i], 0.95), w = model.localToWorld(new THREE.Vector3(gp.x, 3, gp.y)).project(E.camera);
+      const d = Math.hypot(r.left + (w.x + 1) / 2 * r.width - e.clientX, r.top + (1 - w.y) / 2 * r.height - e.clientY);
+      if (d < 60 && (!best || d < best.d)) best = { d, i }; });
+    if (best) toggle(best.i);
+  };
+  canvas.addEventListener('pointerdown', pd);
+  $('goBtn').onclick = () => { $('startBox').remove(); sfx('click'); setMusic('tense'); setupStage(); };
+
+  // ---------- الحلقة ----------
+  function step(dt, time) {
+    S.t += dt;
+    for (let k = fx.length - 1; k >= 0; k--) { const f = fx[k]; f.t -= dt; f.m.material.opacity = Math.max(0, f.t * 1.6); if (f.grow) f.m.scale.multiplyScalar(1 + dt * f.grow * 0.2); if (f.t <= 0) { model.remove(f.m); fx.splice(k, 1); } }
+    drones.forEach(d => { if (!d.dead) d.g.rotation.y += dt * 2; });
+    if (S.phase !== 'run') return;
+    // ولادة الدرونات
+    S.spawnT -= dt;
+    const alive = drones.filter(d => !d.dead);
+    if (!alive.length && S.spawnT > 0.8) S.spawnT = 0.8; // ما في درون: الجاي بسرعة، بلا انتظار ممل
+    if (S.idx < cfg.nums.length && S.spawnT <= 0 && alive.length < cfg.max) { spawn(); S.spawnT = cfg.gap; }
+    // الحركة نحو المركز
+    alive.forEach(d => {
+      d.r -= d.speed * slow() * dt / (A * d.R0);
+      pos(d);
+      d.el.classList.toggle('near', d.r < 0.4);
+      if (d.r <= 0.08) hit(d);
+    });
+    for (let k = drones.length - 1; k >= 0; k--) if (drones[k].dead && !drones[k].g.parent) drones.splice(k, 1);
+    if (S.phase === 'run' && S.idx >= cfg.nums.length && !drones.some(d => !d.dead)) stageDone();
+  }
+  E.on(step);
+
+  function layoutCam() {
+    const P = portrait();
+    model.rotation.y = P ? Math.PI / 2 : 0;
+    const c = ORIGIN;
+    if (P) E.camTo([c.x, c.y + 170, c.z + 70], [c.x, c.y, c.z + 6], 1.2);
+    else { const asp = (E.dom.clientWidth || innerWidth) / (E.dom.clientHeight || innerHeight), k = Math.max(1, 2.05 / asp) * 1.15; E.camTo([c.x, c.y + 70 * k, c.z + 6 + 60 * k], [c.x, c.y, c.z + 6], 1.2); }
+  }
+  E.setFollow(null); E.camera.position.copy(ORIGIN).add(new THREE.Vector3(0, 200, 200));
+  layoutCam();
+  const onOrient = () => { if (S.phase !== 'done') layoutCam(); };
+  window.addEventListener('radaa:orient', onOrient);
+  window.__mission = { S: () => S, ST: () => ST, active: () => active, drones, toggle, val, GATES };
+
+  return {
+    hint() {
+      if (S.phase !== 'run') return null;
+      const d = drones.filter(d => !d.dead).sort((a, b) => a.r - b.r)[0]; if (!d) return null;
+      // أول باب لازم يتبدّل ليقرب المجموع من رقم الدرون
+      const i = active.slice().reverse().find(i => !!(d.n & val(i)) !== S.on.has(i)); if (i == null) return null;
+      const gp = gatePos(GATES[i], 0.9); hand.position.set(gp.x, 6, gp.y); hand.visible = true; handEl.style.display = '';
+      return { off() { hand.visible = false; handEl.style.display = 'none'; } };
+    },
+    onReward() { return null; },
+    stop() {
+      E.off(step); window.removeEventListener('radaa:orient', onOrient); AB.remove();
+      canvas.removeEventListener('pointerdown', pd);
+      labels.forEach(l => l.el.remove()); handEl.remove(); drones.forEach(d => d.lo.element.remove()); E.scene.remove(root);
+      W.hemi.intensity = saved.hemi; W.moonL.intensity = saved.moon; E.scene.fog.density = saved.fog;
+      setMusic('calm');
+    }
+  };
+}
