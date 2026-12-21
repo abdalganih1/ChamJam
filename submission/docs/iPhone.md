@@ -7,6 +7,6 @@
 
 ## مشروع Xcode (اختياري)
 آبل لا تسمح بتثبيت تطبيق خارج App Store بلا حساب مطوّر وجهاز ماك، لذلك أرفقنا مشروعاً جاهزاً للبناء:
-1. فك ضغط `RadaaAlZalam-iOS-Xcode.zip` على ماك فيه Xcode و Node.js.
-2. في المجلد: `npm install && npx cap sync ios && npx cap open ios`
+1. فك ضغط `RadaaAlZalam-iOS-Xcode.zip` على ماك فيه Xcode و Node.js و CocoaPods (`sudo gem install cocoapods`).
+2. في المجلد: `npm install && npx cap sync ios && npx cap open ios` (يشغّل `pod install` تلقائياً)
 3. في Xcode اختر فريقك (Signing) ثم شغّل على الجهاز.

@@ -8,6 +8,7 @@
 # المتطلبات: node 22، java 21، Android SDK في $ANDROID_HOME (يُنزَّل تلقائياً إن غاب)، python3 + boto3،
 #            CLOUDFLARE_API_TOKEN و CLOUDFLARE_ACCOUNT_ID للرفع.
 set -euo pipefail
+export LC_ALL=C.UTF-8 LANG=C.UTF-8   # أسماء الملفات العربية داخل الزيب تظهر صحيحة على ويندوز
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
@@ -35,8 +36,9 @@ build_web() {
   rm -rf "$WORK/map"; git worktree prune; git worktree add -f --detach "$WORK/map" "origin/$MAP_BRANCH" >/dev/null
   cd "$WORK/map/map-web"; npm ci --silent; npx vite build; node collect.mjs; node postbuild.mjs
   python3 "$HERE/tools/clean_package.py" "$DIST"
+  echo '{"cleanUrls": false}' > "$DIST/serve.json"   # npx serve بدون cleanUrls وإلا تنكسر روابط .html
   mkdir -p "$OUT/Web"; rm -f "$OUT/Web/RadaaAlZalam-Web.zip"
-  (cd "$DIST" && zip -qr "$OUT/Web/RadaaAlZalam-Web.zip" .)
+  python3 "$HERE/tools/zipdir.py" "$OUT/Web/RadaaAlZalam-Web.zip" "$DIST" .
 }
 need_dist() { [ -f "$DIST/index.html" ] || build_web; }
 
@@ -94,7 +96,7 @@ build_ios() {
   native_copy "$M/www"
   cd "$M"; npm i --silent; npx cap add ios >/dev/null 2>&1 || true
   mkdir -p "$OUT/iPhone"; rm -f "$OUT/iPhone/RadaaAlZalam-iOS-Xcode.zip"
-  zip -qr "$OUT/iPhone/RadaaAlZalam-iOS-Xcode.zip" package.json capacitor.config.json www ios -x 'ios/App/App/public/*'
+  python3 "$HERE/tools/zipdir.py" "$OUT/iPhone/RadaaAlZalam-iOS-Xcode.zip" . --exclude ios/App/App/public/ package.json capacitor.config.json www ios
   cp "$HERE/docs/iPhone.md" "$OUT/iPhone/اقرأني-آيفون.md"
 }
 
@@ -113,7 +115,7 @@ build_windows() {
   rm -rf "$WORK/win/RadaaAlZalam"; mv "$WORK/win/RadaaAlZalam-win32-x64" "$WORK/win/RadaaAlZalam"
   cp "$HERE/docs/Windows.md" "$WORK/win/RadaaAlZalam/اقرأني.md"
   mkdir -p "$OUT/Windows"; rm -f "$OUT/Windows/RadaaAlZalam-Windows.zip"
-  (cd "$WORK/win" && zip -qr "$OUT/Windows/RadaaAlZalam-Windows.zip" RadaaAlZalam)
+  python3 "$HERE/tools/zipdir.py" "$OUT/Windows/RadaaAlZalam-Windows.zip" "$WORK/win" RadaaAlZalam
   cp "$HERE/docs/Windows.md" "$OUT/Windows/اقرأني-ويندوز.md"
 }
 
@@ -123,7 +125,7 @@ build_docs() {
   log "docs: تقارير، عرض، فيديوهات، أصول بلندر"
   cp "$HERE/docs/README.md" "$OUT/اقرأني-أولاً.md"
   cp "$HERE/docs/Web.md" "$OUT/Web/اقرأني-ويب.md" 2>/dev/null || { mkdir -p "$OUT/Web"; cp "$HERE/docs/Web.md" "$OUT/Web/اقرأني-ويب.md"; }
-  mirror "$PF/reports" "$OUT/Reports"
+  rm -rf "$OUT/Reports"   # تقارير التدقيق الداخلية (قوائم عيوب) لا تُسلَّم للمحكّمين؛ تقرير مصادر الأصول في Assets-Sources
   mirror "$PF/presentation" "$OUT/Presentation"; rm -f "$OUT/Presentation/deck-source.tgz"
   # فيديوهات Muse الترويجية ممنوع تسليمها (قرار صاحب المشروع 2026-12-21): لا تُضاف أبداً
   rm -rf "$OUT/Videos"
@@ -137,7 +139,7 @@ build_docs() {
       cp "$f" "$OUT/Assets-Sources/$(echo "${f#$DIST/games/}" | tr '/' '-')"; done
   fi
   mirror "$PF/music" "$OUT/Music"
-  python3 "$HERE/tools/clean_package.py" "$OUT/Assets-Sources" "$OUT/Assets-Blender" "$OUT/Music" "$OUT/Reports"
+  python3 "$HERE/tools/clean_package.py" "$OUT/Assets-Sources" "$OUT/Assets-Blender" "$OUT/Music"
 }
 
 # ---------- 6) الكود المصدري الكامل ----------
@@ -152,7 +154,7 @@ build_source() {
   mkdir -p "$S/native-wrappers"; cp -r "$HERE/electron" "$HERE/mobile" "$S/native-wrappers/"   # غلاف ويندوز وأندرويد/آيفون
   python3 "$HERE/tools/clean_package.py" "$S"
   mkdir -p "$OUT/Source"; rm -f "$OUT/Source/RadaaAlZalam-Source.zip"
-  (cd "$WORK/source" && zip -qr "$OUT/Source/RadaaAlZalam-Source.zip" RadaaAlZalam-Source)
+  python3 "$HERE/tools/zipdir.py" "$OUT/Source/RadaaAlZalam-Source.zip" "$WORK/source" RadaaAlZalam-Source
 }
 
 # ---------- 7) فحص الأسرار ثم الضغط ----------
@@ -169,7 +171,7 @@ secret_scan() {
 build_zip() {
   secret_scan; log "zip: الحزمة الكاملة"
   date -u +"%Y-%m-%d %H:%M UTC" > "$OUT/BUILD.txt"
-  rm -f "$WORK/$NAME.zip"; (cd "$WORK" && zip -qr -0 "$WORK/$NAME.zip" "$NAME")
+  python3 "$HERE/tools/zipdir.py" "$WORK/$NAME.zip" "$WORK" --store "$NAME"
   ls -lh "$WORK/$NAME.zip"
 }
 
@@ -180,11 +182,11 @@ upload() {
   python3 "$HERE/tools/make_index.py" "$OUT" "$PUBLIC/$PREFIX" "$WORK/index.html"
   local args=() f rel
   while IFS= read -r -d '' f; do rel="${f#$OUT/}"
-    case "$rel" in Assets-Blender/*|Reports/*|Music/*) continue;; esac   # تُرفع كحزم مضغوطة أدناه
+    case "$rel" in Assets-Blender/*|Music/*) continue;; esac   # تُرفع كحزم مضغوطة أدناه
     args+=("$f" "$PREFIX/$rel"); done < <(find "$OUT" -type f -print0)
-  for d in Assets-Blender Reports Music; do
+  for d in Assets-Blender Music; do
     [ -d "$OUT/$d" ] || continue
-    rm -f "$WORK/$d.zip"; (cd "$OUT" && zip -qr -0 "$WORK/$d.zip" "$d"); args+=("$WORK/$d.zip" "$PREFIX/$d.zip"); done
+    python3 "$HERE/tools/zipdir.py" "$WORK/$d.zip" "$OUT" --store "$d"; args+=("$WORK/$d.zip" "$PREFIX/$d.zip"); done
   [ -f "$WORK/$NAME.zip" ] && args+=("$WORK/$NAME.zip" "$PREFIX/$NAME.zip")
   args+=("$WORK/index.html" "$PREFIX/index.html")
   PRUNE="$PREFIX" python3 "$HERE/tools/r2up.py" "$BUCKET" "${args[@]}"
