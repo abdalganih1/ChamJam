@@ -18,6 +18,7 @@ import { initPWA } from './pwa.js';
 import { createDirector } from './director.js';
 import { initGames, loadRegistry, gameFor, openGame, openWorld } from './games.js';
 import { createIsland } from './island.js';
+import { rewardSVG, govBackdrop } from './rewardArt.js';
 import { TEAM, notify as teamNotify, initTeam, openLobby, leave as leaveTeam, setAt, sendDone, sendFinished, playersAt, elapsed, fmt, saved as teamSaved, urlRoom } from './team.js';
 const DIRECTOR = location.hash === '#director';
 // أزرار المطوّر (+5 خامات، أنهِ المحافظة، هجوم زيرو، أضِئ كل شيء) والخامات بالشريط: بس بخريطة المدير أو مع ?dev
@@ -486,6 +487,8 @@ function syncAll(instant = true) {
   groundMat.uniforms.uLit.value = litCount() / 14;
 }
 const iconChar = (n) => n.replace(/^ال/, '').trim()[0] || n[0];
+// صورة الجائزة (SVG مرسوم بالكود) أو الحرف الأول إذا ما إلها صورة
+const iconHTML = (n) => rewardSVG(n) || iconChar(n);
 const litCount = () => Object.entries(S.prov).filter(([k, x]) => x.st === 2 && GOV[k].main).length;
 
 // انتقال بصري شعاعي من نقطة
@@ -686,7 +689,7 @@ async function showLearn(iso, idx) {
   $('#learn-1').textContent = g.learn[0] || ''; $('#learn-2').textContent = g.learn[1] || '';
   $('#learn-z').textContent = 'زيرو: «' + ((g.zero && g.zero[1]) || 'هالمرة بس.') + '»';
   const tl = $('#learn-tool'); tl.hidden = !tool;
-  if (tool) { tl.querySelector('.ti').textContent = iconChar(tool.n); tl.querySelector('b').textContent = '🎒 ' + tool.n; tl.querySelector('small').textContent = tool.d; }
+  if (tool) { const ti = tl.querySelector('.ti'); ti.innerHTML = iconHTML(tool.n); ti.classList.toggle('art', !!rewardSVG(tool.n)); tl.querySelector('b').textContent = '🎒 ' + tool.n; tl.querySelector('small').textContent = tool.d; }
   return new Promise((res) => { $('#learn').classList.add('show'); sfx('ok', 0.6); $('#learn-ok').onclick = () => { $('#learn').classList.remove('show'); sfx('click', 0.4); res(); }; });
 }
 // خط الضوء يكبر مع كل لعبة: من المحافظة الحالية نحو التالية بنسبة المهام المنجزة
@@ -710,14 +713,17 @@ function revealRewards(iso) {
     const wrap = $('#reveal-cards'); wrap.innerHTML = '';
     g.rewards.forEach((r, i) => {
       const c = document.createElement('div'); c.className = 'rcard';
-      c.innerHTML = `<div class="back">؟</div><div class="front"><div class="ti">${iconChar(r.n)}</div><b>${r.n}</b><small>${r.d}</small></div>`;
+      c.innerHTML = `<div class="back">؟</div><div class="front"><div class="ti${rewardSVG(r.n) ? ' art' : ''}">${iconHTML(r.n)}</div><b>${r.n}</b><small>${r.d}</small></div>`;
       c.onclick = () => { c.classList.add('flip'); sfx('ok', 0.4, 1 + i * 0.1); };
       setTimeout(() => { c.classList.add('flip'); sfx('ok', 0.4, 1 + i * 0.12); }, 600 + i * 450);
       wrap.appendChild(c);
       if (!S.tools.find((t) => t.n === r.n)) S.tools.push({ ...r, from: g.name });
     });
     save(); renderHUD();
-    $('#reveal').classList.add('show'); sfx('win', 0.7);
+    const rv = $('#reveal'); const bd = govBackdrop(iso);
+    const own = { 'SYR-HI': 'games/homs/rewards/bg.svg', 'SYR-ID': 'games/idlib/rewards/bg.svg' }[iso];
+    rv.style.backgroundImage = bd ? 'linear-gradient(rgba(2,3,8,.35), rgba(2,3,8,.7)), ' + (own ? `url(${own}), ` : '') + bd : ''; rv.classList.toggle('gov-bg', !!bd);
+    rv.classList.add('show'); sfx('win', 0.7);
     $('#reveal-ok').onclick = () => { $('#reveal').classList.remove('show'); res(); };
   });
 }
@@ -983,7 +989,7 @@ $('#arena-stop').onclick = () => stopArena(false);
 $('#arena-skip').onclick = () => stopArena(true);
 $('#btn-bag').onclick = () => {
   const L = $('#bag-list');
-  L.innerHTML = S.tools.length ? S.tools.map((t, i) => `<button class="tool" data-i="${i}"><div class="ti">${iconChar(t.n)}</div><b>${t.n}</b></button>`).join('') : '<p class="muted">الحقيبة فارغة. أنهِ محافظة لتحصل على أدواتها.</p>';
+  L.innerHTML = S.tools.length ? S.tools.map((t, i) => `<button class="tool" data-i="${i}"><div class="ti${rewardSVG(t.n) ? ' art' : ''}">${iconHTML(t.n)}</div><b>${t.n}</b></button>`).join('') : '<p class="muted">الحقيبة فارغة. أنهِ محافظة لتحصل على أدواتها.</p>';
   const D = $('#bag-desc'); D.innerHTML = S.tools.length ? '<span class="muted">اضغط أداة لتقرأ وصفها.</span>' : '';
   L.querySelectorAll('.tool').forEach((b) => b.onclick = () => { const t = S.tools[+b.dataset.i]; L.querySelectorAll('.tool').forEach((x) => x.classList.toggle('sel', x === b)); D.innerHTML = `<b>${t.n}</b> <span class="from">من ${t.from}</span><br><span>«${t.d}»</span>`; sfx('click', 0.3); });
   $('#toast').classList.remove('show'); $('#bag').classList.add('show'); sfx('click', 0.4);
