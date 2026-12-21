@@ -12,7 +12,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { GOV, RES, ROUTES, SKILL } from './data.js';
 import { icon } from './icons.js';
 import { initAudio, sfx, setMusic, toggleMute } from './audio.js';
-import { initGovMusic, preloadGov, nextGovs, setGovMuted } from './govmusic.js';
+import { initGovMusic, preloadGov, nextGovs, setGovMuted, playLiberation } from './govmusic.js';
 import './style.css';
 import { initPWA } from './pwa.js';
 import { createDirector } from './director.js';
@@ -727,7 +727,7 @@ function liberate(iso) { return busyRun(() => liberate0(iso)); }
 async function liberate0(iso) {
   const p = P[iso];
   await flyTo(p.cx, p.cz, 13, 1.2);
-  S.prov[iso].st = 2; S.prov[iso].hacked = false; save();
+  S.prov[iso].st = 2; S.prov[iso].hacked = false; save(); try { playLiberation(iso); } catch (e) {}
   sfx('field', 0.8, 0.8); sfx('boom', 0.5, 0.7);
   shockwave(p.cx, p.cz, 0x3dff9a, 12, 2.4); shake = 0.25;
   const [sx, sy] = cityScreen(iso); const f = document.createElement('div'); f.className = 'flash'; f.style.setProperty('--x', sx + 'px'); f.style.setProperty('--y', sy + 'px'); document.body.appendChild(f); setTimeout(() => f.remove(), 1300);
