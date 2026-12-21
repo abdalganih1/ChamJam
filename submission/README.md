@@ -1,6 +1,6 @@
 # حزمة التسليم (ChamJam 2026)
 سكربت واحد يبني كل شيء ويرفعه إلى R2:
-**https://pub-644c69c8d7454f63a376767d070558e9.r2.dev/radaa/submission/index.html**
+**https://pub-644c69c8d7454f63a376767d070558e9.r2.dev/radaa/chamjam-2026/index.html**
 
 ```bash
 bash submission/build.sh                       # كل شيء (ويب، أندرويد، آيفون، ويندوز، وثائق، كود، ضغط، رفع)

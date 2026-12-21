@@ -16,7 +16,7 @@ WORK="${WORK:-/home/user/radaa-build}"           # مجلد عمل مؤقت (خ�
 PF="${PF:-/mnt/project-files}"                   # ملفات المشروع المشتركة (تقارير، فيديوهات، عرض)
 MAP_BRANCH="${MAP_BRANCH:-claude/project-thread-9h83pj}"
 BUCKET="${BUCKET:-hermes-share}"
-PREFIX="${PREFIX:-radaa/submission}"
+PREFIX="${PREFIX:-radaa/chamjam-2026}"
 PUBLIC="https://pub-644c69c8d7454f63a376767d070558e9.r2.dev"
 NAME="RadaaAlZalam-Submission"
 OUT="$WORK/$NAME"                                # الحزمة كما سيراها الحكّام
@@ -123,7 +123,7 @@ build_windows() {
 mirror() { rm -rf "$2"; mkdir -p "$(dirname "$2")"; cp -r "$1" "$2"; }   # نسخة طبق الأصل
 build_docs() {
   log "docs: تقارير، عرض، فيديوهات، أصول بلندر"
-  cp "$HERE/docs/README.md" "$OUT/اقرأني-أولاً.md"
+  need_dist; python3 "$HERE/tools/gen_readme.py" "$HERE/docs/README.md" "$DIST/games.json" "$OUT/اقرأني-أولاً.md"
   cp "$HERE/docs/Web.md" "$OUT/Web/اقرأني-ويب.md" 2>/dev/null || { mkdir -p "$OUT/Web"; cp "$HERE/docs/Web.md" "$OUT/Web/اقرأني-ويب.md"; }
   rm -rf "$OUT/Reports"   # تقارير التدقيق الداخلية (قوائم عيوب) لا تُسلَّم للمحكّمين؛ تقرير مصادر الأصول في Assets-Sources
   mirror "$PF/presentation" "$OUT/Presentation"; rm -f "$OUT/Presentation/deck-source.tgz"
