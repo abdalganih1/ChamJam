@@ -41,6 +41,7 @@ canvas,svg{direction:ltr}
 .screen{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .45s ease}
 .screen.on{opacity:1;pointer-events:none}
 .screen.on .pe{pointer-events:auto}
+.screen:not(.on) *{pointer-events:none!important} /* hidden screens never catch taps (e.g. landscape #tt) */
 .scroll{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 
 /* boot */
