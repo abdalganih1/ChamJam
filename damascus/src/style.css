@@ -293,6 +293,11 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .reward small { font-size: 14px; }
 .win-fact { margin: 6px 0 2px; padding: 4px 10px; border-radius: 10px; background: rgba(217,164,65,.12); color: var(--brass2); font-size: 15px; font-weight: 800; line-height: 1.5; white-space: pre-line; }
 @media (max-height: 560px) { .win-fact { font-size: 14px; margin: 4px 0 2px; padding: 3px 8px; } .reward small { font-size: 13px; } }
+/* الأبواب: قاعدة الدرع ظاهرة دائماً في المشهد */
+.gt-rule { background: rgba(8,28,60,.85); border: 1px solid #4aa3ff; color: #cfe6ff; border-radius: 8px; padding: 1px 7px; font-size: 13px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.gt-lock { font-size: 18px; line-height: 1; pointer-events: none; text-shadow: 0 0 6px #000; }
+.gt-rule.warn, .gt-lock.warn { animation: gtwarn .5s ease-in-out infinite; }
+@keyframes gtwarn { 50% { transform: scale(1.25); filter: brightness(1.6); } }
 /* الأنفاق: الشريط تحت (مكان أزرار أبقى/أغيّر وهي مخفية) حتى ما يغطّي أرقام الأنفاق */
 .tn-hud .banner { top: auto; bottom: max(24px, env(safe-area-inset-bottom)); width: max-content; max-width: 92vw; }
 @media (max-height: 560px) { .tn-hud .banner { bottom: 8px; padding: 6px 16px; } }

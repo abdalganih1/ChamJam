@@ -121,6 +121,9 @@ export function startGates(ctx) {
       const sm = new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
       const sh = add(model, new THREE.SphereGeometry(SHIELD_R, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), sm, pp.x, 0.6, pp.y);
       sh.castShadow = false; shields[g.id] = { mesh: sh, mat: sm, pos: pp, open: false };
+      const le = h('div', {}, h('span', { class: 'gt-lock' }, '🔒')); const llo = new CSS2DObject(le);
+      const edge = pp.clone().add(START.clone().sub(pp).setLength(SHIELD_R)); llo.position.set(edge.x, 4, edge.y); model.add(llo);
+      shields[g.id].chip = { el: le, lo: llo, in: le.firstChild };
     }
   });
   // لوحات الضغط وخيط ضوء يصلها بالباب الذي تفتحه
@@ -132,7 +135,8 @@ export function startGates(ctx) {
     const c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(p.x, 0.9, p.z), mid, new THREE.Vector3(gp.x, 0.9, gp.y));
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(40)), new THREE.LineDashedMaterial({ color: 0x4aa3ff, dashSize: 1.2, gapSize: 0.8, transparent: true, opacity: 0.8 }));
     line.computeLineDistances(); model.add(line);
-    return { m, mesh: model.children[model.children.length - 2], line, opens: p.opens };
+    const ce = h('div', {}, h('span', { class: 'gt-rule', style: 'display:inline-block; position:relative; top:-26px' }, '🟦 نسخة هون بتفتح الدرع')); const clo = new CSS2DObject(ce); clo.position.set(p.x, 0.9, p.z); model.add(clo);
+    return { m, mesh: model.children[model.children.length - 3], line, opens: p.opens, chip: { el: ce, lo: clo, in: ce.firstChild } };
   });
   // درونات زيرو
   const droneM = new THREE.MeshStandardMaterial({ color: 0x220000, emissive: 0xff2a1a, emissiveIntensity: 1.6, flatShading: true });
@@ -172,6 +176,9 @@ export function startGates(ctx) {
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
   function banner(text, cls = '', dur = 1.6) { const b = $('banner'); b.className = 'banner ' + cls; b.textContent = text; clearTimeout(banner.t); banner.t = setTimeout(() => b.classList.add('hidden'), dur * 1000); }
+  // شارات الأدوات تنتظر حتى تخلص قاعدة المرحلة (ما تغطّيها)، وبتطلع وحدة ورا التانية
+  let ruleUntil = 0;
+  function toolBanner(text, cls, dur) { const now = performance.now(), at = Math.max(now, ruleUntil); ruleUntil = at + dur * 1000; if (at > now) setTimeout(() => { if (S.phase !== 'done') banner(text, cls, dur); }, at - now); else banner(text, cls, dur); }
 
   // ---------- الحالة ----------
   let LV = 0, cfg = LEVELS[0], active = [];          // active = فهارس أبواب المرحلة
@@ -189,16 +196,16 @@ export function startGates(ctx) {
     citadel_stone: { charges: 1, passive: true },
     silent_step: { charges: 1, ready: () => cfg.drones.length > 0, use: () => {
       if (!cfg.drones.length) return false;
-      sight.forEach(o => o.visible = true); banner('👣 شايف وين بتشوف الدرونات', 'good', 1.6);
+      sight.forEach(o => o.visible = true); toolBanner('👣 شايف وين بتشوف الدرونات', 'good', 1.6);
     } },
     logic_ctrl: { charges: 1, ready: () => cfg.shields.length > 0 && S.phase === 'ready' && !helpers.length, use: () => {
       if (!cfg.shields.length || S.phase !== 'ready' || helpers.length) return false;
       PLATES.forEach(P => { if (!cfg.shields.includes(P.opens)) return; const b = mkBody(0x9aa7ff, 0.9); b.position.set(P.x, 0.6, P.z); b.scale.setScalar(2.2); helpers.push({ b, x: P.x, z: P.z }); });
-      banner('🤖 المتحكّم واقف على اللوحة: الدرع مفتوح', 'good', 1.8);
+      toolBanner('🤖 المتحكّم واقف على اللوحة: الدرع مفتوح', 'good', 1.8);
     } },
     souk_algo: { charges: 1, ready: () => S.phase === 'ready' && !souk, use: () => {
       if (S.phase !== 'ready' || souk) return false;
-      souk = true; drawPath(); banner('🧭 هاد أقصر طريق', 'good', 1.4);
+      souk = true; drawPath(); toolBanner('🧭 هاد أقصر طريق', 'good', 1.4);
     } }
   });
   // مجال رؤية كل درون: قرص أحمر شفاف بنصف قطر الإصابة + خط مداره
@@ -234,6 +241,12 @@ export function startGates(ctx) {
     $('undo').classList.toggle('hidden', !clones.length || S.phase !== 'ready');
   }
   function gateAt(x, z) { return active.find(i => gatePos(GATES[i], 0.9).distanceTo(new THREE.Vector2(x, z)) < PAD_R) ?? -1; }
+  // هل في نسخة رح توقف على لوحة هالدرع من اللحظة t لآخر الجولة؟ (وقتها الانتظار عند الدرع خطة صحيحة)
+  function plateLater(id, t0, dwell = 1) { // dwell = كم عيّنة متتالية (0.1 ث) لازم توقف النسخة
+    const P = PLATES.find(p => p.opens === id); if (!P) return false;
+    if (helpers.length) return true;
+    return clones.some(c => { let n = 0; for (let k = Math.floor(t0 / DT_REC); k < c.path.length / 2; k++) { if (Math.abs(c.path[k * 2] - P.x) < 2.8 && Math.abs(c.path[k * 2 + 1] - P.z) < 2.8) { if (++n >= dwell) return true; } else n = 0; } return false; });
+  }
   function bodiesAt(t) { const b = clones.map(c => clonePos(c, t)); helpers.forEach(x => b.push([x.x, x.z])); if (S.phase === 'run' || S.phase === 'rewind') b.push([S.pos.x, S.pos.y]); return b; }
 
   function setupLevel() {
@@ -249,17 +262,18 @@ export function startGates(ctx) {
       labels[i].lo.visible = on; labels[i].el.style.display = on ? '' : 'none';
       if (shields[g.id]) { const sOn = cfg.shields.includes(g.id); shields[g.id].mesh.visible = sOn; shields[g.id].active = sOn; }
     });
-    plateM.forEach(p => { const on = cfg.shields.includes(p.opens); p.mesh.visible = on; p.line.visible = on; p.active = on; });
+    plateM.forEach(p => { const on = cfg.shields.includes(p.opens); p.mesh.visible = on; p.line.visible = on; p.active = on; p.chip.lo.visible = on; p.chip.el.style.display = on ? '' : 'none'; });
+    for (const id in shields) { const on = cfg.shields.includes(id); shields[id].chip.lo.visible = on; shields[id].chip.el.style.display = on ? '' : 'none'; }
     drones.forEach((d, i) => { d.visible = cfg.drones.includes(i); });
     S.round = 0;
     const intro = [null, '⚡ درون زيرو! ابعد عنه', '🟦 درع! نسخة على اللوحة الزرقا بتفتحه', 'السبعة كلهم!'];
-    if (intro[LV]) banner(intro[LV], LV === 1 ? 'bad' : '', 3);
+    if (intro[LV]) { banner(intro[LV], LV === 1 ? 'bad' : '', 3); ruleUntil = performance.now() + 3000; }
     if (LV === 1 || LV === 3) zero.glitch(); // بلا فقاعات كلام وقت اللعب
     readyRound();
   }
   function readyRound() {
     S.phase = 'ready'; S.t = 0; S.pos.copy(START); S.target = null; S.rec = []; S.stun = 0; targetMark.visible = false; S.beeped = false;
-    S.inv = 0; S.zapped = false; AB.recharge('citadel_stone'); drawPath(); AB.refresh();
+    S.inv = 0; S.zapped = false; S.blockT = 0; S.blockId = null; S.blockEnd = false; AB.recharge('citadel_stone'); drawPath(); AB.refresh();
     clockUpd(); dotsUpd();
     arrows.forEach((a, i) => { a.visible = active.includes(i) && !claimed().includes(i); });
     // تلميح اليد في أول جولة من أول مرحلة
@@ -290,7 +304,7 @@ export function startGates(ctx) {
       setTimeout(() => rewind(gi), 1100);
     } else {
       S.fails++; sfx('err', 0.5); E.shake(0.4);
-      banner(gi >= 0 ? 'هاد الباب إلو نسخة!' : 'ما وصلت لباب!', 'bad', 1.3);
+      banner(gi >= 0 ? 'هاد الباب إلو نسخة!' : S.blockEnd ? 'الدرع مسكّر: خلّي نسخة واقفة على اللوحة الزرقا' : 'ما وصلت لباب!', 'bad', S.blockEnd ? 2.6 : 1.3);
       setTimeout(() => rewind(-1), 1200);
     }
   }
@@ -388,9 +402,13 @@ export function startGates(ctx) {
       if (!p.active) return;
       const P = PLATES[i];
       const on = bodies.some(([x, z]) => Math.abs(x - P.x) < 2.8 && Math.abs(z - P.z) < 2.8);
-      p.m.emissiveIntensity = on ? 2.4 : 0.5 + Math.sin(time * 4) * 0.3;
+      const warn = !on && S.blockId === p.opens && S.blockT > 0, wv = Math.sin(time * 14);
+      p.m.emissiveIntensity = on ? 2.4 : warn ? 1.8 + wv * 1.4 : 0.5 + Math.sin(time * 4) * 0.3;
+      p.line.material.opacity = warn ? 0.55 + wv * 0.45 : 0.8;
       const sh = shields[p.opens]; sh.open = on;
-      sh.mat.opacity += ((on ? 0.04 : 0.3) - sh.mat.opacity) * Math.min(1, dt * 8);
+      sh.mat.opacity += ((on ? 0.04 : warn ? 0.5 + wv * 0.2 : 0.3) - sh.mat.opacity) * Math.min(1, dt * 8);
+      if (sh.chip.open !== on) { sh.chip.open = on; sh.chip.in.textContent = on ? '🔓' : '🔒'; }
+      sh.chip.in.classList.toggle('warn', warn); p.chip.in.classList.toggle('warn', warn);
     });
     clones.forEach(c => { const [x, z] = clonePos(c, t); c.body.position.set(x, 0.6, z); });
     if (S.phase === 'run') {
@@ -411,11 +429,14 @@ export function startGates(ctx) {
         if (L > 0.05) {
           const np = S.pos.clone().add(d.multiplyScalar(Math.min(1, SPEED * dt / L)));
           if (!inEllipse(np.x, np.y, 0.95)) { const a = Math.atan2(np.y / B, np.x / A); np.set(Math.cos(a) * A * 0.95, Math.sin(a) * B * 0.95); }
+          let blk = null;
           for (const id in shields) {
             const sh = shields[id]; if (!sh.active || sh.open) continue;
             const d0 = S.pos.distanceTo(sh.pos), d1 = np.distanceTo(sh.pos);
-            if (d0 >= SHIELD_R && d1 < SHIELD_R) { np.copy(sh.pos.clone().add(np.clone().sub(sh.pos).setLength(SHIELD_R))); if (!S.zapT || time - S.zapT > 1) { sfx('zap', 0.3, 0.6); S.zapT = time; } }
+            if (d0 >= SHIELD_R - 1e-3 && d1 < SHIELD_R) { blk = id; np.copy(sh.pos.clone().add(np.clone().sub(sh.pos).setLength(SHIELD_R + 1e-3))); if (!S.zapT || time - S.zapT > 1) { sfx('zap', 0.3, 0.6); S.zapT = time; } }
           }
+          // واقف عند درع مسكّر: نلمّع الدرع واللوحة الزرقا، وبعد 1.5 ث نخلّص الجولة ونشرح السبب
+          if (blk && np.distanceTo(S.pos) < SPEED * dt * 0.5) { S.blockId = blk; S.blockT += dt; } else if (!blk) { S.blockT = 0; S.blockId = null; }
           S.pos.copy(np);
         }
       }
@@ -425,7 +446,9 @@ export function startGates(ctx) {
           if (AB.left('citadel_stone') > 0) { AB.recharge('citadel_stone', 0); AB.flash('citadel_stone'); S.inv = 1.2; sfx('drop', 0.6, 0.6); banner('🪨 الحجر تلقّى الضربة', 'good', 1); continue; }
           if (!S.zapped) { S.zapped = true; zero.glitch(); }
           const away = new THREE.Vector2(S.pos.x - d.position.x, S.pos.y - d.position.z); if (away.lengthSq() < 0.01) away.set(1, 0);
+          const p0 = S.pos.clone();
           S.pos.add(away.setLength(6)); if (!inEllipse(S.pos.x, S.pos.y, 0.95)) S.pos.multiplyScalar(0.9);
+          for (const id in shields) { const sh = shields[id]; if (sh.active && !sh.open && p0.distanceTo(sh.pos) >= SHIELD_R && S.pos.distanceTo(sh.pos) < SHIELD_R) S.pos.copy(sh.pos.clone().add(S.pos.clone().sub(sh.pos).setLength(SHIELD_R + 1e-3))); } // الضربة ما بتدفعك لجوّا درع مسكّر
           S.stun = 1.0; sfx('glitch', 0.6); E.shake(0.5); banner('⚡', 'bad', 0.6);
         }
       }
@@ -434,16 +457,30 @@ export function startGates(ctx) {
       if (S.falcon && left < 6 && !S.beeped) { S.beeped = true; sfx('ok', 0.6, 1.5); }
       if (left < 3.5 && Math.ceil(left) !== S.lastTick) { S.lastTick = Math.ceil(left); sfx('click', 0.7, 1.4); }
       clockUpd();
-      if (S.t >= cfg.T) endRound();
+      if (S.blockT > 1.5 && !S.ff && !plateLater(S.blockId, S.t)) { S.blockEnd = true; endRound(); }
+      else if (S.t >= cfg.T) endRound();
     }
     me.position.set(S.pos.x, 0.6, S.pos.y);
     me.visible = S.phase !== 'done';
     targetMark.rotation.z += dt;
     arrows.forEach((a, i) => { if (a.visible) a.position.y = 11 + Math.sin(time * 4 + i) * 1.2; });
     if (burst.visible) { S.burstK += dt; burst.scale.setScalar(1 + S.burstK * 70); burstM.opacity = Math.max(0, 0.9 - S.burstK * 0.45); }
+    clampLabels();
     if (S.phase === 'run' || S.phase === 'ready') active.forEach(i => { if (!claimed().includes(i)) padM[i].emissiveIntensity = bodies.some(([x, z]) => gatePos(GATES[i], 0.9).distanceTo(new THREE.Vector2(x, z)) < PAD_R) ? 1.2 : 0.3 + Math.sin(time * 3) * 0.15; });
   }
   E.on(step);
+  // أسماء الأبواب ولافتة اللوحة تبقى كاملة داخل الشاشة (بالطول كان «باب الفراديس» يطلع برّا)
+  const lblV = new THREE.Vector3();
+  function clampLabels() {
+    const W = E.dom.clientWidth || innerWidth, m0 = document.documentElement.classList.contains('rd-embed') ? 54 : 6;
+    labels.concat(plateM.map(p => p.chip)).forEach(({ el, lo }) => {
+      if (!lo.visible || el.style.display === 'none') return;
+      const w = el._w || (el._w = el.offsetWidth); if (!w) return;
+      const x = E.project(lo.getWorldPosition(lblV)).x;
+      const dx = Math.round(Math.min(Math.max(x, m0 + w / 2), W - 6 - w / 2) - x);
+      if (dx !== (el._dx || 0)) { el._dx = dx; el.style.marginLeft = dx + 'px'; }
+    });
+  }
 
   // الكاميرا: المجسم يدور 90° بالطول حتى يملأ الشاشة
   function layoutCam() {
@@ -464,7 +501,18 @@ export function startGates(ctx) {
       if (S.phase !== 'run' && S.phase !== 'ready') return null;
       if (S.phase === 'run' && (S.ff || S.stun > 0 || (S.target && S.target.distanceTo(S.pos) > 0.3))) return null;
       const free = active.filter(i => !claimed().includes(i)); if (!free.length) return null;
-      const gp = free.map(i => gatePos(GATES[i], 0.9)).sort((a, b) => a.distanceTo(S.pos) - b.distanceTo(S.pos))[0];
+      const near = free.slice().sort((a, b) => gatePos(GATES[a], 0.9).distanceTo(S.pos) - gatePos(GATES[b], 0.9).distanceTo(S.pos))[0];
+      let gp = gatePos(GATES[near], 0.9);
+      const sh = shields[GATES[near].id], shut = id => shields[id] && shields[id].active && !plateLater(id, S.phase === 'run' ? S.t : 0, 10);
+      if (sh && shut(GATES[near].id)) {
+        // الباب الأقرب عليه درع مسكّر: أول شي اللوحة الزرقا، وبعدها باب تاني فاضي
+        const P = PLATES.find(p => p.opens === GATES[near].id), alt = free.filter(i => !shields[GATES[i].id] || !shields[GATES[i].id].active);
+        const onPlate = Math.abs(S.pos.x - P.x) < 2.8 && Math.abs(S.pos.y - P.z) < 2.8;
+        if (alt.length && onPlate) gp = alt.map(i => gatePos(GATES[i], 0.9)).sort((a, b) => a.distanceTo(S.pos) - b.distanceTo(S.pos))[0];
+        else if (alt.length) gp = new THREE.Vector2(P.x, P.z);
+        else if (S.phase === 'ready' && clones.length) return $('undo'); // ما ضل باب حر: ارجع خطوة
+        else gp = new THREE.Vector2(P.x, P.z);
+      }
       hand.position.set(gp.x, 6, gp.y); hand.visible = true; handEl.style.display = '';
       return { off() { hand.visible = false; handEl.style.display = 'none'; } };
     },
@@ -476,7 +524,7 @@ export function startGates(ctx) {
       E.off(step); window.removeEventListener('radaa:orient', onOrient); AB.remove();
       canvas.removeEventListener('pointerdown', pd); canvas.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu);
       canvas.style.filter = '';
-      labels.forEach(l => l.el.remove()); handEl.remove(); E.scene.remove(root);
+      labels.forEach(l => l.el.remove()); plateM.forEach(p => p.chip.el.remove()); for (const id in shields) shields[id].chip.el.remove(); handEl.remove(); E.scene.remove(root);
       W.hemi.intensity = saved.hemi; W.moonL.intensity = saved.moon; E.scene.fog.density = saved.fog;
       setMusic('calm');
     }
