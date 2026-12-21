@@ -8,14 +8,14 @@ import { initAudio, sfx, toggleMute } from './audio.js';
 import { startTelegraph } from './telegraph.js';
 import { startTunnels } from './tunnels.js';
 import { startGates } from './binary.js'; // الأبواب السبعة = أبواب الأرقام (gates.js القديمة بالنسخ غير مربوطة)
-import { startMosaic } from './mosaic.js';
+import { startParity } from './parity.js'; // الأموي = لوحة بردى المزيّفة (mosaic.js القديمة غير مربوطة)
 import { startQasioun } from './qasioun.js';
 import { idleHint, fitCards } from './radaa.js';
 
 const E = createEngine(document.getElementById('game'));
 const W = buildWorld(E);
 const UI = document.getElementById('ui');
-const START = { train: startTelegraph, tunnels: startTunnels, gates: startGates, umayyad: startMosaic, qasioun: startQasioun };
+const START = { train: startTelegraph, tunnels: startTunnels, gates: startGates, umayyad: startParity, qasioun: startQasioun };
 let mission = null, hubTick = null;
 
 // ---------- شريط علوي ----------
@@ -75,8 +75,8 @@ function toggleInv(force) {
 function applyHubLighting() {
   const d = ST.isDone;
   W.setLit('hejaz', d('tunnels') ? 1 : 0.06);
-  W.setLit('umayyad', d('gates') ? 1 : 0.1); // الأبواب تفتح قلب دمشق فيضيء الأموي
-  W.umayyad.beam.material.opacity = d('gates') ? 0.45 : 0;
+  W.setLit('umayyad', d('umayyad') ? 1 : 0.1); // لوحة بردى تضيء الأموي
+  W.umayyad.beam.material.opacity = d('umayyad') ? 0.45 : 0;
   W.setLit('mountain', d('qasioun') ? 1.05 : 0);
   W.setLit('city', d('qasioun') ? 1.05 : 0.04 + ST.state.done.length * 0.06);
   W.setLit('sky', d('qasioun') ? 0.75 : 0);
@@ -207,7 +207,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 // ---------- التكامل مع خريطة اللعبة ----------
 // الرابط #m1 / #m2 / #m3 يفتح مهمة معيّنة مباشرة. عند الانتهاء نرسل للصفحة الأم:
 // parent.postMessage({ type: 'radaa:done', stars, mission, governorate: 'damascus' }, '*')
-const HASH_MAP = { m3: 'qasioun', m4: 'tunnels', m5: 'gates' };
+const HASH_MAP = { m2: 'umayyad', m3: 'qasioun', m4: 'tunnels', m5: 'gates' };
 let deepLink = HASH_MAP[(location.hash || '').slice(1)] || null;
 // الصفحة مضمّنة داخل خريطة اللعبة (iframe)، مع رابط مهمة أو بدونه
 const EMBED = window.parent !== window;

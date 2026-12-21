@@ -337,3 +337,11 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .bn-msg i.ok { color: #3dff9a; text-shadow: 0 0 10px rgba(61,255,154,.6); }
 .bn-hud .gt-sum b { font: 900 22px 'Arial Black', Arial, sans-serif; color: #ffd36b; }
 .bn-hud .gt-sum.ok b { color: #3dff9a; }
+/* لوحة بردى المزيّفة */
+.pr-hud .banner { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); width: max-content; max-width: 92vw; font-size: 22px; }
+@media (max-height: 560px) { .pr-hud .banner { bottom: 6px; padding: 6px 14px; font-size: 18px; } }
+.pr-eye { display: flex; align-items: center; gap: 6px; background: rgba(40,8,8,.75); border: 1px solid var(--red); border-radius: 12px; padding: 4px 10px; }
+.pr-eye span { font-size: 20px; } .pr-eye .prog { width: 110px; } .pr-eye .prog i { background: var(--red); }
+.pr-seal { font-size: 26px; padding: 4px 10px; border-radius: 12px; background: rgba(110,16,16,.8); border: 2px solid var(--red); }
+.pr-seal.ok { background: rgba(14,70,40,.85); border-color: var(--green); }
+.pr-eye.hidden, .pr-seal.hidden { display: none; }
