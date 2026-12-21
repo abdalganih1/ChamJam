@@ -38,7 +38,7 @@ syncFromMap();
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 export function reset() { Object.assign(state, fresh()); save(); }
 export const isDone = id => state.done.includes(id);
-export const FREE_ORDER = true; // المستخدم 2026-12-20 23:50: «افتحلي كل المهام» (ارجعها false للترتيب) // تقرير التدقيق 2026-12-20: المهام بالترتيب
+export const FREE_ORDER = false; // للتسليم: الترتيب إجباري أنفاق ← أبواب ← قاسيون (كانت true مؤقتاً للمراجعة بطلب المستخدم 2026-12-20 23:50)
 export function isOpen(id) { if (FREE_ORDER) return true; const i = MISSIONS.findIndex(m => m.id === id); return MISSIONS.slice(0, i).every(m => isDone(m.id)); }
 export const allDone = () => MISSIONS.every(m => isDone(m.id));
 export function complete(id, stars) {
