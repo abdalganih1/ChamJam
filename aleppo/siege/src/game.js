@@ -494,7 +494,7 @@ function emeraldCore() {
 $('#bAgain').onclick = () => { $('#end').hidden = true; $('#replayBar').hidden = true; $('#setup').hidden = false; $('#hud').hidden = true; showOnly([]); G.phase = 'setup'; view.nightT = 0; G.cityTarget = 0; G.flagFall = [0, 0]; resetCores(); AU.music('calm'); setupScreen(); view.focus('cinema'); };
 // من عالم حلب: «التالي» بيرجّع للعالم والعلامة الجاية بتلمع؛ بس لما تخلص الألعاب الأربعة بيرجع للخريطة
 // كل ألعاب حلب الأربعة انحسبت؟ (حفظ الخريطة: m بالترتيب + ex اللي انربح جوّا العالم)
-function aleppoAllDone() { try { const pv = JSON.parse(localStorage.getItem('radaa.map.v1')).prov['SYR-HL'], a = (pv.m || []).slice(); for (const i in (pv.ex || {})) a[+i] = 1; return [0, 1, 2, 3].every(i => a[i] != null); } catch (e) { return false; } }
+function aleppoAllDone() { try { const pv = JSON.parse(localStorage.getItem('radaa.map.v1')).prov['SYR-HL'], a = (pv.m || []).slice(); for (const i in (pv.ex || {})) a[+i] = 1; return [0, 1, 2].every(i => a[i] != null); } catch (e) { return false; } }
 const backMap = final => { if (!EMBED || (sessionStorage.getItem('aleppo.fromWorld') === '1' && !(final && aleppoAllDone()))) location.href = '../index.html'; else parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); };
 $('#bMap').onclick = () => backMap(true); $('#bExit').onclick = () => backMap(false);
 // إعادة العرض: من لقطات المحاكاة المسجّلة
