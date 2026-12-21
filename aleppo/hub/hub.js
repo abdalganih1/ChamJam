@@ -5,14 +5,20 @@ import { clockTower, bimaristan, feastKhan, silkKhan, marker } from './landmarks
 import { initAudio, sfx, music, setSound, soundOn } from '../siege/src/ui/audio.js';
 
 const $ = s => document.querySelector(s);
-const EMBED = window.parent !== window;
+const EMBED = window.parent !== window; if (EMBED) document.documentElement.classList.add('rd-emb');
 const S = (() => { try { return JSON.parse(localStorage.getItem('chamjam-aleppo-v1') || '{}'); } catch (e) { return {}; } })();
 const cleared = new Set(S.cleared || []);
 const siegeStars = +(localStorage.getItem('siege.stars') || 0);
 const textileStars = +(localStorage.getItem('aleppo.patch.stars') || 0); // المهمة ٦ صارت «رقعة الحرير» (patch/)، النول محفوظ بـ loom/
 // تقدّم الخريطة الموحدة أولاً (نفس الأصل): m.length = عدد المهام المخلّصة بالترتيب، m[i] = نجومها. بلا حفظ للخريطة نرجع لحفظ حلب.
 // الفوز اللي صار جوّا العالم بتحفظه الخريطة بـ prov.ex (معلّق لحد ما يطلع اللاعب): بنضمّه هون حتى ما ترجع العلامة حمرا، وما منزّل نجمة أبداً
-const MAPM = (() => { try { const m = JSON.parse(localStorage.getItem('radaa.map.v1') || 'null'), pv = m && m.prov && m.prov['SYR-HL']; if (!pv || !Array.isArray(pv.m)) return null; const a = pv.m.slice(); for (const i in (pv.ex || {})) a[+i] = Math.max(+a[+i] || 0, +pv.ex[i] || 1); return a; } catch (e) { return null; } })();
+// وضع الفريق: الخريطة بتكتب prov.team.done = {رقم المهمة: نجوم} → كل المهام مفتوحة، واللي خلّصها الفريق خضرا وبتنعاد
+const readMap = () => { try { const m = JSON.parse(localStorage.getItem('radaa.map.v1') || 'null'), pv = m && m.prov && m.prov['SYR-HL']; if (!pv) return [null, null];
+  const team = pv.team && typeof pv.team === 'object' ? pv.team : null;
+  if (team) { const a = []; for (const i in (team.done || {})) a[+i] = Math.max(1, +team.done[i] || 1); return [a, team]; }
+  if (!Array.isArray(pv.m)) return [null, null]; const a = pv.m.slice(); for (const i in (pv.ex || {})) a[+i] = Math.max(+a[+i] || 0, +pv.ex[i] || 1); return [a, null]; } catch (e) { return [null, null]; } };
+const [MAPM, TEAM] = readMap(), MAPSIG = JSON.stringify(readMap());
+addEventListener('storage', e => { if (e.key === 'radaa.map.v1' && TEAM && JSON.stringify(readMap()) !== MAPSIG && pins.length && !leaving) location.reload(); }); // زميلك ربح مهمة
 const starsOf = n => { const d = ORDER.indexOf(n); return MAPM ? (d >= 0 && MAPM[d] != null ? Math.max(1, +MAPM[d] || 0) : 0) : localStars(n); };
 const localStars = n => n === 5 ? siegeStars : n === 6 ? textileStars : n === 7 ? +(localStorage.getItem('aleppo.oud.stars') || 0) : n === 8 ? +(localStorage.getItem('aleppo.souk.stars') || 0) : n === 9 ? +(localStorage.getItem('aleppo.bridge.stars') || 0) : cleared.has(n - 1) ? (n === 4 ? (S.stars || 3) : 3) : 0;
 
@@ -100,7 +106,7 @@ view.scene.fog.near = 90; view.scene.fog.far = 360;
 // الخريطة: دبابيس مرقّمة (أحمر = متاحة، أخضر = منجزة) وبطاقة سفلية
 let pins = [], leaving = false;
 // ترتيب إجباري: 1 ← 2 ← … ← 6. العلامة التالية حمراء والباقي مقفل (‎?all للتجربة فقط)
-const ALL = /[?&]all\b/.test(location.search); /* الترتيب الإجباري هو الأصل؛ ‎?all للتجربة فقط */
+const ALL = /[?&]all\b/.test(location.search) || !!TEAM; /* الترتيب الإجباري هو الأصل؛ ‎?all للتجربة فقط */
 const nextN = () => { for (const n of ORDER) if (!starsOf(n)) return n; return 0; };
 function hub() {
   layer.innerHTML = ''; overview();

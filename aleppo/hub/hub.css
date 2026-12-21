@@ -73,3 +73,6 @@ button { font: inherit; color: var(--ink); background: var(--navy); border: 1px 
 .hc-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .hub-card .again { margin-top: 4px; min-height: 44px; padding: 8px 18px; font-weight: 900; font-size: 16px; background: var(--navy2, #13254a); color: #ffe08a; border: 2px solid var(--brass2, #e8c27a); border-radius: 12px; white-space: nowrap; }
 .pin.replay .pin-dot { animation: sun 1.6s ease-in-out infinite; }
+
+/* جوّا الخريطة: شريط الفريق/الوقت تحت يمين، فالبطاقات بتطلع لفوق شوي */
+html.rd-emb .story-card, html.rd-emb .hub-card { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 62px); }

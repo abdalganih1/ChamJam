@@ -27,9 +27,9 @@ button { font: inherit; color: var(--ink); border: 0; background: none; padding:
 #board.woven #sheen { opacity: 1; animation: sheen 1.4s ease-in-out .3s 2; }
 @keyframes sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 /* القطع */
-#pieces { position: fixed; inset: 0; pointer-events: none; }
-.pc { position: absolute; left: 0; top: 0; pointer-events: auto; touch-action: none; transition: transform .28s cubic-bezier(.3,1.4,.5,1), width .2s, height .2s; will-change: transform; filter: drop-shadow(0 5px 6px rgba(0,0,0,.6)); }
-.pc canvas { width: 100%; height: 100%; display: block; border-radius: 2px; transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
+#pieces { position: fixed; inset: 0; touch-action: none; }
+.pc { position: absolute; left: 0; top: 0; pointer-events: none; touch-action: none; transition: transform .28s cubic-bezier(.3,1.4,.5,1), width .2s, height .2s; will-change: transform; filter: drop-shadow(0 5px 6px rgba(0,0,0,.6)); }
+.pc canvas { width: 100%; height: 100%; display: block; }
 .pc.drag { transition: width .2s, height .2s; z-index: 50; filter: drop-shadow(0 14px 14px rgba(0,0,0,.6)) brightness(1.08); }
 .pc.on { filter: none; }
 .pc.lock { pointer-events: none; }
@@ -69,3 +69,21 @@ button { font: inherit; color: var(--ink); border: 0; background: none; padding:
 .lvgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 8px 0; }
 .lvgrid button { height: 56px; border-radius: 12px; background: #2a1a0c; border: 2px solid var(--brass); font-family: LalezarLocal, Lalezar, sans-serif; font-size: 24px; }
 .lvgrid button small { display: block; font-size: 12px; color: var(--brass2); font-family: CairoLocal, sans-serif; line-height: 1; }
+
+/* شريط الشاحنة لحماة */
+#trkBar { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + var(--h) + 4px); left: 50%; transform: translateX(-50%); width: min(70vw, 420px); display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; color: var(--brass2); }
+#trk { position: relative; flex: 1; height: 6px; border-radius: 3px; background: rgba(0,0,0,.5); box-shadow: inset 0 0 0 1px rgba(217,164,65,.5); --f: 0; }
+#trk::before { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: calc(var(--f) * 100%); border-radius: 3px; background: linear-gradient(90deg, #3ee07f, #e8b84a); }
+#trk i { position: absolute; top: 50%; right: calc(var(--f) * (100% - 22px)); transform: translate(0, -55%); font-style: normal; font-size: 18px; }
+#trkBar.late #trk::before { background: #e8352b; } #trkBar .to, #trkBar .from { white-space: nowrap; } #trkBar.late #trk i { animation: honk .4s infinite; }
+@keyframes honk { 50% { transform: translate(0, -70%); } }
+#truckGo { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#truckGo i { position: absolute; bottom: 18%; left: 105%; font-size: 80px; font-style: normal; animation: drive 2.6s ease-in forwards; filter: drop-shadow(0 6px 8px #000); }
+@keyframes drive { to { left: -30%; } }
+/* هزّة زيرو */
+#board.zhit { animation: zshk .6s; }
+#board.zhit::after { content: ''; position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(180deg, transparent, rgba(255,40,40,.55) 50%, transparent); background-size: 100% 30%; background-repeat: no-repeat; animation: zscan .6s linear; pointer-events: none; }
+@keyframes zshk { 20% { transform: translate(-6px, 2px) rotate(-.6deg); } 40% { transform: translate(6px, -2px) rotate(.6deg); } 60% { transform: translate(-4px, 1px); } 80% { transform: translate(3px, 0); } }
+@keyframes zscan { from { background-position: 0 -30%; } to { background-position: 0 130%; } }
+#ghost { position: fixed; z-index: 40; pointer-events: none; border: 3px dashed #ffd76a; border-radius: 4px; box-shadow: 0 0 18px #ffd76a; animation: sglow 1s ease-in-out infinite; }
+.pc.fake { }

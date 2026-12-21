@@ -11,6 +11,7 @@
 <body>
 <div id="room"><div id="lamp"></div></div>
 <div id="board"><div id="slots"></div><div id="sheen"></div></div>
+<div id="ghost" hidden></div>
 <div id="pieces"></div>
 <div id="ui">
   <div class="top">
@@ -18,6 +19,8 @@
     <button id="lvl" class="plate badge"><span>✦</span><b id="lvN">1/5</b><span>✦</span></button>
     <button id="tgtBox" class="plate" title="النقشة الصحيحة"><canvas id="tgt"></canvas></button>
   </div>
+  <div id="trkBar"><span class="from">حلب</span><div id="trk"><i>🚚</i></div><span class="to">حماة</span></div>
+  <div id="truckGo" hidden><i>🚚</i></div>
   <div class="bl"><button id="back" class="rb" title="رجوع">↩</button><button id="snd" class="rb" title="الصوت">🔊</button></div>
   <div class="br"><button id="hint" class="rb hintb" title="تلميح">💡</button></div>
   <div id="toast" hidden></div>

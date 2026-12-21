@@ -32,7 +32,9 @@ const SFX = {
   bad() { tone(140, .22, 'square', .07, 0, .6); noise(.12, .15, 300); },
   lock(k) { const f = HIJAZ[k % HIJAZ.length]; tone(f, .5, 'triangle', .13); tone(f * 2, .35, 'sine', .05, .02); noise(.03, .1, 5000, 0, 4); },
   win() { [0, 2, 3, 4, 7].forEach((k, i) => { tone(HIJAZ[k], .7, 'triangle', .14, i * .11); tone(HIJAZ[k] * 2, .5, 'sine', .05, i * .11 + .02); }); },
-  click() { tone(660, .05, 'triangle', .08); }
+  click() { tone(660, .05, 'triangle', .08); },
+  zap() { tone(90, .5, 'sawtooth', .09, 0, 3); noise(.4, .2, 1400, 0, .7); tone(1200, .2, 'square', .04, .1, .3); },
+  truck() { tone(70, 1.4, 'sawtooth', .07, 0, 1.6); noise(1.2, .12, 400, .05, .6); tone(440, .25, 'square', .05, .9); tone(440, .25, 'square', .05, 1.25); }
 };
 
 // ================= الألوان =================
@@ -121,11 +123,6 @@ function drawMotif(x, S, m, pal, fake) {
   // حافة القطعة: خيوط مقصوصة رفيعة
   x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = Math.max(1, S * .012); x.strokeRect(0, 0, S, S);
 }
-function paintPiece(cv, m, pal, size, fake) {
-  const d = Math.min(2, devicePixelRatio || 1), S = Math.round(size * d);
-  if (cv.width !== S) { cv.width = cv.height = S; }
-  drawMotif(cv.getContext('2d'), S, m, pal, fake);
-}
 
 // ================= المراحل =================
 // code: حرف القطعة + اتجاهها. الحاشية: C زاوية (0 فوق يسار، 1 فوق يمين، 2 تحت يمين، 3 تحت يسار)، E طرف (0 فوق، 1 يمين، 2 تحت، 3 يسار)
@@ -137,177 +134,283 @@ function framed(w, h, inner) {
   }
   return g;
 }
+// split: نسبة الخانات المقصوصة بالمايل (مثلثات). size: مساحة القطعة بأنصاف الخانات [أقل، أكتر]
+// shake: زيرو بيهزّ الطاولة. par: ثواني الشاحنة لحماة
 const LEVELS = [
-  { name: 'مخدّة الخان', w: 3, h: 3, rot: false, cells: framed(3, 3, () => 'S0'),
+  { name: 'مخدّة الخان', w: 3, h: 3, rot: false, split: 0, size: [2, 2], par: 60, cells: framed(3, 3, () => 'S0'),
+    story: 'زيرو اخترق ملف النقشة اللي وصل للنول عبر سيلك لينك، فطلع القماش ممزّق. طلبية حماة ناطرة: رجّع النقشة!',
     fact: '🧵 النقشة الحلبية بتبلّش من حاشية بتحوّط القماش، وبنصّها نجمة ثمانية: كل قطعة إلها مكان واحد بس' },
-  { name: 'شال الأقواس', w: 3, h: 3, rot: true, cells: Array.from({ length: 9 }, (_, k) => 'A' + ((k % 3 + Math.floor(k / 3)) % 2)),
+  { name: 'شال الأقواس', w: 3, h: 3, rot: true, split: 0, size: [2, 2], par: 60, cells: Array.from({ length: 9 }, (_, k) => 'A' + ((k % 3 + Math.floor(k / 3)) % 2)),
+    story: 'زيرو دوّر القطع لما خرّب الملف. كبسة على القطعة بتدوّرها',
     fact: '🔄 كل القطع متل بعض! بس لما تدوّر القطعة ٩٠° بتعطي شكل جديد. هاد اسمه «التناظر الدوراني»' },
-  { name: 'زنّار المعيّنات', w: 4, h: 4, rot: true, cells: framed(4, 4, () => 'D0'),
-    fact: '🧩 المعيّنات المتطابقة بتركب بأي مكان وبأي اتجاه: قطعة وحدة بتتكرّر بتعبّي الدنيا. الرياضيين بيسمّوها «تبليط»' },
-  { name: 'وردة حلب', w: 4, h: 4, rot: true, cells: framed(4, 4, (i, j) => 'Q' + [0, 1, 3, 2][j * 2 + i]),
+  { name: 'زنّار المعيّنات', w: 4, h: 4, rot: false, split: .75, size: [1, 3], par: 90, cells: framed(4, 4, () => 'D0'),
+    story: 'المقص المخترق صار يقصّ مايل: مثلثات وأشكال غريبة. كل قطعة إلها مكان',
+    fact: '🔺 مثلثين قائمين بيعملوا مربّع، وأربع مثلثات بيعملوا معيّن: هيك بيقصّ الخيّاط الحلبي القماش بدون هدر' },
+  { name: 'وردة حلب', w: 4, h: 4, rot: true, split: .75, size: [2, 4], par: 120, fakes: 2, shake: true, cells: framed(4, 4, (i, j) => 'Q' + [0, 1, 3, 2][j * 2 + i]),
+    story: 'زيرو صار يهزّ الطاولة! القطعة اللي ما ثبّتّها بتطير. وانتبه: دسّ قطع بخيط أحمر',
     fact: '🌸 ربع وردة واحد، دوّرته ٤ مرات، طلعت وردة كاملة. هيك بيرسموا الزخرفة الإسلامية: قاعدة صغيرة بتنعاد' },
-  { name: 'سجادة القلعة', w: 4, h: 4, rot: true, fakes: 3, cells: framed(4, 4, (i, j) => 'A' + ((i + j) % 2)),
+  { name: 'طلبية حماة', w: 5, h: 5, rot: true, split: .8, size: [2, 4], par: 170, fakes: 3, shake: true, cells: framed(5, 5, (i, j) => i === 1 && j === 1 ? 'S0' : 'A' + ((i + j) % 2)),
+    story: 'آخر سجادة بالطلبية، والشاحنة لحماة شغّلت موتورها. زيرو رمى كل حيله: ركّبها قبل ما تمشي!',
     fact: '🐞 زيرو دسّ قطع فيها خيط أحمر مقطوع. العقل البشري بيكشف الغلط لأنو بيشوف النمط: هيك بيلاقي المبرمج الـ«bug»' }
 ];
 
+// ================= القصّ: خانات ومثلثات =================
+// كل خانة يا مربّع كامل، يا مقصوصة بقطر (\ أو /) لمثلثين. القطعة = مجموعة وحدات متجاورة.
+// الوحدة: { c: رقم الخانة، t: 'S' مربع | 'a'/'b' مثلث، poly: نقاط بوحدة الخانة، sides: الأضلاع المشتركة مع الخانات الجيران }
+function makeUnits(L) {
+  const U = [];
+  for (let k = 0; k < L.w * L.h; k++) {
+    const i = k % L.w, j = Math.floor(k / L.w);
+    if (Math.random() >= L.split) { U.push({ c: k, t: 'S', poly: [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], sides: ['T', 'R', 'B', 'L'], area: 2 }); continue; }
+    if (Math.random() < .5) { // قطر "\"
+      U.push({ c: k, t: 'a', poly: [[i, j], [i + 1, j], [i + 1, j + 1]], sides: ['T', 'R'], area: 1 });
+      U.push({ c: k, t: 'b', poly: [[i, j], [i + 1, j + 1], [i, j + 1]], sides: ['B', 'L'], area: 1 });
+    } else { // قطر "/"
+      U.push({ c: k, t: 'a', poly: [[i, j], [i + 1, j], [i, j + 1]], sides: ['T', 'L'], area: 1 });
+      U.push({ c: k, t: 'b', poly: [[i + 1, j], [i + 1, j + 1], [i, j + 1]], sides: ['R', 'B'], area: 1 });
+    }
+  }
+  U.forEach((u, n) => u.n = n);
+  const opp = { T: 'B', B: 'T', L: 'R', R: 'L' }, step = { T: [0, -1], B: [0, 1], L: [-1, 0], R: [1, 0] };
+  U.forEach(u => { u.nb = []; const i = u.c % L.w, j = Math.floor(u.c / L.w);
+    U.forEach(v => { if (v !== u && v.c === u.c) u.nb.push(v.n); });
+    u.sides.forEach(s => { const ii = i + step[s][0], jj = j + step[s][1]; if (ii < 0 || jj < 0 || ii >= L.w || jj >= L.h) return; const v = U.find(v => v.c === jj * L.w + ii && v.sides.includes(opp[s])); if (v) u.nb.push(v.n); }); });
+  return U;
+}
+function makePieces(L, U) { // تجميع عشوائي: كل قطعة بتكبر لحد مساحتها، وما بتطلع أكبر من خانتين×خانتين
+  const own = new Array(U.length).fill(-1), groups = [], order = shuffle(U.map(u => u.n));
+  for (const s of order) {
+    if (own[s] >= 0) continue; const g = [s]; own[s] = groups.length;
+    const want = L.size[0] + Math.floor(Math.random() * (L.size[1] - L.size[0] + 1)); let area = U[s].area;
+    for (let tries = 0; tries < 20 && area < want; tries++) {
+      const cand = shuffle(g.flatMap(n => U[n].nb).filter(n => own[n] < 0));
+      const ok = cand.find(n => { if (area + U[n].area > want) return false; const cs = [...g, n].map(m => U[m].c), is = cs.map(c => c % L.w), js = cs.map(c => Math.floor(c / L.w)); return Math.max(...is) - Math.min(...is) < 2 && Math.max(...js) - Math.min(...js) < 2; });
+      if (ok == null) break; g.push(ok); own[ok] = groups.length; area += U[ok].area;
+    }
+    groups.push(g);
+  }
+  return groups;
+}
+
 // ================= الحالة =================
-let LV = 0, Lv = null, pal = null, pieces = [], slots = [], mistakes = 0, hintsUsed = 0, won = false, lay = null;
+let LV = 0, Lv = null, pal = null, pieces = [], units = [], mistakes = 0, hintsUsed = 0, won = false, lay = null, img = null, t0 = 0, zT = 0, zN = 0;
 const boardEl = $('#board'), slotsEl = $('#slots'), piecesEl = $('#pieces');
 const target = k => { const c = Lv.cells[k]; return { m: c[0], r: +c[1] }; };
-const fits = (p, k) => p.m === target(k).m && (Lv.rot || rightRot(p, k)); // بدون تدوير: القطعة لازم تكون باتجاهها الصح
-const rightRot = (p, k) => { const t = target(k), per = 4 / MOTIF[p.m].sym; return ((p.r - t.r) % per + per) % per === 0; }; // sym4: أي اتجاه، sym2: كل نص دورة، sym1: اتجاه واحد
-const occupant = k => pieces.find(p => p.cell === k);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
-function loadLevel(i) {
-  LV = i; Lv = LEVELS[i]; pal = PALS[i % PALS.length]; won = false; mistakes = 0; hintsUsed = 0; boardEl.classList.remove('woven');
-  piecesEl.innerHTML = ''; slotsEl.innerHTML = ''; slotsEl.style.gridTemplateColumns = `repeat(${Lv.w}, 1fr)`; slotsEl.style.gridTemplateRows = `repeat(${Lv.h}, 1fr)`;
-  slots = Lv.cells.map(() => { const d = document.createElement('div'); d.className = 'slot'; slotsEl.append(d); return d; });
-  // القطع: وحدة لكل خانة (باتجاه عشوائي إذا في تدوير) + قطع زيرو
-  const list = Lv.cells.map(c => ({ m: c[0], r: Lv.rot ? Math.floor(Math.random() * 4) : +c[1] }));
-  if (Lv.rot) list.forEach((p, k) => { if (rightRot(p, k) && Math.random() < .8) p.r = (p.r + 1 + Math.floor(Math.random() * (4 / MOTIF[p.m].sym > 1 ? 4 / MOTIF[p.m].sym - 1 : 0))) % 4; });
-  for (let z = 0; z < (Lv.fakes || 0); z++) list.push({ m: 'G', r: Math.floor(Math.random() * 4), fake: true });
-  pieces = shuffle(list).map((p, id) => { const el = document.createElement('div'); el.className = 'pc'; const cv = document.createElement('canvas'); el.append(cv); piecesEl.append(el);
-    const P = { ...p, id, el, cv, cell: -1, slot: id, tilt: (Math.random() - .5) * 18, locked: false, x: 0, y: 0 }; bindDrag(P); return P; });
-  $('#lvN').textContent = (i + 1) + '/' + LEVELS.length; layout(); drawTarget(); count();
-  const z = Lv.fakes ? `<span class="chip z">🐞 ${Lv.fakes} قطع مزيّفة من زيرو: لا تركّبها</span>` : '';
-  card(`<h2>${Lv.name}</h2>${i === 0 ? '<div class="story">زيرو مزّق قماش خان الحرير وبعثر قطعه. ركّب القطع بالإطار لترجع النقشة متل ما كانت</div>' : ''}
-    <canvas class="big" id="bigT"></canvas>
-    <div class="chips"><span class="chip">👆 اسحب القطعة لمكانها</span>${Lv.rot ? '<span class="chip">🔄 كبسة = دوّرها</span>' : ''}${z}</div>
-    <button class="cta" id="ok">يلا</button>`);
-  drawTarget($('#bigT'), 300);
-  if (Lv.fakes && window.RADAA_ZERO) RADAA_ZERO.say('دسّيت بين القطع خيط أحمر… بتلاقيه؟', 2400);
-  $('#ok').onclick = () => { audio(); SFX.click(); hideCover(); };
+// بصمة القطعة: شكلها + نقشة خاناتها. قطعتين بنفس البصمة بيمشوا مكان بعض (القطع المتكرّرة)
+function sigOf(g, rot = 0) {
+  const us = g.map(n => units[n]), i0 = Math.min(...us.map(u => u.c % Lv.w)), j0 = Math.min(...us.map(u => Math.floor(u.c / Lv.w)));
+  return us.map(u => { const c = target(u.c), per = 4 / MOTIF[c.m].sym; return [u.c % Lv.w - i0, Math.floor(u.c / Lv.w) - j0, u.t + u.poly.map(([x, y]) => (x - (u.c % Lv.w)) + '' + (y - Math.floor(u.c / Lv.w))).join(''), c.m + ((c.r + rot) % per)].join(','); }).sort().join('|');
 }
-// صورة الهدف: النقشة كاملة
-function drawTarget(cv = $('#tgt'), px) {
-  const S = px || Math.round(cv.getBoundingClientRect().width || 40), d = Math.min(2, devicePixelRatio || 1), cs = Math.floor(S * d / Math.max(Lv.w, Lv.h));
-  cv.width = cs * Lv.w; cv.height = cs * Lv.h; if (px) { cv.style.aspectRatio = Lv.w + '/' + Lv.h; }
-  const x = cv.getContext('2d'), tmp = document.createElement('canvas'); tmp.width = tmp.height = cs;
+function loadLevel(i) {
+  LV = i; Lv = LEVELS[i]; pal = PALS[i % PALS.length]; won = false; t0 = 0; mistakes = 0; hintsUsed = 0; zN = 0; boardEl.classList.remove('woven', 'zhit');
+  piecesEl.innerHTML = ''; slotsEl.innerHTML = ''; slotsEl.style.gridTemplateColumns = `repeat(${Lv.w}, 1fr)`; slotsEl.style.gridTemplateRows = `repeat(${Lv.h}, 1fr)`;
+  for (let k = 0; k < Lv.w * Lv.h; k++) { const d = document.createElement('div'); d.className = 'slot'; slotsEl.append(d); }
+  units = makeUnits(Lv); const groups = makePieces(Lv, units);
+  const list = groups.map(g => ({ g }));
+  for (let z = 0; z < (Lv.fakes || 0); z++) { const src = list[Math.floor(Math.random() * groups.length)]; list.push({ g: src.g, fake: true }); }
+  pieces = shuffle(list).map((p, id) => {
+    const us = p.g.map(n => units[n]), xs = us.flatMap(u => u.poly.map(q => q[0])), ys = us.flatMap(u => u.poly.map(q => q[1]));
+    const P = { ...p, id, i0: Math.min(...xs), j0: Math.min(...ys), bw: Math.max(...xs) - Math.min(...xs), bh: Math.max(...ys) - Math.min(...ys), rot: 0, tilt: (Math.random() - .5) * 16, locked: false, on: false, x: 0, y: 0 };
+    P.sig = sigOf(P.g); P.single = P.g.length === 1 && units[P.g[0]].t === 'S';
+    if (Lv.rot) P.rot = 1 + Math.floor(Math.random() * 3);
+    if (Lv.rot && P.single && sigOf(P.g, P.rot) === P.sig) P.rot = (P.rot + 1) % 4; // ما تبلّش صحيحة صدفة
+    const el = document.createElement('div'); el.className = 'pc' + (P.fake ? ' fake' : ''); const cv = document.createElement('canvas'); el.append(cv); piecesEl.append(el); P.el = el; P.cv = cv;
+    return P;
+  });
+  $('#lvN').textContent = (i + 1) + '/' + LEVELS.length; layout(); drawTarget(); count(); truck(0);
+  const z = Lv.fakes ? `<span class="chip z">🐞 ${Lv.fakes} قطع بخيط أحمر: لا تركّبها</span>` : '';
+  card(`<h2>${Lv.name}</h2><div class="story">${Lv.story}</div>
+    <canvas class="big" id="bigT"></canvas>
+    <div class="chips"><span class="chip">👆 اسحب القطعة لمكانها</span>${Lv.rot ? '<span class="chip">🔄 كبسة = دوّرها</span>' : ''}${Lv.shake ? '<span class="chip z">⚡ زيرو بيهزّ الطاولة</span>' : ''}${z}<span class="chip">🚚 لحماة: ${Lv.par} ثانية</span></div>
+    <button class="cta" id="ok">يلا</button>`);
+  drawTarget($('#bigT'), 260);
+  $('#ok').onclick = () => { audio(); SFX.click(); hideCover(); t0 = performance.now(); zT = performance.now() + 9000; if (Lv.shake && window.RADAA_ZERO) RADAA_ZERO.say('القطعة اللي ما بتثبّتها… بطيّرها.', 2200); };
+}
+// صورة النقشة كاملة (الهدف، ومنها بتنقصّ القطع)
+function renderImage(cs) {
+  const cv = document.createElement('canvas'); cv.width = cs * Lv.w; cv.height = cs * Lv.h; const x = cv.getContext('2d'), tmp = document.createElement('canvas'); tmp.width = tmp.height = cs;
   Lv.cells.forEach((c, k) => { drawMotif(tmp.getContext('2d'), cs, c[0], pal); x.save(); x.translate((k % Lv.w + .5) * cs, (Math.floor(k / Lv.w) + .5) * cs); x.rotate(+c[1] * Math.PI / 2); x.drawImage(tmp, -cs / 2, -cs / 2); x.restore(); });
+  return cv;
+}
+function drawTarget(cv = $('#tgt'), px) {
+  const S = px || Math.round(cv.getBoundingClientRect().width || 40), d = Math.min(2, devicePixelRatio || 1), cs = Math.floor(S * d / Math.max(Lv.w, Lv.h)), src = renderImage(cs);
+  cv.width = src.width; cv.height = src.height; if (px) cv.style.aspectRatio = Lv.w + '/' + Lv.h; cv.getContext('2d').drawImage(src, 0, 0);
+}
+function paintPiece(P) { // القطعة = جزء من الصورة مقصوص على شكلها، مع حافة قماش مقصوص
+  const d = Math.min(2, devicePixelRatio || 1), cs = lay.cs * d, W = Math.round(P.bw * cs), H = Math.round(P.bh * cs);
+  P.cv.width = W; P.cv.height = H; const x = P.cv.getContext('2d');
+  const path = () => { x.beginPath(); P.g.forEach(n => { const u = units[n], cx = u.poly.reduce((a, q) => a + q[0], 0) / u.poly.length, cy = u.poly.reduce((a, q) => a + q[1], 0) / u.poly.length;
+    u.poly.forEach(([px, py], k) => { const ex = px + (px - cx) * .02, ey = py + (py - cy) * .02, X = (ex - P.i0) * cs, Y = (ey - P.j0) * cs; k ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.closePath(); }); };
+  x.save(); path(); x.clip(); x.drawImage(img, -P.i0 * cs, -P.j0 * cs, Lv.w * cs, Lv.h * cs);
+  if (P.fake) { // خيط زيرو الأحمر: مقطوع بنص القطعة
+    x.lineCap = 'round'; const cx = W / 2, cy = H / 2, r = Math.min(W, H) * .3;
+    x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = cs * .07; x.beginPath(); x.moveTo(cx - r, cy + r * .4); x.lineTo(cx - r * .15, cy - r * .1); x.moveTo(cx + r * .15, cy + r * .1); x.lineTo(cx + r, cy - r * .4); x.stroke();
+    x.strokeStyle = '#ff2a2a'; x.lineWidth = cs * .05; x.stroke(); x.fillStyle = '#ff2a2a'; x.beginPath(); x.arc(cx, cy, cs * .035, 0, 7); x.fill();
+  }
+  x.restore();
+  // الحافة الخارجية بس (الأضلاع اللي مو مشتركة جوّا القطعة)
+  const cnt = new Map(), key = (a, b) => [a, b].map(q => q.join(',')).sort().join(';');
+  P.g.forEach(n => { const p = units[n].poly; p.forEach((q, k) => { const kk = key(q, p[(k + 1) % p.length]); cnt.set(kk, (cnt.get(kk) || 0) + 1); }); });
+  x.lineCap = 'round';
+  for (const [kk, c] of cnt) { if (c > 1) continue; const [a, b] = kk.split(';').map(s => s.split(',').map(Number)); const A = [(a[0] - P.i0) * cs, (a[1] - P.j0) * cs], B = [(b[0] - P.i0) * cs, (b[1] - P.j0) * cs];
+    x.strokeStyle = 'rgba(255,240,210,.55)'; x.lineWidth = Math.max(1, cs * .014); x.setLineDash([cs * .03, cs * .025]); x.beginPath(); x.moveTo(...A); x.lineTo(...B); x.stroke(); x.setLineDash([]); }
 }
 
 // ================= التخطيط =================
 function layout() {
   const W = innerWidth, H = innerHeight, h = parseFloat(getComputedStyle($('.plate')).height) || 46;
-  const sl = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sal')) || 0;
-  const top = h + 18, bot = h + 22, side = 10, P = H > W;
+  const top = h + 30, bot = h + 22, side = 10, P = H > W;
   const A = { x0: side + (EMBED ? 46 : 0), y0: top, x1: W - side, y1: H - bot };
   const aw = A.x1 - A.x0, ah = A.y1 - A.y0, ratio = Lv.w / Lv.h;
-  let bw, bh; // الإطار
+  let bw, bh;
   if (P) { bw = Math.min(aw, ah * .55 * ratio); bh = bw / ratio; } else { bh = Math.min(ah, aw * .5 / ratio); bw = bh * ratio; }
-  const fr = Math.max(8, Math.round(Math.min(bw, bh) * .04)); boardEl.style.setProperty('--fr', fr + 'px');
+  const fr = Math.max(8, Math.round(Math.min(bw, bh) * .035)); boardEl.style.setProperty('--fr', fr + 'px');
   const bx = A.x0 + (aw - bw) / 2, by = P ? A.y0 : A.y0 + (ah - bh) / 2;
   Object.assign(boardEl.style, { left: bx + 'px', top: by + 'px', width: bw + 'px', height: bh + 'px' });
   const cs = (bw - 2 * fr) / Lv.w;
-  // مناطق القطع المبعثرة حول الإطار
-  const rects = P ? [{ x0: A.x0, y0: by + bh + 10, x1: A.x1, y1: A.y1 }] : [{ x0: A.x0, y0: A.y0, x1: bx - 10, y1: A.y1 }, { x0: bx + bw + 10, y0: A.y0, x1: A.x1, y1: A.y1 }];
-  const n = pieces.length; let ts = cs, cells = [];
-  for (; ts > cs * .4; ts *= .94) { cells = []; const g = ts * 1.12; rects.forEach(R => { const nx = Math.floor((R.x1 - R.x0) / g), ny = Math.floor((R.y1 - R.y0) / g); const ox = R.x0 + ((R.x1 - R.x0) - nx * g) / 2, oy = R.y0 + ((R.y1 - R.y0) - ny * g) / 2; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) cells.push([ox + i * g + (g - ts) / 2, oy + j * g + (g - ts) / 2]); }); if (cells.length >= n) break; }
-  if (!cells.length) cells = [[A.x0, A.y1 - ts]];
-  // ترتيب ثابت للخانات بس مبعثر
+  const rects = P ? [{ x0: A.x0, y0: by + bh + 8, x1: A.x1, y1: A.y1 }] : [{ x0: A.x0, y0: A.y0, x1: bx - 8, y1: A.y1 }, { x0: bx + bw + 8, y0: A.y0, x1: A.x1, y1: A.y1 }];
+  // حجم القطع بالطاولة: أكبر حجم بيوسع كل القطع (مسموح تتداخل شوي متل القماش المبعثر)
+  const n = pieces.length, md = Math.max(1, ...pieces.map(p => Math.max(p.bw, p.bh) * .95)); let s = 1, cells = [];
+  for (; s > .3; s *= .94) { cells = []; const g = cs * s * md; rects.forEach(R => { const nx = Math.floor((R.x1 - R.x0) / g), ny = Math.floor((R.y1 - R.y0) / g); const ox = R.x0 + ((R.x1 - R.x0) - nx * g) / 2, oy = R.y0 + ((R.y1 - R.y0) - ny * g) / 2; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) cells.push([ox + (i + .5) * g, oy + (j + .5) * g]); }); if (cells.length >= n) break; }
+  if (!cells.length) cells = [[(A.x0 + A.x1) / 2, A.y1 - 40]];
   const order = cells.map((c, k) => k).sort((a, b) => ((a * 7919) % 97) - ((b * 7919) % 97));
-  lay = { cs, ts, bx: bx + fr, by: by + fr, cells, order, A };
-  pieces.forEach(p => { const c = cells[order[p.slot % cells.length]], j = ((p.id * 37) % 11) / 11 - .5; p.x = c[0] + j * ts * .1; p.y = c[1] - j * ts * .08; place(p, true); });
+  const rescale = lay && Math.abs(lay.cs - cs) > .5;
+  lay = { cs, s, bx: bx + fr, by: by + fr, cells, order, A };
+  img = renderImage(Math.round(cs * Math.min(2, devicePixelRatio || 1)));
+  pieces.forEach((p, k) => { if (!p.on && !p.locked) { const c = cells[order[k % cells.length]]; p.x = c[0]; p.y = c[1]; } paintPiece(p); place(p); });
 }
-function cellXY(k) { return [lay.bx + (k % Lv.w) * lay.cs, lay.by + Math.floor(k / Lv.w) * lay.cs]; }
-function place(p, repaint) {
-  const on = p.cell >= 0, size = on || p.drag ? lay.cs : lay.ts; let x, y;
-  if (p.drag) { x = p.dx - size / 2; y = p.dy - size / 2; } else if (on) [x, y] = cellXY(p.cell); else { x = p.x; y = p.y; }
-  p.el.style.width = p.el.style.height = size + 'px';
-  p.el.style.transform = `translate(${x}px, ${y}px) rotate(${on || p.drag ? 0 : p.tilt}deg)`;
-  p.cv.style.transform = `rotate(${p.r * 90}deg)`; p.el.classList.toggle('on', on);
-  if (repaint || p.painted !== Math.round(lay.cs)) { paintPiece(p.cv, p.m, pal, lay.cs, p.fake); p.painted = Math.round(lay.cs); }
+// مركز القطعة الصحيح على الإطار
+const homeOf = p => [lay.bx + (p.i0 + p.bw / 2) * lay.cs, lay.by + (p.j0 + p.bh / 2) * lay.cs];
+function place(p) { // p.x,p.y = مركز القطعة على الشاشة
+  const big = p.on || p.locked || p.drag, sc = big ? 1 : lay.s, w = p.bw * lay.cs, h = p.bh * lay.cs;
+  let x = p.x, y = p.y; if (p.locked) [x, y] = homeOf(p);
+  p.el.style.width = w + 'px'; p.el.style.height = h + 'px';
+  p.el.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px) rotate(${p.rot * 90 + (big ? 0 : p.tilt)}deg) scale(${sc})`;
+}
+// القطعة لمّا نلمسها: هل الإصبع على قماشها فعلاً (مش على الفراغ حوالين المثلث)؟
+function hitPiece(p, X, Y) {
+  const big = p.on || p.locked || p.drag, sc = big ? 1 : lay.s, ang = -(p.rot * 90 + (big ? 0 : p.tilt)) * Math.PI / 180;
+  let dx = (X - p.x) / sc, dy = (Y - p.y) / sc; [dx, dy] = [dx * Math.cos(ang) - dy * Math.sin(ang), dx * Math.sin(ang) + dy * Math.cos(ang)];
+  const u = p.i0 + p.bw / 2 + dx / lay.cs, v = p.j0 + p.bh / 2 + dy / lay.cs, pad = .12;
+  return p.g.some(n => { const poly = units[n].poly, cx = poly.reduce((a, q) => a + q[0], 0) / poly.length, cy = poly.reduce((a, q) => a + q[1], 0) / poly.length;
+    const uu = cx + (u - cx) / (1 + pad), vv = cy + (v - cy) / (1 + pad); let inside = false;
+    for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) { const [xa, ya] = poly[a], [xb, yb] = poly[b]; if ((ya > vv) !== (yb > vv) && uu < (xb - xa) * (vv - ya) / (yb - ya) + xa) inside = !inside; } return inside; });
 }
 
 // ================= السحب والتدوير =================
-let dragging = null;
-function bindDrag(p) {
-  p.el.addEventListener('pointerdown', e => {
-    if (won || p.locked || !$('#cover').hidden || dragging) return; audio(); e.preventDefault(); p.el.setPointerCapture(e.pointerId);
-    dragging = p; p.t0 = performance.now(); p.sx = e.clientX; p.sy = e.clientY; p.moved = false; p.from = p.cell; poke();
-  });
-  p.el.addEventListener('pointermove', e => {
-    if (dragging !== p) return;
-    if (!p.moved && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 8) { p.moved = true; p.drag = true; p.el.classList.add('drag'); p.el.style.transition = 'width .2s, height .2s'; SFX.pick(); if (p.cell >= 0) { p.cell = -1; count(); } }
-    if (p.moved) { p.dx = e.clientX; p.dy = e.clientY - (e.pointerType === 'touch' ? lay.cs * .35 : 0); place(p); glowCell(cellAt(p.dx, p.dy, p)); }
-  });
-  const up = e => {
-    if (dragging !== p) return; dragging = null; p.el.style.transition = ''; glowCell(-1);
-    if (!p.moved) { if (Lv.rot && performance.now() - p.t0 < 500) rotate(p); return; }
-    p.drag = false; p.el.classList.remove('drag'); drop(p, cellAt(p.dx, p.dy, p));
-  };
-  p.el.addEventListener('pointerup', up); p.el.addEventListener('pointercancel', up);
+let dragging = null, zTop = 10;
+piecesEl.addEventListener('pointerdown', e => {
+  if (won || !$('#cover').hidden || dragging) return; audio();
+  const p = pieces.filter(q => !q.locked).sort((a, b) => (+b.el.style.zIndex || 0) - (+a.el.style.zIndex || 0)).find(q => hitPiece(q, e.clientX, e.clientY)); if (!p) return;
+  e.preventDefault(); piecesEl.setPointerCapture(e.pointerId); dragging = p; p.el.style.zIndex = ++zTop;
+  p.t0 = performance.now(); p.sx = e.clientX; p.sy = e.clientY; p.ox = p.x - e.clientX; p.oy = p.y - e.clientY; p.moved = false; poke();
+});
+piecesEl.addEventListener('pointermove', e => {
+  const p = dragging; if (!p) return;
+  if (!p.moved && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 8) { p.moved = true; p.drag = true; p.on = false; p.el.classList.add('drag'); SFX.pick(); }
+  if (p.moved) { const lift = e.pointerType === 'touch' ? lay.cs * .3 : 0; p.x = e.clientX + p.ox; p.y = e.clientY + p.oy - lift; p.el.style.transition = 'width .2s, height .2s'; place(p); }
+});
+const up = e => {
+  const p = dragging; if (!p) return; dragging = null; p.el.style.transition = '';
+  if (!p.moved) { if (Lv.rot && performance.now() - p.t0 < 500) rotate(p); return; }
+  p.drag = false; p.el.classList.remove('drag'); drop(p);
+};
+piecesEl.addEventListener('pointerup', up); piecesEl.addEventListener('pointercancel', up);
+// وين بتثبت القطعة: مكانها، أو مكان أي قطعة إلها نفس البصمة (القطع المتكرّرة)
+function homes(p) {
+  const out = []; if (p.fake) return out; const rs = p.single ? [p.rot] : p.rot % 4 === 0 ? [0] : [];
+  if (!rs.length) return out;
+  const s = p.single ? sigOf(p.g, p.rot) : p.sig;
+  pieces.forEach(q => { if (q.fake || q.locked) return; if (q === p ? s === p.sig : q.sig === s) out.push(q); });
+  return out;
 }
-function cellAt(x, y) { const i = Math.floor((x - lay.bx) / lay.cs), j = Math.floor((y - lay.by) / lay.cs); return i >= 0 && j >= 0 && i < Lv.w && j < Lv.h ? j * Lv.w + i : -1; }
-let glowK = -1; function glowCell(k) { if (k === glowK) return; if (glowK >= 0) slots[glowK].classList.remove('glow'); glowK = k; if (k >= 0) slots[k].classList.add('glow'); }
-function toTray(p, x, y) { // القطعة بتضل وين ما تركتها (جوّا الشاشة)
-  const ts = lay.ts; p.cell = -1; p.x = Math.max(lay.A.x0, Math.min(lay.A.x1 - ts, x - ts / 2)); p.y = Math.max(lay.A.y0, Math.min(lay.A.y1 - ts, y - ts / 2));
-  const bx0 = lay.bx - 4, by0 = lay.by - 4, bx1 = lay.bx + lay.cs * Lv.w + 4, by1 = lay.by + lay.cs * Lv.h + 4; // ما تغطّي الإطار
-  if (p.x + ts > bx0 && p.x < bx1 && p.y + ts > by0 && p.y < by1) { const c = lay.cells[lay.order[p.slot % lay.cells.length]]; p.x = c[0]; p.y = c[1]; }
-}
-function drop(p, k) {
-  if (k < 0) { toTray(p, p.dx, p.dy); SFX.drop(); place(p); count(); return; }
-  const o = occupant(k);
-  if (!fits(p, k) || (o && o.locked)) { // ما بتركب هون: بترجع مكانها
-    if (!(o && o.locked)) { mistakes++; SFX.bad(); p.el.classList.remove('bad'); void p.el.offsetWidth; p.el.classList.add('bad'); toast(p.fake ? '🐞 خيط أحمر! هي قطعة مزيّفة من زيرو' : 'مو هون… شوف الصورة فوق', 'bad'); }
-    if (p.from >= 0 && !occupant(p.from)) p.cell = p.from; else toTray(p, p.dx, p.dy + lay.ts);
-    place(p); count(); return;
+function onBoard(x, y) { return x > lay.bx - lay.cs * .2 && y > lay.by - lay.cs * .2 && x < lay.bx + lay.cs * (Lv.w + .2) && y < lay.by + lay.cs * (Lv.h + .2); }
+function drop(p) {
+  const near = homes(p).map(q => [q, Math.hypot(p.x - homeOf(q)[0], p.y - homeOf(q)[1])]).filter(([, d]) => d < lay.cs * .38).sort((a, b) => a[1] - b[1])[0];
+  if (near) { const q = near[0]; if (q !== p) { [p.i0, q.i0] = [q.i0, p.i0]; [p.j0, q.j0] = [q.j0, p.j0]; [p.g, q.g] = [q.g, p.g]; if (p.single) { p.rot = 0; } } lockPiece(p); return; }
+  if (p.fake && onBoard(p.x, p.y)) { mistakes++; SFX.bad(); bump(p); toast('🐞 خيط أحمر! هي قطعة مزيّفة من زيرو', 'bad'); toTable(p); return; }
+  if (onBoard(p.x, p.y)) { // على الإطار بس مو بمحلها: بتضل هونيك كبيرة (متل البزل الحقيقي)
+    const sameHome = pieces.some(q => !q.fake && Math.hypot(p.x - homeOf(q)[0], p.y - homeOf(q)[1]) < lay.cs * .38);
+    if (sameHome) { mistakes++; SFX.bad(); bump(p); }
+    else SFX.drop();
+    p.on = true; clamp(p); place(p); return;
   }
-  if (o) { if (p.from >= 0 && fits(o, p.from)) o.cell = p.from; else { toTray(o, ...center(o)); const c = lay.cells[lay.order[o.slot % lay.cells.length]]; o.x = c[0]; o.y = c[1]; } place(o); }
-  p.cell = k; SFX.drop(); place(p); check(p); count();
+  SFX.drop(); p.on = false; clamp(p); place(p);
 }
-const center = o => { const [x, y] = cellXY(o.cell >= 0 ? o.cell : 0); return [x + lay.cs / 2, y + lay.cs / 2]; };
-function rotate(p) { p.r = (p.r + 1) % 4; SFX.rot(); place(p); if (p.cell >= 0) check(p); }
+function bump(p) { p.el.classList.remove('bad'); void p.el.offsetWidth; p.el.classList.add('bad'); }
+function clamp(p) { const A = lay.A, r = Math.max(p.bw, p.bh) * lay.cs * (p.on ? 1 : lay.s) / 2 * .6; p.x = Math.max(A.x0 + r, Math.min(A.x1 - r, p.x)); p.y = Math.max(A.y0 + r, Math.min(A.y1 - r, p.y)); }
+function toTable(p) { p.on = false; const c = lay.cells[lay.order[p.id % lay.cells.length]]; p.x = c[0]; p.y = c[1]; place(p); }
+function rotate(p) { p.rot = (p.rot + 1) % 4; SFX.rot(); place(p); if (p.on) { const near = homes(p).find(q => Math.hypot(p.x - homeOf(q)[0], p.y - homeOf(q)[1]) < lay.cs * .38); if (near) drop(p); } }
 let lockN = 0;
-function check(p) {
-  if (p.cell < 0 || !rightRot(p, p.cell)) return;
-  p.locked = true; p.el.classList.add('lock'); SFX.lock(lockN++); count();
+function lockPiece(p) {
+  if (p.single) p.rot = 0; // المربّع المتكرّر: بنصفّي اتجاهه حسب خانته (الشكل نفسه)
+  p.locked = true; p.on = true; p.el.classList.add('lock'); p.el.style.zIndex = 1; SFX.lock(lockN++); paintPiece(p); place(p); count();
   if (pieces.filter(q => !q.fake).every(q => q.locked)) win();
 }
-function count() { const n = pieces.filter(q => q.locked).length; $('#cnt b').textContent = n + '/' + Lv.cells.length; }
+function count() { const real = pieces.filter(q => !q.fake), n = real.filter(q => q.locked).length; $('#cnt b').textContent = n + '/' + real.length; }
+
+// ================= زيرو والشاحنة =================
+// الشاحنة لحماة: شريط بيمشي مع الوقت (ما في خسارة، بس النجوم بتقلّ). زيرو بيهزّ الطاولة: القطع اللي ع الإطار ومش مثبّتة بتطير لبرّا
+function truck(f) { $('#trk').style.setProperty('--f', Math.min(1, f)); $('#trkBar').classList.toggle('late', f >= 1); }
+function tick() {
+  requestAnimationFrame(tick); if (!Lv || won || !$('#cover').hidden || !t0) return;
+  const now = performance.now(); truck((now - t0) / 1000 / Lv.par);
+  if (Lv.shake && now > zT) { zT = now + 13000; zapp(); }
+}
+function zapp() {
+  const loose = pieces.filter(q => q.on && !q.locked && !q.drag);
+  boardEl.classList.remove('zhit'); void boardEl.offsetWidth; boardEl.classList.add('zhit'); SFX.zap();
+  if (window.RADAA_ZERO && RADAA_ZERO.glitch) try { RADAA_ZERO.glitch(); } catch (e) { }
+  if (loose.length) loose.forEach(q => toTable(q));
+  else if (Lv.rot) { const t = pieces.filter(q => !q.on && !q.locked && !q.drag); if (t.length) { const q = t[Math.floor(Math.random() * t.length)]; q.rot = (q.rot + 1) % 4; place(q); } }
+  zN++;
+}
 
 // ================= الفوز =================
 function win() {
   won = true; boardEl.classList.add('woven'); setTimeout(SFX.win, 250);
-  pieces.filter(q => q.fake).forEach(q => { q.el.style.transition = 'opacity .6s'; q.el.style.opacity = '.25'; });
-  const st = mistakes + hintsUsed <= 1 ? 3 : mistakes + hintsUsed <= 4 ? 2 : 1, last = LV === LEVELS.length - 1;
+  pieces.filter(q => q.fake).forEach(q => { q.el.style.transition = 'opacity .6s'; q.el.style.opacity = '.2'; });
+  const secs = (performance.now() - t0) / 1000, late = secs > Lv.par, last = LV === LEVELS.length - 1;
+  const st = Math.max(1, 3 - (late ? 1 : 0) - (mistakes + hintsUsed > 3 ? 1 : 0));
   save.stars[LV] = Math.max(save.stars[LV] || 0, st); persist(); if (last) notifyDone();
+  if (last) setTimeout(() => { $('#truckGo').hidden = false; SFX.truck(); }, 900);
   setTimeout(() => {
-    card(`<h2>${st === 3 ? 'إيد حلبية!' : 'رجعت النقشة!'}</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>
-      <div class="chips"><span class="chip">❌ ${mistakes} غلط</span>${hintsUsed ? `<span class="chip">💡 ${hintsUsed}</span>` : ''}</div>
+    card(`<h2>${last ? '🚚 الطلبية طالعة لحماة!' : st === 3 ? 'إيد حلبية!' : 'رجعت النقشة!'}</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+      <div class="chips"><span class="chip">⏱️ ${Math.round(secs)} ث${late ? ' (الشاحنة استنّت)' : ''}</span><span class="chip">❌ ${mistakes} غلط</span>${hintsUsed ? `<span class="chip">💡 ${hintsUsed}</span>` : ''}</div>
       <div class="fact">${Lv.fact}</div>
       ${last ? '<div class="reward"><small>🎁 مكافأة</small><b>بطاقة الجاكار المثقّبة</b><span>«ثقوبها تحفظ ما يتكرّر.»</span></div>' : ''}
       <div class="btns"><button class="cta alt" id="again">↺ من جديد</button><button class="cta next" id="${last ? 'map' : 'next'}">التالي</button></div>`);
+    $('#truckGo').hidden = true;
     $('#again').onclick = () => { SFX.click(); loadLevel(LV); };
     if ($('#next')) $('#next').onclick = () => { SFX.click(); loadLevel(LV + 1); };
     if ($('#map')) $('#map').onclick = () => goBack(true);
-  }, 2300);
+  }, last ? 3600 : 2300);
 }
 function notifyDone() { const tot = Math.max(1, Math.round(save.stars.reduce((a, b) => a + (b || 0), 0) / LEVELS.length)); localStorage.setItem('aleppo.patch.stars', String(tot)); if (EMBED) try { parent.postMessage({ type: 'radaa:done', stars: tot, game: 'aleppo', mission: 6, governorate: 'aleppo' }, '*'); } catch (e) { } }
 function aleppoAllDone() { try { const pv = JSON.parse(localStorage.getItem('radaa.map.v1')).prov['SYR-HL'], a = (pv.m || []).slice(); for (const i in (pv.ex || {})) a[+i] = 1; return [0, 1, 2, 3].every(i => a[i] != null); } catch (e) { return false; } }
 function goBack(final) { if (!EMBED || (sessionStorage.getItem('aleppo.fromWorld') && !(final && aleppoAllDone()))) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
 
 // ================= التلميح =================
-// 💡: كل كبسة خطوة: بيدوّر قطعة مركّبة غلط، أو بيركّب قطعة بمكانها الصحيح
+// 💡: كل كبسة = قطعة وحدة بتروح لمكانها (بتبلّش بالقطع اللي جنب المثبّتة)
+function nextPiece() {
+  const free = pieces.filter(q => !q.fake && !q.locked); if (!free.length) return null;
+  const lockedCells = new Set(pieces.filter(q => q.locked).flatMap(q => q.g.map(n => units[n].c)));
+  const score = q => q.g.some(n => { const c = units[n].c; return [c - 1, c + 1, c - Lv.w, c + Lv.w].some(k => lockedCells.has(k)); }) ? 0 : (q.g.some(n => target(units[n].c).m === 'C') ? 1 : 2);
+  return free.sort((a, b) => score(a) - score(b))[0];
+}
 function hint() {
   if (won || !$('#cover').hidden) return; audio(); hintsUsed++;
-  const wrong = pieces.find(p => p.cell >= 0 && !p.locked);
-  if (wrong) { while (!rightRot(wrong, wrong.cell)) wrong.r = (wrong.r + 1) % 4; SFX.rot(); place(wrong); check(wrong); toast('🔄 دوّرتها: شوف كيف الخيوط وصلت مع جيرانها', 'good'); return; }
-  const k = Lv.cells.findIndex((c, k) => !occupant(k)); if (k < 0) return;
-  const p = pieces.find(q => !q.fake && q.cell < 0 && fits(q, k)); if (!p) return;
-  p.cell = k; if (Lv.rot) while (!rightRot(p, k)) p.r = (p.r + 1) % 4; SFX.drop(); place(p); check(p);
-  toast(p.m === 'C' ? '📐 الزوايا أول: حاشيتها من جهتين' : p.m === 'E' ? '➖ طرف الحاشية: الشريط لبرّا والخيط لجوّا' : '✨ هي مكانها: الخيوط بتكمل مع الجيران', 'good');
+  const p = nextPiece(); if (!p) return; p.rot = 0; p.el.style.zIndex = ++zTop; lockPiece(p);
+  toast(units[p.g[0]] && target(units[p.g[0]].c).m === 'C' ? '📐 الزوايا أول: حاشيتها من جهتين' : '✨ شوف كيف الخيوط كمّلت مع جيرانها', 'good');
 }
 let pulsed = null;
-function poke() { if (pulsed) { pulsed.forEach(e => e.classList.remove('pulse', 'glow')); pulsed = null; } }
+function poke() { if (pulsed) { pulsed.forEach(e => e.classList.remove('pulse', 'glow')); pulsed = null; } $('#ghost').hidden = true; }
 idleHint(() => {
   if (!$('#cover').hidden) return firstVisible('#card .cta:not(.alt)') || firstVisible('#card .cta');
   if (won) return null;
-  const wrong = pieces.find(p => p.cell >= 0 && !p.locked); if (wrong) return () => { poke(); wrong.el.classList.add('pulse'); pulsed = [wrong.el]; setTimeout(poke, 2500); };
-  const k = Lv.cells.findIndex((c, k) => !occupant(k)); const p = k >= 0 && pieces.find(q => !q.fake && q.cell < 0 && fits(q, k));
-  if (!p) return $('#hint');
-  return () => { poke(); p.el.classList.add('pulse'); slots[k].classList.add('glow'); pulsed = [p.el, slots[k]]; setTimeout(poke, 2500); };
+  const p = nextPiece(); if (!p) return $('#hint');
+  return () => { poke(); p.el.classList.add('pulse'); pulsed = [p.el]; const g = $('#ghost'), [x, y] = homeOf(p); g.hidden = false; Object.assign(g.style, { left: (x - p.bw * lay.cs / 2) + 'px', top: (y - p.bh * lay.cs / 2) + 'px', width: p.bw * lay.cs + 'px', height: p.bh * lay.cs + 'px' }); setTimeout(poke, 2500); };
 });
 
 // ================= الواجهة =================
@@ -320,10 +423,15 @@ $('#hint').onclick = () => { SFX.click(); hint(); };
 $('#lvl').onclick = () => { audio(); SFX.click(); levelMenu(); };
 $('#back').onclick = () => goBack();
 $('#snd').onclick = () => { audio(); soundOn = !soundOn; $('#snd').textContent = soundOn ? '🔊' : '🔇'; };
-$('#tgtBox').onclick = () => { audio(); SFX.click(); card(`<h2>${Lv.name}</h2><canvas class="big" id="bigT"></canvas><button class="cta" id="cl">رجوع للتركيب</button>`); drawTarget($('#bigT'), 300); $('#cl').onclick = () => hideCover(); };
+$('#tgtBox').onclick = () => { audio(); SFX.click(); const pause = performance.now(); card(`<h2>${Lv.name}</h2><canvas class="big" id="bigT"></canvas><button class="cta" id="cl">رجوع للتركيب</button>`); drawTarget($('#bigT'), 300); $('#cl').onclick = () => { hideCover(); const d = performance.now() - pause; t0 += d; zT += d; }; };
 addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { if (!Lv) return; layout(); drawTarget(); }, 120); });
 
 loadLevel(Math.min(LEVELS.length - 1, save.stars.filter(Boolean).length));
+requestAnimationFrame(tick);
 window.ready = true;
-window.__patch = { load: loadLevel, pieces: () => pieces.map(p => ({ id: p.id, m: p.m, r: p.r, cell: p.cell, locked: p.locked, fake: !!p.fake })), lay: () => lay, solveOne: () => { hint(); hintsUsed--; }, start: hideCover, st: () => ({ won, mistakes, hintsUsed }), target: k => target(k) };
+function grabPoint(p) { // نقطة على قماش القطعة (للتجربة)
+  const big = p.on || p.locked || p.drag, sc = big ? 1 : lay.s, ang = (p.rot * 90 + (big ? 0 : p.tilt)) * Math.PI / 180, poly = units[p.g[0]].poly;
+  const u = poly.reduce((a, q) => a + q[0], 0) / poly.length, v = poly.reduce((a, q) => a + q[1], 0) / poly.length;
+  let dx = (u - p.i0 - p.bw / 2) * lay.cs * sc, dy = (v - p.j0 - p.bh / 2) * lay.cs * sc; return [p.x + dx * Math.cos(ang) - dy * Math.sin(ang), p.y + dx * Math.sin(ang) + dy * Math.cos(ang)]; }
+window.__patch = { grab: id => grabPoint(pieces.find(p => p.id === id)),  load: loadLevel, pieces: () => pieces.map(p => ({ id: p.id, n: p.g.length, rot: p.rot, on: p.on, locked: p.locked, fake: !!p.fake, home: homeOf(p), x: p.x, y: p.y, single: p.single })), lay: () => lay, solveOne: () => { hint(); hintsUsed--; }, start: () => { $('#ok') ? $('#ok').click() : hideCover(); }, st: () => ({ won, mistakes, hintsUsed, zN }), zap: zapp };
 setInterval(async () => { try { const r = await fetch('../siege/version.txt?' + Date.now(), { cache: 'no-store' }); const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && !dragging) location.reload(); } catch (e) { } }, 60000);
