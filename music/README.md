@@ -7,6 +7,7 @@ Played by the **Syria map page**, not by the games, so it never restarts between
   - `idlib-qawsar.mp3`: «نغمة القوصر» 47 s (from the user's idlib-qawsar-47.ogg, re-encoded 48 kHz / 192 kbps).
   - `aleppo-ajjel.mp3`: «عجّل بالله يا خاي خدني لحلب» melody 61 s (from the user's aleppo-ajjel-melody.ogg, re-encoded 48 kHz / 192 kbps).
   - `hama-mely.mp3`: «ميلي يا حماة» melody 60 s (from the user's hama-mely-melody.ogg, re-encoded 48 kHz / 192 kbps).
+  - `damascus-rijal.mp3`: «رجال العز» melody 2 min (from the user's win-rijal-melody-2min.ogg, re-encoded 48 kHz / 160 kbps).
   - `homs-janna.mp3`: «جنة جنة» 32 s (from the user's homs-janna-deep.ogg, re-encoded 48 kHz / 192 kbps).
 - In-level loop: written note by note in `govmusic.js` (maqam Hijaz on D, Web Audio synthesis, no samples, no AI).
 
