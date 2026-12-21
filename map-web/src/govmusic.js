@@ -15,7 +15,7 @@
 //   setGovMuted(muted);                         // from the mute button
 
 export const ROUTE = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'];
-const SONGS = { 'SYR-ID': 'idlib-qawsar.mp3', 'SYR-HM': 'hama-mely.mp3', 'SYR-HI': 'homs-janna.mp3' };
+const SONGS = { 'SYR-ID': 'idlib-qawsar.mp3', 'SYR-HL': 'aleppo-ajjel.mp3', 'SYR-HM': 'hama-mely.mp3', 'SYR-HI': 'homs-janna.mp3' };
 const DIRS = { idlib: 'SYR-ID', aleppo: 'SYR-HL', hama: 'SYR-HM', homs: 'SYR-HI', damascus: 'SYR-DI' };
 
 let base = 'assets/audio/gov/', frameEl = null, onActive = () => {}, muted = false;
@@ -63,6 +63,18 @@ function govOf(doc) { const m = /\/games\/(\w+)\//.exec(doc.location.pathname) |
 function want(d) {
   const $ = (id) => d.getElementById(id), on = (id) => { const e = $(id); return !!e && (e.classList.contains('on') || e.classList.contains('show')); }, shown = (id) => { const e = $(id); return !!e && !e.classList.contains('hidden'); };
   const txt = (id) => (($(id) || {}).textContent || '').trim();
+  // Aleppo: world hub (story card / pins)
+  if (d.querySelector('script[src*="hub/hub.js"]')) { const st = d.querySelector('.story-card .story-title'); if (st) return st.textContent.trim() === 'حلب' ? 'tone' : 'none'; return 'tone'; }
+  // Aleppo siege: setup screen / end screen (it plays its own synth music in the match)
+  if ($('setup') && $('endTitle')) { if (!$('end').hidden) return /تحرير/.test(txt('endTitle')) ? 'tone' : 'none'; return $('setup').hidden ? 'none' : 'tone'; }
+  // Aleppo loom / souk / bridge: one #cover card for level intro, level menu and result
+  if ($('cover') && $('card')) {
+    if ($('cover').hidden) return 'game';
+    const h2 = ((d.querySelector('#card h2') || {}).textContent || '').trim();
+    if (/خربان|الآلة أسرع|انهار/.test(h2)) return 'none';
+    if (/مثالي|انتسجت|غلب الآلة|قد الآلة|مهندس حلبي|عبرت العربة/.test(h2) || d.querySelector('#card .lvgrid, #card .story')) return 'tone';
+    return 'game';
+  }
   // win / lose cards
   if (on('win') && !($('win').querySelector('h1') && $('win').querySelector('h1').classList.contains('hidden'))) return 'tone';
   if (on('mResult')) return 'tone';
