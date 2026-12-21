@@ -21,12 +21,16 @@ const GATES = [
   { id: 'saghir', name: 'باب الصغير', a: 252 },
   { id: 'kisan', name: 'باب كيسان', a: 302 }
 ];
-// المراحل: كل مرحلة تزيد أبواباً. القيم بترتيب gates: 1، 2، 4 …
+// «رسائل سيلك لينك» (اختيار المستخدم 2026-12-21): السبع أبواب = 7 بت = حرف واحد بترميز ASCII الحقيقي.
+// الحرف الكبير = 64 + ترتيبه بالأبجدية (A=65=1000001). درونات زيرو تخطف حروف الرسالة، وتضوية الأبواب
+// على شيفرة الحرف ترجعه للرسالة. السبع أبواب شغّالة من أول لحظة.
+const ALL7 = ['sharqi', 'touma', 'salam', 'faradis', 'jabiya', 'saghir', 'kisan']; // 1، 2، 4، 8، 16، 32، 64
 const STAGES = [
-  { gates: ['sharqi', 'jabiya', 'saghir'], nums: [1, 2, 4, 3, 5, 6, 7], speed: 4, gap: 6, max: 1 },
-  { gates: ['sharqi', 'touma', 'faradis', 'jabiya', 'saghir'], nums: [8, 16, 12, 21, 9, 30, 17, 27], speed: 4.3, gap: 5.5, max: 2 },
-  { gates: ['sharqi', 'touma', 'salam', 'faradis', 'jabiya', 'saghir', 'kisan'], nums: [64, 33, 100, 7, 85, 44], speed: 4.5, gap: 6, max: 2, boss: 44 }
-];
+  { word: 'HI', speed: 2.4, gap: 3, max: 1 },
+  { word: 'SILK', speed: 2.8, gap: 3, max: 1 },
+  { word: 'LINK', speed: 3.2, gap: 3, max: 2 }
+].map(c => Object.assign(c, { gates: ALL7, nums: [...c.word].map(ch => ch.charCodeAt(0)) }));
+const ord = n => n - 64; // ترتيب الحرف الكبير بالأبجدية
 const bin = (n, w) => n.toString(2).padStart(w, '0');
 const gatePos = (g, k = 0.9) => new THREE.Vector2(Math.cos(g.a * Math.PI / 180) * A * k, -Math.sin(g.a * Math.PI / 180) * B * k);
 
@@ -113,12 +117,13 @@ export function startGates(ctx) {
     h('div', { class: 'hud-top' },
       h('div', { class: 'gt-meta' }, h('div', { class: 'gt-round', id: 'round' }, ''), h('div', { class: 'bn-hearts', id: 'hearts' }, '')),
       h('div', { class: 'gt-bin', id: 'bits' })),
+    h('div', { class: 'bn-msg', id: 'msg' }),
     h('div', { class: 'banner hidden', id: 'banner' }),
     h('div', { class: 'center-start', id: 'startBox' },
       h('div', { class: 'brief' },
-        h('h2', {}, 'أبواب الأرقام'),
-        h('p', {}, 'على كل درون رقم. ضوّي الأبواب اللي مجموعها نفس الرقم، فبتسقطه.'),
-        h('div', { class: 'chips' }, h('span', {}, '👆 المس باب = ضوّيه'), h('span', {}, '1 + 4 = 5'), h('span', {}, '💥 الرقم الصح بيسقطه')),
+        h('h2', {}, 'الأبواب السبعة: رسائل سيلك لينك'),
+        h('p', {}, 'زيرو عم يخطف حروف الرسالة. الحاسوب بيكتب كل حرف بـ 7 بت، والأبواب السبعة هي البتات.'),
+        h('div', { class: 'chips' }, h('span', {}, 'A = 1000001'), h('span', {}, 'الحرف = 64 + ترتيبه'), h('span', {}, '👆 المس باب = 1')),
         h('button', { class: 'cta', id: 'goBtn' }, '▶ يلا'))));
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
@@ -146,8 +151,12 @@ export function startGates(ctx) {
     const d = $('bits'); d.innerHTML = '';
     const row = h('div', { class: 'gt-bits' });
     active.slice().reverse().forEach(i => row.append(h('i', { class: S.on.has(i) ? 'on' : '' }, h('b', {}, S.on.has(i) ? '1' : '0'), h('small', {}, String(val(i))))));
-    d.append(row, h('div', { class: 'gt-sum' }, h('span', {}, '= ' + sum())));
+    const n = sum(), ch = n >= 65 && n <= 90 ? String.fromCharCode(n) : '';
+    d.append(row, h('div', { class: 'gt-sum' + (ch ? ' ok' : '') }, h('span', {}, '= ' + n), h('b', {}, ch || '؟')));
     $('round').textContent = `${ST + 1}/3`;
+    // الرسالة: الحروف المرجّعة والفاضية
+    const m = $('msg'); m.innerHTML = '';
+    [...cfg.word].forEach((c, k) => m.append(h('i', { class: k < S.got ? 'ok' : '' }, k < S.got ? c : '_')));
     $('hearts').textContent = '❤'.repeat(S.hearts) + '♡'.repeat(Math.max(0, 3 - S.hearts));
   }
   function gateLook(i) {
@@ -186,7 +195,8 @@ export function startGates(ctx) {
     sfx('boom', 0.5, 1.3); E.shake(0.4);
     d.el.classList.add('hit'); setTimeout(() => { model.remove(d.g); d.lo.element.remove(); }, 350);
     const fast = S.t - d.born < 6;
-    if (!auto) banner(`${d.n} = ${bin(d.n, active.length)}${fast ? ' ⚡' : ''}`, 'good', 1.4);
+    S.got++;
+    if (!auto) banner(`${String.fromCharCode(d.n)} = ${bin(d.n, 7)} = ${d.n}${fast ? ' ⚡' : ''}`, 'good', 1.6);
     // الأبواب تنطفي لحالها بعد الضربة (الرقم الجاي من الصفر)
     setTimeout(() => { S.on.clear(); active.forEach(gateLook); bitsUpd(); }, 450);
   }
@@ -195,7 +205,7 @@ export function startGates(ctx) {
   // ---------- المراحل ----------
   function setupStage() {
     cfg = STAGES[ST]; active = cfg.gates.map(id => GATES.findIndex(g => g.id === id));
-    S.on.clear(); S.idx = 0; S.spawnT = 1.5; S.hearts = 3;
+    S.on.clear(); S.idx = 0; S.spawnT = 1.5; S.hearts = 3; S.got = 0; S.queue = cfg.nums.slice();
     drones.splice(0).forEach(d => { model.remove(d.g); d.lo.element.remove(); });
     AB.recharge('citadel_stone'); AB.recharge('logic_ctrl'); AB.recharge('silent_step');
     GATES.forEach((g, i) => {
@@ -205,12 +215,12 @@ export function startGates(ctx) {
       gateLook(i);
     });
     bitsUpd();
-    banner([`${active.length} أبواب: 1 · 2 · 4`, `${active.length} أبواب: لحد 16`, `الأبواب السبعة: لحد 64`][ST], '', 2.4);
+    banner([`📨 رجّع «HI» · A = 64 + 1`, '📨 رجّع «SILK»', '📨 رجّع «LINK» · درونين سوا'][ST], '', 2.6);
     if (ST) zero.glitch();
     S.phase = 'run';
   }
   function spawn() {
-    const n = cfg.nums[S.idx++], boss = n === cfg.boss && S.idx === cfg.nums.length;
+    const n = S.queue.shift(); S.idx++; const boss = false;
     const g = new THREE.Group();
     const m = new THREE.MeshStandardMaterial({ color: 0x220000, emissive: 0xff2a1a, emissiveIntensity: 1.6, flatShading: true });
     add(g, new THREE.OctahedronGeometry(boss ? 3.2 : 2, 0), m, 0, 0, 0);
@@ -218,20 +228,22 @@ export function startGates(ctx) {
     // من خارج السور، بزاوية عشوائية، باتجاه الجامع
     const ang = Math.random() * Math.PI * 2, R0 = 1.45;
     const d = { n, g, r: 1, ang, R0, boss, born: S.t, dead: false, speed: cfg.speed * (boss ? 0.75 : 1) };
-    const el = h('div', { class: 'bn-drone' + (boss ? ' boss' : '') }, String(n)); const lo = new CSS2DObject(el); lo.position.set(0, boss ? 6 : 4.5, 0); g.add(lo);
+    // على الدرون: الحرف وترتيبه بالأبجدية (الشيفرة = 64 + الترتيب)
+    const el = h('div', { class: 'bn-drone' + (boss ? ' boss' : '') }, h('b', {}, String.fromCharCode(n)), h('small', {}, String(ord(n)))); const lo = new CSS2DObject(el); lo.position.set(0, boss ? 6 : 4.5, 0); g.add(lo);
     d.el = el; d.lo = lo; model.add(g); drones.push(d);
     pos(d);
     sfx('glitch', 0.3, 1.3);
     // أول درون: اليد تشير للباب الصحيح
-    if (ST === 0 && S.idx === 1) { const gi = active.find(i => n & val(i)), gp = gatePos(GATES[gi], 0.9); hand.position.set(gp.x, 6, gp.y); hand.visible = true; handEl.style.display = ''; }
-    if (boss) banner('👾 الرقم الكبير: 44 … متل 2044', 'bad', 2.4);
+    if (ST === 0 && S.idx === 1) { const gi = active.slice().reverse().find(i => n & val(i)), gp = gatePos(GATES[gi], 0.9); hand.position.set(gp.x, 6, gp.y); hand.visible = true; handEl.style.display = ''; }
+    if (ST === 0 && S.idx === 1) banner(`${String.fromCharCode(n)} = 64 + ${ord(n)}`, '', 3);
   }
   function pos(d) { d.g.position.set(Math.cos(d.ang) * A * d.R0 * d.r, 6 + Math.sin(S.t * 3 + d.ang) * 0.6, -Math.sin(d.ang) * B * d.R0 * d.r - 6 * (1 - d.r)); }
   function hit(d) {
     d.dead = true; model.remove(d.g); d.lo.element.remove();
     if (AB.left('citadel_stone') > 0) { AB.recharge('citadel_stone', 0); AB.flash('citadel_stone'); banner('🪨 حجر القلعة صدّ الضربة', 'good', 1.4); return; }
     S.hearts--; S.lost++; zero.glitch(); sfx('err', 0.6); E.shake(1); bitsUpd();
-    banner(`💔 ${d.n} = ${bin(d.n, active.length)}`, 'bad', 1.8);
+    S.queue.unshift(d.n); // الحرف المخطوف لازم يرجع
+    banner(`💔 ${String.fromCharCode(d.n)} = ${bin(d.n, 7)}`, 'bad', 1.8);
     if (S.hearts <= 0) {
       S.phase = 'lost';
       drones.splice(0).forEach(x => { model.remove(x.g); x.lo.element.remove(); });
@@ -241,7 +253,7 @@ export function startGates(ctx) {
   function stageDone() {
     S.phase = 'between'; sfx('win'); E.shake(0.6);
     active.forEach(i => { beams[i].material.opacity = 0.8; padM[i].emissive.set(0x9fffc8); padM[i].emissiveIntensity = 3; });
-    banner(ST < 2 ? '✨ صدّيت الموجة!' : '✨ دمشق محمية!', 'good', 2.2);
+    banner(ST < 2 ? `✨ وصلت «${cfg.word}»` : '✨ SILK LINK وصلت!', 'good', 2.2);
     setTimeout(() => { if (ST < STAGES.length - 1) { ST++; setupStage(); } else finale(); }, 2400);
   }
   function finale() {
@@ -249,7 +261,7 @@ export function startGates(ctx) {
     const c = ORIGIN.clone();
     E.camTo([c.x + 30, c.y + 120, c.z + 140], [c.x, c.y + 20, c.z], 3).then(() => {
       const stars = S.lost === 0 ? 3 : S.lost <= 3 ? 2 : 1;
-      complete(stars, 'كتبت كل رقم بأبواب مضاءة (1) ومطفأة (0): هاد هو النظام الثنائي، لغة كل حاسوب. 44 = 0101100.');
+      complete(stars, 'بعتّ «SILK LINK» حرف حرف بـ 7 بت: هاد ترميز ASCII، وهيك بيكتب كل حاسوب أي نص. كل حرف كبير = 64 + ترتيبه.');
     });
   }
 
@@ -276,7 +288,7 @@ export function startGates(ctx) {
     S.spawnT -= dt;
     const alive = drones.filter(d => !d.dead);
     if (!alive.length && S.spawnT > 0.8) S.spawnT = 0.8; // ما في درون: الجاي بسرعة، بلا انتظار ممل
-    if (S.idx < cfg.nums.length && S.spawnT <= 0 && alive.length < cfg.max) { spawn(); S.spawnT = cfg.gap; }
+    if (S.queue.length && S.spawnT <= 0 && alive.length < cfg.max) { spawn(); S.spawnT = cfg.gap; }
     // الحركة نحو المركز
     alive.forEach(d => {
       d.r -= d.speed * slow() * dt / (A * d.R0);
@@ -285,7 +297,7 @@ export function startGates(ctx) {
       if (d.r <= 0.08) hit(d);
     });
     for (let k = drones.length - 1; k >= 0; k--) if (drones[k].dead && !drones[k].g.parent) drones.splice(k, 1);
-    if (S.phase === 'run' && S.idx >= cfg.nums.length && !drones.some(d => !d.dead)) stageDone();
+    if (S.phase === 'run' && !S.queue.length && !drones.some(d => !d.dead)) stageDone();
   }
   E.on(step);
 
