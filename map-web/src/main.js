@@ -939,11 +939,13 @@ window.addEventListener('pointerup', (e) => {
   }
   down = null;
 });
+// طلب المستخدم (21/12 02:51): ألعاب دمشق مفتوحة للّعب حالياً حتى قبل دورها بالسلسلة
+const OPEN_NOW = new Set(['SYR-DI']);
 function onProvince(iso) {
   const p = P[iso]; const s = S.prov[iso];
   if (!p.g.main) return;
   if (s.hacked) { openPanel(iso); flyTo(p.cx - 1.2, p.cz, 11, 1.1); hideHint(); }
-  else if (s.st === 1 || s.st === 2) { hideHint(); enterIsland(iso); }
+  else if (s.st === 1 || s.st === 2 || OPEN_NOW.has(iso)) { hideHint(); enterIsland(iso); }
   else if (availTarget(iso)) { openPanel(iso); }
   else { const prev = GOV[CHAIN[CHAIN.indexOf(iso) - 1]]; toast(prev ? `🔒 ${p.g.name} بتنفتح بعد ما تحرّر ${prev.name}` : `🔒 ${p.g.name} مقفلة`); sfx('err', 0.3); shockwave(p.cx, p.cz, 0x8a2be2, 1.5, 0.7); }
 }
@@ -1448,7 +1450,7 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
     if (motes) { const at = motes.geometry.attributes.aState; motes.userData.own.forEach((iso, i) => { at.array[i] = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'].includes(iso) ? 2 : 0; }); at.needsUpdate = true; }
     document.addEventListener('pointerdown', () => initAudio().catch(() => {}), { once: true });
   }
-  if (!DIRECTOR) isl = createIsland({ setTargetY: (y) => { targetY = y; }, scene, P, TOP, DEPTH, flyTo, sfx, controls, tween, easeOut, loadGLB, fitHeight, barBottom: true, backLabel: '↩ الخريطة', barExtra: routeBtn, camera, onBack: () => leaveIsland(), canEnter: (iso) => started && !anyOverlay() && !S.prov[iso].hacked && (S.prov[iso].st === 1 || S.prov[iso].st === 2), onZoomIn: (iso) => { hideHint(); return enterIsland(iso); } });
+  if (!DIRECTOR) isl = createIsland({ setTargetY: (y) => { targetY = y; }, scene, P, TOP, DEPTH, flyTo, sfx, controls, tween, easeOut, loadGLB, fitHeight, barBottom: true, backLabel: '↩ الخريطة', barExtra: routeBtn, camera, onBack: () => leaveIsland(), canEnter: (iso) => started && !anyOverlay() && !S.prov[iso].hacked && (S.prov[iso].st === 1 || S.prov[iso].st === 2 || OPEN_NOW.has(iso)), onZoomIn: (iso) => { hideHint(); return enterIsland(iso); } });
   if (!DIRECTOR) {
     const pend = ROUTES.findIndex((r, i) => r.main && routeAvailable(i));
     if (pend >= 0) { const g2 = () => { if (TEAM.on) return; if (!started || anyOverlay() || building) return setTimeout(g2, 700); setTimeout(() => tryBuild(pend, true), 1200); }; g2(); }
