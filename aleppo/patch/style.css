@@ -71,7 +71,7 @@ button { font: inherit; color: var(--ink); border: 0; background: none; padding:
 .lvgrid button small { display: block; font-size: 12px; color: var(--brass2); font-family: CairoLocal, sans-serif; line-height: 1; }
 
 /* شريط الشاحنة لحماة */
-#trkBar { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + var(--h) + 4px); left: 50%; transform: translateX(-50%); width: min(70vw, 420px); display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; color: var(--brass2); }
+#trkBar { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + var(--h) + 4px); left: 50%; transform: translateX(-50%); width: min(calc(100vw - 3 * var(--h) - 48px), 420px); display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; color: var(--brass2); }
 #trk { position: relative; flex: 1; height: 6px; border-radius: 3px; background: rgba(0,0,0,.5); box-shadow: inset 0 0 0 1px rgba(217,164,65,.5); --f: 0; }
 #trk::before { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: calc(var(--f) * 100%); border-radius: 3px; background: linear-gradient(90deg, #3ee07f, #e8b84a); }
 #trk i { position: absolute; top: 50%; right: calc(var(--f) * (100% - 22px)); transform: translate(0, -55%); font-style: normal; font-size: 18px; }
@@ -87,3 +87,9 @@ button { font: inherit; color: var(--ink); border: 0; background: none; padding:
 @keyframes zscan { from { background-position: 0 -30%; } to { background-position: 0 130%; } }
 #ghost { position: fixed; z-index: 40; pointer-events: none; border: 3px dashed #ffd76a; border-radius: 4px; box-shadow: 0 0 18px #ffd76a; animation: sglow 1s ease-in-out infinite; }
 .pc.fake { }
+
+/* المرجع الكبير: السجادة الأصلية باهتة تحت القطع */
+#ref { position: absolute; inset: var(--fr, 14px); width: calc(100% - 2 * var(--fr, 14px)); height: calc(100% - 2 * var(--fr, 14px)); opacity: .32; filter: saturate(.7) brightness(.9); pointer-events: none; }
+#board.woven #ref { opacity: 0; transition: opacity .4s; }
+#tgt { height: calc(var(--h) * 1.5 - 10px) !important; width: calc(var(--h) * 1.5 - 10px) !important; }
+#tgtBox { height: calc(var(--h) * 1.5); }

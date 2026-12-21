@@ -155,11 +155,17 @@ function projectPins() {
 function story() {
   view.camS = { tx: -40, tz: 60, ty: 10, dist: 150, pitch: .25, yaw: -.6 };
   Object.assign(view.camT, { tx: 0, tz: 0, ty: -2, dist: 60, pitch: .35, yaw: .2 });
-  const lines = [
+  // القصة العامة (2034/2044) بتحكيها الخريطة مرة وحدة؛ هون بس سطور حلب اللي بتكمّل الحكاية
+  const general = [
     ['2034', 'بنت سوريا «سيلك لينك»: ضوء يجري في ألياف زجاج ويصلها بالعالم. فجأة أطفأه فيروس اسمه «زيرو».'],
-    ['2044', 'عشر سنين والبشر نسيوا كيف يفكّرون. عقلك آخر عقل بشري يعمل.'],
-    ['حلب', 'هنا مركز تبديل سيلك لينك، وزيرو يحاصره. حلّ ألغاز حلب ورجّع الضوء.']
+    ['2044', 'عشر سنين والبشر نسيوا كيف يفكّرون. عقلك آخر عقل بشري يعمل.']
   ];
+  const own = [
+    ['حلب', 'الضوء اللي رجّعته بإدلب مشي بالكابل لحد حلب… ووقف عند القلعة. هون مركز تبديل سيلك لينك، وزيرو قاعد فيه.'],
+    ['حلب', 'زيرو حاصر القلعة، ومزّق قماش الخان، وقطع جسور السوق. فكّها وحدة وحدة، والكابل بيكمل لحماة.']
+  ];
+  const lines = localStorage.getItem('radaa.introSeen') === '1' ? own : [...general, ...own];
+  try { localStorage.setItem('radaa.introSeen', '1'); } catch (e) { }
   let i = 0;
   const card = h('div', 'story-card'), title = h('div', 'story-title'), text = h('p'), next = h('button', 'cta', 'التالي'), skip = h('button', 'skip', 'تخطَّ');
   card.append(title, text, next, skip); layer.append(card);

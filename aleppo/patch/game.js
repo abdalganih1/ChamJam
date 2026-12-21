@@ -143,13 +143,13 @@ const LEVELS = [
   { name: 'شال الأقواس', w: 3, h: 3, rot: true, split: 0, size: [2, 2], par: 60, cells: Array.from({ length: 9 }, (_, k) => 'A' + ((k % 3 + Math.floor(k / 3)) % 2)),
     story: 'زيرو دوّر القطع لما خرّب الملف. كبسة على القطعة بتدوّرها',
     fact: '🔄 كل القطع متل بعض! بس لما تدوّر القطعة ٩٠° بتعطي شكل جديد. هاد اسمه «التناظر الدوراني»' },
-  { name: 'زنّار المعيّنات', w: 4, h: 4, rot: false, split: .75, size: [1, 3], par: 90, cells: framed(4, 4, () => 'D0'),
+  { name: 'زنّار المعيّنات', w: 4, h: 4, rot: false, split: .4, size: [2, 3], par: 120, cells: framed(4, 4, () => 'D0'),
     story: 'المقص المخترق صار يقصّ مايل: مثلثات وأشكال غريبة. كل قطعة إلها مكان',
     fact: '🔺 مثلثين قائمين بيعملوا مربّع، وأربع مثلثات بيعملوا معيّن: هيك بيقصّ الخيّاط الحلبي القماش بدون هدر' },
-  { name: 'وردة حلب', w: 4, h: 4, rot: true, split: .75, size: [2, 4], par: 120, fakes: 2, shake: true, cells: framed(4, 4, (i, j) => 'Q' + [0, 1, 3, 2][j * 2 + i]),
-    story: 'زيرو صار يهزّ الطاولة! القطعة اللي ما ثبّتّها بتطير. وانتبه: دسّ قطع بخيط أحمر',
+  { name: 'وردة حلب', w: 4, h: 4, rot: false, split: .5, size: [2, 4], par: 150, fakes: 1, shake: true, cells: framed(4, 4, (i, j) => 'Q' + [0, 1, 3, 2][j * 2 + i]),
+    story: 'زيرو صار يهزّ الطاولة كل شوي! القطعة اللي ما ثبّتّها بتطير. وانتبه: دسّ قطعة بخيط أحمر',
     fact: '🌸 ربع وردة واحد، دوّرته ٤ مرات، طلعت وردة كاملة. هيك بيرسموا الزخرفة الإسلامية: قاعدة صغيرة بتنعاد' },
-  { name: 'طلبية حماة', w: 5, h: 5, rot: true, split: .8, size: [2, 4], par: 170, fakes: 3, shake: true, cells: framed(5, 5, (i, j) => i === 1 && j === 1 ? 'S0' : 'A' + ((i + j) % 2)),
+  { name: 'طلبية حماة', w: 4, h: 4, rot: false, split: .55, size: [2, 4], par: 170, fakes: 2, shake: true, cells: framed(4, 4, (i, j) => 'A' + ((i + j) % 2)),
     story: 'آخر سجادة بالطلبية، والشاحنة لحماة شغّلت موتورها. زيرو رمى كل حيله: ركّبها قبل ما تمشي!',
     fact: '🐞 زيرو دسّ قطع فيها خيط أحمر مقطوع. العقل البشري بيكشف الغلط لأنو بيشوف النمط: هيك بيلاقي المبرمج الـ«bug»' }
 ];
@@ -233,6 +233,10 @@ function renderImage(cs) {
   Lv.cells.forEach((c, k) => { drawMotif(tmp.getContext('2d'), cs, c[0], pal); x.save(); x.translate((k % Lv.w + .5) * cs, (Math.floor(k / Lv.w) + .5) * cs); x.rotate(+c[1] * Math.PI / 2); x.drawImage(tmp, -cs / 2, -cs / 2); x.restore(); });
   return cv;
 }
+function drawRef() { // صورة السجادة الأصلية باهتة على الإطار: مرجع كبير بمكانه
+  let r = $('#ref'); if (!r) { r = document.createElement('canvas'); r.id = 'ref'; boardEl.insertBefore(r, $('#sheen')); }
+  const src = img; r.width = src.width; r.height = src.height; r.getContext('2d').drawImage(src, 0, 0);
+}
 function drawTarget(cv = $('#tgt'), px) {
   const S = px || Math.round(cv.getBoundingClientRect().width || 40), d = Math.min(2, devicePixelRatio || 1), cs = Math.floor(S * d / Math.max(Lv.w, Lv.h)), src = renderImage(cs);
   cv.width = src.width; cv.height = src.height; if (px) cv.style.aspectRatio = Lv.w + '/' + Lv.h; cv.getContext('2d').drawImage(src, 0, 0);
@@ -277,7 +281,7 @@ function layout() {
   const order = cells.map((c, k) => k).sort((a, b) => ((a * 7919) % 97) - ((b * 7919) % 97));
   const rescale = lay && Math.abs(lay.cs - cs) > .5;
   lay = { cs, s, bx: bx + fr, by: by + fr, cells, order, A };
-  img = renderImage(Math.round(cs * Math.min(2, devicePixelRatio || 1)));
+  img = renderImage(Math.round(cs * Math.min(2, devicePixelRatio || 1))); drawRef();
   pieces.forEach((p, k) => { if (!p.on && !p.locked) { const c = cells[order[k % cells.length]]; p.x = c[0]; p.y = c[1]; } paintPiece(p); place(p); });
 }
 // مركز القطعة الصحيح على الإطار
@@ -327,7 +331,7 @@ function homes(p) {
 }
 function onBoard(x, y) { return x > lay.bx - lay.cs * .2 && y > lay.by - lay.cs * .2 && x < lay.bx + lay.cs * (Lv.w + .2) && y < lay.by + lay.cs * (Lv.h + .2); }
 function drop(p) {
-  const near = homes(p).map(q => [q, Math.hypot(p.x - homeOf(q)[0], p.y - homeOf(q)[1])]).filter(([, d]) => d < lay.cs * .38).sort((a, b) => a[1] - b[1])[0];
+  const near = homes(p).map(q => [q, Math.hypot(p.x - homeOf(q)[0], p.y - homeOf(q)[1])]).filter(([, d]) => d < lay.cs * .55).sort((a, b) => a[1] - b[1])[0];
   if (near) { const q = near[0]; if (q !== p) { [p.i0, q.i0] = [q.i0, p.i0]; [p.j0, q.j0] = [q.j0, p.j0]; [p.g, q.g] = [q.g, p.g]; if (p.single) { p.rot = 0; } } lockPiece(p); return; }
   if (p.fake && onBoard(p.x, p.y)) { mistakes++; SFX.bad(); bump(p); toast('🐞 خيط أحمر! هي قطعة مزيّفة من زيرو', 'bad'); toTable(p); return; }
   if (onBoard(p.x, p.y)) { // على الإطار بس مو بمحلها: بتضل هونيك كبيرة (متل البزل الحقيقي)
@@ -356,7 +360,7 @@ function truck(f) { $('#trk').style.setProperty('--f', Math.min(1, f)); $('#trkB
 function tick() {
   requestAnimationFrame(tick); if (!Lv || won || !$('#cover').hidden || !t0) return;
   const now = performance.now(); truck((now - t0) / 1000 / Lv.par);
-  if (Lv.shake && now > zT) { zT = now + 13000; zapp(); }
+  if (Lv.shake && now > zT) { zT = now + 20000; zapp(); }
 }
 function zapp() {
   const loose = pieces.filter(q => q.on && !q.locked && !q.drag);
