@@ -16,9 +16,12 @@ process.on('uncaughtException', (e) => { log('uncaught', e && e.stack || e); try
 
 // وضع آمن: --safe أو بعد انهيار كرت الشاشة مرة → بلا تسريع عتادي
 const SAFE_FLAG = path.join(app.getPath('userData'), 'safe-mode');
-const safe = process.argv.includes('--safe') || fs.existsSync(SAFE_FLAG);
+try { fs.rmSync(SAFE_FLAG, { force: true }); } catch (_) {}   // لا نتذكّر الوضع الآمن: كل تشغيل عادي يستعمل كرت الشاشة
+const safe = process.argv.includes('--safe');
 if (safe) { app.disableHardwareAcceleration(); log('safe mode'); }
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+app.commandLine.appendSwitch('force_high_performance_gpu');   // لابتوبات الألعاب: استعمل كرت الشاشة المنفصل
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
 
 const ROOT = path.join(__dirname, 'game');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
@@ -62,7 +65,6 @@ function createWindow() {
 app.on('child-process-gone', (e, d) => {
   log('child gone', d.type, d.reason);
   if (d.type === 'GPU' && !safe) {   // كرت الشاشة انهار: التشغيل التالي يكون بلا تسريع عتادي
-    try { fs.writeFileSync(SAFE_FLAG, '1'); } catch (_) {}
   }
 });
 
