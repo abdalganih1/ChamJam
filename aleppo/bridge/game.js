@@ -287,7 +287,12 @@ let autoT = 0, lastRun = '';
 const sig = () => JSON.stringify([design.nodes, design.edges]);
 function autoGo() { clearTimeout(autoT); if (mode !== 'edit') return; autoT = setTimeout(() => {
   if (mode !== 'edit' || drag || !$('#cover').hidden || !deckDone() || sig() === lastRun) return;
-  const W = createWorld(Lv, design); for (let i = 0; i < 3000 && !W.over; i++) step(W, 1 / 60, 24); if (W.win) launch(); }, 1500); }
+  const s0 = sig(), W = createWorld(Lv, design); let n = 0;
+  const chunk = () => { // التجربة السرّية على دفعات صغيرة حتى ما تعلّق الشاشة؛ أي تعديل بيلغيها
+    if (mode !== 'edit' || drag || !$('#cover').hidden || sig() !== s0) return;
+    for (let k = 0; k < 90 && !W.over && n < 3000; k++, n++) step(W, 1 / 60, 24);
+    if (!W.over && n < 3000) autoT = setTimeout(chunk, 0); else if (W.win) launch(); };
+  chunk(); }, 1500); }
 function loadLevel(i, keep) {
   LV = i; Lv = LEVELS[i]; mode = 'edit'; simW = null; result = null; lastRun = ''; buildWorld(Lv);
   design = keep && save.designs[i] && save.designs[i].nodes.length >= Lv.anchors.length ? JSON.parse(JSON.stringify(save.designs[i])) : anchorsDesign(Lv);
