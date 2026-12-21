@@ -221,3 +221,5 @@ h1{margin:0;font-size:clamp(20px,4.5vmin,34px);color:var(--brass2);text-shadow:0
 .act .c::before { content: none !important; }
 #acts { margin-top: 4px; }
 .choices .ch.lock{opacity:.5;filter:grayscale(.8)}
+/* قاعدة: ما في زر بيبيّن وما بينضغط → وقت شاشة النهاية/البداية منخفي أزرار الشريط العلوي */
+body:has(#end:not([hidden])) #hud .ib, body:has(#setup:not([hidden])) #hud .ib { visibility: hidden; }

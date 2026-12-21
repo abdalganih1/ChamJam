@@ -93,3 +93,5 @@ button { font: inherit; color: var(--ink); border: 0; background: none; padding:
 #board.woven #ref { opacity: 0; transition: opacity .4s; }
 #tgt { height: calc(var(--h) * 1.5 - 10px) !important; width: calc(var(--h) * 1.5 - 10px) !important; }
 #tgtBox { height: calc(var(--h) * 1.5); }
+/* قاعدة: ما في زر بيبيّن وما بينضغط → وقت البطاقة منخفي أزرار الزوايا */
+body:has(#cover:not([hidden])) .bl, body:has(#cover:not([hidden])) .br { visibility: hidden; }
