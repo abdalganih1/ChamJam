@@ -166,7 +166,7 @@ export function startGates(ctx) {
     active.slice().reverse().forEach(i => row.append(h('i', { class: S.on.has(i) ? 'on' : '' }, h('b', {}, S.on.has(i) ? '1' : '0'), h('small', {}, String(val(i))))));
     const n = sum(), ch = n >= 65 && n <= 90 ? String.fromCharCode(n) : '';
     d.append(row, h('div', { class: 'gt-sum' + (ch ? ' ok' : '') }, h('span', {}, '= ' + n), h('b', {}, ch || '؟')));
-    $('round').textContent = `${ST + 1}/3`;
+    $('round').textContent = `${ST + 1}/${STAGES.length}`;
     // الرسالة: الحروف المرجّعة والفاضية
     const m = $('msg'); m.innerHTML = '';
     [...cfg.word].forEach((c, k) => m.append(h('i', { class: k < S.got ? 'ok' : '' }, c)));

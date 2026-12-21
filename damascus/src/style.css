@@ -402,3 +402,9 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .gt-gate.compact .gn { display: none; }
 .gt-gate.compact em { margin-inline-end: 0; }
 .gt-gate.compact { padding: 1px 3px; }
+.hub-card.lib .lib-btns { display: flex; gap: 10px; justify-content: center; margin-top: 6px; }
+.hub-card.lib .lib-btns .cta { margin: 0; min-height: 48px; font-size: 19px; padding: 6px 16px; }
+.hub-card.lib .lib-btns .cta.green { min-width: 110px; }
+.hub-card.lib .lib-btns .cta { white-space: nowrap; }
+.hub-card.lib .lib-btns .cta.replay { font-size: 16px; padding: 6px 12px; }
+@media (max-height: 560px) { .hub-card.lib { padding: 4px 10px 6px; } .hub-card.lib h3 { font-size: 18px; } .hub-card.lib p { font-size: 13px; margin: 0; } .hub-card.lib .lib-btns { margin-top: 4px; } .hub-card.lib .lib-btns .cta { min-height: 38px; font-size: 16px; padding: 4px 14px; } .hub-card.lib .lib-btns .cta.replay { font-size: 14px; } }

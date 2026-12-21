@@ -147,10 +147,12 @@ function hub() {
     layer.append(pin); return [pin, SPOTS[m.id]()];
   });
   const card = ST.allDone()
-    ? h('div', { class: 'hub-card good' }, h('h3', {}, '🟢 دمشق خضراء'), h('p', {}, 'نواة زيرو المطفأة بين يديك، وسيلك لينك يضيء من جديد.'),
-      h('div', { class: 'govs' }, ['إدلب', 'حلب', 'حماة', 'حمص', 'دمشق'].map(g => h('span', {}, h('i', { class: 'dot g' }), g))),
-      // المستخدم 2026-12-21: دايماً زر يرجعني ألعب بنفس المدينة
-      h('button', { class: 'cta replay', onclick: () => { card.remove(); sfx('click'); toast('↺ اختار أي علامة وارجع العبها'); } }, '↺ العب دمشق من جديد'))
+    // شاشة التحرير متل حلب (المستخدم 2026-12-21): العالم كله بعلامات ✓، وتحته بطاقة صغيرة: سطر + «التالي» + «العب من جديد»
+    ? h('div', { class: 'hub-card good lib' }, h('h3', {}, '🟢 دمشق خضراء'), h('p', {}, 'عقلك رجّع الضو لسوريا كلها'),
+      h('div', { class: 'lib-btns' },
+        h('button', { class: 'cta green', onclick: () => { sfx('click'); if (EMBED) backToMap(); else location.href = 'https://radaa-map.pages.dev/'; } }, 'التالي'),
+        // المستخدم 2026-12-21: دايماً زر يرجعني ألعب بنفس المدينة
+        h('button', { class: 'cta ghost replay', onclick: () => { card.remove(); sfx('click'); toast('↺ اختار أي علامة وارجع العبها'); } }, '↺ العب دمشق من جديد')))
     : h('div', { class: 'hub-card' }, h('p', {}, 'ابدأ بالعلامة الحمراء'));
   layer.append(card);
   hubTick = () => pins.forEach(([el, p]) => { const s = E.project(p); el.style.transform = `translate(${s.x}px, ${s.y}px)`; el.style.display = s.behind ? 'none' : ''; });
@@ -181,7 +183,7 @@ function openMission(id) {
         h('p', { class: 'win-text' }, text),
         fact ? h('p', { class: 'win-fact' }, fact) : null,
         first ? (() => { const art = h('div', { class: 'reward-art' }); art.innerHTML = rewardArt(m.reward); return h('div', { class: 'reward has-art' }, art, h('div', { class: 'reward-txt' }, h('small', {}, '🎁 مكافأة جديدة'), h('b', {}, r.name), h('span', {}, '«' + r.desc + '»'))); })() : null,
-        h('button', { class: 'cta green', onclick: () => deepLink && EMBED ? backToMap() : hub() }, deepLink && EMBED ? 'ارجع إلى خريطة سوريا' : ST.allDone() ? 'شاهد دمشق' : 'إلى خريطة دمشق'));
+        h('button', { class: 'cta green', onclick: () => deepLink && EMBED && !ST.allDone() ? backToMap() : hub() }, deepLink && EMBED && !ST.allDone() ? 'ارجع إلى خريطة سوريا' : ST.allDone() ? 'شاهد دمشق' : 'إلى خريطة دمشق'));
       // تكامل مع خريطة اللعبة الأساسية: نبلغ الصفحة الأم بانتهاء المهمة
       notifyDone(id, stars);
       hud.append(h('div', { class: 'center-start' }, box));

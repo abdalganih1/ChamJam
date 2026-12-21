@@ -196,7 +196,7 @@ export function startPuzzle(ctx) {
   const best = +localStorage.getItem(BEST) || 0;
   $('best').textContent = best ? `🏆 ${best.toFixed(1)}` : '';
   function hudUpd() {
-    $('round').textContent = `${S.st + 1}/3 · ✨ ${tiles.filter(t => t.ok).length}/${tiles.length}`;
+    $('round').textContent = `${S.st + 1}/${STAGES.length} · ✨ ${tiles.filter(t => t.ok).length}/${tiles.length}`;
     $('moves').textContent = `🔄 ${S.moves} · 🎯 ${S.par}`;
   }
 
