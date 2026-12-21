@@ -68,7 +68,15 @@ export function createDirector(ctx) {
     const order = [...gs].sort((a, b) => (typeof a.g.mission === 'number' ? a.g.mission : 9) - (typeof b.g.mission === 'number' ? b.g.mission : 9));
     return order.map((p, i) => ({ x: p.grp.position.x, z: p.grp.position.z, num: i + 1, title: p.g.title, sub: p.g.skill || '', skill: p.g.skill, state: doneMap[p.g.path] ? 'done' : 'open', stars: doneMap[p.g.path] || 0, path: typeof p.g.mission === 'number', onClick: () => open(p.g) }));
   }
-  async function focus(iso) {
+  // طلب المستخدم (21/12 09:50): الضغط على المحافظة بيفوّت على عالمها مباشرة
+  let entering = false;
+  function focus(iso) {
+    if (!FIVE.includes(iso) || isl.active || entering) return;
+    const world = reg.worlds && reg.worlds[iso];
+    if (world) { entering = true; return enterWorld(iso, world); }
+    return focusIsland(iso);
+  }
+  async function focusIsland(iso) {
     if (!FIVE.includes(iso) || isl.active) return;
     cur = iso; const P0 = P[iso];
     for (const p of pins) { p.grp.visible = false; p.w.visible = false; }
@@ -82,7 +90,7 @@ export function createDirector(ctx) {
       openWorld(path, `عالم ${P0.g.name}`, (d) => {
         const g = reg.games.find((x) => x.gov === iso && x.mid !== undefined && x.mid === d.mission) || reg.games.find((x) => x.gov === iso && x.mission === d.mission);
         if (g) { doneMap[g.path] = Math.max(doneMap[g.path] || 0, +d.stars || 3); try { localStorage.setItem(DONE_KEY, JSON.stringify(doneMap)); } catch (e) {} }
-      }, () => { const it = iso; isl.exit(true).then(() => focus(it)); });
+      }, () => { entering = false; if (isl.active) isl.exit(true).then(() => overview()); else overview(); });
     });
   }
   async function overview() {
