@@ -214,12 +214,18 @@ const SLV=[
   stone:[.44,.88,.06,.1],path:[[.05,.85],[.12,.85],[.12,.2],[.29,.2],[.31,.8],[.48,.8],[.5,.2],[.68,.2],[.69,.8],[.88,.8],[.95,.12]]}
 ];
 SLV[0].stone=[.6,.74,.07,.12];SLV[0].path=[[.05,.5],[.38,.5],[.44,.18],[.63,.18],[.68,.5],[.95,.5]];
-/* أدوات الخريطة: حجر القلعة = عمود مخبأ إضافي، خوارزمية السوق = الطريق الآمن ٣ ثواني */
-const TOOLS={stone:false,souk:false};
-function readTools(){const T=window.RADAA_TOOLS;if(!T||!T.has)return;try{TOOLS.stone=!!T.has('citadel_stone');TOOLS.souk=!!T.has('souk_algo')}catch(e){}}
-(window.RADAA_TOOLS&&window.RADAA_TOOLS.ready||Promise.resolve()).then(()=>{readTools();if(SC&&SC.SL&&SC.layout){SC.layout(false);if(TOOLS.souk&&!SC.won)SC.pathT=3}}).catch(()=>{});
+/* أدوات الخريطة (بالنقر فقط، طلب المستخدم 21/12): حجر القلعة = عمود مخبأ إضافي، خوارزمية السوق = الطريق الآمن ٣ ثواني.
+   لا شي بيشتغل لحاله: زر صغير لكل أداة مع اللاعب، والشحنة بترجع بكل مرحلة */
+const TOOLS={stone:false,souk:false},TB={};
+function readTools(){TOOLS.stone=false;TOOLS.souk=false;if(TB.s)TB.s.recharge(1);if(TB.k)TB.k.recharge(1)}
+function toolBtns(){const T=window.RADAA_TOOLS;if(!T||!T.button)return;
+ const live=()=>!!SC&&SCN.sensor.isPrototypeOf(SC)&&SC.R&&!SC.won&&!document.querySelector('.ov.show');
+ const pos={left:'max(10px,env(safe-area-inset-left))',bottom:'calc(max(12px,env(safe-area-inset-bottom)) + 6px)'};
+ TB.s=T.button('citadel_stone',{pos,show:live,ready:()=>live()&&!TOOLS.stone&&!!SC.SL.stone,use:()=>{if(!live()||TOOLS.stone||!SC.SL.stone)return false;TOOLS.stone=true;SC.layout(false);msg('🪨 حجر القلعة: مخبأ جديد',1800)}});
+ TB.k=T.button('souk_algo',{pos,show:live,ready:()=>live()&&!TOOLS.souk,use:()=>{if(!live()||TOOLS.souk)return false;TOOLS.souk=true;SC.pathT=3;msg('🧭 هاد الطريق الآمن',1800)}})}
+if(document.readyState==='complete')toolBtns();else addEventListener('load',toolBtns);
 SCN.sensor={
- init(){this.SL=SLV[this.lv];this.sens=null;readTools();this.layout(true);this.pathT=TOOLS.souk?3:0;this.won=0;this.al=0;msg(this.lv?'🤖 روبوت عم يدوّر! ← 🚪':'🤫 اهربي من العيون ← 🍳',3200);this.setSpd(false)},
+ init(){this.SL=SLV[this.lv];this.sens=null;readTools();this.layout(true);this.pathT=0;this.won=0;this.al=0;msg(this.lv?'🤖 روبوت عم يدوّر! ← 🚪':'🤫 اهربي من العيون ← 🍳',3200);this.setSpd(false)},
  setSpd(s){this.slow=s;const b=$('#spd');b.textContent=s?'🐢':'🏃';b.classList.toggle('slow',s)},
  layout(reset){const sb=PORT?44:30;this.sb=sb;const R=this.R={x:14,y:56+sb,w:W-28,h:H-74-sb},u=Math.min(R.w,R.h);this.u=u;
   const pt=(a,b)=>PORT?{x:R.x+b*R.w,y:R.y+a*R.h}:{x:R.x+a*R.w,y:R.y+b*R.h};
