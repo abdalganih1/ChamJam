@@ -9,8 +9,8 @@ import { h } from './ui.js';
 import { zero, abilityBar } from './radaa.js';
 import * as TX from './textures.js';
 
-// ثلاث مراحل، عدد الأنفاق يزداد: 3 ثم 6 ثم 10. لكل مرحلة 3 مفارق وبكرة جديدة (كل محاولة تستهلك طولاً)
-const STAGES = [{ n: 3, j: 3, spool: 6 }, { n: 6, j: 3, spool: 5 }, { n: 10, j: 3, spool: 4 }];
+// مرحلتين، عدد الأنفاق يزداد: 3 ثم 6. لكل مرحلة 3 مفارق وبكرة جديدة (كل محاولة تستهلك طولاً)
+const STAGES = [{ n: 3, j: 3, spool: 6 }, { n: 6, j: 3, spool: 4 }]; // مرحلتين بكل مهمة (المستخدم 2026-12-21)
 const TOTAL = STAGES.reduce((a, s) => a + s.j, 0);
 const CAVE = new THREE.Vector3(3000, -600, 3000); // الكهف معزول بعيداً عن المدينة
 
@@ -150,7 +150,7 @@ export function startTunnels(ctx) {
 
   function hudUpd() {
     const G = STAGES[S.st];
-    $('depth').textContent = `المرحلة ${S.st + 1}/3 · مفرق ${Math.min(S.j + 1, G.j)}/${G.j} · 🗼`;
+    $('depth').textContent = `المرحلة ${S.st + 1}/${STAGES.length} · مفرق ${Math.min(S.j + 1, G.j)}/${G.j} · 🗼`;
     $('progBar').style.width = (S.done / TOTAL * 100) + '%';
     $('spool').innerHTML = ''; for (let i = 0; i < G.spool; i++) $('spool').append(h('i', { class: i < S.spool ? 'on' : '' }));
     $('stayW').textContent = `${S.stay[0]}/${S.stay[1]}`; $('swapW').textContent = `${S.swap[0]}/${S.swap[1]}`;
@@ -262,7 +262,7 @@ export function startTunnels(ctx) {
   }
   async function finish() {
     S.phase = 'done'; setMusic('calm'); sfx('win');
-    ui.querySelector('.tn-stats').classList.add('hidden');
+    ui.querySelector('.tn-stats').classList.add('hidden'); say(''); $('choice').classList.add('hidden'); ui.querySelector('.hud-top').style.visibility = 'hidden';
     banner('الكابل خرج من قلب الجبل!', 'good', 2.5);
     // نعود إلى الخارج: الضوء يصعد على الكابل إلى برج قاسيون
     W.hemi.intensity = saved.hemi; W.moonL.intensity = saved.moon; E.scene.fog.density = saved.fog;
@@ -277,10 +277,45 @@ export function startTunnels(ctx) {
     const grow = dt => { k = Math.min(1, k + dt * 0.4); glowLine.geometry.setDrawRange(0, Math.floor(total * k)); if (k >= 1) E.off(grow); };
     E.on(grow);
     await wait(3200); if (!alive) return;
+    // الفوز: الكاميرا تطلع لقمة قاسيون، منارة نور تشتعل فوق البرج، والجبل والمدينة والسما بيضووا (طلب المستخدم 2026-12-21)
+    E.camTo([T.x + 60, T.y + 22, T.z + 110], [T.x, T.y - 10, T.z], 2.2);
+    await wait(2300); if (!alive) return;
+    const beacon = new THREE.Group(); beacon.position.copy(T); E.scene.add(beacon); outside.push(beacon);
+    const add = m => (beacon.add(m), m);
+    const coreM = new THREE.MeshBasicMaterial({ color: 0xfff1b0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    const core = add(new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 16), coreM));
+    const haloM = new THREE.MeshBasicMaterial({ color: 0x9fffc8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const halo = add(new THREE.Mesh(new THREE.SphereGeometry(9, 24, 16), haloM));
+    const beamM = new THREE.MeshBasicMaterial({ color: 0xbfffe0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const beam = add(new THREE.Mesh(new THREE.CylinderGeometry(2.4, 5, 400, 24, 1, true), beamM)); beam.position.y = 200;
+    const ringM = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const ring = add(new THREE.Mesh(new THREE.RingGeometry(0.8, 1.6, 48), ringM)); ring.rotation.x = -Math.PI / 2;
+    const pl = add(new THREE.PointLight(0xfff0c0, 0, 700, 1.2));
+    sfx('win'); E.shake && E.shake(0.6);
+    const lit0 = { m: W.lit.mountain || 0, c: W.lit.city || 0, s: W.lit.sky || 0 };
+    let f = 0;
+    const burn = (dt, t) => {
+      if (!alive) { E.off(burn); return; }
+      f += dt;
+      const u = Math.min(1, f / 2.6), e = 1 - Math.pow(1 - u, 3);
+      coreM.opacity = Math.min(0.9, f * 2); core.scale.setScalar(1 + Math.sin(t * 6) * 0.08);
+      haloM.opacity = 0.18 * Math.min(1, f) * (0.8 + Math.sin(t * 3) * 0.2);
+      beamM.opacity = 0.3 * e; pl.intensity = 420 * e;
+      const r = (f % 1.6) / 1.6; ring.scale.setScalar(1 + r * 120); ringM.opacity = (1 - r) * 0.45 * Math.min(1, f);
+      W.setLit('mountain', lit0.m + (1.05 - lit0.m) * e);
+      W.setLit('city', lit0.c + (1.05 - lit0.c) * e);
+      W.setLit('sky', lit0.s + (0.45 - lit0.s) * e);
+    };
+    E.on(burn); outside.push({ isFx: true, off: () => E.off(burn) });
+    banner('✨ قاسيون ضوّى… ودمشق رجعت تشوف', 'good', 3);
+    await wait(1600); if (!alive) return;
+    // نرجع لورا لنشوف المدينة كلها عم تضوي تحت المنارة
+    E.camTo([T.x - 120, T.y + 30, 240], [T.x, T.y - 40, T.z], 3);
+    await wait(4400); if (!alive) return;
     const stars = S.left >= 4 ? 3 : S.left >= 2 ? 2 : 1;
     const pc = a => Math.round(a[0] / a[1] * 100) + '%';
     const nums = (S.stay[1] ? `لما بقيت ربحت ${pc(S.stay)}` : 'ما جرّبت البقاء أبداً') + '، ' + (S.swap[1] ? `ولما غيّرت ربحت ${pc(S.swap)}` : 'وما جرّبت التغيير أبداً');
-    complete(stars, `ألياف سيلك لينك عبرت قلب قاسيون. أرقامك: ${nums}.`, '📐 مع 3 أنفاق: البقاء بيربح 1 من 3، والتغيير 2 من 3\nومع 10 أنفاق: التغيير بيربح 9 من 10');
+    complete(stars, `ألياف سيلك لينك عبرت قلب قاسيون. أرقامك: ${nums}.`, '📐 مع 3 أنفاق: البقاء بيربح 1 من 3، والتغيير 2 من 3\nومع 6 أنفاق: التغيير بيربح 5 من 6');
   }
   const outside = [];
 
@@ -296,11 +331,11 @@ export function startTunnels(ctx) {
       if (f.rk.position.y <= f.y) { f.rk.position.y = f.y; falling.splice(i, 1); }
     }
     sealM.emissiveIntensity = Math.max(0.15, sealM.emissiveIntensity - dt * 0.5);
-    if (C && C.wound) C.wound.scale.set(1, 0.4 + 0.6 * S.spool / STAGES[Math.min(S.st, 2)].spool, 0.4 + 0.6 * S.spool / STAGES[Math.min(S.st, 2)].spool);
+    if (C && C.wound) C.wound.scale.set(1, 0.4 + 0.6 * S.spool / STAGES[Math.min(S.st, STAGES.length - 1)].spool, 0.4 + 0.6 * S.spool / STAGES[Math.min(S.st, STAGES.length - 1)].spool);
     if (C) C.mouths.forEach(mo => { if (mo.glowM.opacity > 0) mo.glowM.opacity = 0.75 + Math.sin(t * 3) * 0.15; });
   }
   E.on(step);
-  window.__mission = { S: () => S, choose, decide, prize: () => prize, other: () => other, mine: () => mine };
+  window.__mission = { S: () => S, choose, decide, finish, prize: () => prize, other: () => other, mine: () => mine };
 
   return {
     hint() {
@@ -319,7 +354,7 @@ export function startTunnels(ctx) {
     stop() {
       alive = false; AB.remove();
       E.off(step); canvas.removeEventListener('pointerdown', onPick); dropChamber();
-      E.scene.remove(root); outside.forEach(o => E.scene.remove(o));
+      E.scene.remove(root); outside.forEach(o => o.isFx ? o.off() : E.scene.remove(o));
       W.hemi.intensity = saved.hemi; W.moonL.intensity = saved.moon; E.scene.fog.density = saved.fog;
       setMusic('calm');
     }

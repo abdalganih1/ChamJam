@@ -13,8 +13,7 @@ import { buildCourtyard } from './parity.js';
 const ORIGIN = new THREE.Vector3(3000, -600, -3000);
 const STAGES = [
   { cols: 3, rows: 3, rot: false, zero: 0, seed: 11 },
-  { cols: 4, rows: 3, rot: true, zero: 0, seed: 23 },
-  { cols: 4, rows: 4, rot: true, zero: 11, seed: 37 }
+  { cols: 4, rows: 3, rot: true, zero: 13, seed: 23 } // مرحلتين بكل مهمة (المستخدم 2026-12-21)
 ];
 const PANEL = new THREE.Vector3(0, 9.5, -20); // مركز اللوحة بصحن الجامع
 const BEST = 'chamjam.damascus.puzzle.best';
@@ -217,14 +216,13 @@ export function startPuzzle(ctx) {
   }
   function stageDone() {
     S.phase = 'between'; S.totMoves += S.moves; S.totPar += S.par; sfx('win'); E.shake(0.4); spot.intensity = 160;
-    banner(S.st < 2 ? `✨ رجعت اللوحة! ${S.moves <= S.par + 1 ? '★★★' : S.moves <= S.par * 1.6 ? '★★' : '★'}` : '✨ لوحة بردى رجعت متل ما كانت!', 'good', 2.2);
-    setTimeout(() => { spot.intensity = 70; if (S.st < 2) { S.st++; buildStage(); startStage(); } else finale(); }, 2600);
+    banner(S.st < STAGES.length - 1 ? `✨ رجعت اللوحة! ${S.moves <= S.par + 1 ? '★★★' : S.moves <= S.par * 1.6 ? '★★' : '★'}` : '✨ لوحة بردى رجعت متل ما كانت!', 'good', 2.2);
+    setTimeout(() => { spot.intensity = 70; if (S.st < STAGES.length - 1) { S.st++; buildStage(); startStage(); } else finale(); }, 2600);
   }
   function startStage() {
     S.phase = 'play';
     if (S.st === 0) { banner('زيرو ركّب القطع غلط! المس قطعتين لتبدّلهم', '', 3.4); setTimeout(showHand, 700); }
-    if (S.st === 1) banner('في قطع مقلوبة: المس القطعة المختارة مرة تانية لتلفّها', '', 3.6);
-    if (S.st === 2) { banner('زيرو رجع! كل شوي بيخربط قطعتين صحاح… أسرع', 'bad', 3.4); zero.glitch(); }
+    if (S.st === 1) { banner('في قطع مقلوبة: المس القطعة المختارة مرة تانية لتلفّها… وزيرو رح يرجع يخربط', '', 4); setTimeout(() => zero.glitch(), 4200); }
   }
   // زيرو بالمرحلة 3: يبدّل قطعتين صحيحتين (يفكّهم) كل cfg.zero ثانية
   function zeroStrike() {

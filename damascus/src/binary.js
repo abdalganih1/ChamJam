@@ -27,8 +27,7 @@ const GATES = [
 const ALL7 = ['sharqi', 'touma', 'salam', 'faradis', 'jabiya', 'saghir', 'kisan']; // 1، 2، 4، 8، 16، 32، 64
 const STAGES = [
   { word: 'HI', speed: 1.8, gap: 2, max: 1, guide: 0 },     // الأسهم تدل على الأبواب من أول لحظة
-  { word: 'SILK', speed: 2.1, gap: 2, max: 1, guide: 0.55 }, // الأسهم تطلع إذا قرّب الدرون
-  { word: 'LINK', speed: 2.4, gap: 3, max: 2, guide: 0.4 }
+  { word: 'SILK', speed: 2.2, gap: 2.6, max: 2, guide: 0.5 } // مرحلتين بكل مهمة (المستخدم 2026-12-21)
 ].map(c => Object.assign(c, { gates: ALL7, nums: [...c.word].map(ch => ch.charCodeAt(0)) }));
 const ord = n => n - 64; // ترتيب الحرف الكبير بالأبجدية
 const bin = (n, w) => n.toString(2).padStart(w, '0');
@@ -230,7 +229,7 @@ export function startGates(ctx) {
       gateLook(i);
     });
     bitsUpd();
-    banner([`📨 رجّع «HI» · \u2066A = 64 + 1\u2069`, '📨 رجّع «SILK»', '📨 رجّع «LINK» · درونين سوا'][ST], '', 2.6);
+    banner([`📨 رجّع «HI» · \u2066A = 64 + 1\u2069`, '📨 رجّع «SILK» · درونين سوا'][ST], '', 2.6);
     if (ST) zero.glitch();
     S.phase = 'run';
   }
@@ -268,7 +267,7 @@ export function startGates(ctx) {
   function stageDone() {
     S.phase = 'between'; sfx('win'); E.shake(0.6);
     active.forEach(i => { beams[i].material.opacity = 0.8; padM[i].emissive.set(0x9fffc8); padM[i].emissiveIntensity = 3; });
-    banner(ST < 2 ? `✨ وصلت «${cfg.word}»` : '✨ SILK LINK وصلت!', 'good', 2.2);
+    banner(ST < STAGES.length - 1 ? `✨ وصلت «${cfg.word}»` : '✨ SILK وصلت… الخط رجع!', 'good', 2.2);
     setTimeout(() => { if (ST < STAGES.length - 1) { ST++; setupStage(); } else finale(); }, 2400);
   }
   function finale() {
@@ -276,7 +275,7 @@ export function startGates(ctx) {
     const c = ORIGIN.clone();
     E.camTo([c.x + 30, c.y + 120, c.z + 140], [c.x, c.y + 20, c.z], 3).then(() => {
       const stars = S.lost === 0 ? 3 : S.lost <= 3 ? 2 : 1;
-      complete(stars, 'بعتّ «SILK LINK» حرف حرف بـ 7 بت: هاد ترميز ASCII، وهيك بيكتب كل حاسوب أي نص. كل حرف كبير = 64 + ترتيبه.');
+      complete(stars, 'بعتّ «HI» و«SILK» حرف حرف بـ 7 بت: هاد ترميز ASCII، وهيك بيكتب كل حاسوب أي نص. كل حرف كبير = 64 + ترتيبه.');
     });
   }
 
