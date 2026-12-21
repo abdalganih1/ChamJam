@@ -23,7 +23,7 @@ const SONGS = { 'SYR-ID': 'idlib-qawsar.mp3', 'SYR-HL': 'aleppo-ajjel.mp3', 'SYR
 // liberation songs (vocal), keyed by the governorate that was just liberated: played once when it turns green
 const LIB = {
   'SYR-HL': 'lib-aleppo-ala-hama.mp3',   // Aleppo liberated → «ع حماة يلا ودوني» on the way to Hama
-  'SYR-HM': 'lib-hama.mp3',              // Hama liberated → the user's song-8W2ES8KY0hM.ogg (5:36); fades out when a game opens
+  'SYR-HM': 'lib-hama2.mp3',              // Hama liberated → the user's song-after-69s.ogg (4:27, first 69 s trimmed by the user); fades out when a game opens
   'SYR-DI': 'lib-final-sham.mp3',        // Damascus liberated = whole map green → final Damascus song with vocals (3:44)
 };
 const DIRS = { idlib: 'SYR-ID', aleppo: 'SYR-HL', hama: 'SYR-HM', homs: 'SYR-HI', damascus: 'SYR-DI' };
