@@ -21,7 +21,10 @@ const WHOLE = true;
 export const ROUTE = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'];
 const SONGS = { 'SYR-ID': 'idlib-qawsar.mp3', 'SYR-HL': 'aleppo-ajjel.mp3', 'SYR-HM': 'hama-mely.mp3', 'SYR-HI': 'homs-janna.mp3', 'SYR-DI': 'damascus-rijal.mp3' };
 // liberation songs (vocal), keyed by the governorate that was just liberated: played once when it turns green
-const LIB = { 'SYR-HL': 'lib-aleppo-ala-hama.mp3' };   // Aleppo liberated → «ع حماة يلا ودوني» on the way to Hama
+const LIB = {
+  'SYR-HL': 'lib-aleppo-ala-hama.mp3',   // Aleppo liberated → «ع حماة يلا ودوني» on the way to Hama
+  'SYR-DI': 'lib-final-sham.mp3',        // Damascus liberated = whole map green → final Damascus song with vocals (3:44)
+};
 const DIRS = { idlib: 'SYR-ID', aleppo: 'SYR-HL', hama: 'SYR-HM', homs: 'SYR-HI', damascus: 'SYR-DI' };
 
 let base = 'assets/audio/gov/', frameEl = null, onActive = () => {}, muted = false;
