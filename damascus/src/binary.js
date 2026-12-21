@@ -26,9 +26,9 @@ const GATES = [
 // على شيفرة الحرف ترجعه للرسالة. السبع أبواب شغّالة من أول لحظة.
 const ALL7 = ['sharqi', 'touma', 'salam', 'faradis', 'jabiya', 'saghir', 'kisan']; // 1، 2، 4، 8، 16، 32، 64
 const STAGES = [
-  { word: 'HI', speed: 2.4, gap: 3, max: 1 },
-  { word: 'SILK', speed: 2.8, gap: 3, max: 1 },
-  { word: 'LINK', speed: 3.2, gap: 3, max: 2 }
+  { word: 'HI', speed: 1.8, gap: 2, max: 1, guide: 0 },     // الأسهم تدل على الأبواب من أول لحظة
+  { word: 'SILK', speed: 2.1, gap: 2, max: 1, guide: 0.55 }, // الأسهم تطلع إذا قرّب الدرون
+  { word: 'LINK', speed: 2.4, gap: 3, max: 2, guide: 0.4 }
 ].map(c => Object.assign(c, { gates: ALL7, nums: [...c.word].map(ch => ch.charCodeAt(0)) }));
 const ord = n => n - 64; // ترتيب الحرف الكبير بالأبجدية
 const bin = (n, w) => n.toString(2).padStart(w, '0');
@@ -122,8 +122,8 @@ export function startGates(ctx) {
     h('div', { class: 'center-start', id: 'startBox' },
       h('div', { class: 'brief' },
         h('h2', {}, 'الأبواب السبعة: رسائل سيلك لينك'),
-        h('p', {}, 'زيرو عم يخطف حروف الرسالة. الحاسوب بيكتب كل حرف بـ 7 بت، والأبواب السبعة هي البتات.'),
-        h('div', { class: 'chips' }, h('span', {}, 'A = 1000001'), h('span', {}, 'الحرف = 64 + ترتيبه'), h('span', {}, '👆 المس باب = 1')),
+        h('p', {}, 'زيرو خطف حروف الرسالة. ضوّي الأبواب اللي مجموعها رقم الحرف لترجّعه.'),
+        h('div', { class: 'chips' }, h('span', {}, '👆 المس الباب'), h('span', {}, '64 دايماً مضوّي'), h('span', {}, 'H = 64 + 8')),
         h('button', { class: 'cta', id: 'goBtn' }, '▶ يلا'))));
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
@@ -156,7 +156,7 @@ export function startGates(ctx) {
     $('round').textContent = `${ST + 1}/3`;
     // الرسالة: الحروف المرجّعة والفاضية
     const m = $('msg'); m.innerHTML = '';
-    [...cfg.word].forEach((c, k) => m.append(h('i', { class: k < S.got ? 'ok' : '' }, k < S.got ? c : '_')));
+    [...cfg.word].forEach((c, k) => m.append(h('i', { class: k < S.got ? 'ok' : '' }, c)));
     $('hearts').textContent = '❤'.repeat(S.hearts) + '♡'.repeat(Math.max(0, 3 - S.hearts));
   }
   function gateLook(i) {
@@ -165,8 +165,10 @@ export function startGates(ctx) {
     beams[i].material.opacity = on ? 0.32 : 0; lampL[i].intensity = on ? 300 : 0;
     labels[i].el.classList.toggle('on', on);
   }
+  const K64 = () => active[6]; // باب كيسان = 64: ثابت مضوّي لأن كل حرف كبير بيبدأ فيه
   function toggle(i) {
     if (S.phase !== 'run' || !active.includes(i)) return;
+    if (i === K64()) { banner('64 ثابت: كل حرف كبير بيبدأ فيه', '', 1.6); return; }
     if (S.on.has(i)) S.on.delete(i); else S.on.add(i);
     sfx('click', 0.6, S.on.has(i) ? 1.5 : 0.9); gateLook(i); bitsUpd();
     hand.visible = false; handEl.style.display = 'none';
@@ -196,9 +198,9 @@ export function startGates(ctx) {
     d.el.classList.add('hit'); setTimeout(() => { model.remove(d.g); d.lo.element.remove(); }, 350);
     const fast = S.t - d.born < 6;
     S.got++;
-    if (!auto) banner(`${String.fromCharCode(d.n)} = ${bin(d.n, 7)} = ${d.n}${fast ? ' ⚡' : ''}`, 'good', 1.6);
+    if (!auto) banner(`\u2066${String.fromCharCode(d.n)} = ${bin(d.n, 7)} = ${d.n}\u2069${fast ? ' ⚡' : ''}`, 'good', 1.6);
     // الأبواب تنطفي لحالها بعد الضربة (الرقم الجاي من الصفر)
-    setTimeout(() => { S.on.clear(); active.forEach(gateLook); bitsUpd(); }, 450);
+    setTimeout(() => { S.on.clear(); S.on.add(K64()); active.forEach(gateLook); bitsUpd(); }, 450);
   }
   const fx = [];
 
@@ -206,16 +208,17 @@ export function startGates(ctx) {
   function setupStage() {
     cfg = STAGES[ST]; active = cfg.gates.map(id => GATES.findIndex(g => g.id === id));
     S.on.clear(); S.idx = 0; S.spawnT = 1.5; S.hearts = 3; S.got = 0; S.queue = cfg.nums.slice();
+    S.on.add(K64());
     drones.splice(0).forEach(d => { model.remove(d.g); d.lo.element.remove(); });
     AB.recharge('citadel_stone'); AB.recharge('logic_ctrl'); AB.recharge('silent_step');
     GATES.forEach((g, i) => {
       const on = active.includes(i);
       pads[i].visible = on; arrows[i].visible = false; labels[i].lo.visible = on; labels[i].el.style.display = on ? '' : 'none';
-      if (on) { labels[i].el.innerHTML = ''; labels[i].el.append(h('em', {}, String(val(i))), ' ' + g.name); }
+      if (on) { labels[i].el.innerHTML = ''; labels[i].el.append(h('em', {}, String(val(i)) + (val(i) === 64 ? ' 🔒' : '')), ' ' + g.name); }
       gateLook(i);
     });
     bitsUpd();
-    banner([`📨 رجّع «HI» · A = 64 + 1`, '📨 رجّع «SILK»', '📨 رجّع «LINK» · درونين سوا'][ST], '', 2.6);
+    banner([`📨 رجّع «HI» · \u2066A = 64 + 1\u2069`, '📨 رجّع «SILK»', '📨 رجّع «LINK» · درونين سوا'][ST], '', 2.6);
     if (ST) zero.glitch();
     S.phase = 'run';
   }
@@ -229,13 +232,13 @@ export function startGates(ctx) {
     const ang = Math.random() * Math.PI * 2, R0 = 1.45;
     const d = { n, g, r: 1, ang, R0, boss, born: S.t, dead: false, speed: cfg.speed * (boss ? 0.75 : 1) };
     // على الدرون: الحرف وترتيبه بالأبجدية (الشيفرة = 64 + الترتيب)
-    const el = h('div', { class: 'bn-drone' + (boss ? ' boss' : '') }, h('b', {}, String.fromCharCode(n)), h('small', {}, String(ord(n)))); const lo = new CSS2DObject(el); lo.position.set(0, boss ? 6 : 4.5, 0); g.add(lo);
+    const el = h('div', { class: 'bn-drone' + (boss ? ' boss' : '') }, h('b', {}, String.fromCharCode(n)), h('small', { dir: 'ltr' }, '64 + ' + ord(n))); const lo = new CSS2DObject(el); lo.position.set(0, boss ? 6 : 4.5, 0); g.add(lo);
     d.el = el; d.lo = lo; model.add(g); drones.push(d);
     pos(d);
     sfx('glitch', 0.3, 1.3);
     // أول درون: اليد تشير للباب الصحيح
-    if (ST === 0 && S.idx === 1) { const gi = active.slice().reverse().find(i => n & val(i)), gp = gatePos(GATES[gi], 0.9); hand.position.set(gp.x, 6, gp.y); hand.visible = true; handEl.style.display = ''; }
-    if (ST === 0 && S.idx === 1) banner(`${String.fromCharCode(n)} = 64 + ${ord(n)}`, '', 3);
+    if (ST === 0 && S.idx === 1) { const gi = active.find(i => !!(n & val(i)) !== S.on.has(i)), gp = gatePos(GATES[gi], 0.9); hand.position.set(gp.x, 6, gp.y); hand.visible = true; handEl.style.display = ''; }
+    if (ST === 0 && S.idx === 1) banner(`ضوّي باب ${ord(n)}: \u2066${String.fromCharCode(n)} = 64 + ${ord(n)}\u2069`, '', 3.2);
   }
   function pos(d) { d.g.position.set(Math.cos(d.ang) * A * d.R0 * d.r, 6 + Math.sin(S.t * 3 + d.ang) * 0.6, -Math.sin(d.ang) * B * d.R0 * d.r - 6 * (1 - d.r)); }
   function hit(d) {
@@ -243,7 +246,7 @@ export function startGates(ctx) {
     if (AB.left('citadel_stone') > 0) { AB.recharge('citadel_stone', 0); AB.flash('citadel_stone'); banner('🪨 حجر القلعة صدّ الضربة', 'good', 1.4); return; }
     S.hearts--; S.lost++; zero.glitch(); sfx('err', 0.6); E.shake(1); bitsUpd();
     S.queue.unshift(d.n); // الحرف المخطوف لازم يرجع
-    banner(`💔 ${String.fromCharCode(d.n)} = ${bin(d.n, 7)}`, 'bad', 1.8);
+    banner(`💔 \u2066${String.fromCharCode(d.n)} = ${bin(d.n, 7)}\u2069`, 'bad', 1.8);
     if (S.hearts <= 0) {
       S.phase = 'lost';
       drones.splice(0).forEach(x => { model.remove(x.g); x.lo.element.remove(); });
@@ -297,6 +300,9 @@ export function startGates(ctx) {
       if (d.r <= 0.08) hit(d);
     });
     for (let k = drones.length - 1; k >= 0; k--) if (drones[k].dead && !drones[k].g.parent) drones.splice(k, 1);
+    // أسهم ذهبية فوق الأبواب اللي لازم تتبدّل للدرون الأقرب (بالمرحلة 1 دايماً، وبعدها لما يقرّب)
+    const fr = drones.filter(d => !d.dead).sort((a, b) => a.r - b.r)[0];
+    GATES.forEach((g, i) => { arrows[i].visible = !!fr && fr.r < (cfg.guide ? cfg.guide : 9) && active.includes(i) && !!(fr.n & val(i)) !== S.on.has(i); if (arrows[i].visible) arrows[i].position.y = 11 + Math.sin(time * 5 + i) * 1.2; });
     if (S.phase === 'run' && !S.queue.length && !drones.some(d => !d.dead)) stageDone();
   }
   E.on(step);
