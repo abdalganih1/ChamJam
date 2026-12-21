@@ -19,7 +19,7 @@ const fmt = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 6
 
 // ---------- الحالة ----------
 const G = {
-  phase: 'setup', level: +(localStorage.getItem('siege.level') ?? 1), tools: JSON.parse(localStorage.getItem('siege.tools') || '["glove","analyzer"]'),
+  phase: 'setup', level: Math.min(+(localStorage.getItem('siege.level') ?? 0), localStorage.getItem('siege.won0') === '1' ? 1 : 0), tools: JSON.parse(localStorage.getItem('siege.tools') || '["glove","analyzer"]'),
   plan: null, enemy: null, st: null, preview: null, tool: null, undo: [], timeLeft: 0, paused: false, speed: 1, acc: 0, seed: (Math.random() * 1e6) | 0,
   edTarget: 'shield', aim: null, slow: 0, killLog: [], rec: null, replay: null, icons: {}, testing: false
 };
@@ -36,10 +36,13 @@ const DEV_SHORT = { wall: 'جدار', electric: 'كهربائي', magnet: 'مغ�
 const TOOL_ICON = { glove: '🧤', swarm: '🫒', analyzer: '📶' };
 
 // ---------- الإعداد ----------
+// قاعدة المشروع: كل مهمة = مرحلتين بالضبط → ١ المبتدئ، ٢ المهندس (بتنفتح بعد ربح ١)
+const STAGES = 2;
 function setupScreen() {
-  $('#levels').innerHTML = AI_LEVELS.map((l, i) => `<div class="ch${i === G.level ? ' on' : ''}" data-i="${i}"><div class="ico">${['🤖', '🛠️', '🎭', '👁️'][i]}</div><b>${l.n}</b><small>${l.d}</small></div>`).join('');
+  const open2 = localStorage.getItem('siege.won0') === '1';
+  $('#levels').innerHTML = AI_LEVELS.slice(0, STAGES).map((l, i) => `<div class="ch${i === G.level ? ' on' : ''}${i && !open2 ? ' lock' : ''}" data-i="${i}"><div class="ico">${i && !open2 ? '🔒' : ['🤖', '🛠️'][i]}</div><b>${i + 1}. ${l.n}</b><small>${l.d}</small></div>`).join('');
   $('#tools').innerHTML = Object.entries(TOOLS).map(([k, t]) => `<div class="ch${G.tools.includes(k) ? ' on' : ''}" data-k="${k}"><div class="ico">${TOOL_ICON[k]}</div><b>${t.n}</b><small>${t.d}</small></div>`).join('');
-  $$('#levels .ch').forEach(el => el.onclick = () => { G.level = +el.dataset.i; localStorage.setItem('siege.level', G.level); AU.initAudio(); AU.sfx('click'); setupScreen(); });
+  $$('#levels .ch').forEach(el => el.onclick = () => { if (+el.dataset.i && !open2) { toast('اربح المرحلة ١ أول', 'bad'); AU.sfx('bad'); return; } G.level = +el.dataset.i; localStorage.setItem('siege.level', G.level); AU.initAudio(); AU.sfx('click'); setupScreen(); });
   $$('#tools .ch').forEach(el => el.onclick = () => { const k = el.dataset.k; AU.initAudio(); if (G.tools.includes(k)) G.tools = G.tools.filter(x => x !== k); else { G.tools.push(k); if (G.tools.length > 2) G.tools.shift(); } AU.sfx('click'); localStorage.setItem('siege.tools', JSON.stringify(G.tools)); setupScreen(); });
   $('#bStart').classList.toggle('wait', G.tools.length !== 2);
   if (G.icons.r_shield) { $('#vsHero').src = G.icons.r_shield; $('#vsBot').src = G.icons.e_disruptor || G.icons.e_shield; }
@@ -470,13 +473,15 @@ function endMatch() {
     : b === 1 ? (mine.t != null && theirs.t != null ? 'أسقطوا رايتك أسرع منك' : theirs.t != null ? 'أسقطوا رايتك وصمد حصنهم' : 'صمد الحصنان، لكنهم اقتربوا من رايتك أكثر') : 'حصاران متكافئان تماماً!';
   const card = (h, r, w) => `<div class="rc${w ? ' win' : ''}"><small>${h}</small><b>${r.t != null ? Math.round(r.t) + 'ث' : Math.round(r.dmg * 100) + '٪'}</b><small>${r.t != null ? 'سقطت الراية' : 'صمد الحصن'}</small></div>`;
   setTimeout(() => {
-    if (win && EMBED) parent.postMessage({ type: 'radaa:done', stars, game: 'aleppo', mission: 5, governorate: 'aleppo' }, '*');
-    $('#endTitle').textContent = win ? 'تم تحرير نواة قلعة حلب' : b === 1 ? 'هزيمة… جرّب خطة أخرى' : 'تعادل!';
+    const stage1 = win && G.level === 0; G.stage1Won = stage1;
+    if (stage1) try { localStorage.setItem('siege.won0', '1'); } catch (e) { }
+    if (win && !stage1 && EMBED) parent.postMessage({ type: 'radaa:done', stars, game: 'aleppo', mission: 5, governorate: 'aleppo' }, '*');
+    $('#endTitle').textContent = stage1 ? 'ربحت المرحلة ١!' : win ?'تم تحرير نواة قلعة حلب' : b === 1 ? 'هزيمة… جرّب خطة أخرى' : 'تعادل!';
     $('#endWhy').textContent = why;
     $('#endRes').innerHTML = card('⚔ حصارك', mine, win) + card('🛡 حصار ' + AI_LEVELS[G.level].n, theirs, b === 1);
     $('#endStars').textContent = win ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
-    $('#reward').hidden = !win;
-    $('#bMap').textContent = win ? 'التالي' : '↩ رجوع'; $('#bMap').className = win ? 'cta next' : 'sec'; // الأخضر للفوز فقط
+    $('#reward').hidden = !win || stage1;
+    $('#bMap').textContent = stage1 ? 'التالي: المرحلة ٢' : win ? 'التالي' : '↩ رجوع'; $('#bMap').className = win ? 'cta next' : 'sec'; // الأخضر للفوز فقط
     $('#endStats').innerHTML = statsHTML2(theirs, mine);
     $('#end').hidden = false;
   }, win ? 3800 : 1800);
@@ -496,7 +501,7 @@ $('#bAgain').onclick = () => { $('#end').hidden = true; $('#replayBar').hidden =
 // كل ألعاب حلب الأربعة انحسبت؟ (حفظ الخريطة: m بالترتيب + ex اللي انربح جوّا العالم)
 function aleppoAllDone() { try { const pv = JSON.parse(localStorage.getItem('radaa.map.v1')).prov['SYR-HL'], a = (pv.m || []).slice(); for (const i in (pv.ex || {})) a[+i] = 1; return [0, 1, 2].every(i => a[i] != null); } catch (e) { return false; } }
 const backMap = final => { if (!EMBED || (sessionStorage.getItem('aleppo.fromWorld') === '1' && !(final && aleppoAllDone()))) location.href = '../index.html'; else parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); };
-$('#bMap').onclick = () => backMap(true); $('#bExit').onclick = () => backMap(false);
+$('#bMap').onclick = () => { if (G.stage1Won) { G.stage1Won = false; G.level = 1; localStorage.setItem('siege.level', '1'); $('#bAgain').onclick(); } else backMap(true); }; $('#bExit').onclick = () => backMap(false);
 // إعادة العرض: من لقطات المحاكاة المسجّلة
 $('#bReplay').onclick = () => openReplay(1); $('#bReplay0').onclick = () => openReplay(0);
 function openReplay(i) { const R0 = G.runs[i]; G.run = R0; G.st = R0.st; G.stats = R0.stats; G.log = R0.log; G.planAtStart = R0.plans[0]; view.st = G.st; view.syncDevices(G.st.devs, G.st.know[0]); const st = G.st; if (!st || !st.rec.length) return; $('#end').hidden = true; $('#replayBar').hidden = false; G.replay = { i: 0, play: true, acc: 0 }; $('#rSeek').max = st.rec.length - 1; $('#rPlay').textContent = '⏸'; replayMarks(); view.focus('overview'); toast('🔍 اضغط على روبوت لترى قراره', '', 2600); }

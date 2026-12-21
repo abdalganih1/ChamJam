@@ -136,7 +136,8 @@ function framed(w, h, inner) {
 }
 // split: نسبة الخانات المقصوصة بالمايل (مثلثات). size: مساحة القطعة بأنصاف الخانات [أقل، أكتر]
 // shake: زيرو بيهزّ الطاولة. par: ثواني الشاحنة لحماة
-const LEVELS = [
+// قاعدة المشروع: كل مهمة = مرحلتين بالضبط → LEVELS = مخدّة الخان ثم طلبية حماة (الباقي محفوظ مو مستعمل)
+const ALL_LEVELS = [
   { name: 'مخدّة الخان', w: 3, h: 3, rot: false, split: 1, size: [2, 3], par: 60, cells: framed(3, 3, () => 'S0'),
     story: 'زيرو اخترق ملف النقشة اللي وصل للنول عبر سيلك لينك، فطلع القماش ممزّق. طلبية حماة ناطرة: رجّع النقشة!',
     fact: '🧵 النقشة الحلبية بتبلّش من حاشية بتحوّط القماش، وبنصّها نجمة ثمانية: كل قطعة إلها مكان واحد بس' },
@@ -150,9 +151,10 @@ const LEVELS = [
     story: 'زيرو صار يهزّ الطاولة كل شوي! القطعة اللي ما ثبّتّها بتطير. وانتبه: دسّ قطعة بخيط أحمر',
     fact: '🌸 ربع وردة واحد، دوّرته ٤ مرات، طلعت وردة كاملة. هيك بيرسموا الزخرفة الإسلامية: قاعدة صغيرة بتنعاد' },
   { name: 'طلبية حماة', w: 4, h: 4, rot: false, split: 1, size: [2, 4], par: 170, fakes: 2, shake: true, cells: framed(4, 4, (i, j) => 'A' + ((i + j) % 2)),
-    story: 'آخر سجادة بالطلبية، والشاحنة لحماة شغّلت موتورها. زيرو رمى كل حيله: ركّبها قبل ما تمشي!',
+    story: 'الشاحنة لحماة شغّلت موتورها. زيرو صار يهزّ الطاولة، ودسّ قطع بخيط أحمر: ركّبها قبل ما تمشي!',
     fact: '🐞 زيرو دسّ قطع فيها خيط أحمر مقطوع. العقل البشري بيكشف الغلط لأنو بيشوف النمط: هيك بيلاقي المبرمج الـ«bug»' }
 ];
+const LEVELS = [ALL_LEVELS[0], ALL_LEVELS[4]];
 
 // ================= القصّ: خانات ومثلثات =================
 // كل خانة يا مربّع كامل، يا مقصوصة بقطر (\ أو /) لمثلثين. القطعة = مجموعة وحدات متجاورة.
@@ -391,7 +393,7 @@ function win() {
     if ($('#map')) $('#map').onclick = () => goBack(true);
   }, last ? 3600 : 2300);
 }
-function notifyDone() { const tot = Math.max(1, Math.round(save.stars.reduce((a, b) => a + (b || 0), 0) / LEVELS.length)); localStorage.setItem('aleppo.patch.stars', String(tot)); if (EMBED) try { parent.postMessage({ type: 'radaa:done', stars: tot, game: 'aleppo', mission: 6, governorate: 'aleppo' }, '*'); } catch (e) { } }
+function notifyDone() { const tot = Math.max(1, Math.round(save.stars.slice(0, LEVELS.length).reduce((a, b) => a + (b || 0), 0) / LEVELS.length)); localStorage.setItem('aleppo.patch.stars', String(tot)); if (EMBED) try { parent.postMessage({ type: 'radaa:done', stars: tot, game: 'aleppo', mission: 6, governorate: 'aleppo' }, '*'); } catch (e) { } }
 function aleppoAllDone() { try { const pv = JSON.parse(localStorage.getItem('radaa.map.v1')).prov['SYR-HL'], a = (pv.m || []).slice(); for (const i in (pv.ex || {})) a[+i] = 1; return [0, 1, 2].every(i => a[i] != null); } catch (e) { return false; } }
 function goBack(final) { if (!EMBED || (sessionStorage.getItem('aleppo.fromWorld') && !(final && aleppoAllDone()))) { location.href = '../index.html'; return; } try { parent.postMessage({ type: 'radaa:back', game: 'aleppo', governorate: 'aleppo' }, '*'); } catch (e) { } }
 
