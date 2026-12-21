@@ -1,0 +1,54 @@
+[gd_scene load_steps=2 format=3 uid="uid://d1rxlh3upsnis"]
+
+[ext_resource type="Texture2D" uid="uid://c5jl1n7a85847" path="res://ref/syria_reference.png" id="1_ry8ut"]
+
+[node name="Node2D" type="Node2D"]
+
+[node name="SyriaReference" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(800, 721.5)
+texture = ExtResource("1_ry8ut")
+
+[node name="Syria" type="Polygon2D" parent="."]
+color = Color(0.227451, 0.211765, 0.192157, 1)
+polygon = PackedVector2Array(1277, 838, 1367, 490, 1343, 280, 1495, 190, 1601, 74, 1593, 26, 1223, 60, 855, 190, 625, 118, 351, 202, 251, 140, 223, 240, 257, 312, 187, 318, 133, 436, 47, 424, 27, 502, 85, 596, 87, 774, 201, 776, 171, 812, 239, 902, 3, 1170, 1, 1278, 9, 1340, 77, 1328, 189, 1426, 297, 1438)
+
+[node name="Idlib" type="Polygon2D" parent="."]
+color = Color(0.431373, 0.619608, 0.352941, 1)
+polygon = PackedVector2Array(251, 290, 251, 316, 187, 318, 181, 382, 143, 396, 127, 442, 185, 462, 185, 516, 215, 554, 347, 552, 377, 512, 355, 500, 361, 442, 325, 438, 301, 370, 259, 340, 287, 300)
+
+[node name="Aleppo" type="Polygon2D" parent="."]
+color = Color(0.788235, 0.635294, 0.368627, 1)
+polygon = PackedVector2Array(717, 160, 625, 118, 441, 198, 351, 202, 325, 162, 251, 138, 223, 240, 235, 288, 287, 302, 267, 358, 301, 370, 325, 438, 357, 432, 369, 512, 619, 562, 639, 556, 637, 506, 613, 496, 593, 430, 613, 400, 579, 354, 613, 302, 663, 338, 715, 302, 735, 198, 705, 206)
+
+[node name="Hama" type="Polygon2D" parent="."]
+color = Color(0.423529, 0.576471, 0.721569, 1)
+polygon = PackedVector2Array(375, 514, 347, 552, 243, 562, 185, 516, 185, 462, 147, 454, 157, 640, 125, 678, 183, 712, 307, 678, 327, 710, 457, 690, 519, 640, 579, 706, 647, 648, 671, 586, 669, 556)
+
+[node name="Homs" type="Polygon2D" parent="."]
+color = Color(0.721569, 0.423529, 0.423529, 1)
+polygon = PackedVector2Array(831, 1094, 1099, 940, 845, 578, 669, 556, 647, 648, 579, 706, 515, 642, 331, 710, 307, 678, 163, 694, 123, 760, 201, 776, 171, 814, 223, 838, 231, 894, 305, 906, 331, 976, 465, 964, 785, 1028)
+
+[node name="Damascus" type="Polygon2D" parent="."]
+color = Color(0.85098, 0.537255, 0.247059, 1)
+polygon = PackedVector2Array(167, 1082, 139, 1096, 141, 1112, 149, 1110, 159, 1110, 159, 1116, 165, 1114, 175, 1098)
+
+[node name="Pin_Idlib" type="Polygon2D" parent="."]
+color = Color(0.843137, 0.14902, 0.239216, 1)
+polygon = PackedVector2Array(241, 442, 265, 402, 241, 364, 217, 402)
+
+[node name="Pin_Aleppo" type="Polygon2D" parent="."]
+color = Color(0.843137, 0.14902, 0.239216, 1)
+polygon = PackedVector2Array(367, 364, 391, 324, 367, 286, 343, 324)
+
+[node name="Pin_Hama" type="Polygon2D" parent="."]
+color = Color(0.843137, 0.14902, 0.239216, 1)
+polygon = PackedVector2Array(269, 672, 293, 634, 269, 594, 245, 634)
+
+[node name="Pin_Homs" type="Polygon2D" parent="."]
+color = Color(0.843137, 0.14902, 0.239216, 1)
+polygon = PackedVector2Array(263, 788, 287, 748, 263, 710, 239, 748)
+
+[node name="Pin_Damascus" type="Polygon2D" parent="."]
+color = Color(0.843137, 0.14902, 0.239216, 1)
+polygon = PackedVector2Array(161, 1140, 185, 1100, 161, 1062, 137, 1100)
