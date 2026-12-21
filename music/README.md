@@ -31,3 +31,6 @@ While a governorate with a song is open, looping ambient tracks inside its pages
 ## Liberation songs
 `playLiberation(iso)`: call when a governorate turns green. Plays its vocal liberation song once (Aleppo → `lib-aleppo-ala-hama.mp3`, «ع حماة يلا ودوني», the user's hama-ala-hama-lowvoice.ogg, 23 s), calls onActive(true) while it plays, and holds the next governorate's song until it ends. `preloadGov` fetches it together with the governorate.
 Damascus → `lib-final-sham.mp3` (the user's sham-song-with-voice.ogg, 3:44): Damascus is the last governorate, so it plays when the whole map turns green; map `liberate0(SYR-DI)` already calls `playLiberation` before `finale()`.
+
+## Zoomed-in governorate on the map
+Pass `focus: () => iso | null` to `initGovMusic`. When no game is open and `focus()` returns a governorate (the map is zoomed into it, island view), that governorate's song plays; back on the Syria map it fades out. Map: `focus: () => isl && isl.active` (director.js: its focused governorate).
