@@ -60,7 +60,9 @@ function fitCam() {
   const r = view.canvas.getBoundingClientRect(), w = r.width || innerWidth, hh = r.height || innerHeight, P = hh > w;
   const cam = view.cam.clone(); cam.aspect = w / hh; cam.fov = P ? 54 : 40; cam.updateProjectionMatrix();
   const yaw = P ? -1.45 : 0, pitch = P ? .8 : (hh < 560 ? .6 : .34), pts = PLACES.map(pinPt);
-  const top = (hh < 560 ? 56 : 80) + 30, bot = (hh < 560 ? 74 : 96) + 10, side = 64;
+  // البطاقة السفلية الحقيقية (مرفوعة 62px جوّا الخريطة، وبطاقة «حلب خضراء» فيها صف أزرار): ما نحط علامة تحتها
+  const card = document.querySelector('.hub-card'), cardTop = card ? card.getBoundingClientRect().top - r.top : hh;
+  const top = (hh < 560 ? 56 : 80) + 30, bot = Math.max((hh < 560 ? 74 : 96) + 10, hh - cardTop + 34), side = 64;
   const yTop = 1 - 2 * top / hh, yBot = -1 + 2 * bot / hh, xMax = 1 - 2 * side / w;
   const c = { tx: 0, tz: 0, ty: -6, dist: 60, yaw, pitch };
   const place = () => { const y = Math.sin(pitch) * c.dist, hz = Math.cos(pitch) * c.dist; cam.position.set(c.tx + Math.sin(yaw) * hz, y + c.ty + .8, c.tz + Math.cos(yaw) * hz); cam.lookAt(c.tx, c.ty, c.tz); cam.updateMatrixWorld(); };
@@ -115,8 +117,8 @@ function hub() {
     const pin = h('button', 'pin ' + st + (p.n === nextN() ? ' cur' : ''), `<span class="pin-dot">${s ? '✓' : st === 'locked' ? '🔒' : p.d}</span><span class="pin-lbl">${p.name}${s ? ' <em>' + '★'.repeat(s) + '</em>' : ''}</span>`);
     pin.onclick = () => { if (st !== 'locked') return enter(p); sfx('click'); const nx = pins[PLACES.findIndex(q => q.n === nextN())]; if (nx) { nx[0].classList.remove('nudge'); void nx[0].offsetWidth; nx[0].classList.add('nudge'); } }; layer.append(pin); return [pin, pinPt(p)];
   });
-  focusNext();
-  layer.append(allDone ? h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p><div class="hc-btns">' + (EMBED ? '<button class="next" id="toMap">التالي</button>' : '') + '<button class="again" id="replay">↺ العب حلب من جديد</button></div>') : h('div', 'hub-card', '<p>اكبس ع العلامة اللي عم تلمع ☀️</p>'));
+  layer.append(allDone ?h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p><div class="hc-btns">' + (EMBED ? '<button class="next" id="toMap">التالي</button>' : '') + '<button class="again" id="replay">↺ العب حلب من جديد</button></div>') : h('div', 'hub-card', '<p>اكبس ع العلامة اللي عم تلمع ☀️</p>'));
+  overview(); focusNext(); // بعد ما تنحط البطاقة: الكاميرا بتقيسها
   if ($('#replay')) $('#replay').onclick = () => { sfx('click'); // بنضل بعالم حلب: كل العلامات مفتوحة وبتلمع، اختار أي لعبة
     const c = layer.querySelector('.hub-card'); c.className = 'hub-card'; c.innerHTML = '<p>اختار أي لعبة والعبها من جديد ☀️</p>';
     layer.querySelectorAll('.pin.done').forEach(e => e.classList.add('replay')); overview(); };

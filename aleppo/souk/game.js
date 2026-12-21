@@ -274,7 +274,7 @@ loadLevel(Math.min(LEVELS.length - 1, save.stars.filter(Boolean).length)); layou
 cam.position.copy(camGoal.pos).add(new THREE.Vector3(0, 5, 5)); camLook.copy(camGoal.look);
 $('#loading').hidden = true; requestAnimationFrame(frame); window.ready = true;
 window.__souk = { lift: () => { drawing = true; stop(); }, snap: () => { cam.position.copy(camGoal.pos); camLook.copy(camGoal.look); cam.lookAt(camLook); }, load: loadLevel, start: hideCover, setPath: p => { me = p; drawMe(); }, opt: () => opt.path, robot: () => robot, race, adv: s => { for (let i = 0; i < s * 60; i++) step(1 / 60); }, st: () => ({ phase, me: pathCost(G, me), bot: pathCost(G, robot.path), opt: pathCost(G, opt.path) }), extend };
-setInterval(async () => { try { const r = await fetch('../siege/version.txt?' + Date.now(), { cache: 'no-store' }); const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && phase !== 'race' && phase !== 'search') location.reload(); } catch (e) { } }, 60000);
+setInterval(async () => { try { const r = await fetch('../siege/version.txt?' + Date.now(), { cache: 'no-store' }); const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && phase !== 'race' && phase !== 'search' && phase !== 'end') location.reload(); } catch (e) { } }, 60000);
 
 // ================= أداة الحقيبة (بالنقر فقط) =================
 // لوح إيبلا المنطقي «يعرف متى تكون الجملة صادقة»: نقرة واحدة بكل جولة = لمحة ثانية ونص عن الطريق الصادق (الأقصر) ثم يختفي

@@ -440,7 +440,7 @@ function grabPoint(p) { // نقطة على قماش القطعة (للتجربة
   const u = poly.reduce((a, q) => a + q[0], 0) / poly.length, v = poly.reduce((a, q) => a + q[1], 0) / poly.length;
   let dx = (u - p.i0 - p.bw / 2) * lay.cs * sc, dy = (v - p.j0 - p.bh / 2) * lay.cs * sc; return [p.x + dx * Math.cos(ang) - dy * Math.sin(ang), p.y + dx * Math.sin(ang) + dy * Math.cos(ang)]; }
 window.__patch = { grab: id => grabPoint(pieces.find(p => p.id === id)),  load: loadLevel, pieces: () => pieces.map(p => ({ id: p.id, n: p.g.length, rot: p.rot, on: p.on, locked: p.locked, fake: !!p.fake, home: homeOf(p), x: p.x, y: p.y, single: p.single })), lay: () => lay, solveOne: () => { hint(); hintsUsed--; }, start: () => { $('#ok') ? $('#ok').click() : hideCover(); }, st: () => ({ won, mistakes, hintsUsed, zN }), zap: zapp };
-setInterval(async () => { try { const r = await fetch('../siege/version.txt?' + Date.now(), { cache: 'no-store' }); const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && !dragging) location.reload(); } catch (e) { } }, 60000);
+setInterval(async () => { try { const r = await fetch('../siege/version.txt?' + Date.now(), { cache: 'no-store' }); const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && !dragging && !won) location.reload(); } catch (e) { } }, 60000);
 
 // ================= أدوات الحقيبة (بالنقر فقط) =================
 // ترس الزيتون «صغير يدير كبيراً… فيُبطئ ما يركض»: نقرة = الشاحنة بتستنّى 20 ثانية زيادة (وهزّة زيرو بتتأخّر معها)

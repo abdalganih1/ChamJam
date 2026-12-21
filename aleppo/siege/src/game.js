@@ -690,7 +690,7 @@ boot();
 
 // تحديث ذاتي: إن نُشرت نسخة أحدث يُعاد التحميل بين المباريات
 setInterval(async () => {
-  try { const r = await fetch('./version.txt?' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && (G.phase === 'setup' || G.phase === 'end')) location.reload(); } catch (e) { }
+  try { const r = await fetch('./version.txt?' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && G.phase === 'setup') location.reload(); } catch (e) { }
 }, 60000);
 
 // ===== سهولة الاستخدام: البطاقات تنعرض كاملة بأي شاشة، وضو بينبض بعد ٥ ثواني وقوف =====

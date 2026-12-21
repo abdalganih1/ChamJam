@@ -149,6 +149,7 @@ h1{margin:0;font-size:clamp(20px,4.5vmin,34px);color:var(--brass2);text-shadow:0
   #buildBar{margin-left:0}
   #siegeBar{bottom:max(8px,env(safe-area-inset-bottom));left:calc(var(--ib) + 16px);right:calc(var(--ib)*1.45 + 18px)}
   .sidebtns{flex-direction:row}
+  #siegeSide{flex-direction:column}
 }
 @media (max-height:430px){ .pp-mid{min-height:calc(var(--ib)*.7)} .card{gap:4px} .ch small{display:none} }
 
