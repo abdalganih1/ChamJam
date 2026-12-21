@@ -349,3 +349,8 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .pr-clock b { font-size: 24px; min-width: 3.2em; text-align: center; } .pr-clock small { color: #ffd76a; font-size: 14px; } .pr-clock i { font-style: normal; color: #ff9a3a; font-size: 18px; }
 .pr-resend { position: absolute; right: 12px; bottom: max(70px, env(safe-area-inset-bottom)); min-height: 48px; padding: 8px 18px; border-radius: 14px; font: 20px LalezarLocal, Lalezar, sans-serif; color: #fff; background: #b8892f; border: 2px solid #ffd76a; box-shadow: 0 0 18px rgba(255,215,106,.6); animation: tapHint 1s infinite; }
 .pr-resend.hidden { display: none; }
+.pr-tag { font: 15px LalezarLocal, Lalezar, sans-serif; color: #eaffef; background: rgba(10,40,24,.85); border: 1px solid #2fd870; border-radius: 8px; padding: 0 6px; pointer-events: none; white-space: nowrap; }
+.pr-tag.bad { color: #fff; background: rgba(120,10,10,.9); border-color: #ff4b3e; }
+.pr-tag s { opacity: .7; margin-inline-end: 3px; }
+@media (orientation: portrait) { .pr-hud .banner { top: 150px; bottom: auto; } }
+@media (max-height: 420px) { .pr-tag { font-size: 12px; padding: 0 4px; } }
