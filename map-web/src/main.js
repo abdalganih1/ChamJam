@@ -1037,7 +1037,7 @@ async function enterIsland(iso) {
   const world = islRegistry.worlds && islRegistry.worlds[iso];
   // طلب المستخدم 21:35: الضغط على محافظة بيفوّتك على عالمها مباشرة (بلا محطات الجزيرة)
   // جماعي: منبيّن محطات الجزيرة (مين داخل وين + أي لعبة بأي ترتيب)، والعالم من زر 🌐
-  if (world && !TEAM.on) { document.body.classList.remove('on-island'); return enterCampaignWorld(iso, world); }
+  if (world) { document.body.classList.remove('on-island'); return enterCampaignWorld(iso, world); }
   const st = campaignStations(iso);
   if (TEAM.on) setAt({ gov: iso, mission: null });
   await isl.enter(iso, st, { title: P[iso].g.name + ' · ' + (TEAM.on ? Object.keys(teamDone(iso)).length : s.m.length) + '/' + st.length, onWorld: world ? () => enterCampaignWorld(iso, world) : null });
@@ -1127,6 +1127,8 @@ function teamApply(st) {
       if (started) hint(`👥 ${g.name} انفتحت للفريق`, 3500);
     }
   });
+  // للعوالم: prov[iso].team = { done: {رقم المهمة: نجوم} } بالجماعي فقط (أي ترتيب + المخلّص بينعاد)
+  for (const iso of CHAIN) { const d = teamDone(iso), o = {}; for (const k in d) o[k] = d[k].s; S.prov[iso].team = { done: o }; }
   S.sparks = CHAIN.reduce((a, iso) => a + Object.values(teamDone(iso)).reduce((b, x) => b + (x.s || 0), 0), 0);
   save(); renderHUD();
   if (isl && isl.active) { const sts = campaignStations(isl.active); if (changed || isl._sig !== sigOf(sts)) { isl._sig = sigOf(sts); isl.refresh(sts); } else isl.updateWho(sts.map((x) => x.who)); isl.setTitle(GOV[isl.active].name + ' · ' + doneCount(isl.active) + '/' + GOV[isl.active].missions.length); }
