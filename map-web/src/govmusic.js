@@ -19,7 +19,7 @@
 const WHOLE = true;
 
 export const ROUTE = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'];
-const SONGS = { 'SYR-ID': 'idlib-qawsar.mp3', 'SYR-HL': 'aleppo-ajjel.mp3', 'SYR-HM': 'hama-mely.mp3', 'SYR-HI': 'homs-janna.mp3' };
+const SONGS = { 'SYR-ID': 'idlib-qawsar.mp3', 'SYR-HL': 'aleppo-ajjel.mp3', 'SYR-HM': 'hama-mely.mp3', 'SYR-HI': 'homs-janna.mp3', 'SYR-DI': 'damascus-rijal.mp3' };
 // liberation songs (vocal), keyed by the governorate that was just liberated: played once when it turns green
 const LIB = { 'SYR-HL': 'lib-aleppo-ala-hama.mp3' };   // Aleppo liberated → «ع حماة يلا ودوني» on the way to Hama
 const DIRS = { idlib: 'SYR-ID', aleppo: 'SYR-HL', hama: 'SYR-HM', homs: 'SYR-HI', damascus: 'SYR-DI' };
@@ -103,6 +103,8 @@ function hushOwnMusic(win) { // games/worlds may loop their own ambient track (e
   try {
     if (!win || win.__govHush) return; const P = win.HTMLMediaElement.prototype, orig = P.play;
     P.play = function () { if (gov && SONGS[gov] && this.loop && /music_/i.test(this.currentSrc || this.src || '')) { return Promise.resolve(); } return orig.apply(this, arguments); };
+    // pages that load their ambient loop with fetch + decodeAudioData (Damascus): hand them an empty file instead
+    const of = win.fetch; if (of) win.fetch = function (u) { try { const s = String(u && u.url || u); if (gov && SONGS[gov] && /music_[^/]*\.(ogg|mp3)/i.test(s)) return Promise.resolve(new win.Response(new win.ArrayBuffer(0))); } catch (e) {} return of.apply(this, arguments); };
     win.__govHush = true;
     ['pointerdown', 'touchend', 'click'].forEach((ev) => win.addEventListener(ev, gesture, { capture: true, passive: true }));
   } catch (e) {}
@@ -226,6 +228,8 @@ const Loop = (() => {
   try {
     if (!win || win.__govHush) return; const P = win.HTMLMediaElement.prototype, orig = P.play;
     P.play = function () { if (gov && SONGS[gov] && this.loop && /music_/i.test(this.currentSrc || this.src || '')) { return Promise.resolve(); } return orig.apply(this, arguments); };
+    // pages that load their ambient loop with fetch + decodeAudioData (Damascus): hand them an empty file instead
+    const of = win.fetch; if (of) win.fetch = function (u) { try { const s = String(u && u.url || u); if (gov && SONGS[gov] && /music_[^/]*\.(ogg|mp3)/i.test(s)) return Promise.resolve(new win.Response(new win.ArrayBuffer(0))); } catch (e) {} return of.apply(this, arguments); };
     win.__govHush = true;
     ['pointerdown', 'touchend', 'click'].forEach((ev) => win.addEventListener(ev, gesture, { capture: true, passive: true }));
   } catch (e) {}
