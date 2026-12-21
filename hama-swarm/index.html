@@ -1099,7 +1099,7 @@ const LEVELS = [
 
   { id: 'h3', ch: 0, name: 'سور الشرفة',
     story: '',
-    goalTxt: 'إذا في سور قدّامها ← يمين',
+    goalTxt: '',
     noHelp: true,
     map: ['##########', '#.......E#', '#........#', '#........#', '#^^^^....#', '##########'],
     goal: { k: 'exit' }, max: 60, tools: ['F', 'L', 'R', 'if'], conds: ['wall'], tgts: [],
@@ -2245,7 +2245,7 @@ const Game = {
     this.fresh(true);
     if (L.story) this.tip(L.story, 6500);
     const firstOfCh = LEVELS.find(M => M.ch === L.ch) === L;
-    Tutor.hide(); Tutor.steps = null; Tutor.maybe(L);
+    Tutor.hide(); Tutor.steps = null; if (!L.noHelp) Tutor.maybe(L);
   },
   seed() { return this.L.rand ? (Math.random() * 1e9) | 0 : (this.L.seed || 7); },
   /* a new world at its starting state (shown while editing) */

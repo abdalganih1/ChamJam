@@ -26,7 +26,7 @@ const LEVELS = [
 
   { id: 'h3', ch: 0, name: 'سور الشرفة',
     story: '',
-    goalTxt: 'إذا في سور قدّامها ← يمين',
+    goalTxt: '',
     noHelp: true,
     map: ['##########', '#.......E#', '#........#', '#........#', '#^^^^....#', '##########'],
     goal: { k: 'exit' }, max: 60, tools: ['F', 'L', 'R', 'if'], conds: ['wall'], tgts: [],
