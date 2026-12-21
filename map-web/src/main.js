@@ -1055,7 +1055,7 @@ async function leaveIsland(quick) {
   if (!quick) { const p = P[iso]; flyTo(p.cx, p.cz, 14, 1.1); }
 }
 function enterCampaignWorld(iso, path) {
-  const p = P[iso];
+  const p = P[iso]; try { localStorage.setItem('radaa.introSeen', '1'); } catch (e) {}
   sfx('field', 0.8, 0.8); busyN++;
   flyTo(p.cx, p.cz, 1.2, 1.1, 0.6, 1.1).then(() => {
     busyN--;
@@ -1239,6 +1239,9 @@ function yearFlip(el) {
 }
 async function intro() {
   const fresh = !S.seen;
+  // القصة العامة (2034/2044) بتنحكى مرة وحدة: العوالم بتتخطاها إذا radaa.introSeen = '1'
+  const introSeen = () => { try { localStorage.setItem('radaa.introSeen', '1'); } catch (e) {} };
+  if (!fresh || Object.values(S.prov).some((p) => p.m && p.m.length)) introSeen();
   if (!fresh && !urlRoom() && !teamSaved()) $('#intro').classList.add('quick');
   const lines = $('#intro-lines');
   if (fresh) {
@@ -1261,6 +1264,7 @@ async function intro() {
     await initAudio().catch(() => {});
     $('#intro').classList.remove('show'); sfx('click', 0.5);
     if (fresh) await prologue(); else { await homeView(1.8); }
+    introSeen();
     started = true; controls.enabled = true; scheduleRaid(); showFreed();
     const red = Object.keys(S.prov).find((k) => S.prov[k].st === 1);
     if (fresh) hint('اضغط على إدلب لتبدأ أول مهمة', 6000);
