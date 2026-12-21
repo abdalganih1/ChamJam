@@ -7,7 +7,7 @@ export const REWARDS = {
   navchip: { name: 'شريحة الملاحة', from: 'إدلب', desc: 'من يحملها لا يضل في الأرض المفتوحة.' },
   olive:   { name: 'خلية الزيتون الشمسية', from: 'إدلب', desc: 'تختزن ما تعطيه الشمس لمن يحتاجه.' },
   whistle: { name: 'مفتاح التلغراف', from: 'دمشق', desc: 'نقطة وشرطة… تكفيان لقول كل شيء.' },
-  falcon:  { name: 'مقصّ الجدار الناري', from: 'دمشق', desc: 'يعرف أين يُقطع الخيط قبل أن يصل الظلام.' },
+  falcon:  { name: 'قطعة بردى الذهبية', from: 'دمشق', desc: 'تعرف مكان كل شيء… حتى لو تخربط.' },
   spool:   { name: 'بكرة الضوء', from: 'دمشق', desc: 'خيط من زجاج لا يقطعه زيرو.' },
   ring7:   { name: 'خاتم الأبواب السبعة', from: 'دمشق', desc: 'سبعة أبواب… ومفتاح واحد.' },
   core:    { name: 'نواة زيرو المطفأة', from: 'دمشق', desc: 'باردة. ساكنة. انتهى كل شيء… أو بدأ.' }
@@ -18,7 +18,7 @@ export const MISSIONS = [
   // تلغراف الحجاز أُلغي (طلب المستخدم 2026-12-20 23:50)، الملف src/telegraph.js باقٍ وغير مربوط
   { id: 'tunnels', title: 'أنفاق قاسيون',     place: 'أنفاق قاسيون',    reward: 'spool' },
   { id: 'gates',   title: 'الأبواب السبعة',   place: 'الأبواب السبعة',  reward: 'ring7' },
-  { id: 'umayyad', title: 'قناديل الأموي',    place: 'الجامع الأموي',   reward: 'falcon' },
+  { id: 'umayyad', title: 'لوحة بردى',        place: 'الجامع الأموي',   reward: 'falcon' },
   { id: 'qasioun', title: 'قمة قاسيون',       place: 'قمة قاسيون',      reward: 'core' }
 ];
 

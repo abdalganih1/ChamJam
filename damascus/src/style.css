@@ -362,3 +362,12 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .lm-saved { font: 18px LalezarLocal, Lalezar, sans-serif; background: rgba(40,30,8,.8); border: 1px solid #ffd76a; border-radius: 10px; padding: 2px 10px; color: #ffe9a8; direction: ltr; }
 .lm-gold { font: 14px LalezarLocal, Lalezar, sans-serif; color: #ffe9a8; background: rgba(60,40,6,.8); border: 1px solid #ffd76a; border-radius: 8px; padding: 0 8px; pointer-events: none; white-space: nowrap; }
 .hub-card .cta.replay { margin-top: 8px; min-height: 44px; font-size: 18px; padding: 6px 18px; }
+/* لوحة بردى */
+.pz-hud .banner { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); width: max-content; max-width: 92vw; font-size: 21px; }
+@media (max-height: 560px) { .pz-hud .banner { bottom: 6px; padding: 6px 14px; font-size: 17px; } }
+.pz-moves { font: 17px LalezarLocal, Lalezar, sans-serif; background: rgba(10,20,40,.8); border: 1px solid #4aa3ff; border-radius: 10px; padding: 2px 10px; direction: ltr; }
+.pz-ref { position: absolute; left: max(12px, env(safe-area-inset-left)); top: 128px; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; }
+.pz-ref img { width: 96px; border: 2px solid #ffd76a; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,.6); }
+.pz-ref small { font: 13px LalezarLocal, Lalezar, sans-serif; color: #ffe9a8; }
+@media (max-height: 420px) { .pz-ref { top: 112px; } .pz-ref img { width: 72px; } }
+@media (orientation: portrait) { .pz-ref { top: auto; bottom: 120px; left: 50%; transform: translateX(-50%); } .pz-ref img { width: 140px; } }

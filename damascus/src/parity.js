@@ -37,7 +37,7 @@ function tileTex(base, dot, edge) {
 }
 
 // ---------- صحن الجامع الأموي (مجسّم إجرائي) ----------
-function buildCourtyard(root) {
+export function buildCourtyard(root) {
   const add = (p, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); p.add(m); return m; };
   const marbleM = new THREE.MeshStandardMaterial({ map: TX.marble([8, 5]), roughness: 0.55 });
   const stoneM = new THREE.MeshStandardMaterial({ map: TX.ablaq([6, 1]), color: 0xe6d8bc, roughness: 0.8 });

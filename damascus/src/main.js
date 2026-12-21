@@ -8,14 +8,14 @@ import { initAudio, sfx, toggleMute } from './audio.js';
 import { startTelegraph } from './telegraph.js';
 import { startTunnels } from './tunnels.js';
 import { startGates } from './binary.js'; // الأبواب السبعة = أبواب الأرقام (gates.js القديمة بالنسخ غير مربوطة)
-import { startLamps } from './lamps.js'; // الأموي = قناديل الأموي (parity.js و mosaic.js القديمة غير مربوطة)
+import { startPuzzle } from './puzzle.js'; // الأموي = لوحة بردى (إعادة تركيب)؛ lamps.js و parity.js و mosaic.js غير مربوطة
 import { startQasioun } from './qasioun.js';
 import { idleHint, fitCards } from './radaa.js';
 
 const E = createEngine(document.getElementById('game'));
 const W = buildWorld(E);
 const UI = document.getElementById('ui');
-const START = { train: startTelegraph, tunnels: startTunnels, gates: startGates, umayyad: startLamps, qasioun: startQasioun };
+const START = { train: startTelegraph, tunnels: startTunnels, gates: startGates, umayyad: startPuzzle, qasioun: startQasioun };
 let mission = null, hubTick = null;
 
 // ---------- شريط علوي ----------
