@@ -159,7 +159,7 @@ Object.assign(moon.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 }
 // sky dome with stars
 { const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uLit: { value: 0 } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform float uLit; varying vec3 vP; void main(){ float h = clamp(vP.y, 0.0, 1.0); vec3 top = mix(vec3(0.01,0.02,0.06), vec3(0.10,0.18,0.38), uLit), hor = mix(vec3(0.07,0.09,0.17), vec3(0.95,0.55,0.32), uLit); gl_FragColor = vec4(mix(hor, top, pow(h, 0.45)), 1.0); }' });
+    fragmentShader: 'uniform float uLit; varying vec3 vP; void main(){ float h = clamp(vP.y, 0.0, 1.0); vec3 top = mix(vec3(0.01,0.02,0.06), vec3(0.03,0.06,0.15), uLit), hor = mix(vec3(0.07,0.09,0.17), vec3(0.14,0.22,0.38), uLit); /* liberated = calm lit night (Damascus style), not an orange sky */ gl_FragColor = vec4(mix(hor, top, pow(h, 0.45)), 1.0); }' });
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(150, 32, 16), skyMat)); window.__sky = skyMat;
   const sp = []; for (let k = 0; k < 1800; k++) { const th = Math.random() * Math.PI * 2, ph = Math.acos(0.05 + Math.random() * 0.95); sp.push(140 * Math.sin(ph) * Math.cos(th), 140 * Math.cos(ph), 140 * Math.sin(ph) * Math.sin(th)); }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
@@ -354,7 +354,7 @@ function applyLight(t) {
   S.forEach((s, i) => { const p = P[i]; if (!p) return; const f = s.done / M[i].n, lit = s.full;
     p.light.intensity = THREE.MathUtils.lerp(p.light.intensity, f * 30 + (i === sel ? 4 : 0), .05);
     p.ringM.color.set(lit ? '#9bc53d' : f ? '#f2b544' : '#ff4d4d'); p.ringM.opacity = .5 + (i === sel ? Math.sin(t * 3) * .3 : 0);
-    p.beamM.opacity = THREE.MathUtils.lerp(p.beamM.opacity, lit ? .12 : 0, .03);
+    p.beamM.opacity = THREE.MathUtils.lerp(p.beamM.opacity, lit ? .05 : 0, .03);
     p.win.forEach(m => { if (m.emissive) m.emissiveIntensity = f * 2.5; else m.color.set(f ? '#4fd6c8' : '#1a2a3a'); });
     p.spin.forEach(o => o.rotation.y += f ? .01 : 0);
     if (p.water) p.water.opacity = f * .8;
