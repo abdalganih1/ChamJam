@@ -675,13 +675,16 @@ kitReady.finally(() => {
   if (!S.seen && !S.stars.some(s => s)) { storyShow(); $('intro').classList.remove('hide'); }
   camTo(overviewPose(), 2.6).then(() => autoFocus(500));
 });
-const STORY = [
+const GEN = [
   ['2044', 'سوريا بنت «سيلك لينك»، كابل ضوء بيوصلها بالعالم. سنة 2034 وقّفه الفيروس «زيرو».'],
-  ['زيرو', 'عشر سنين والناس نسيوا يفكّروا. بحماة، زيرو قطع الكابل فوق قناطر العاصي.'],
-  ['حماة', 'إنت آخر عقل بشري شغّال. حلّ تحدّياته ورجّع الضو لحماة.']
+  ['زيرو', 'عشر سنين والناس نسيوا يفكّروا. إنت آخر عقل بشري شغّال.']
+];
+// القصة العامة بتنحكى مرة وحدة بكل اللعبة (الخريطة بتحكيها)؛ حماة بتحكي بس قصتها
+const STORY = [...(localStorage.getItem('radaa.introSeen') === '1' ? [] : GEN),
+  ['حماة', 'ضو حلب وصل لهون، بس زيرو قطع الكابل فوق قناطر العاصي وخبّى مفتاح اللحام بمحل سلورة. هرّبه، وخلّي اليراعات تقطع الضو فوق الناعورة.']
 ];
 let sI = 0;
-function storyShow() { $('sT').textContent = STORY[sI][0]; $('sP').textContent = STORY[sI][1]; $('igo').textContent = sI < STORY.length - 1 ? 'التالي' : 'ادخل حماة'; }
+function storyShow() { try { localStorage.setItem('radaa.introSeen', '1'); } catch (e) {} $('sT').textContent = STORY[sI][0]; $('sP').textContent = STORY[sI][1]; $('igo').textContent = sI < STORY.length - 1 ? 'التالي' : 'ادخل حماة'; }
 function storyEnd() { S.seen = true; save(); $('intro').classList.add('hide'); play('confirmation_002'); musicOn(); if (focus < 0) camTo(overviewPose(), 1.2).then(() => autoFocus(400)); }
 $('igo').onclick = () => { play('click_002'); if (++sI >= STORY.length) storyEnd(); else storyShow(); };
 $('sSkip').onclick = storyEnd;
