@@ -86,6 +86,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @keyframes nextGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}@keyframes nextRing{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.6);opacity:0}}
 .pin-lbl{background:rgba(0,0,0,.72);padding:3px 10px;border-radius:10px;font-weight:800;font-size:15px;white-space:nowrap}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,75,62,.7)}70%{box-shadow:0 0 0 22px rgba(255,75,62,0)}100%{box-shadow:0 0 0 0 rgba(255,75,62,0)}}
+.hacts{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:nowrap}.hacts button{min-height:48px;border-radius:14px;padding:0 22px;font:800 18px var(--head);cursor:pointer}.hgo{background:linear-gradient(180deg,#6fe08a,#2fae55);color:#06260f;border:3px solid #1f7a3a;min-width:120px;flex:1 1 0;max-width:200px}.hrep{flex:1 1 0;max-width:240px;white-space:nowrap}.hrep{background:#121a33;color:#ffe9b0;border:2px solid #e8c27a}.pst{color:#ffcf4a;letter-spacing:1px}
+@media (orientation:landscape) and (max-height:300px){.hub-card.good>p{display:none}body.alldone .pin-lbl{display:none}}
+@media (max-width:400px){.hacts button{padding:0 10px;font-size:16px}}
+@media (orientation:landscape) and (max-height:420px){.hacts{margin-top:4px}.hacts button{min-height:38px;font-size:15px;padding:0 14px}.hub-card h3{font-size:20px}}
 .hub-card{margin:0 auto;width:min(560px,100%);background:rgba(10,18,36,.78);border:1px solid rgba(217,164,65,.5);border-radius:16px;padding:14px 16px;text-align:center;font-size:16px;backdrop-filter:blur(6px)}
 .hub-card.good{border-color:#2ecc71}.hub-card h3{font-family:LalezarLocal,var(--head);font-weight:400;font-size:26px;margin:0;color:#2ecc71}.hub-card p{margin:4px 0}
 .story-card{position:relative;margin:0 auto;width:min(620px,100%);background:linear-gradient(160deg,rgba(14,24,48,.88),rgba(6,10,22,.92));border:1px solid rgba(217,164,65,.6);border-radius:18px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -338,9 +342,14 @@ function ui() {
   $('#gCnt').textContent = nd + '/' + M.length; $('#gDot').classList.toggle('g', all);
   const nx = nextIdx(); pins.forEach((l, i) => { l.lastChild._w = 0; l.classList.toggle('next', i === nx);
     l.classList.toggle('done', S[i].full); l.classList.toggle('locked', locked(i)); l.querySelector('.pin-dot').textContent = S[i].full ? '✓' : locked(i) ? '🔒' : (i + 1); });
-  const h = $('#hub'); h.classList.toggle('good', all);
-  h.onclick = all ? (EMBED ? toMap : null) : () => enter(nx); h.style.cursor = all && !EMBED ? '' : 'pointer';
-  h.innerHTML = all ? (EMBED ? '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة. <b style="color:#ffcf4a">إلى حلب ←</b></p>' : '<h3>عاد النور إلى إدلب</h3><p>حلب صارت متاحة على خريطة سوريا</p>') + '<p style="font-size:13px;opacity:.85;margin-top:2px">↺ المس أي علامة خضرا لتلعبها من جديد</p>' : `<p>التالي: <b style="color:#ffcf4a">${M[nx].name}</b>، المس العلامة اللامعة</p>`;
+  const h = $('#hub'); h.classList.toggle('good', all); document.body.classList.toggle('alldone', all);
+  h.onclick = all ? null : () => enter(nx); h.style.cursor = all ? '' : 'pointer';
+  if (all) { /* liberation: same scheme as Aleppo (whole world with ✓ pins + small green card) */
+    h.innerHTML = `<h3>🟢 إدلب خضراء</h3><p>عقلك أثبت لزيرو إنك إنسان، وصحّى عقل إيبلا.</p><div class="hacts"><button class="hgo" id="hNext">التالي</button><button class="hrep" id="hRep">↺ العب إدلب من جديد</button></div>`;
+    $('#hNext').onclick = e => { e.stopPropagation(); if (EMBED) toMap(); else location.href = '../index.html'; };
+    $('#hRep').onclick = e => { e.stopPropagation(); enter(0); };
+  } else h.innerHTML = `<p>التالي: <b style="color:#ffcf4a">${M[nx].name}</b>، المس العلامة اللامعة</p>`;
+  pins.forEach((l, i) => { const lb = l.querySelector('.pin-lbl'), st = S[i].full ? Math.max(1, Math.min(3, S[i].avg || 3)) : 0; lb.innerHTML = M[i].name + (st ? ` <span class="pst">${'★'.repeat(st)}</span>` : ''); });
 }
 $('#sndBtn').onclick = () => { mute = !mute; $('#sndBtn').textContent = mute ? '🔇' : '🔊'; if (!mute) tone(660, .1); };
 $('#bagBtn').onclick = () => { $('#winReplay').classList.add('hidden'); winLeave = false; $('#winGo').textContent = 'تابع'; const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d, im]) => `<div><img class="rwi" src="${im}" alt=""><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>أنهِ مهام إدلب لتحصل على مكافآتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
@@ -380,7 +389,7 @@ function report() {
   if (S.every(x => x.full) && !rep.all) { rep.all = 1; changed = true; showWin(); }
   if (changed) LS.set(RK, rep);
 }
-function showWin() { $('#winReplay').classList.remove('hidden'); winLeave = EMBED; $('#winGo').textContent = EMBED ? 'إلى حلب ←' : 'تابع'; $('#win h1').classList.remove('hidden'); $('#win > div > p').classList.remove('hidden'); $('#rw').innerHTML = REW.map(([n, d, im]) => `<div><img class="rwi" src="${im}" alt=""><b>${n}</b><p>«${d}»</p></div>`).join(''); $('#win').classList.add('on'); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
+function showWin() { hub(); ui(); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
 let winLeave = false; /* the win overlay after the last mission leaves the world: the map then shows the discovery cards and opens Aleppo */
 function toMap() { tone(660, .1); post({ type: 'radaa:back' }); }
 $('#winGo').onclick = () => { $('#win').classList.remove('on'); if (winLeave) toMap(); };
@@ -400,7 +409,7 @@ function frame() {
   applyLight(t); R.render(scene, cam);
   if (mode === 'hub') pins.forEach((l, i) => { v.copy(pinW(i)).project(cam); const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
     l.style.transform = `translate(${x}px,${y - 26}px)`; l.style.opacity = v.z < 1 ? 1 : 0;
-    const lb = l.lastChild, lw = lb._w || (lb._w = lb.offsetWidth); if (lw) { const dx = Math.max(6 - (x - lw / 2), Math.min(0, innerWidth - 6 - (x + lw / 2))); if (lb._dx !== dx) { lb._dx = dx; lb.style.transform = dx ? `translateX(${dx}px)` : ''; } } }); /* the name never runs past the screen edge */
+    const lb = l.lastChild, lw = lb._w || (lb._w = lb.offsetWidth); if (lw) { const dx = Math.max((EMBED ? 40 : 6) - (x - lw / 2), Math.min(0, innerWidth - 6 - (x + lw / 2))); if (lb._dx !== dx) { lb._dx = dx; lb.style.transform = dx ? `translateX(${dx}px)` : ''; } } }); /* the name never runs past the screen edge */
 }
 ui(); frame();
 build().then(() => $('#load').classList.add('off'), () => $('#load').classList.add('off'));
