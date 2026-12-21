@@ -23,6 +23,7 @@ const SONGS = { 'SYR-ID': 'idlib-qawsar.mp3', 'SYR-HL': 'aleppo-ajjel.mp3', 'SYR
 // liberation songs (vocal), keyed by the governorate that was just liberated: played once when it turns green
 const LIB = {
   'SYR-HL': 'lib-aleppo-ala-hama.mp3',   // Aleppo liberated → «ع حماة يلا ودوني» on the way to Hama
+  'SYR-HM': 'lib-hama.mp3',              // Hama liberated → the user's song-8W2ES8KY0hM.ogg (5:36); fades out when a game opens
   'SYR-DI': 'lib-final-sham.mp3',        // Damascus liberated = whole map green → final Damascus song with vocals (3:44)
 };
 const DIRS = { idlib: 'SYR-ID', aleppo: 'SYR-HL', hama: 'SYR-HM', homs: 'SYR-HI', damascus: 'SYR-DI' };
@@ -115,7 +116,8 @@ function hushOwnMusic(win) { // games/worlds may loop their own ambient track (e
 function hushAll() {
   try { const w = frameEl.contentWindow; hushOwnMusic(w); const d = w.document; ['frame', 'ifr'].forEach((id) => { const f = d.getElementById(id); if (f && f.tagName === 'IFRAME') hushOwnMusic(f.contentWindow); }); } catch (e) {}
 }
-let libPlaying = false;
+let libPlaying = false, libStop = null, libHref = null;
+const frameHref = () => { try { if (!shownFrame()) return null; const d = innerDoc(); return d && d.body && govOf(d) ? d.location.href : null; } catch (e) { return null; } };
 /** call when a governorate turns green: plays its liberation song once (map's own music should stay quiet: onActive(true) while it plays) */
 export function playLiberation(iso) {
   const f = LIB[iso]; if (!f) return Promise.resolve(false);
@@ -125,15 +127,17 @@ export function playLiberation(iso) {
       if (!el) mkEl();
       libPlaying = true; clearInterval(fadeT); onActive(true); if (Loop.running()) Loop.stop();
       el.pause(); el.loop = false; el.src = src; elIso = null; el.currentTime = 0; el.volume = 0.9;
-      const end = () => { el.removeEventListener('ended', end); el.loop = true; libPlaying = false; mode = 'none'; gov = null; active = false; onActive(false); res(true); };
+      const end = () => { if (!libPlaying) return; el.removeEventListener('ended', end); el.loop = true; libPlaying = false; libStop = null; mode = 'none'; gov = null; active = false; onActive(false); res(true); };
       el.addEventListener('ended', end);
+      libHref = frameHref(); libStop = () => { libStop = null; fadeTo(0, 900); setTimeout(end, 950); };
       el.play().catch(end);
     };
     if (blobs['lib:' + iso]) go(); else { preloadGov([iso]); let n = 0; const w = setInterval(() => { if (blobs['lib:' + iso] || ++n > 40) { clearInterval(w); go(); } }, 100); }
   });
 }
 function tick() {
-  if (libPlaying) return;
+  // a long liberation song keeps playing on the map, but yields as soon as the player opens a game/world
+  if (libPlaying) { if (libStop) { const h = frameHref(); if (h && h !== libHref) libStop(); } return; }
   let w = 'none', g = null;
   if (shownFrame()) { try { hushAll(); const d = innerDoc(); if (d && d.body) { g = govOf(d); if (g && SONGS[g]) w = WHOLE ? 'tone' : want(d); } } catch (e) {} }
   // zoomed into a governorate on the map itself (island view, no game open): its song plays there too
