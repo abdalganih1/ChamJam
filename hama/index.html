@@ -36,6 +36,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,75,62,.7)}70%{box-shadow:0 0 0 22px rgba(255,75,62,0)}100%{box-shadow:0 0 0 0 rgba(255,75,62,0)}}
 #card{position:fixed;bottom:18px;left:50%;transform:translate(-50%,160%);z-index:6;background:linear-gradient(#141a2bf0,#0b0f1af0);border:1px solid #ffffff22;border-radius:22px;padding:14px 18px;display:flex;align-items:center;gap:14px;transition:transform .45s cubic-bezier(.2,1.3,.4,1);box-shadow:0 10px 40px #000a;min-width:300px}
 #card.show{transform:translate(-50%,0)}
+html.emb #card{bottom:74px}html.emb .story{bottom:74px}@media (max-height:520px){html.emb #card,html.emb .story{bottom:60px}}
 #card .ic{font-size:44px}
 #card h2{margin:0;font-family:Lalezar;font-weight:400;font-size:26px}
 #card .st{color:#ffd35a;font-size:18px;letter-spacing:2px;min-height:22px}
@@ -101,6 +102,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const $ = id => document.getElementById(id);
 const EMB = (() => { try { return window.parent !== window } catch (e) { return true } })();
+if (EMB) document.documentElement.classList.add('emb');
 const KEY = 'chamjam.hama.world.v2';
 
 // ---------- المهام ----------
@@ -113,11 +115,13 @@ let S = { stars: M.map(() => 0), seen: false };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.stars) && o.stars.length === M.length) S = Object.assign(S, o); } catch (e) {}
 // تقدّم الخريطة هو المرجع (نفس الأصل): radaa.map.v1 → prov['SYR-HM'].m = نجوم المهام المخلّصة بالترتيب
 // ex = فوز جوّا العالم الخريطة لسّا ما طبّقته؛ keep = حدث storage: ما منقلّل نجمة ربحها اللاعب هلق
+let TEAM = false;
 function syncFromMap(keep) {
   try { const o = JSON.parse(localStorage.getItem('radaa.map.v1')); const pv = o && o.prov && o.prov['SYR-HM'], m = pv && pv.m;
     if (!Array.isArray(m)) return false;
-    const ex = pv.ex || {};
-    S.stars = M.map((_, i) => Math.max(keep ? S.stars[i] | 0 : 0, i < m.length ? Math.max(1, Math.min(3, (m[i] | 0) || 1)) : 0, Math.min(3, ex[i] | 0))); return true; } catch (e) { return false; }
+    const ex = pv.ex || {}, td = pv.team && pv.team.done || {};
+    TEAM = !!pv.team;   // اللعب الجماعي: كل المهام مفتوحة، وفوز أي حدا بالفريق بيعلّم المهمة
+    S.stars = M.map((_, i) => Math.max(keep ? S.stars[i] | 0 : 0, i < m.length ? Math.max(1, Math.min(3, (m[i] | 0) || 1)) : 0, Math.min(3, ex[i] | 0), Math.min(3, td[i] | 0))); return true; } catch (e) { return false; }
 }
 syncFromMap();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
@@ -126,7 +130,7 @@ const DIRECT = /^#m[1-2]$/.test(location.hash);   // فتحتها الخريطة
 const storyOpen = () => { const e = document.getElementById('intro'); return !!e && !e.classList.contains('hide'); };
 // نختار اللعبة الجاية تلقائياً: الكاميرا بتروح عليها وبطاقتها بتنفتح
 function autoFocus(delay = 700) { clearTimeout(autoFocus.t); autoFocus.t = setTimeout(() => { const nx = nextIdx(); if (nx >= 0 && focus < 0 && !ovOpen && !storyOpen()) openCard(nx); }, delay); }
-const locked = i => i > 0 && !S.stars[i - 1];   // المهام بالترتيب
+const locked = i => !TEAM && i > 0 && !S.stars[i - 1];   // المهام بالترتيب (إلا بالجماعي)
 
 // ---------- الصوت ----------
 const SND = {};
@@ -520,7 +524,7 @@ const _fp = new THREE.Vector3(), _cam = new THREE.PerspectiveCamera();
 function overviewPose() {
   const el = resize.w < resize.h ? .5 : .3, dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
   _cam.fov = camera.fov; _cam.aspect = camera.aspect; _cam.updateProjectionMatrix();
-  const pinH = resize.h <= 520 ? 70 : 100, topM = 1 - 2 * (pinH + 64) / resize.h, botM = -1 + 2 * (storyOpen() ? $('intro').offsetHeight + 24 : 30) / resize.h, sideM = 1 - 2 * 64 / resize.w;
+  const pinH = resize.h <= 520 ? 70 : 100, topM = 1 - 2 * (pinH + 64) / resize.h, botM = -1 + 2 * (storyOpen() ? $('intro').offsetHeight + (EMB ? 80 : 24) : (EMB ? 60 : 30)) / resize.h, sideM = 1 - 2 * 64 / resize.w;
   let shift = 0;
   const fits = D => { _cam.position.copy(CEN).addScaledVector(dir, D); _cam.lookAt(CEN); _cam.updateMatrixWorld();
     let lo = 9, hi = -9, ok = true;
