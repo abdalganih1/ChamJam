@@ -90,7 +90,7 @@ h1,h2{font-family:LalezarLocal,serif;font-weight:400;margin:0;color:var(--cy)}h1
   <h2 id="eT"></h2>
   <div class="stars" id="eS"></div>
   <p id="eP"></p>
-  <div class="rew" id="eR"><svg class="ri" viewBox="-30 -30 60 60"><circle r="27" fill="#2a2012" stroke="#faaa41" stroke-width="2.5"/><g fill="none" stroke="#ffcf4a" stroke-width="2.2" stroke-linecap="round"><path d="M-12 8 Q-14 -14 0 -16 Q14 -14 12 4"/><path d="M-6 12 Q-8 -8 0 -9 Q8 -8 6 6"/><path d="M0 14 V-2"/><path d="M-17 2 Q-19 -20 0 -21 Q19 -20 17 -2"/></g></svg><div><small>جائزتك</small><b>بصمة عقل بشري</b><i>زيرو صار يعرفك… والأبواب يلي بتسكّر بوجه الآلات بتنفتحلك.</i></div></div>
+  <div class="rew" id="eR"><svg class="ri" viewBox="-30 -30 60 60"><circle r="27" fill="#2a2012" stroke="#faaa41" stroke-width="2.5"/><g fill="#ffcf4a"><rect x="-3.5" y="-21" width="7" height="8" rx="1.5" transform="rotate(0)"/><rect x="-3.5" y="-21" width="7" height="8" rx="1.5" transform="rotate(30)"/><rect x="-3.5" y="-21" width="7" height="8" rx="1.5" transform="rotate(60)"/><rect x="-3.5" y="-21" width="7" height="8" rx="1.5" transform="rotate(90)"/><rect x="-3.5" y="-21" width="7" height="8" rx="1.5" transform="rotate(120)"/><rect x="-3.5" y="-21" width="7" height="8" rx="1.5" transform="rotate(150)"/><rect x="-3.5" y="-21" width="7" height="8" rx="1.5" transform="rotate(180)"/><rect x="-3.5" y="-21" width="7" height="8" rx="1.5" transform="rotate(210)"/><rect x="-3.5" y="-21" width="7" height="8" rx="1.5" transform="rotate(240)"/><rect x="-3.5" y="-21" width="7" height="8" rx="1.5" transform="rotate(270)"/><rect x="-3.5" y="-21" width="7" height="8" rx="1.5" transform="rotate(300)"/><rect x="-3.5" y="-21" width="7" height="8" rx="1.5" transform="rotate(330)"/><circle r="15"/></g><circle r="5" fill="#2a2012"/></svg><div><small>جائزتك (وقعت من عين زيرو)</small><b>ترس الزيتون</b><i>«صغير يدير كبيراً… فيُبطئ ما يركض.»</i></div></div>
   <div class="path" id="ePath"><span class="d">✓ أثبت إنك إنسان</span><span>←</span><span class="n">٢ عقل إيبلا</span></div>
   <button class="go" id="eNext">التالي ◀</button>
   <button class="go sec" id="eAgain">العب من جديد</button>
@@ -326,8 +326,8 @@ function finish(win) {
     $('eS').innerHTML = win ? [0, 1, 2].map(i => `<span class="${i < sN ? '' : 'o'}">★</span>`).join('') : '';
     $('eP').innerHTML = win ? `حلّيت ${AR(wins)} من ${AR(PER * 3)} تحدّي. عين زيرو انشقّت… وباب أرشيف <b>إيبلا</b> انفتح قدّامك.` : 'عقلك شغّال، بس استعجلت. ركّز وجرّب مرة تانية.';
     $('eR').style.display = $('ePath').style.display = win ? '' : 'none';
-    $('eNext').textContent = win ? 'التالي: عقل إيبلا ◀' : 'جرّب من جديد';
-    $('eNext').onclick = () => { $('end').classList.remove('on'); if (win) location.href = '../bits2/index.html'; else { $('cracks').setAttribute('opacity', 0); startGame(); } };
+    $('eNext').textContent = win ? 'التالي ◀' : 'جرّب من جديد';
+    $('eNext').onclick = () => { $('end').classList.remove('on'); if (win) $('back').click(); else { $('cracks').setAttribute('opacity', 0); startGame(); } };
     $('eAgain').style.display = win ? '' : 'none';
     $('eAgain').onclick = () => { $('end').classList.remove('on'); $('cracks').setAttribute('opacity', 0); startGame(); };
     $('end').classList.add('on'); fit($('end'));
@@ -338,6 +338,6 @@ fit($('start')); say('…إشارة؟');
 window.__human = { MG, get hearts() { return hearts; }, get round() { return round; }, get idx() { return idx; }, startGame, finish, get busy() { return busy; }, get cur() { return cur; } };
 </script>
 <script type="module" src="hall.js"></script>
-<script src="../radaa.js" data-mission="0" data-key="idlib.human.stars" data-n="99"></script>
+<script src="../radaa.js" data-mission="0" data-key="idlib.human.stars" data-n="1" data-ids="0"></script>
 </body>
 </html>

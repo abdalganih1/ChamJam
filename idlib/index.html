@@ -136,8 +136,8 @@ const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } 
 
 /* ---------- missions (order = mission index used by the Syria map) ---------- */
 const M = [
-  { id: 'press', name: 'معصرة الزيتون', sub: 'تروس ونسب سرعة', n: 3, key: 'idlib.press.prog', f: p => { const d = p.done || {}, o = {}; [1, 2, 3].forEach(i => { if (d[i]) o[i] = d[i]; }); return o; },
-    story: 'زيرو أطفأ المعصرة القديمة. عشّق التروس لتعود العجّانة للدوران وتدور بكرة كابل سيلك لينك.', pos: [-6, 0, 4] },
+  { id: 'human', name: 'أثبت إنك إنسان', sub: 'معركة عقل مع زيرو', n: 1, key: 'idlib.human.stars', f: p => (p[0] ? { 0: p[0] } : {}), /* user 2026-12-21: replaces the gear press as mission 1 */
+    story: 'زيرو لقط إشارة عقل بشري لسا شغّال. كسّر دروعه بتحدّيات ما بيحلّها إلا إنسان.', pos: [-6, 0, 4] },
   { id: 'bits', name: 'عقل إيبلا', sub: 'بوابات منطقية', n: 3, key: 'idlib.bits.save', f: p => { const d = p.done || {}, o = {}; ['night', 'door', 'fire'].forEach(k => { if (d[k]) o[k] = d[k]; }); return o; }, /* only the 3 stages the game still has */
     story: 'المولّد يدور، لكن عقل أرشيف إيبلا صامت. ابنه من البوابات المنطقية لتضيء سراقب وأريحا.', pos: [6, 0, -3] }
 ];
@@ -312,7 +312,7 @@ function nextIdx() { return S.findIndex(x => !x.full); }
 const STORY = [
   ['٢٠٣٤', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.', () => { camT.pos.set(14, 9, -2); camT.look.set(CLOCK[0], 5, CLOCK[1]); }],
   ['زيرو', 'فيروس صنعه ذكاء اصطناعي خارق: أطفأ سيلك لينك وكل الأجهزة وعطّل تفكير البشر. عقلك هو آخر عقل بشري ما زال يعمل.', () => { const [x, , z] = M[0].pos; camT.pos.set(x + 7, 6, z + 9); camT.look.set(x, 1.5, z); }],
-  ['إدلب', 'أرض الزيتون والمدن المنسية. أول طريق النور: المعصرة، ثم عقل إيبلا.', () => { camT.pos.set(-8, 16, 30); camT.look.set(-2, 1, -6); }]
+  ['إدلب', 'أرض الزيتون والمدن المنسية. أول طريق النور: أثبت لزيرو إنك إنسان، ثم عقل إيبلا.', () => { camT.pos.set(-8, 16, 30); camT.look.set(-2, 1, -6); }]
 ];
 let si = 0;
 function story() { mode = 'story'; $('#hub').classList.add('hidden'); $('#story').classList.remove('hidden'); pins.forEach(p => p.style.opacity = 0); si = 0; showStory(); camC.pos.set(-10, 30, 50); camC.look.set(0, 0, -8); }
