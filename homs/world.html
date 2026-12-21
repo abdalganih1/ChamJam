@@ -84,7 +84,12 @@ S.done=S.done.filter(id=>MISSIONS.some(m=>m.id===id));
 try{const MP=JSON.parse(localStorage.getItem('radaa.map.v1')||'null');const pr=MP&&MP.prov&&MP.prov['SYR-HI'];if(pr&&Array.isArray(pr.m))pr.m.forEach((st,i)=>{const m=MISSIONS[i];if(m&&!S.done.includes(m.id)){S.done.push(m.id);S.stars[m.id]=Math.max(1,st|0);}});}catch(e){}
 const saveS=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const isDone=id=>S.done.includes(id);
-const unlocked=i=>i===0||isDone(MISSIONS[i-1].id);
+// team mode (map writes prov['SYR-HI'].team = {done:{"<missionIdx>":stars}}): teammates' wins count, every mission is open
+let TEAM=null;
+function syncTeam(){try{const MP=JSON.parse(localStorage.getItem('radaa.map.v1')||'null');const pr=MP&&MP.prov&&MP.prov['SYR-HI'];TEAM=pr&&pr.team?pr.team:null;
+  if(TEAM&&TEAM.done)for(const k in TEAM.done){const m=MISSIONS[+k];if(!m)continue;if(!S.done.includes(m.id))S.done.push(m.id);S.stars[m.id]=Math.max(S.stars[m.id]||0,Math.max(1,TEAM.done[k]|0));}}catch(e){}}
+syncTeam();
+const unlocked=i=>!!TEAM||i===0||isDone(MISSIONS[i-1].id);
 const EMBED=(()=>{try{return window.parent!==window}catch(e){return true}})();
 
 // ================= engine =================
@@ -316,6 +321,7 @@ const frame=$('frame'),closeBtn=$('closeFrame');let current=null;
 function play(id){const m=MISSIONS.find(x=>x.id===id);current=id;frame.src=m.file;frame.style.display='block';closeBtn.style.display='block';}
 function closeFrame(){frame.style.display='none';closeBtn.style.display='none';frame.src='about:blank';current=null;}
 closeBtn.onclick=()=>{closeFrame();hub();};
+addEventListener('storage',e=>{if(e.key&&e.key!=='radaa.map.v1')return;syncTeam();status();applyLighting();if(inHub)hub();});
 addEventListener('message',e=>{
   const d=e.data;if(!d||typeof d!=='object')return;
   if(e.source!==frame.contentWindow)return;
