@@ -151,10 +151,10 @@ build_assets() {
   if [ -d "$PF/blender-video/mouse/godot" ]; then mkdir -p "$A/Godot"; cp "$PF/blender-video/mouse/godot"/* "$A/Godot/"; fi
   # أصول الحزمة المستخدمة في اللعبة (مجسمات، أصوات، خرائط) كما هي
   mirror "$WORK/map/map-web/public/assets" "$A/Game-Assets"
-  # الموسيقى
-  find "$PF/music" -name '*.mp3' -exec cp {} "$A/Music/" \;
+  # الموسيقى: أغاني المحافظات المستعملة فعلاً في اللعبة (تُنقل من Game-Assets حتى لا تتكرر)
+  if [ -d "$A/Game-Assets/audio/gov" ]; then mv "$A/Game-Assets/audio/gov"/* "$A/Music/"; rmdir "$A/Game-Assets/audio/gov"; fi
   # المصادر والتراخيص
-  cp "$HERE/docs/MUSIC_SOURCES.md" "$A/Sources/MUSIC_SOURCES.md"
+  cp -f "$PF/reports/audio-audit-2026-12-21/AUDIO_SOURCES.md" "$A/Sources/AUDIO_SOURCES.md" 2>/dev/null || cp "$HERE/docs/MUSIC_SOURCES.md" "$A/Sources/MUSIC_SOURCES.md"
   cp -f "$PF/submission/KIT_ASSETS_SOURCES.md" "$A/Sources/GAME-ASSETS_SOURCES.md" 2>/dev/null || true
   cp -f "$PF/reports/assets-sources-report.pdf" "$A/Sources/" 2>/dev/null || true
   for g in aleppo presentation; do cp -f "$PF/$g/ASSETS_SOURCES.md" "$A/Sources/ASSETS_SOURCES-$g.md" 2>/dev/null || true; done

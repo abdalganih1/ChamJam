@@ -14,7 +14,8 @@ EXACT = {
  'videos': 'فيديو بناء النموذج داخل محرر Blender',
  'Godot': 'خريطة سوريا ثنائية الأبعاد في Godot + فيديو العمل عليها',
  'Game-Assets': 'أصول مفتوحة المصدر مستخدمة في اللعبة (مصادرها في Sources/GAME-ASSETS_SOURCES.pdf)',
- 'Music': 'ألحان الخلفية (ملفات الفريق، مصدرها في Sources/MUSIC_SOURCES.pdf)',
+ 'Music': 'أغاني المحافظات المستعملة في اللعبة (ملفات الفريق، مصدرها في Sources/AUDIO_SOURCES.pdf)',
+ 'AUDIO_SOURCES.pdf': 'مصدر ومؤلف وترخيص وبصمة كل ملف صوت في اللعبة',
  'Sources': 'مصدر وترخيص كل أصل',
  'GAME-ASSETS_SOURCES.pdf': 'مصادر وتراخيص أصول Game-Assets (Kenney، Poly Pizza، geoBoundaries، Google Fonts…)',
  'MUSIC_SOURCES.pdf': 'مصدر ملفات الموسيقى',
@@ -37,7 +38,7 @@ def note(name, path):
     if name.endswith('.tscn'): return 'مشهد Godot'
     if name.endswith('.mp4') and 'Presentation' in path: return 'فيديو يُعرض داخل العرض'
     if name.endswith('.mp4'): return 'فيديو البناء'
-    if name.endswith('.mp3'): return 'لحن خلفية'
+    if name.endswith('.mp3'): return 'أغنية محافظة'
     return ''
 COLLAPSE = {'Game-Assets'}
 def walk(d, pre=''):
