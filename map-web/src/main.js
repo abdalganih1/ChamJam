@@ -608,7 +608,7 @@ function startArena(iso, idx) {
   if (real) {
     closePanel();
     if (TEAM.on) { setAt({ gov: iso, mission: idx }); const others = playersAt(iso, idx).filter((x) => x.pid !== TEAM.pid); if (others.length) toast('👥 ' + others.map((x) => x.name).join('، ') + ' داخل هون كمان'); }
-    openGame(real, `${P[iso].g.name} · ${m.t}`, (stars) => { finishMission(iso, idx, stars); if (!TEAM.on && (!isl || !isl.active)) openPanel(iso); }, { replay: idx < S.prov[iso].m.length });
+    openGame(real, `${P[iso].g.name} · ${m.t}`, (stars) => { finishMission(iso, idx, stars); if (!TEAM.on && (!isl || !isl.active)) openPanel(iso); }, { replay: TEAM.on ? !!teamDone(iso)[idx] : idx < S.prov[iso].m.length, onWin: TEAM.on ? (stars) => teamFinish(iso, idx, stars) : null });
     return;
   }
   Object.assign(AR, { on: true, iso, idx, ang: Math.random() * 6, speed: 2.2 + idx * 0.5 + (P[iso].g.main || 3) * 0.25, zone: Math.random() * Math.PI * 2, w: 0.95 - idx * 0.08, inner: 0.26, stopped: false });
@@ -991,7 +991,7 @@ $('#btn-bag').onclick = () => {
 $('#btn-sound').onclick = () => { const m = toggleMute(); setGovMuted(m); $('#btn-sound').classList.toggle('off', m); };
 $('#btn-dir').onclick = () => { $('#toast').classList.remove('show'); $('#d-team').textContent = TEAM.on || teamSaved() ? '🚪 خروج من الفريق' : '👥 لعب جماعي'; $('#dir').classList.add('show'); sfx('click', 0.4); };
 // اللعب الجماعي صار من الإعدادات (طلب المستخدم): دخول/خروج من الفريق
-$('#d-team').onclick = async () => { $('#dir').classList.remove('show'); sfx('click', 0.4); if (TEAM.on || teamSaved()) { leaveTeam(); toast('رجعت للعب الفردي'); } else { await initAudio().catch(() => {}); openLobby(urlRoom()); } };
+$('#d-team').onclick = async () => { $('#dir').classList.remove('show'); sfx('click', 0.4); if (TEAM.on || teamSaved()) { leaveTeam(); location.reload(); } else { await initAudio().catch(() => {}); openLobby(urlRoom()); } };
 $('#d-res').onclick = () => { for (const k in RES) S.res[k] = (S.res[k] || 0) + 5; save(); renderHUD(); refreshPanel(); toast('+5 من كل خامة'); };
 $('#d-win').onclick = async () => {
   $('#dir').classList.remove('show');
@@ -1246,7 +1246,7 @@ async function intro() {
   if (room || sv) $('#intro-team').textContent = room && (!sv || sv.code !== room) ? '👥 انضم للفريق' : '👥 تابع مع الفريق';
   mapReady.then(() => $('#intro-team').classList.add('ready'));
   $('#intro-team').onclick = async () => { await initAudio().catch(() => {}); sfx('click', 0.5); openLobby(room); };
-  if (room) mapReady.then(() => setTimeout(() => { if (!TEAM.on && !started) openLobby(room); }, 600));
+  if (room && (!sv || room !== sv.code)) mapReady.then(() => setTimeout(() => { if (!TEAM.on && !started) openLobby(room); }, 600));
   await mapReady;
   const go = $('#intro-go').onclick = async () => {
     if (teamSaved() || urlRoom()) leaveTeam();
@@ -1260,6 +1260,8 @@ async function intro() {
   };
   // لاعب راجع (مثلاً بعد فوز أو تحديث تلقائي): بلا بطاقة فردي/جماعي، بيكمل مباشرة. الجماعي من ⚙ الإعدادات
   if (!fresh && !room && !sv) { addEventListener('pointerdown', () => initAudio().catch(() => {}), { once: true }); go(); }
+  // طلب المستخدم (21/12 09:39): اللي بلّش جماعي بيضل جماعي بلا سؤال (بعد فوز أو تحديث تلقائي)؛ الفردي بس من ⚙ الإعدادات
+  else if (sv && (!room || room === sv.code)) { addEventListener('pointerdown', () => initAudio().catch(() => {}), { once: true }); $('#intro').classList.remove('show'); openLobby(sv.code); }
 }
 // ───────────────────────── المقدمة السينمائية: قصة سيلك لينك وزيرو، ثم أول مواجهة مع زيرو ─────────────────────────
 // 2031 سيلك لينك يربط المدن والناس تحكي → 2034 عين زيرو تفتح وتقطع الخطوط وتُطفئ سوريا → عشر سنين صمت
