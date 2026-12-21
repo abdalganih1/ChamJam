@@ -11,12 +11,15 @@ import * as TX from './textures.js';
 
 const DT_REC = 0.1, SPEED = 13, FF = 16, PAD_R = 6, BODY_R = 1.4, REWIND_T = 1.4;
 // أربع مراحل: كل مرحلة تضيف شيئاً واحداً فقط
+// الأعداد الثنائية (اختيار المستخدم 2026-12-21): كل باب = خانة ثنائية (1، 2، 4، 8 …) بترتيب gates،
+// وزيرو يطلب رقماً N: تقف نسخك على الأبواب التي مجموعها N، فتُكتب N بالثنائي (باب مشغول = 1، فاضي = 0).
 const LEVELS = [
-  { gates: ['sharqi', 'jabiya'], T: 15, drones: [], shields: [] },
-  { gates: ['sharqi', 'faradis', 'saghir'], T: 18, drones: [0], shields: [] },
-  { gates: ['sharqi', 'touma', 'faradis', 'jabiya', 'saghir'], T: 24, drones: [0, 1], shields: ['touma'] },
-  { gates: ['sharqi', 'touma', 'salam', 'faradis', 'jabiya', 'saghir', 'kisan'], T: 30, drones: [0, 1, 2], shields: ['touma', 'kisan'] }
+  { gates: ['sharqi', 'jabiya', 'saghir'], N: 4, T: 15, drones: [], shields: [] },
+  { gates: ['sharqi', 'jabiya', 'saghir'], N: 5, T: 15, drones: [], shields: [] },
+  { gates: ['sharqi', 'touma', 'faradis', 'jabiya', 'saghir'], N: 13, T: 18, drones: [0], shields: [] },
+  { gates: ['sharqi', 'touma', 'salam', 'faradis', 'jabiya', 'saghir', 'kisan'], N: 44, T: 22, drones: [0, 1], shields: [] }
 ];
+const bin = (n, w) => n.toString(2).padStart(w, '0');
 const A = 60, B = 34;                       // نصفا قطر السور البيضوي (شرق-غرب، شمال-جنوب)
 const ORIGIN = new THREE.Vector3(-3000, -600, 3000); // المجسم معزول بعيداً عن المدينة
 // الأبواب بترتيبها الحقيقي حول السور (الزاوية: 0 = الشرق، 90 = الشمال)
@@ -162,7 +165,7 @@ export function startGates(ctx) {
   // ---------- الواجهة ----------
   const ui = h('div', { class: 'hud gt-hud' },
     h('div', { class: 'hud-top' },
-      h('div', { class: 'gt-meta' }, h('div', { class: 'gt-round', id: 'round' }, ''), h('div', { class: 'gt-dots', id: 'dots' })),
+      h('div', { class: 'gt-meta' }, h('div', { class: 'gt-round', id: 'round' }, ''), h('div', { class: 'gt-bin', id: 'dots' })),
       h('div', { class: 'gt-clock', html: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="ck-bg"/><circle cx="50" cy="50" r="44" class="ck-fg" id="ckFg"/></svg><b id="time">15</b>' })),
     h('div', { class: 'gt-rewind hidden', id: 'rewind' }, '⏪'),
     h('div', { class: 'banner hidden', id: 'banner' }),
@@ -170,8 +173,8 @@ export function startGates(ctx) {
     h('div', { class: 'center-start', id: 'startBox' },
       h('div', { class: 'brief' },
         h('h2', {}, 'أبواب دمشق السبعة'),
-        h('p', {}, 'كل الأبواب لازم تضوي بنفس الثانية... وأنت وحدك!'),
-        h('div', { class: 'chips' }, h('span', {}, '👆 اضغط لتمشي'), h('span', {}, '⏪ الزمن يرجع'), h('span', {}, '👥 نسختك تساعدك')),
+        h('p', {}, 'كل باب إلو رقم. وقّف نسخك على أبواب مجموعها رقم زيرو.'),
+        h('div', { class: 'chips' }, h('span', {}, '🔢 1 · 2 · 4 · 8'), h('span', {}, '⏪ الزمن بيرجع'), h('span', {}, '👥 نسختك بتساعدك')),
         h('button', { class: 'cta', id: 'goBtn' }, '▶ يلا'))));
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
@@ -234,9 +237,17 @@ export function startGates(ctx) {
     return [c.path[i * 2] + (c.path[j * 2] - c.path[i * 2]) * k, c.path[i * 2 + 1] + (c.path[j * 2 + 1] - c.path[i * 2 + 1]) * k];
   }
   const recPos = t => clonePos({ path: S.rec }, t);
+  // قيمة كل باب بالمرحلة الحالية، والمجموع
+  const val = i => 1 << active.indexOf(i);
+  const sumOf = set => [...set].reduce((a, i) => a + val(i), 0);
+  // لوحة الثنائي: خانات من الأكبر للأصغر (1 = باب عليه نسخة)، ثم المجموع والهدف
   function dotsUpd() {
     const d = $('dots'); d.innerHTML = '';
-    active.forEach(i => d.append(h('i', { class: claimed().includes(i) ? 'on' : '' })));
+    const row = h('div', { class: 'gt-bits' });
+    const cl = S.phase === 'burst' && S.winSet ? [...S.winSet] : claimed();
+    active.slice().reverse().forEach(i => row.append(h('i', { class: cl.includes(i) ? 'on' : '' }, h('b', {}, cl.includes(i) ? '1' : '0'), h('small', {}, String(val(i))))));
+    const sum = sumOf(cl);
+    d.append(row, h('div', { class: 'gt-sum' + (sum === cfg.N ? ' ok' : '') }, h('span', {}, '= ' + sum), h('b', {}, '🎯 ' + cfg.N)));
     $('round').textContent = `${LV + 1}/4`;
     $('undo').classList.toggle('hidden', !clones.length || S.phase !== 'ready');
   }
@@ -250,7 +261,7 @@ export function startGates(ctx) {
   function bodiesAt(t) { const b = clones.map(c => clonePos(c, t)); helpers.forEach(x => b.push([x.x, x.z])); if (S.phase === 'run' || S.phase === 'rewind') b.push([S.pos.x, S.pos.y]); return b; }
 
   function setupLevel() {
-    cfg = LEVELS[LV]; active = cfg.gates.map(gidx);
+    cfg = LEVELS[LV]; active = cfg.gates.map(gidx); S.winSet = null;
     clones.splice(0).forEach(c => { model.remove(c.body); model.remove(c.line); });
     helpers.splice(0).forEach(x => model.remove(x.b)); souk = false; drawPath();
     AB.recharge('logic_ctrl'); AB.recharge('souk_algo');
@@ -260,14 +271,15 @@ export function startGates(ctx) {
       pads[i].visible = on; arrows[i].visible = on; beams[i].material.opacity = 0;
       padM[i].emissive.set(0xffc04a); padM[i].emissiveIntensity = 0.3;
       labels[i].lo.visible = on; labels[i].el.style.display = on ? '' : 'none';
+      if (on) { labels[i].el.innerHTML = ''; labels[i].el.append(h('em', {}, String(1 << cfg.gates.indexOf(g.id))), ' ' + g.name); }
       if (shields[g.id]) { const sOn = cfg.shields.includes(g.id); shields[g.id].mesh.visible = sOn; shields[g.id].active = sOn; }
     });
     plateM.forEach(p => { const on = cfg.shields.includes(p.opens); p.mesh.visible = on; p.line.visible = on; p.active = on; p.chip.lo.visible = on; p.chip.el.style.display = on ? '' : 'none'; });
     for (const id in shields) { const on = cfg.shields.includes(id); shields[id].chip.lo.visible = on; shields[id].chip.el.style.display = on ? '' : 'none'; }
     drones.forEach((d, i) => { d.visible = cfg.drones.includes(i); });
     S.round = 0;
-    const intro = [null, '⚡ درون زيرو! ابعد عنه', '🟦 درع! نسخة على اللوحة الزرقا بتفتحه', 'السبعة كلهم!'];
-    if (intro[LV]) { banner(intro[LV], LV === 1 ? 'bad' : '', 3); ruleUntil = performance.now() + 3000; }
+    const intro = [`🎯 زيرو بدو الرقم ${cfg.N}`, `🎯 ${cfg.N}: باب واحد ما بيكفي`, `🎯 ${cfg.N} ⚡ وانتبه للدرون`, `🎯 ${cfg.N} … متل سنة 20${cfg.N}`];
+    banner(intro[LV], LV === 2 ? 'bad' : '', 3); ruleUntil = performance.now() + 3000;
     if (LV === 1 || LV === 3) zero.glitch(); // بلا فقاعات كلام وقت اللعب
     readyRound();
   }
@@ -293,18 +305,22 @@ export function startGates(ctx) {
     S.phase = 'eval'; S.tEnd = S.t; targetMark.visible = false; hand.visible = false; handEl.style.display = 'none';
     S.ff = false; $('rewind').classList.add('hidden');
     const gi = gateAt(S.pos.x, S.pos.y);
-    const ok = gi >= 0 && !claimed().includes(gi);
+    const free = gi >= 0 && !claimed().includes(gi);
+    const over = free && sumOf(claimed()) + val(gi) > cfg.N; // بيطلع الرقم أكبر من المطلوب
+    const ok = free && !over;
     // لحظة الحقيقة: الأبواب المشغولة الآن تطلق شعاعاً
     const occupied = new Set(clones.map(c => c.gate)); if (ok) occupied.add(gi);
     [...occupied].forEach((i, k) => { beams[i].material.opacity = 0.6; setTimeout(() => chime(k), k * 120); });
-    const all = active.every(i => occupied.has(i));
-    if (ok && all) return levelWin();
+    if (ok && sumOf(occupied) === cfg.N) return levelWin();
     if (ok) {
-      banner(`✓ ${GATES[gi].name}`, 'good', 1.2);
+      const sum = sumOf(occupied), rest = active.filter(i => !occupied.has(i));
+      // ما في باب بيكمّل الرقم؟ (كل الباقي أكبر من اللي ناقص) → بنطلب التراجع
+      const stuck = !rest.some(i => val(i) <= cfg.N - sum);
+      banner(stuck ? `${sum} … ما في باب بيكمّل لـ ${cfg.N}: ↶ تراجع` : `✓ ${val(gi)} · صار ${sum} من ${cfg.N}`, stuck ? 'bad' : 'good', stuck ? 2.4 : 1.3);
       setTimeout(() => rewind(gi), 1100);
     } else {
       S.fails++; sfx('err', 0.5); E.shake(0.4);
-      banner(gi >= 0 ? 'هاد الباب إلو نسخة!' : S.blockEnd ? 'الدرع مسكّر: خلّي نسخة واقفة على اللوحة الزرقا' : 'ما وصلت لباب!', 'bad', S.blockEnd ? 2.6 : 1.3);
+      banner(over ? `${sumOf(claimed())} + ${val(gi)} = ${sumOf(claimed()) + val(gi)} أكبر من ${cfg.N}!` : gi >= 0 ? 'هاد الباب إلو نسخة!' : S.blockEnd ? 'الدرع مسكّر: خلّي نسخة واقفة على اللوحة الزرقا' : 'ما وصلت لباب!', 'bad', S.blockEnd ? 2.6 : 1.3);
       setTimeout(() => rewind(-1), 1200);
     }
   }
@@ -342,9 +358,12 @@ export function startGates(ctx) {
   // 💥 كل الأبواب في اللحظة نفسها
   function levelWin() {
     S.phase = 'burst'; sfx('win'); E.shake(0.8);
-    active.forEach(i => { beams[i].material.opacity = 0.85; padM[i].emissive.set(0x9fffc8); padM[i].emissiveIntensity = 3; });
+    claimed().concat(gateAt(S.pos.x, S.pos.y)).filter(i => i >= 0).forEach(i => { beams[i].material.opacity = 0.85; padM[i].emissive.set(0x9fffc8); padM[i].emissiveIntensity = 3; });
+    S.winSet = new Set(claimed().concat(gateAt(S.pos.x, S.pos.y)).filter(i => i >= 0));
+    dotsUpd();
     burst.visible = true; burst.scale.setScalar(1); burstM.opacity = 0.9; S.burstK = 0;
-    banner(LV < 3 ? `✨ ${active.length} أبواب بنفس الثانية!` : '✨ الأبواب السبعة اشتغلت!', 'good', 2.4);
+    // الرقم بالثنائي: 1 للباب المشغول و0 للفاضي، من الخانة الكبيرة للصغيرة
+    banner(`✨ ${cfg.N} = ${active.slice().reverse().map(i => S.winSet.has(i) ? 1 : 0).join('')}`, 'good', 2.6);
     setTimeout(() => {
       burst.visible = false;
       if (LV < LEVELS.length - 1) { LV++; setupLevel(); }
@@ -357,7 +376,7 @@ export function startGates(ctx) {
     const c = ORIGIN.clone();
     E.camTo([c.x + 30, c.y + 120, c.z + 140], [c.x, c.y + 20, c.z], 3).then(() => {
       const stars = S.fails <= 2 ? 3 : S.fails <= 6 ? 2 : 1;
-      complete(stars, 'سبع نسخ منك فعّلت الأبواب السبعة بنفس الثانية، واكتمل سيلك لينك حول دمشق القديمة.');
+      complete(stars, 'كتبت 44 بالنظام الثنائي: 0101100. هيك الحاسوب بيكتب كل رقم، بأبواب مفتوحة (1) ومسكّرة (0).');
     });
   }
   // حلقة الانفجار الضوئي
@@ -500,7 +519,10 @@ export function startGates(ctx) {
     hint() {
       if (S.phase !== 'run' && S.phase !== 'ready') return null;
       if (S.phase === 'run' && (S.ff || S.stun > 0 || (S.target && S.target.distanceTo(S.pos) > 0.3))) return null;
-      const free = active.filter(i => !claimed().includes(i)); if (!free.length) return null;
+      // الأبواب اللي بتلزم للرقم (خانات N) ولسا فاضية؛ وإذا علقت (باب غلط) → التراجع
+      const need = active.filter(i => (cfg.N & val(i)) && !claimed().includes(i));
+      if (claimed().some(i => !(cfg.N & val(i))) && S.phase === 'ready') return $('undo');
+      const free = need.length ? need : active.filter(i => !claimed().includes(i)); if (!free.length) return null;
       const near = free.slice().sort((a, b) => gatePos(GATES[a], 0.9).distanceTo(S.pos) - gatePos(GATES[b], 0.9).distanceTo(S.pos))[0];
       let gp = gatePos(GATES[near], 0.9);
       const sh = shields[GATES[near].id], shut = id => shields[id] && shields[id].active && !plateLater(id, S.phase === 'run' ? S.t : 0, 10);
