@@ -118,6 +118,7 @@ build_windows() {
   (cd "$B" && [ -d node_modules/electron-builder ] || (echo '{"name":"radaa-alzalam","version":"1.0.0","description":"Radaa Al-Zalam","author":"Techno Enjaz"}' > package.json && npm i --silent -D electron-builder@25))
   (cd "$B" && rm -rf out && npx electron-builder --win portable --x64 --prepackaged "$WORK/win/RadaaAlZalam" --config eb.json >/dev/null)
   mkdir -p "$OUT/2-EXE"; cp "$B/out/RadaaAlZalam.exe" "$OUT/2-EXE/RadaaAlZalam.exe"
+  cp "$HERE/electron/safe-start.bat" "$WORK/win/RadaaAlZalam/Safe-Start.bat"
   python3 "$HERE/tools/zipdir.py" "$OUT/2-EXE/RadaaAlZalam-Windows-folder.zip" "$WORK/win" RadaaAlZalam
 }
 

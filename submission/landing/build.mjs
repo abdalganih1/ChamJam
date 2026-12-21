@@ -73,7 +73,7 @@ footer{margin-top:clamp(10px,2.4vh,24px);color:#6f7799;font-size:.8rem;text-alig
     <div class="qr" aria-label="QR لوحة المدير">${qr(DIRECTOR)}</div>
   </section>
 </main>
-<footer>radaa.technoenjaz.com</footer>
+<footer>chamjam.technoenjaz.com</footer>
 </body></html>`;
 
 rmSync('dist', { recursive: true, force: true }); mkdirSync('dist');

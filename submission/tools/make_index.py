@@ -53,7 +53,7 @@ h2{{margin:.1em 0;font-size:1.2rem}} section p{{color:#9aa3c7;margin:.3em 0 .6em
 ul{{margin:0;padding:0 1.1em}} li span{{color:#6f7799;font-size:.85em}}
 </style></head><body><main>
 <h1>ردع الظلام</h1>
-<div class="sub">لعبة مغامرات تعليمية (STEM) في عالم سوري — حزمة التسليم لمسابقة ChamJam 2026 · تكنو إنجاز · <a href="https://radaa.technoenjaz.com">radaa.technoenjaz.com</a></div>
+<div class="sub">لعبة مغامرات تعليمية (STEM) في عالم سوري — حزمة التسليم لمسابقة ChamJam 2026 · تكنو إنجاز · <a href="https://chamjam.technoenjaz.com">chamjam.technoenjaz.com</a></div>
 <p>{readme} · <a href="https://radaa-map.pages.dev">▶ العب على الويب</a></p>
 {big}
 <div class="grid">{"".join(rows)}</div>
