@@ -79,6 +79,13 @@ export function startQasioun(ctx) {
   const pulses = [];
   const pulseM = () => new THREE.MeshBasicMaterial({ color: 0xff0a3c, transparent: true, opacity: 0.6, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
 
+  // الزجاج يعكس من وجه واحد (النحاس من الخلف). نلفّ المرآة نصف دورة حتى يواجه زجاجها مصدر الضوء:
+  // الكشّاف للمرآة الأولى، والمرآة السابقة لما بعدها (نفس الخط، فالحل ما بيتغيّر)
+  function faceLight(i) {
+    const m = S.mirrors[i], L = i === 0 ? SRC : S.mirrors[i - 1];
+    if ((L.x - m.x) * Math.sin(m.a) - (L.y - m.y) * Math.cos(m.a) < 0) m.a += Math.PI;
+  }
+
   // ---------- الجولة ----------
   let S = { city: 100, t: 0, retries: 0 };
   let phaseObjs = [];
@@ -90,6 +97,7 @@ export function startQasioun(ctx) {
     const P = PHASES[p];
     Object.assign(S, { phase: p, P, hp: 100, city: Math.max(S.city, 60), rot: 0, pulseT: P.pulse, sel: -1, state: S.state === 'brief' ? 'brief' : 'play', hitting: false, angleInfo: null, letter: 0, entry: '', marked: 0 });
     S.mirrors = P.mirrors.map(([x, y], i) => ({ x, y, a: 0.3 + i * 1.1 }));
+    S.mirrors.forEach((m, i) => faceLight(i));
     // المرايا
     S.mirrorObjs = S.mirrors.map(m => {
       const g = new THREE.Group(); g.position.copy(to3(m.x, m.y));
@@ -226,9 +234,9 @@ export function startQasioun(ctx) {
     const p3 = E.rayPlane(e, plane); if (!p3) return;
     const p = to2(p3), m = S.mirrors[drag.i];
     if (Math.hypot(p.x - drag.p0.x, p.y - drag.p0.y) > 6) drag.moved = true;
-    if (drag.moved && Math.hypot(p.x - m.x, p.y - m.y) > 10) m.a = Math.atan2(p.y - m.y, p.x - m.x);
+    if (drag.moved && Math.hypot(p.x - m.x, p.y - m.y) > 10) { m.a = Math.atan2(p.y - m.y, p.x - m.x); faceLight(drag.i); }
   };
-  const onUp = () => { if (drag && !drag.moved) { S.mirrors[drag.i].a += Math.PI / 12; sfx('click', 0.4); } drag = null; };
+  const onUp = () => { if (drag && !drag.moved) { S.mirrors[drag.i].a += Math.PI / 12; faceLight(drag.i); sfx('click', 0.4); } drag = null; };
   E.dom.addEventListener('pointerdown', onDown); E.dom.addEventListener('pointermove', onMove); E.dom.addEventListener('pointerup', onUp);
 
   // 💍 الخاتم: كل النسخ تضرب عيونها بنفس الثانية
@@ -257,6 +265,7 @@ export function startQasioun(ctx) {
       p = { x: p.x + d.x * best.t, y: p.y + d.y * best.t }; pts.push({ ...p });
       if (best.type === 'mirror') {
         const m = S.mirrors[best.i], nx = -Math.sin(m.a), ny = Math.cos(m.a), dot = d.x * nx + d.y * ny;
+        if (dot <= 0) { result = 'rock'; break; } // وصل الضوء لظهر المرآة (النحاس): ما في انعكاس
         if (best.i === S.sel) info = Math.round(Math.acos(Math.min(1, Math.abs(dot))) * 180 / Math.PI);
         d = { x: d.x - 2 * dot * nx, y: d.y - 2 * dot * ny }; last = best.i; continue;
       }
