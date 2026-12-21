@@ -236,11 +236,19 @@ function story() {
   stopMission(); layer.innerHTML = ''; applyHubLighting();
   E.camera.position.set(-500, 420, -1300); E.target.set(120, 200, -720);
   E.camTo([-120, 260, -380], [120, 120, -700], 6).then(() => E.camTo([60, 150, 330], [30, 30, -170], 5));
-  const lines = [
+  // المستخدم 2026-12-21: القصة العامة (2034/2044) ما تنعاد بكل محافظة. مقدمة الخريطة بتحكيها؛ إذا انشافت (radaa.introSeen)
+  // منحكي بس فصل دمشق، الفصل الأخير.
+  let introSeen = false; try { introSeen = localStorage.getItem('radaa.introSeen') === '1'; } catch (e) {}
+  const general = [
     ['2034', 'زيرو، فيروس صنعه ذكاء اصطناعي، أطفأ «سيلك لينك» وكل جهاز.'],
-    ['2044', 'عشر سنين والآلات تفكّر عن الناس، والناس نسيت كيف تفكّر. إلا أنت: عقل بشري لسا شغّال.'],
-    ['دمشق', 'آخر قطعة من سيلك لينك، وقلب زيرو فوق قاسيون. شغّل الخط بعقلك.']
+    ['2044', 'عشر سنين والآلات تفكّر عن الناس، والناس نسيت كيف تفكّر. إلا أنت: عقل بشري لسا شغّال.']
   ];
+  const lines = [
+    ...(introSeen ? [] : general),
+    ['دمشق', 'آخر محطة. من إدلب لحمص رجع الضو، وخيط سيلك لينك صار ناطرك هون ليكمل.'],
+    ['قاسيون', 'زيرو مستخبّي بقلب الجبل وحاسس إنك جاي. الأنفاق، الأبواب، لوحة بردى… وبعدين المواجهة الأخيرة.']
+  ];
+  if (!introSeen) try { localStorage.setItem('radaa.introSeen', '1'); } catch (e) {}
   let i = 0;
   const title = h('div', { class: 'story-title' }), text = h('p', {}), next = h('button', { class: 'cta' }, 'التالي');
   const card = h('div', { class: 'story-card' }, title, text, next, h('button', { class: 'skip', onclick: go }, 'تخطَّ'));
