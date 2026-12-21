@@ -18,7 +18,7 @@ import { initPWA } from './pwa.js';
 import { createDirector } from './director.js';
 import { initGames, loadRegistry, gameFor, openGame, openWorld } from './games.js';
 import { createIsland } from './island.js';
-import { TEAM, initTeam, openLobby, leave as leaveTeam, setAt, sendDone, sendFinished, playersAt, elapsed, fmt, saved as teamSaved, urlRoom } from './team.js';
+import { TEAM, notify as teamNotify, initTeam, openLobby, leave as leaveTeam, setAt, sendDone, sendFinished, playersAt, elapsed, fmt, saved as teamSaved, urlRoom } from './team.js';
 const DIRECTOR = location.hash === '#director';
 // أزرار المطوّر (+5 خامات، أنهِ المحافظة، هجوم زيرو، أضِئ كل شيء) والخامات بالشريط: بس بخريطة المدير أو مع ?dev
 const DEV = DIRECTOR || /[?&]dev\b/.test(location.search);
@@ -725,7 +725,7 @@ async function liberate0(iso) {
   await t;
   syncAll(false); p.nextProd = now + 4;
   if (iso === 'SYR-DI') { await finale(); return; }
-  if (TEAM.on) { const ri = ROUTES.findIndex((r) => r.main && r.a === iso); if (ri >= 0 && !S.routes[ri] && S.prov[ROUTES[ri].b].st >= 1) { S.routes[ri] = true; save(); syncRoutes(); const o = routeObjs[ri]; o.mesh.visible = true; o.mat.uniforms.uState.value = 2; await new Promise((res) => tween(1.4, (e) => { o.mat.uniforms.uProg.value = e; }, res, (x) => x)); o.mat.uniforms.uState.value = 3; } }
+  if (TEAM.on) { const ri = ROUTES.findIndex((r) => r.main && r.a === iso); if (ri >= 0 && !S.routes[ri] && S.prov[ROUTES[ri].b].st >= 1) { S.routes[ri] = true; save(); syncRoutes(); const o = routeObjs[ri]; o.mesh.visible = true; o.mat.uniforms.uState.value = 2; await new Promise((res) => tween(1.4, (e) => { o.mat.uniforms.uProg.value = e; }, res, (x) => x)); o.mat.uniforms.uState.value = 3; await wait(0.5); if (!anyOverlay() && !gameShown()) { const go = await nextOrReplay(iso, ROUTES[ri].b); enterIsland(go); } return; } }
   // خط النور بينمدّ لحاله للمحافظة الجاية (مسار واحد، بلا سحب ولا تكلفة)، وبعدين منفوت عليها
   const nextMain = ROUTES.findIndex((r, i) => r.main && r.a === iso && routeAvailable(i));
   if (nextMain >= 0) {
@@ -1024,7 +1024,8 @@ async function enterIsland(iso) {
   routeBtn.hidden = !(s.st === 2 && ROUTES.some((r, i) => r.a === iso && routeAvailable(i)));
   const world = islRegistry.worlds && islRegistry.worlds[iso];
   // طلب المستخدم 21:35: الضغط على محافظة بيفوّتك على عالمها مباشرة (بلا محطات الجزيرة)
-  if (world) { document.body.classList.remove('on-island'); return enterCampaignWorld(iso, world); }
+  // جماعي: منبيّن محطات الجزيرة (مين داخل وين + أي لعبة بأي ترتيب)، والعالم من زر 🌐
+  if (world && !TEAM.on) { document.body.classList.remove('on-island'); return enterCampaignWorld(iso, world); }
   const st = campaignStations(iso);
   if (TEAM.on) setAt({ gov: iso, mission: null });
   await isl.enter(iso, st, { title: P[iso].g.name + ' · ' + (TEAM.on ? Object.keys(teamDone(iso)).length : s.m.length) + '/' + st.length, onWorld: world ? () => enterCampaignWorld(iso, world) : null });
@@ -1071,12 +1072,12 @@ const CHAIN = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'];
 const teamDone = (iso) => (TEAM.state && TEAM.state.done && TEAM.state.done[iso]) || {};
 const doneCount = (iso) => Object.keys(teamDone(iso)).filter((k) => +k < GOV[iso].missions.length).length;
 function teamTargets(st) {
-  const n = Math.max(1, st.players.length); const out = {}; let prevLib = true, open = 0;
+  const n = Math.max(1, st.players.length); const out = {}; let prevLib = true, open = 0, opened = 0;
   for (const iso of CHAIN) {
     const total = GOV[iso].missions.length, cnt = doneCount(iso);
     let v;
     if (cnt >= total && prevLib) v = 2;
-    else { v = open === 0 || open < n || cnt > 0 ? 1 : 0; prevLib = false; if (v === 1) open += total - cnt; }
+    else { v = open === 0 || open < n || cnt > 0 || (n > 1 && opened < 2) ? 1 : 0; prevLib = false; if (v === 1) { open += total - cnt; opened++; } }
     out[iso] = v;
   }
   return out;
@@ -1134,10 +1135,7 @@ function teamFinish(iso, idx, stars) {
 function teamWinToast(d) {
   if (d.pid === TEAM.pid || !TEAM.state) return;
   const p = TEAM.state.players.find((x) => x.pid === d.pid); if (!p) return;
-  let box = $('#team-win-toast'); if (!box) { box = document.createElement('div'); box.id = 'team-win-toast'; document.body.appendChild(box); }
-  const el = document.createElement('span'); el.className = 'tp'; el.style.setProperty('--c', p.color);
-  el.innerHTML = `<i>${(p.name || '؟')[0]}</i>`; el.append(`${p.name} ✓ ${GOV[d.gov].name} ${d.mission + 1} ${'★'.repeat(d.stars)}`);
-  box.appendChild(el); setTimeout(() => el.remove(), 3200); sfx('ok', 0.5, 1.3);
+  teamNotify(p, `${p.name} ✓ ${GOV[d.gov].name} ${d.mission + 1} ${'★'.repeat(d.stars)}`);
 }
 async function teamStart(st) {
   // نحفظ اللعب الفردي جانباً، والفريق بيبلّش من خريطة جديدة
@@ -1473,5 +1471,5 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
     const ready = Object.keys(S.prov).find((k) => S.prov[k].st === 1 && S.prov[k].m.length >= GOV[k].missions.length);
     if (ready) { const tryGo = () => { if (TEAM.on) return; if (!started || anyOverlay()) return setTimeout(tryGo, 700); setTimeout(async () => { await revealRewards(ready); await liberate(ready); }, 1500); }; tryGo(); }
   }
-  window.__radaa = { busy: () => busyN > 0 || building, controls, S, P, startRaid, finishMission, tryBuild, openPanel, enterIsland, leaveIsland, get isl() { return isl; } }; window.__cam = camera;
+  window.__radaa = { get S() { return S; }, busy: () => busyN > 0 || building, controls, P, startRaid, finishMission, tryBuild, openPanel, enterIsland, leaveIsland, get isl() { return isl; } }; window.__cam = camera;
 })();
