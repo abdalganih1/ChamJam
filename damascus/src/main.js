@@ -94,7 +94,7 @@ function hubCamera(cardH = 140) {
   const dirs = portrait ? [[15, 260, 760]] : [[40, 120, 500], [260, 170, 420], [420, 190, 300]];
   const cam = camera.clone(); cam.aspect = w / hh; cam.fov = portrait ? 68 : w / hh > 1.9 ? 58 : 50; cam.updateProjectionMatrix();
   // المساحة المتاحة بين الشريط العلوي وبطاقة الأسفل (بإحداثيات NDC من -1 إلى 1)
-  const yTop = 1 - 2 * (80 / hh), yBot = -1 + 2 * (Math.max(140, cardH + 40) / hh), xMax = 1 - 2 * (72 / w);
+  const yTop = 1 - 2 * (80 / hh), yBot = -1 + 2 * (Math.max(140, cardH + 64) / hh), xMax = 1 - 2 * (72 / w);
   const bbox = () => { cam.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, behind = false;
     pts.forEach(p => { const q = p.clone().project(cam); if (q.z > 1) behind = true; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
     return { x0, x1, y0, y1, behind }; };
@@ -156,7 +156,15 @@ function hub() {
     const p = SPOTS[nx.id](), v = new THREE.Vector3(...cp).sub(new THREE.Vector3(...cl)).multiplyScalar(0.45);
     E.camTo(p.clone().add(v).toArray(), p.toArray(), 1.6).then(() => E.camTo(cp, cl, 1.4));
   } else E.camTo(cp, cl, 2.5);
-  hubTick = () => pins.forEach(([el, p]) => { const s = E.project(p); el.style.transform = `translate(${s.x}px, ${s.y}px)`; el.style.display = s.behind ? 'none' : ''; });
+  let flipT = 0;
+  hubTick = dt => {
+    pins.forEach(([el, p]) => { const s = E.project(p); el.style.transform = `translate(${s.x}px, ${s.y}px)`; el.style.display = s.behind ? 'none' : ''; });
+    // إذا اسمين علامتين تراكبوا، اسم التانية بيطلع فوق نقطتها (مراجعة اللمس: ما في اسم يغطّي اسم)
+    if ((flipT += dt || 0.016) < 0.3) return; flipT = 0;
+    pins.forEach(([el]) => el.classList.remove('flip'));
+    const L = pins.map(([el]) => el.querySelector('.pin-lbl').getBoundingClientRect());
+    for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) { const a = L[i], b = L[j]; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) pins[i][0].classList.add('flip'); }
+  };
   E.on(hubTick);
 }
 function toast(t) { const el = h('div', { class: 'toast' }, t); layer.append(el); setTimeout(() => el.remove(), 2600); }

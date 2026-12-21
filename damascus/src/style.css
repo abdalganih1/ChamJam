@@ -415,3 +415,15 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 #ui .pin .pin-dot, #ui .pin .pin-lbl { pointer-events: auto; }
 /* لوحة بردى بالطول: أدوات الحقيبة صفّ بالنص فوق الشريط، ما بتغطّي الرسالة ولا بتنقص أسماؤها عن الحافة */
 @media (orientation: portrait) { .pz-hud .ab-bar { flex-direction: row; gap: 34px; left: 50%; transform: translateX(-50%); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 70px); } }
+/* اسم العلامة فوق النقطة لما يتراكب مع اسم تاني */
+.pin.flip { flex-direction: column-reverse; margin-top: -60px; }
+/* الحقيبة بالعرض القصير: كل الأدوات بتساع بلا سحب (مراجعة اللمس NEW-DI-05) */
+.drawer { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+@media (max-height: 420px) {
+  .drawer { padding-top: max(50px, calc(env(safe-area-inset-top) + 46px)); gap: 4px; }
+  .drawer-head { font-size: 15px; }
+  .inv { gap: 5px; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+  .item { padding: 4px 6px; font-size: 11px; }
+  .item .desc { margin: 1px 0; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .item button { padding: 2px 4px; min-height: 28px; font-size: 12px; margin-top: 2px; }
+}
