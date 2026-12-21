@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf2"/><stop offset="1" stop-color="#aab3bf"/></linearGradient>
+<linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".5" stop-color="#d9a441"/><stop offset="1" stop-color="#8a5a17"/></linearGradient>
+<radialGradient id="g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7dffb0" stop-opacity=".55"/><stop offset="1" stop-color="#7dffb0" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="100" cy="104" r="92" fill="url(#g)"/>
+<rect x="38" y="40" width="124" height="128" rx="12" fill="url(#br)"/>
+<rect x="44" y="46" width="112" height="116" rx="9" fill="url(#b)"/>
+<rect x="44" y="46" width="112" height="14" rx="7" fill="#1f6b46"/>
+<text x="100" y="57" font-family="sans-serif" font-size="9" font-weight="900" fill="#d8ffe8" text-anchor="middle">PLC · حمص</text>
+<rect x="54" y="68" width="92" height="40" rx="6" fill="#0b1726" stroke="#3ad17a" stroke-width="2"/>
+<text x="138" y="85" font-family="sans-serif" font-size="12" font-weight="900" fill="#7dffb0" text-anchor="end">إذا ◀ أخضر</text>
+<text x="138" y="101" font-family="sans-serif" font-size="12" font-weight="900" fill="#ffd27a" text-anchor="end">وإلا ◀ أحمر</text>
+<g fill="#3ad17a"><circle cx="60" cy="122" r="4"/><circle cx="74" cy="122" r="4"/><circle cx="88" cy="122" r="4" fill="#ffcf4a"/><circle cx="102" cy="122" r="4"/><circle cx="116" cy="122" r="4" fill="#ff5a4d"/><circle cx="130" cy="122" r="4"/><circle cx="144" cy="122" r="4"/></g>
+<g fill="#5b6471"><rect x="54" y="136" width="10" height="16" rx="2"/><rect x="70" y="136" width="10" height="16" rx="2"/><rect x="86" y="136" width="10" height="16" rx="2"/><rect x="102" y="136" width="10" height="16" rx="2"/><rect x="118" y="136" width="10" height="16" rx="2"/><rect x="134" y="136" width="10" height="16" rx="2"/></g>
+<path d="M59 152v22M75 152v26M91 152v20M107 152v24M123 152v22M139 152v26" stroke="#e2483c" stroke-width="3" stroke-linecap="round"/>
+<path d="M75 178v6M107 176v8M139 178v6" stroke="#2a7de1" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -44,3 +44,6 @@
 - `assets/station.jpg` مرسومة بالكود بالكامل من `tools/render-scene.html` (mode=bg): واجهة محطة مستوحاة من محطة الحجاز بدمشق (1913–1917، المعماري فرناندو دي أراندا): جناحان بطابقين، كتلة وسطى أعلى بثلاث بوابات مقوّسة وثلاث نوافذ علوية طويلة، أقواس بصنج أبلق (بازلت/حجر كلسي)، شرفات مسنّنة، ساعة في الوسط، وقاطرة بخارية معروضة أمام المبنى (كما تُعرض قاطرة سويسرية الصنع أمام محطة الحجاز).
 - المراجع (معلومات فقط، بدون أي صورة منسوخة): https://en.wikipedia.org/wiki/Hejaz_Railway_Station,_Damascus ، https://arab-architecture.org/db/building/hijaz-railway-station
 - الأشجار: Kenney CC0 كما في الأعلى.
+
+## Reward pictures (2026-12-21)
+- `rewards/logic_ctrl.svg` (المتحكّم المنطقي), `rewards/lie_detector.svg` (كاشف الكذب), `rewards/bg.svg` (Homs night background: Khalid ibn al-Walid mosque minarets/domes, Homs clock tower, basalt old city, ablaq band, Orontes). All hand-written SVG code in this repo; no external images, no AI.
