@@ -67,9 +67,17 @@ function drawBarada(cols, rows, seed) {
     if (k < 1) { g.fillStyle = '#9c7a3a'; g.fillRect(0, gy2, w, 8); }
   }
   // نهر بردى بالأسفل
-  g.fillStyle = '#245f86'; g.fillRect(0, ground, w, hh - ground);
+  // لون النهر بيتغيّر على طوله، وفيه قوارب وأسماك وقصب حتى ما تتشابه قطعه
+  const rv = g.createLinearGradient(0, 0, w, 0); rv.addColorStop(0, '#1d4f7a'); rv.addColorStop(0.5, '#2a7a96'); rv.addColorStop(1, '#1f5f6e');
+  g.fillStyle = rv; g.fillRect(0, ground, w, hh - ground);
   g.strokeStyle = '#8fd0f0'; g.lineWidth = 4;
-  for (let k = 0; k < 4; k++) { g.beginPath(); for (let xx = 0; xx <= w; xx += 10) g.lineTo(xx, ground + 18 + k * 18 + Math.sin(xx / 30 + k) * 5); g.stroke(); }
+  for (let k = 0; k < 4; k++) { g.beginPath(); for (let xx = 0; xx <= w; xx += 10) g.lineTo(xx, ground + 18 + k * 18 + Math.sin(xx / (24 + k * 9) + k) * (4 + k)); g.stroke(); }
+  for (let xx = 30 + R() * 40; xx < w - 30; xx += 70 + R() * 60) {
+    const y = ground + 20 + R() * (hh - ground - 50), kind = R();
+    if (kind < 0.35) { g.fillStyle = '#7a4a22'; g.beginPath(); g.moveTo(xx - 26, y); g.lineTo(xx + 26, y); g.lineTo(xx + 16, y + 10); g.lineTo(xx - 16, y + 10); g.fill(); g.fillStyle = '#f3e9d0'; g.beginPath(); g.moveTo(xx, y - 30); g.lineTo(xx, y - 2); g.lineTo(xx + 18, y - 4); g.fill(); }
+    else if (kind < 0.7) { g.fillStyle = ['#f0a040', '#e05050', '#f0e070'][(R() * 3) | 0]; g.beginPath(); g.ellipse(xx, y, 12, 6, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(xx - 10, y); g.lineTo(xx - 20, y - 6); g.lineTo(xx - 20, y + 6); g.fill(); }
+    else { g.strokeStyle = '#3f8f4a'; g.lineWidth = 3; for (let j = 0; j < 5; j++) { g.beginPath(); g.moveTo(xx + j * 6, ground + 4); g.lineTo(xx + j * 6 + (R() - 0.5) * 10, ground - 30 - R() * 20); g.stroke(); } }
+  }
   // إطار
   g.strokeStyle = '#7a1f2a'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, hh - 14);
   g.strokeStyle = '#2d6f8c'; g.lineWidth = 5; g.strokeRect(18, 18, w - 36, hh - 36);
@@ -124,6 +132,7 @@ export function startPuzzle(ctx) {
     let perm;
     do { perm = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [perm[i], perm[j]] = [perm[j], perm[i]]; } } while (perm.filter((p, i) => p === i).length > 1);
     tiles.forEach((t, i) => { t.slot = perm[i]; if (cfg.rot && R() < 0.5) t.rot = 1 + ((R() * 3) | 0); place(t, true); });
+    buildSigs();
     try { $('ref').src = tex.image.toDataURL('image/jpeg', 0.7); } catch (e) {}
     S.moves = 0; S.par = parMoves(); S.zt = 0;
     tiles.forEach(t => check(t, true));
@@ -137,8 +146,30 @@ export function startPuzzle(ctx) {
     return mis - cyc + tiles.reduce((a, t) => a + (cfg.rot ? (4 - t.rot) % 4 : 0), 0);
   }
   function place(t, now) { t.target = slotPos(t.slot); if (now) t.m.position.copy(t.target); }
+  // بصمة كل خانة: صورة مصغّرة 10×10. القطعة صح إذا شكلها (مع لفّتها) مطابق لشكل الخانة اللي هي فيها،
+  // فالقطع المتشابهة 100% بتنحسب صح بأي مكان منهن (ملاحظة المستخدم 2026-12-21 09:08).
+  let sig = [];
+  function buildSigs() {
+    const n = 10, c = document.createElement('canvas'); c.width = cfg.cols * n; c.height = cfg.rows * n;
+    const g = c.getContext('2d'); g.drawImage(tex.image, 0, 0, c.width, c.height);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    sig = [];
+    for (let i = 0; i < cfg.cols * cfg.rows; i++) {
+      const ox = (i % cfg.cols) * n, oy = ((i / cfg.cols) | 0) * n, a = [];
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = ((oy + y) * c.width + ox + x) * 4; a.push([d[k], d[k + 1], d[k + 2]]); }
+      sig.push(a);
+    }
+  }
+  const rotCW = (a, n = 10) => { const o = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) o[y * n + x] = a[(n - 1 - x) * n + y]; return o; };
+  function same(t) {
+    if (t.slot === t.home && t.rot === 0) return true;
+    let a = sig[t.home]; for (let k = 0; k < t.rot; k++) a = rotCW(a);
+    const b = sig[t.slot]; let diff = 0;
+    for (let i = 0; i < a.length; i++) diff += Math.abs(a[i][0] - b[i][0]) + Math.abs(a[i][1] - b[i][1]) + Math.abs(a[i][2] - b[i][2]);
+    return diff / (a.length * 3) < 7;
+  }
   function check(t, quiet) {
-    const ok = t.slot === t.home && t.rot === 0;
+    const ok = same(t);
     if (ok && !t.ok && !quiet) { t.flash = 1; sfx('ok', 0.35, 1.2 + Math.random() * 0.3); burst(t.m.position, 0xffd76a); }
     t.ok = ok;
   }
@@ -199,8 +230,11 @@ export function startPuzzle(ctx) {
   function zeroStrike() {
     const ok = tiles.filter(t => t.ok && t !== sel);
     if (ok.length < 2) return;
-    const a = ok[(Math.random() * ok.length) | 0]; let b; do { b = ok[(Math.random() * ok.length) | 0]; } while (b === a);
-    [a.slot, b.slot] = [b.slot, a.slot]; place(a); place(b); a.ok = b.ok = false; a.red = b.red = 1;
+    let a, b, tries = 0;
+    do { a = ok[(Math.random() * ok.length) | 0]; do { b = ok[(Math.random() * ok.length) | 0]; } while (b === a); [a.slot, b.slot] = [b.slot, a.slot];
+      if (!same(a) || !same(b)) break; [a.slot, b.slot] = [b.slot, a.slot]; } while (++tries < 30);
+    if (tries >= 30) return;
+    place(a); place(b); check(a, true); check(b, true); a.red = b.red = 1;
     S.par += 1; S.hits++; zero.glitch(); sfx('err', 0.4, 0.7); E.shake(0.3); hudUpd();
   }
   function finale() {
