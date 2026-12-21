@@ -487,6 +487,6 @@ body.freed #legend, body.on-island #freed, body.director #freed, body.in-prologu
   #reveal-cards .rcard .front small { font-size: 13px; }
 }
 /* العدّاد واللاعبين بيضلّوا ظاهرين فوق اللعبة المفتوحة (زاوية صغيرة تحت) */
-body.team-on.game-open #team-hud { top: auto; bottom: calc(8px + var(--safe-b)); left: calc(8px + var(--safe-l)); transform: none; z-index: 85; padding: 2px 6px; opacity: .92; }
+body.team-on.game-open #team-hud { top: auto; bottom: calc(6px + var(--safe-b)); left: auto; right: calc(6px + var(--safe-r)); transform: none; z-index: 85; padding: 2px 6px; opacity: .8; pointer-events: none; }
 body.team-on.game-open #th-players .tp small { display: none; }
 body.team-on.game-open #th-time { font-size: 17px; }

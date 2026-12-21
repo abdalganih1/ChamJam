@@ -24,6 +24,8 @@ function check() {
 function finish(stars) {
   if (!cur || cur.finished || cur.won) return;
   cur.won = stars; $('#game').classList.add('won');
+  // جماعي: الفوز بينحسب للفريق فوراً، حتى لو اللاعب لسا ما سكّر اللعبة
+  if (cur.onWin) try { cur.onWin(stars); } catch (e) {}
   const b = $('#game-close'); b.textContent = '✓ للخريطة'; b.title = 'رجوع للخريطة';
 }
 function settle() {
@@ -58,7 +60,7 @@ export function openGame(g, title, onDone, opts = {}) {
   // إعادة لعب مهمة مخلّصة: ما منمسح علامة التبليغ، وإلا اللعبة بتبلّغ فوراً وبتسكّر قبل ما تنلعب
   if (!opts.replay) resetReports();
   const url = gameUrl(g);
-  cur = { g, onDone, finished: false, t0: Date.now(), base: g.track ? { ...readTrack(g.track), complete: readTrack(g.track).n >= g.track.levels } : null };
+  cur = { g, onDone, onWin: opts.onWin, finished: false, t0: Date.now(), base: g.track ? { ...readTrack(g.track), complete: readTrack(g.track).n >= g.track.levels } : null };
   cur.timer = setInterval(check, 1500);
   $('#game-title').textContent = title; $('#game-new').href = url; $('#game-frame').src = url;
   $('#game-manual').hidden = !!(g.track || g.reports);
