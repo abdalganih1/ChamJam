@@ -27,7 +27,7 @@ const LIB = {
 };
 const DIRS = { idlib: 'SYR-ID', aleppo: 'SYR-HL', hama: 'SYR-HM', homs: 'SYR-HI', damascus: 'SYR-DI' };
 
-let base = 'assets/audio/gov/', frameEl = null, onActive = () => {}, muted = false;
+let base = 'assets/audio/gov/', frameEl = null, onActive = () => {}, muted = false, focusFn = () => null;
 const blobs = {}, loading = {}; // iso → object URL of the fully downloaded song
 let el = null, elIso = null, fadeT = 0, mode = 'none', gov = null, active = false;
 let ac = null, out = null;
@@ -54,7 +54,7 @@ export function preloadGov(list) {
 export function setGovMuted(m) { muted = !!m; apply(); }
 
 export function initGovMusic(o) {
-  base = o.songsBase || base; frameEl = o.frame; onActive = o.onActive || onActive;
+  base = o.songsBase || base; frameEl = o.frame; onActive = o.onActive || onActive; if (o.focus) focusFn = o.focus;
   setInterval(tick, 250);
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); if (el) document.hidden ? el.pause() : (mode === 'tone' && !muted && el.play().catch(() => {})); });
 }
@@ -136,6 +136,8 @@ function tick() {
   if (libPlaying) return;
   let w = 'none', g = null;
   if (shownFrame()) { try { hushAll(); const d = innerDoc(); if (d && d.body) { g = govOf(d); if (g && SONGS[g]) w = WHOLE ? 'tone' : want(d); } } catch (e) {} }
+  // zoomed into a governorate on the map itself (island view, no game open): its song plays there too
+  if (!g) { try { const f = focusFn(); if (f && SONGS[f]) { g = f; w = 'tone'; } } catch (e) {} }
   if (g && SONGS[g] && !blobs[g]) preloadGov([g]);
   const act = w !== 'none' || (g && SONGS[g]);
   if (act !== active) { active = !!act; onActive(active); }

@@ -1467,9 +1467,20 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && e.ta
 let lastTouchEnd = 0; document.addEventListener('touchend', (e) => { const t = Date.now(); if (t - lastTouchEnd < 300 && e.target === canvas) e.preventDefault(); lastTouchEnd = t; }, { passive: false });
 addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); });
 
+// المحافظة اللي الكاميرا مقرّبة عليها (جزيرة مفتوحة، أو تقريب الكاميرا فوقها): نغمتها بتشتغل، وعلى خريطة سوريا ساكتة
+const FIVE_GOV = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'];
+function zoomedGov() {
+  if (isl && isl.active) return isl.active;
+  if ((DIRECTOR || started) && camera.position.distanceTo(controls.target) < 10.5) {
+    let best = null, bd = 3.2;
+    for (const k of FIVE_GOV) { const p = P[k]; if (!p) continue; const d = Math.hypot(p.cx - controls.target.x, p.cz - controls.target.z); if (d < bd) { bd = d; best = k; } }
+    return best;
+  }
+  return null;
+}
 // ───────────────────────── الإقلاع ─────────────────────────
 initGames({ sfx, onClose: () => { if (TEAM.on) setAt(isl && isl.active ? { gov: isl.active, mission: null } : null); } }); loadRegistry();
-{ try { initGovMusic({ frame: $('#game-frame'), songsBase: 'assets/audio/gov/', onActive: (on) => setMusic(on ? null : 'calm') }); } catch (e) {} setTimeout(preloadNextSongs, 3000); }
+{ try { initGovMusic({ frame: $('#game-frame'), songsBase: 'assets/audio/gov/', onActive: (on) => setMusic(on ? null : 'calm'), focus: zoomedGov }); } catch (e) {} setTimeout(preloadNextSongs, 3000); }
 initTeam({ sfx, toast, onStart: teamStart, onState: (st) => teamApply(st), onWin: teamWinToast, onLeave: () => location.reload(), total: Object.values(GOV).filter((g) => g.main).reduce((a, g) => a + g.missions.length, 0) });
 const vign = document.createElement('div'); vign.className = 'raid-vignette'; document.body.appendChild(vign);
 (async () => {
