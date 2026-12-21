@@ -12,6 +12,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { GOV, RES, ROUTES, SKILL } from './data.js';
 import { icon } from './icons.js';
 import { initAudio, sfx, setMusic, toggleMute } from './audio.js';
+import { initGovMusic, preloadGov, nextGovs, setGovMuted } from './govmusic.js';
 import './style.css';
 import { initPWA } from './pwa.js';
 import { createDirector } from './director.js';
@@ -73,7 +74,9 @@ function load() {
   for (const k in S.prov) drainEx(S.prov[k]);
   for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; pv.hacked = false; if (!GOV[k].main) { pv.st = 0; pv.m = []; } }
 }
-function save() { localStorage.setItem(SAVE, JSON.stringify(S)); }
+function save() { localStorage.setItem(SAVE, JSON.stringify(S)); preloadNextSongs(); }
+// أغاني المحافظات: منحمّل أغنية المحافظة الحالية واللي بعدها بالخلفية (طلب المستخدم 21/12 05:10)
+function preloadNextSongs() { try { const cur = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'].find((k) => S.prov[k] && S.prov[k].st !== 2) || 'SYR-DI'; preloadGov(nextGovs(cur)); } catch (e) {} }
 load();
 
 // ───────────────────────── المشهد ─────────────────────────
@@ -963,7 +966,7 @@ $('#btn-bag').onclick = () => {
   L.querySelectorAll('.tool').forEach((b) => b.onclick = () => { const t = S.tools[+b.dataset.i]; L.querySelectorAll('.tool').forEach((x) => x.classList.toggle('sel', x === b)); D.innerHTML = `<b>${t.n}</b> <span class="from">من ${t.from}</span><br><span>«${t.d}»</span>`; sfx('click', 0.3); });
   $('#toast').classList.remove('show'); $('#bag').classList.add('show'); sfx('click', 0.4);
 };
-$('#btn-sound').onclick = () => { const m = toggleMute(); $('#btn-sound').classList.toggle('off', m); };
+$('#btn-sound').onclick = () => { const m = toggleMute(); setGovMuted(m); $('#btn-sound').classList.toggle('off', m); };
 $('#btn-dir').onclick = () => { $('#toast').classList.remove('show'); $('#d-team').textContent = TEAM.on || teamSaved() ? '🚪 خروج من الفريق' : '👥 لعب جماعي'; $('#dir').classList.add('show'); sfx('click', 0.4); };
 // اللعب الجماعي صار من الإعدادات (طلب المستخدم): دخول/خروج من الفريق
 $('#d-team').onclick = async () => { $('#dir').classList.remove('show'); sfx('click', 0.4); if (TEAM.on || teamSaved()) { leaveTeam(); toast('رجعت للعب الفردي'); } else { await initAudio().catch(() => {}); openLobby(urlRoom()); } };
@@ -1431,6 +1434,7 @@ addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); });
 
 // ───────────────────────── الإقلاع ─────────────────────────
 initGames({ sfx, onClose: () => { if (TEAM.on) setAt(isl && isl.active ? { gov: isl.active, mission: null } : null); } }); loadRegistry();
+{ try { initGovMusic({ frame: $('#game-frame'), songsBase: 'assets/audio/gov/', onActive: (on) => setMusic(on ? null : 'calm') }); } catch (e) {} setTimeout(preloadNextSongs, 3000); }
 initTeam({ sfx, toast, onStart: teamStart, onState: (st) => teamApply(st), onWin: teamWinToast, onLeave: () => location.reload(), total: Object.values(GOV).filter((g) => g.main).reduce((a, g) => a + g.missions.length, 0) });
 const vign = document.createElement('div'); vign.className = 'raid-vignette'; document.body.appendChild(vign);
 (async () => {
