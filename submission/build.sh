@@ -113,11 +113,11 @@ build_windows() {
   (cd "$HERE/tools" && [ -d node_modules ] || (cd "$HERE/tools" && npm i --silent resedit@2 pe-library))
   node "$HERE/tools/seticon.mjs" "$WORK/win/RadaaAlZalam-win32-x64/RadaaAlZalam.exe" "$E/icon.ico"
   rm -rf "$WORK/win/RadaaAlZalam"; mv "$WORK/win/RadaaAlZalam-win32-x64" "$WORK/win/RadaaAlZalam"
-  # ملف exe واحد يعمل فوراً (portable) + النسخة المجلّدة احتياطاً
+  # مثبّت exe بنقرة واحدة (يثبّت في مجلد ثابت ويشغّل) + النسخة المجلّدة
   local B="$WORK/ebld"; mkdir -p "$B"; cp "$HERE/electron/builder.json" "$B/eb.json"
   (cd "$B" && [ -d node_modules/electron-builder ] || (echo '{"name":"radaa-alzalam","version":"1.0.0","description":"Radaa Al-Zalam","author":"Techno Enjaz"}' > package.json && npm i --silent -D electron-builder@25))
-  (cd "$B" && rm -rf out && npx electron-builder --win portable --x64 --prepackaged "$WORK/win/RadaaAlZalam" --config eb.json >/dev/null)
-  mkdir -p "$OUT/2-EXE"; cp "$B/out/RadaaAlZalam.exe" "$OUT/2-EXE/RadaaAlZalam.exe"
+  (cd "$B" && rm -rf out && npx electron-builder --win nsis --x64 --prepackaged "$WORK/win/RadaaAlZalam" --config eb.json >/dev/null)
+  mkdir -p "$OUT/2-EXE"; rm -f "$OUT/2-EXE/RadaaAlZalam.exe"; cp "$B/out/RadaaAlZalam-Setup.exe" "$OUT/2-EXE/RadaaAlZalam-Setup.exe"
   cp "$HERE/electron/safe-start.bat" "$WORK/win/RadaaAlZalam/Safe-Start.bat"
   python3 "$HERE/tools/zipdir.py" "$OUT/2-EXE/RadaaAlZalam-Windows-folder.zip" "$WORK/win" RadaaAlZalam
 }

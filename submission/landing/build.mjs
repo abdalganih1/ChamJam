@@ -55,7 +55,7 @@ footer{margin-top:clamp(10px,2.4vh,24px);color:#6f7799;font-size:.8rem;text-alig
   <section class="card">
     <h2>⬇ تحميل ملفات التسليم</h2>
     <p>ملفات اللعبة والكود المصدري، والملف التنفيذي، والأصول المستخدمة مع مصدر كل أصل.</p>
-    <a class="btn b0" href="${PKG}2-EXE/RadaaAlZalam.exe" download>⚡ تحميل EXE فوري لويندوز</a>
+    <a class="btn b0" href="${PKG}2-EXE/RadaaAlZalam-Windows-folder.zip" download>⚡ تحميل EXE فوري لويندوز</a>
     <a class="btn b1" href="${PKG}index.html">تحميل الأصول</a>
     <div class="links"><a href="${PKG}RadaaAlZalam-ChamJam2026.zip">الحزمة كاملة (zip)</a><a href="${PKG}1-Game-Files/RadaaAlZalam-Game-Files.zip">ملفات اللعبة</a><a href="${PKG}3-Assets.zip">الأصول</a></div>
   </section>

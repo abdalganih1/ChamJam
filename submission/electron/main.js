@@ -61,14 +61,14 @@ function createWindow() {
 
 app.on('child-process-gone', (e, d) => {
   log('child gone', d.type, d.reason);
-  if (d.type === 'GPU' && !safe) {   // كرت الشاشة انهار: أعد التشغيل بلا تسريع عتادي وتذكّر ذلك
+  if (d.type === 'GPU' && !safe) {   // كرت الشاشة انهار: التشغيل التالي يكون بلا تسريع عتادي
     try { fs.writeFileSync(SAFE_FLAG, '1'); } catch (_) {}
-    app.relaunch({ args: process.argv.slice(1).concat(['--safe']) }); app.exit(0);
   }
 });
 
-if (!app.requestSingleInstanceLock()) app.quit();
-app.whenReady().then(() => {
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) app.quit();
+else app.whenReady().then(() => {
   log('start', process.versions.electron, process.platform, process.arch, 'safe=' + safe, 'root=' + ROOT);
   protocol.handle('app', async (req) => {
     try {

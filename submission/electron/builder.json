@@ -1,4 +1,5 @@
 { "appId": "sy.technoenjaz.radaa", "productName": "RadaaAlZalam", "electronVersion": "33.2.1",
-  "win": { "target": [{"target": "portable", "arch": ["x64"]}], "signAndEditExecutable": false },
-  "portable": { "artifactName": "RadaaAlZalam.exe", "unpackDirName": "RadaaAlZalam" },
+  "win": { "target": [{"target": "nsis", "arch": ["x64"]}], "signAndEditExecutable": false },
+  "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "createDesktopShortcut": true, "createStartMenuShortcut": true,
+            "shortcutName": "Radaa Al-Zalam", "artifactName": "RadaaAlZalam-Setup.exe", "deleteAppDataOnUninstall": false },
   "compression": "normal", "directories": { "output": "out" } }
