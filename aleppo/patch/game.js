@@ -137,19 +137,19 @@ function framed(w, h, inner) {
 // split: نسبة الخانات المقصوصة بالمايل (مثلثات). size: مساحة القطعة بأنصاف الخانات [أقل، أكتر]
 // shake: زيرو بيهزّ الطاولة. par: ثواني الشاحنة لحماة
 const LEVELS = [
-  { name: 'مخدّة الخان', w: 3, h: 3, rot: false, split: 0, size: [2, 2], par: 60, cells: framed(3, 3, () => 'S0'),
+  { name: 'مخدّة الخان', w: 3, h: 3, rot: false, split: 1, size: [2, 3], par: 60, cells: framed(3, 3, () => 'S0'),
     story: 'زيرو اخترق ملف النقشة اللي وصل للنول عبر سيلك لينك، فطلع القماش ممزّق. طلبية حماة ناطرة: رجّع النقشة!',
     fact: '🧵 النقشة الحلبية بتبلّش من حاشية بتحوّط القماش، وبنصّها نجمة ثمانية: كل قطعة إلها مكان واحد بس' },
-  { name: 'شال الأقواس', w: 3, h: 3, rot: true, split: 0, size: [2, 2], par: 60, cells: Array.from({ length: 9 }, (_, k) => 'A' + ((k % 3 + Math.floor(k / 3)) % 2)),
-    story: 'زيرو دوّر القطع لما خرّب الملف. كبسة على القطعة بتدوّرها',
-    fact: '🔄 كل القطع متل بعض! بس لما تدوّر القطعة ٩٠° بتعطي شكل جديد. هاد اسمه «التناظر الدوراني»' },
-  { name: 'زنّار المعيّنات', w: 4, h: 4, rot: false, split: .4, size: [2, 3], par: 120, cells: framed(4, 4, () => 'D0'),
-    story: 'المقص المخترق صار يقصّ مايل: مثلثات وأشكال غريبة. كل قطعة إلها مكان',
+  { name: 'شال الأقواس', w: 3, h: 3, rot: false, split: 1, size: [2, 3], par: 60, cells: Array.from({ length: 9 }, (_, k) => 'A' + ((k % 3 + Math.floor(k / 3)) % 2)),
+    story: 'المقص المخترق صار يقصّ مايل: مثلثات وأشكال غريبة. شوف الخيوط وين بتكمل',
+    fact: '🔄 كل الخانات فيها نفس القوس، بس مدوّر ٩٠° مرة ومرة لأ. هاد اسمه «التناظر الدوراني»' },
+  { name: 'زنّار المعيّنات', w: 4, h: 4, rot: false, split: 1, size: [2, 3], par: 120, cells: framed(4, 4, () => 'D0'),
+    story: 'المعيّنات بتتكرّر: القطع المتشابهة بتركب بأي مكان متلها',
     fact: '🔺 مثلثين قائمين بيعملوا مربّع، وأربع مثلثات بيعملوا معيّن: هيك بيقصّ الخيّاط الحلبي القماش بدون هدر' },
-  { name: 'وردة حلب', w: 4, h: 4, rot: false, split: .5, size: [2, 4], par: 150, fakes: 1, shake: true, cells: framed(4, 4, (i, j) => 'Q' + [0, 1, 3, 2][j * 2 + i]),
+  { name: 'وردة حلب', w: 4, h: 4, rot: false, split: 1, size: [2, 4], par: 150, fakes: 1, shake: true, cells: framed(4, 4, (i, j) => 'Q' + [0, 1, 3, 2][j * 2 + i]),
     story: 'زيرو صار يهزّ الطاولة كل شوي! القطعة اللي ما ثبّتّها بتطير. وانتبه: دسّ قطعة بخيط أحمر',
     fact: '🌸 ربع وردة واحد، دوّرته ٤ مرات، طلعت وردة كاملة. هيك بيرسموا الزخرفة الإسلامية: قاعدة صغيرة بتنعاد' },
-  { name: 'طلبية حماة', w: 4, h: 4, rot: false, split: .55, size: [2, 4], par: 170, fakes: 2, shake: true, cells: framed(4, 4, (i, j) => 'A' + ((i + j) % 2)),
+  { name: 'طلبية حماة', w: 4, h: 4, rot: false, split: 1, size: [2, 4], par: 170, fakes: 2, shake: true, cells: framed(4, 4, (i, j) => 'A' + ((i + j) % 2)),
     story: 'آخر سجادة بالطلبية، والشاحنة لحماة شغّلت موتورها. زيرو رمى كل حيله: ركّبها قبل ما تمشي!',
     fact: '🐞 زيرو دسّ قطع فيها خيط أحمر مقطوع. العقل البشري بيكشف الغلط لأنو بيشوف النمط: هيك بيلاقي المبرمج الـ«bug»' }
 ];
@@ -184,7 +184,7 @@ function makePieces(L, U) { // تجميع عشوائي: كل قطعة بتكبر
     const want = L.size[0] + Math.floor(Math.random() * (L.size[1] - L.size[0] + 1)); let area = U[s].area;
     for (let tries = 0; tries < 20 && area < want; tries++) {
       const cand = shuffle(g.flatMap(n => U[n].nb).filter(n => own[n] < 0));
-      const ok = cand.find(n => { if (area + U[n].area > want) return false; const cs = [...g, n].map(m => U[m].c), is = cs.map(c => c % L.w), js = cs.map(c => Math.floor(c / L.w)); return Math.max(...is) - Math.min(...is) < 2 && Math.max(...js) - Math.min(...js) < 2; });
+      const ok = cand.find(n => { if (area + U[n].area > want) return false; if (g.length === 1 && U[g[0]].c === U[n].c && (area + U[n].area >= want)) return false; /* ممنوع قطعة = مربّع خانة */ const cs = [...g, n].map(m => U[m].c), is = cs.map(c => c % L.w), js = cs.map(c => Math.floor(c / L.w)); return Math.max(...is) - Math.min(...is) < 2 && Math.max(...js) - Math.min(...js) < 2; });
       if (ok == null) break; g.push(ok); own[ok] = groups.length; area += U[ok].area;
     }
     groups.push(g);
