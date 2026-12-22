@@ -10,6 +10,9 @@ const LEVEL = { map: 0.55, world: 0.95, mission: 0.4 }, OVERLAP = 2;
 const V = () => (window.RADAA_VOL ? window.RADAA_VOL.get('sfx') : 1);
 let ctx = null, cur = null, frame = null, level = 0;
 const bufs = {}, wait = {};
+let hushed = false;
+/** وقت الفيديو: الجوّ بيسكت */
+export const hushAmbience = (on) => { hushed = on; tick(); };
 
 function load(n) {
   return wait[n] || (wait[n] = fetch('assets/audio/amb/' + n + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
@@ -35,7 +38,7 @@ function place() {
 }
 function tick() {
   if (!ctx || ctx.state !== 'running') return;
-  const w = place(), v = songPlaying() === 'lib' ? 0 : w.v * V();
+  const w = place(), v = hushed || songPlaying() === 'lib' ? 0 : w.v * V();
   if (!cur || cur.n !== w.n) {
     if (!bufs[w.n]) { if (have('assets/audio/amb/' + w.n + '.mp3') || !(window.RADAA_PERF && window.RADAA_PERF.slowNet)) load(w.n); return; } // النت الضعيف: منستنى دوره بـ netload.js
     if (cur) cur.stop(); cur = start(w.n); level = -1;

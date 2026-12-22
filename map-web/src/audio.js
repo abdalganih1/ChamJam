@@ -49,13 +49,16 @@ export function sfx(name, vol = 0.6, rate = 1) {
   const g = ctx.createGain(); g.gain.value = vol * V('sfx'); s.connect(g); g.connect(master); s.start();
 }
 
+let held = false;
+/** وقت الفيديو: موسيقى الخريطة بتسكت، وبترجع بعده */
+export function holdMusic(on) { held = on; setMusic(want); }
 export function setMusic(which) {
   want = which; if (!ctx) return; if (which === 'tense') loadTense();
   const t = ctx.currentTime;
   for (const [k, g] of Object.entries(music)) {
     if (!g) continue;
     g.gain.cancelScheduledValues(t);
-    g.gain.setTargetAtTime(k === which ? (k === 'calm' ? 0.32 : 0.45) * V('music') : 0, t, 0.6);
+    g.gain.setTargetAtTime(k === which && !held ? (k === 'calm' ? 0.32 : 0.45) * V('music') : 0, t, 0.6);
   }
 }
 if (window.RADAA_VOL) window.RADAA_VOL.on(() => setMusic(want));

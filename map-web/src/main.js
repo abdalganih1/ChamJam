@@ -11,10 +11,11 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { GOV, RES, ROUTES, SKILL } from './data.js';
 import { icon } from './icons.js';
-import { initAudio, sfx, setMusic, CALM } from './audio.js';
+import { initAudio, sfx, setMusic, holdMusic, CALM } from './audio.js';
 import * as CLOUD from './cloud.js';
-import { initGovMusic, loadSong, libOf, nextGovs, playLiberation, ROUTE } from './govmusic.js';
-import { initAmbience, ambFile } from './ambience.js';
+import { initGovMusic, loadSong, libOf, nextGovs, playLiberation, holdLiberation, onGesture, ROUTE } from './govmusic.js';
+import { initAmbience, ambFile, hushAmbience } from './ambience.js';
+import { initFilm, loadFilm, playFilm, canPlay, filmOpen, primeFilm } from './film.js';
 import { startNet, replan } from './netload.js';
 import './style.css';
 import { initPWA } from './pwa.js';
@@ -98,10 +99,10 @@ function load() {
 function save() { localStorage.setItem(SAVE, JSON.stringify(S)); replan(); if (!TEAM.on) CLOUD.later(); }
 // شو بينزل بالخلفية وبأي ترتيب (netload.js): العالم الحالي واللعبة الجاية، بعدين أغنيتها وجوّها، بعدين المحافظة يلي بعدها
 function netPlan({ page, voice, add }) {
-  const song = (k) => k && add({ key: k, run: () => loadSong(k, true) }), games = (iso) => gamesOf(iso).map((g) => g.path.split('#')[0]);
+  const song = (k) => k && add({ key: k, run: () => loadSong(k, true) }), film = (k) => !TEAM.on && add({ key: 'film:' + k, run: () => loadFilm(k, true) }), games = (iso) => gamesOf(iso).map((g) => g.path.split('#')[0]);
   const [cur, nxt] = nextGovs(ROUTE.find((k) => S.prov[k] && S.prov[k].st !== 2) || 'SYR-DI'), n = (S.prov[cur] && S.prov[cur].m.length) || 0, g = games(cur);
   page(worldOf(cur)); if (g[n]) page(g[n]); song(cur); if (g[n]) voice(g[n]); add(ambFile(cur)); add(CALM);
-  g.slice(n + 1).forEach((x) => { page(x); voice(x); }); if (g.length - n <= 1) song(libOf(cur)); add('assets/audio/sfx/zag.mp3'); add('assets/audio/sfx/crowd.mp3'); add(ambFile('map'));
+  g.slice(n + 1).forEach((x) => { page(x); voice(x); }); if (g.length - n <= 1) { film(cur); song(libOf(cur)); } add('assets/audio/sfx/zag.mp3'); add('assets/audio/sfx/crowd.mp3'); add(ambFile('map'));
   if (nxt) { page(worldOf(nxt)); const h = games(nxt); if (h[0]) page(h[0]); song(nxt); if (h[0]) voice(h[0]); add(ambFile(nxt)); }
   g.forEach(page); song(libOf(cur));
 }
@@ -748,7 +749,9 @@ function liberate(iso) { return busyRun(() => liberate0(iso)); }
 async function liberate0(iso) {
   const p = P[iso];
   await flyTo(p.cx, p.cz, 13, 1.2);
-  S.prov[iso].st = 2; S.prov[iso].hacked = false; save(); HIT.free(iso); if (litCount() >= 5) HIT.end(); try { playLiberation(iso); } catch (e) {}
+  // المشهد الوسيط بعد ما تخضرّ المحافظة، وأغنية التحرير بعده. بالجماعي بلا مشاهد: الوقت محسوب ع الفريق (بيضلوا بالإعدادات)
+  const film = !TEAM.on && canPlay(iso), song = () => { try { playLiberation(iso); } catch (e) {} };
+  S.prov[iso].st = 2; S.prov[iso].hacked = false; save(); HIT.free(iso); if (litCount() >= 5) HIT.end(); if (!film) song();
   sfx('field', 0.8, 0.8); sfx('boom', 0.5, 0.7);
   shockwave(p.cx, p.cz, 0x3dff9a, 12, 2.4); shake = 0.25;
   const [sx, sy] = cityScreen(iso); const f = document.createElement('div'); f.className = 'flash'; f.style.setProperty('--x', sx + 'px'); f.style.setProperty('--y', sy + 'px'); document.body.appendChild(f); setTimeout(() => f.remove(), 1300);
@@ -757,6 +760,7 @@ async function liberate0(iso) {
   setTimeout(() => { applyLandmark(p); addPillar(p); }, 500);
   await t;
   syncAll(false); p.nextProd = now + 4;
+  if (film) { await wait(0.5); await playFilm(iso); song(); }
   if (iso === 'SYR-DI') { await finale(); return; }
   if (TEAM.on) { const ri = ROUTES.findIndex((r) => r.main && r.a === iso); if (ri >= 0 && !S.routes[ri] && S.prov[ROUTES[ri].b].st >= 1) { S.routes[ri] = true; save(); syncRoutes(); const o = routeObjs[ri]; o.mesh.visible = true; o.mat.uniforms.uState.value = 2; await new Promise((res) => tween(1.4, (e) => { o.mat.uniforms.uProg.value = e; }, res, (x) => x)); o.mat.uniforms.uState.value = 3; await wait(0.5); if (!anyOverlay() && !gameShown()) { const go = await nextOrReplay(iso, ROUTES[ri].b); enterIsland(go); } return; } }
   // خط النور بينمدّ لحاله للمحافظة الجاية (مسار واحد، بلا سحب ولا تكلفة)، وبعدين منفوت عليها
@@ -1016,6 +1020,14 @@ if (window.RADAA_VOICE) window.RADAA_VOICE.ready(() => { $('#v-voice').hidden = 
 const soundBtn = () => $('#btn-sound').classList.toggle('off', VOL.get('off')); soundBtn(); VOL.on(soundBtn);
 $('#btn-sound').onclick = () => { VOL.set('off', !VOL.get('off')); sfx('click', 0.4); };
 $('#btn-dir').onclick = () => { $('#toast').classList.remove('show'); $('#d-team').textContent = TEAM.on || teamSaved() ? '🚪 خروج من الفريق' : '👥 لعب جماعي'; renderCode(); $('#dir').classList.add('show'); sfx('click', 0.4); };
+// الانترو ومشاهد المحافظات يلي تحرّرت: فيك تحضرهن بأي وقت
+$('#d-films').hidden = DIRECTOR;
+$('#d-films').onclick = () => {
+  const el = $('#films .film-list'), ids = ['intro', ...FIVE_GOV.filter((k) => S.prov[k].st === 2)];
+  el.innerHTML = ids.map((k) => `<button class="btn" data-film="${k}">▶ ${k === 'intro' ? 'الانترو' : GOV[k].name}</button>`).join('');
+  el.onclick = async (e) => { const b = e.target.closest('[data-film]'); if (b && (await playFilm(b.dataset.film, 25000)) === 'none') toast('ما قدرنا نشغّل الفيديو. تأكد من النت وجرّب كمان مرة'); };
+  $('#dir').classList.remove('show'); $('#films').classList.add('show'); sfx('click', 0.4);
+};
 // اللعب الجماعي صار من الإعدادات (طلب المستخدم): دخول/خروج من الفريق
 $('#d-team').onclick = async () => { $('#dir').classList.remove('show'); sfx('click', 0.4); if (TEAM.on || teamSaved()) { leaveTeam(); location.reload(); } else { await initAudio().catch(() => {}); openLobby(urlRoom()); } };
 $('#d-res').onclick = () => { for (const k in RES) S.res[k] = (S.res[k] || 0) + 5; save(); renderHUD(); refreshPanel(); toast('+5 من كل خامة'); };
@@ -1302,7 +1314,7 @@ async function intro() {
     // قبل السقوط: سوريا مضاءة
     for (const p of Object.values(P)) { p.mat.uniforms.uFrom.value = 2; p.mat.uniforms.uTo.value = 2; }
     lines.innerHTML = '<p class="silk">سوريا · 2031</p>';
-    mapReady.then(() => $('#intro-go').classList.add('ready'));
+    mapReady.then(() => { $('#intro-go').classList.add('ready'); if (!PERF.slowNet) loadFilm('intro').catch(() => {}); });
   } else {
     lines.innerHTML = `<p>أهلين يا مهندس النور. ${litCount()} من 5 محافظات محرّرة.</p>`;
     $('#intro-go').textContent = '🧠 تابع فردي'; mapReady.then(() => $('#intro-go').classList.add('ready'));
@@ -1317,7 +1329,8 @@ async function intro() {
     if (teamSaved() || urlRoom()) leaveTeam();
     initAudio().catch(() => {}); // بلا انتظار: ملفات الصوت بتلحق، والزر بيستجيب فوراً
     $('#intro').classList.remove('show'); sfx('click', 0.5);
-    if (fresh) await prologue(); else { await homeView(1.8); }
+    // أول مرة: الانترو، وبعده قصة الخريطة القصيرة. الفيديو ما اشتغل؟ القصة كاملة مرسومة بالخريطة نفسها
+    if (fresh) await prologue((await playFilm('intro')) !== 'none'); else { await homeView(1.8); }
     introSeen();
     started = true; controls.enabled = true; scheduleRaid(); showFreed();
     const red = Object.keys(S.prov).find((k) => S.prov[k].st === 1);
@@ -1341,7 +1354,8 @@ function cap(year, text) { const c = $('#pro-cap'); c.classList.remove('on'); vo
 const mainRoutes = () => routeObjs.filter((o) => o && o.r.main);
 // منظر الخريطة للاعب الراجع: بالطول منتوسّط المحافظات الخمس (كانت دمشق تطلع برّا الشاشة)
 function homeView(dur) { if (innerHeight <= innerWidth) return flyTo(-1.5, -0.5, 22, dur); const C5 = CHAIN.map((k) => P[k]); return flyTo(C5.reduce((a, p) => a + p.cx, 0) / 5, C5.reduce((a, p) => a + p.cz, 0) / 5, 34, dur); }
-async function prologue() {
+// afterFilm: الانترو حكى عن سيلك لينك والعشر سنين، فمنبلّش من لحظة ما زيرو بيطفّي الخريطة
+async function prologue(afterFilm) {
   pSkip = false;
   const pro = $('#prologue'); pro.innerHTML = ''; pro.classList.add('show'); document.body.classList.add('in-prologue');
   pEl('pro-bar top'); pEl('pro-bar bot'); pEl('pro-cap'); pro.lastChild.id = 'pro-cap';
@@ -1351,12 +1365,12 @@ async function prologue() {
   const C5 = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'].map((k) => P[k]); const cx5 = C5.reduce((a, p) => a + p.cx, 0) / 5, cz5 = C5.reduce((a, p) => a + p.cz, 0) / 5;
   if (innerHeight > innerWidth) await flyTo(cx5, cz5, 34, 1.4); else await flyTo(0, 0.5, 26, 1.4);
   for (const o of mainRoutes()) { o.mesh.visible = true; o.mat.uniforms.uCol.value.set(0x66ffd0); o.mat.uniforms.uState.value = 2; o.mat.uniforms.uProg.value = 0; }
-  cap('2031', 'سيلك لينك: ضو بيربط سوريا ببعضها وبالعالم'); sfx('field', 0.5, 1.3);
-  await new Promise((r) => tween(pSkip ? 0.01 : 1.6, (e) => { for (const o of mainRoutes()) o.mat.uniforms.uProg.value = e; }, r));
+  if (!afterFilm) { cap('2031', 'سيلك لينك: ضو بيربط سوريا ببعضها وبالعالم'); sfx('field', 0.5, 1.3); }
+  await new Promise((r) => tween(pSkip ? 0.01 : afterFilm ? 0.6 : 1.6, (e) => { for (const o of mainRoutes()) o.mat.uniforms.uProg.value = e; }, r));
   for (const o of mainRoutes()) o.mat.uniforms.uState.value = 3;
   const OFF = { 'SYR-HL': [70, -30], 'SYR-ID': [-90, -40], 'SYR-HM': [-110, 10], 'SYR-HI': [100, 20], 'SYR-DI': [-70, 50] };
-  const bubbles = CHAT.map(([iso, t], i) => { const b = pEl('pro-chat', t); const [x, y] = cityScreen(iso); const k = Math.min(1, innerWidth / 900); b.style.left = Math.max(70, Math.min(innerWidth - 70, x + OFF[iso][0] * k)) + 'px'; b.style.top = Math.max(innerHeight * 0.14, y + OFF[iso][1] * k) + 'px'; b.style.animationDelay = i * 0.35 + 's'; return b; });
-  await pwait(3.2);
+  const bubbles = (afterFilm ? [] : CHAT).map(([iso, t], i) => { const b = pEl('pro-chat', t); const [x, y] = cityScreen(iso); const k = Math.min(1, innerWidth / 900); b.style.left = Math.max(70, Math.min(innerWidth - 70, x + OFF[iso][0] * k)) + 'px'; b.style.top = Math.max(innerHeight * 0.14, y + OFF[iso][1] * k) + 'px'; b.style.animationDelay = i * 0.35 + 's'; return b; });
+  if (!afterFilm) await pwait(3.2);
   // ── 2034: زيرو
   const eye = pEl('pro-eye', '<i></i>'); sfx('glitch', 0.9); shake = 0.25;
   cap('2034', 'ذكاء اصطناعي عمل فيروس: زيرو');
@@ -1374,10 +1388,13 @@ async function prologue() {
   cap('2034', 'وقّف سيلك لينك… وطفّى كل جهاز');
   await pwait(2.6); eye.classList.add('away');
   // ── عشر سنين
-  const yr = pEl('pro-year', '2034'); let n = 2034;
-  cap('', 'عشر سنين والآلة عم تفكّر عن الناس… لحد ما نسيوا كيف بيفكّروا');
-  await new Promise((r) => { const t = setInterval(() => { n++; yr.textContent = n; if (pSkip || n >= 2044) { clearInterval(t); yr.textContent = '2044'; r(); } }, 230); });
-  yr.classList.add('done'); await pwait(1.1); yr.remove(); eye.remove();
+  if (!afterFilm) {
+    const yr = pEl('pro-year', '2034'); let n = 2034;
+    cap('', 'عشر سنين والآلة عم تفكّر عن الناس… لحد ما نسيوا كيف بيفكّروا');
+    await new Promise((r) => { const t = setInterval(() => { n++; yr.textContent = n; if (pSkip || n >= 2044) { clearInterval(t); yr.textContent = '2044'; r(); } }, 230); });
+    yr.classList.add('done'); await pwait(1.1); yr.remove();
+  }
+  setTimeout(() => eye.remove(), afterFilm ? 1200 : 0);
   S.seen = true; save();
   for (const p of Object.values(P)) { const u = p.mat.uniforms; u.uFrom.value = 0; u.uTo.value = 0; u.uMix.value = 1; }
   syncAll();
@@ -1478,7 +1495,7 @@ const tmpT = new THREE.Vector3();
 function loop(t = 0) {
   requestAnimationFrame(loop);
   // اللعبة مفتوحة فوق الخريطة: لا نرسم الخريطة خلفها (كان الجهاز يرسم مشهدين معاً)
-  if (gameShown()) { clock.getDelta(); return; }
+  if (gameShown() || filmOpen()) { clock.getDelta(); return; }
   // الأجهزة الضعيفة جداً: 30 إطاراً ثابتة أنعم من 60 متقطّعة
   if (PERF.fps < 60) { if (t - lastFrame < 1000 / PERF.fps - 4) return; lastFrame = t; }
   if (innerWidth !== lastW || innerHeight !== lastH) { lastW = innerWidth; lastH = innerHeight; onResize(); }
@@ -1534,8 +1551,10 @@ function zoomedGov() {
   return null;
 }
 // ───────────────────────── الإقلاع ─────────────────────────
+// وقت الفيديو كل أصوات الخريطة بتسكت
+if (!DIRECTOR) { initFilm({ onState: (on) => { holdMusic(on); hushAmbience(on); holdLiberation(on); if (on) hideHint(); } }); onGesture(primeFilm); }
 initGames({ sfx, onClose: () => { if (TEAM.on) setAt(isl && isl.active ? { gov: isl.active, mission: null } : null); } }); loadRegistry();
-{ try { initGovMusic({ frame: $('#game-frame'), songsBase: 'assets/audio/gov/', onActive: (on) => setMusic(on ? null : 'calm'), focus: zoomedGov }); } catch (e) {} try { initAmbience({ frame: $('#game-frame') }); } catch (e) {} Promise.all([mapReady, loadRegistry()]).then(() => setTimeout(() => startNet(netPlan), 1200)); }
+{ try { initGovMusic({ frame: $('#game-frame'), songsBase: 'assets/audio/gov/', onActive: (on) => setMusic(on ? null : 'calm'), focus: () => (filmOpen() ? null : zoomedGov()) }); } catch (e) {} try { initAmbience({ frame: $('#game-frame') }); } catch (e) {} Promise.all([mapReady, loadRegistry()]).then(() => setTimeout(() => startNet(netPlan), 1200)); }
 initTeam({ sfx, toast, onStart: teamStart, onState: (st) => teamApply(st), onWin: teamWinToast, onLeave: () => location.reload(), total: Object.values(GOV).filter((g) => g.main).reduce((a, g) => a + g.missions.length, 0) });
 const vign = document.createElement('div'); vign.className = 'raid-vignette'; document.body.appendChild(vign);
 (async () => {

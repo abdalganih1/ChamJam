@@ -3,9 +3,9 @@ import { readdirSync, statSync, readFileSync, writeFileSync, existsSync } from '
 import { createHash } from 'crypto';
 import { join, relative } from 'path';
 const root = 'dist', walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [relative(root, p).replace(/\\/g, '/')]; });
-// أغاني المحافظات: src/govmusic.js بينزّلها محافظة محافظة وبيخزّنها بـ radaa-gov-audio-v1
+// أغاني المحافظات والفيديوهات: src/govmusic.js وsrc/film.js بينزّلوها وقت ما يقرب وقتها وبيخزّنوها بـ radaa-gov-audio-v1
 const SKIP = new Set(['sw.js', '_headers', 'og.jpg', 'stats.html', '404.html', 'assets/preload.json']);
-const files = walk(root).filter((f) => !SKIP.has(f) && !f.startsWith('assets/audio/gov/') && !/\.(md|txt|sh|py)$|LICENSE|^games\/.*\/music_/.test(f)); // موسيقى الألعاب بتجي من الخريطة
+const files = walk(root).filter((f) => !SKIP.has(f) && !/^assets\/(audio\/gov|video)\//.test(f) && !/\.(md|txt|sh|py)$|LICENSE|^games\/.*\/music_/.test(f)); // موسيقى الألعاب بتجي من الخريطة
 
 // لكل صفحة: شو بتطلب (preload.json من tools/preload-list.mjs). الأساسيات يلي بتنزل مع الخريطة ما بتنعاد
 const rec = JSON.parse(readFileSync('preload.json', 'utf8')), has = new Set(files);

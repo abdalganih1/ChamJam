@@ -55,6 +55,9 @@ export function loadSong(key, bg) {
     if (gov === key && mode === 'tone') apply();
   })().finally(() => { delete loading[key]; }));
 }
+/** وقت الفيديو: أغنية التحرير (إذا شغّالة) بتوقف وبترجع من مكانها */
+let held = false;
+export function holdLiberation(on) { if (on) { held = libPlaying && !!el && !el.paused; if (held) el.pause(); } else if (held) { held = false; if (libPlaying) el.play().catch(() => {}); } }
 export const libOf = (iso) => (LIB[iso] ? 'lib:' + iso : null);
 
 // مستوى «الأغاني» من الإعدادات. الآيفون ما بيسمح بتغيير صوت <audio>، فهنيك: صفر = صامت، وغيره = عادي
