@@ -41,7 +41,7 @@ function close() { if (settle()) return; $('#game').classList.remove('show', 'wo
 export function initGames(opts) {
   sfx = opts.sfx || sfx; onCloseHook = opts.onClose || onCloseHook;
   const ov = document.createElement('section'); ov.id = 'game'; ov.className = 'overlay';
-  ov.innerHTML = `<div class="game-top"><button class="btn small" id="game-close" title="رجوع للخريطة" aria-label="رجوع للخريطة">✕</button><b id="game-title"></b><button class="btn small primary" id="game-manual" hidden>✓ أنهيتها</button><a class="btn small ghost" id="game-new" target="_blank" rel="noopener">صفحة مستقلة ↗</a></div><iframe id="game-frame" allow="autoplay; fullscreen" title="لعبة"></iframe><div id="game-done"><div><span>أحسنت!</span><b></b><small>رجوع للخريطة…</small></div></div>`;
+  ov.innerHTML = `<div class="game-top"><button class="btn small" id="game-close" title="رجوع للخريطة" aria-label="رجوع للخريطة">✕</button><b id="game-title"></b><button class="btn small primary" id="game-manual" hidden>✓ خلّصتها</button><a class="btn small ghost" id="game-new" target="_blank" rel="noopener">صفحة مستقلة ↗</a></div><iframe id="game-frame" allow="autoplay; fullscreen" title="لعبة"></iframe><div id="game-done"><div><span>برافو!</span><b></b><small>رجوع للخريطة…</small></div></div>`;
   document.body.appendChild(ov);
   const norm = (p) => decodeURIComponent(p).replace(/\/index(\.html)?$/, '').replace(/\.html$/, '').replace(/\/$/, '');
   $('#game-frame').addEventListener('load', () => {

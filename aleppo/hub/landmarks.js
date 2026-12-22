@@ -124,8 +124,8 @@ export function marker(n, icon, color, stars) {
   const g = new THREE.Group();
   const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
   x.fillStyle = 'rgba(9,18,38,.88)'; x.beginPath(); x.arc(128, 110, 92, 0, 7); x.fill(); x.lineWidth = 8; x.strokeStyle = color; x.stroke();
-  x.font = '90px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(icon, 128, 104);
-  x.font = 'bold 34px sans-serif'; x.fillStyle = '#e8c27a'; x.fillText('★'.repeat(stars) + '☆'.repeat(3 - stars), 128, 230);
+  x.font = '90px Cairo'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(icon, 128, 104);
+  x.font = '900 34px Cairo'; x.fillStyle = '#e8c27a'; x.fillText('★'.repeat(stars) + '☆'.repeat(3 - stars), 128, 230);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, toneMapped: false })); sp.scale.set(3.2, 3.2, 1); sp.renderOrder = 20; g.add(sp);
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.35, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .8, toneMapped: false, depthWrite: false }));

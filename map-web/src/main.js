@@ -563,18 +563,18 @@ function openPanel(iso) {
     <p class="p-tag">${g.tagline}</p>
     <div class="chip p-res">${icon(g.res)} تنتج: ${RES[g.res].name}</div>`;
   if (s.hacked) {
-    html += `<div class="p-section"><h3>⚠ اخترقها زيرو</h3><p class="muted">الإنتاج متوقّف. أعد تشغيل المحطة.</p><button class="btn primary" id="repair">أعِد التشغيل</button></div>`;
+    html += `<div class="p-section"><h3>⚠ زيرو اخترقها</h3><p class="muted">وقف الإنتاج. رجّع شغّل المحطة.</p><button class="btn primary" id="repair">رجّع شغّلها</button></div>`;
   }
   if (s.st === 0) {
     const ri = ROUTES.findIndex((r, i) => r.b === iso && routeAvailable(i));
     if (ri >= 0) {
       const r = ROUTES[ri];
-      html += `<div class="p-section"><h3>مظلمة. يمكنك مدّ خط نور إليها من ${GOV[r.a].name}</h3>
+      html += `<div class="p-section"><h3>مطفية. فيك تمدّلها خط نور من ${GOV[r.a].name}</h3>
         <div class="cost-row">${costHTML(r.cost)}</div>
         <button class="btn primary" id="build" ${canAfford(r.cost) ? '' : 'disabled style="opacity:.5"'}>مدّ خط النور</button>
         <p class="muted" style="font-size:13px">أو اسحب بإصبعك من ${GOV[r.a].name} إلى ${g.name}.</p></div>`;
     } else {
-      html += `<div class="p-section"><h3>🔒 غارقة في الظلام</h3><p class="muted">أضِئ محافظة مجاورة أولاً، ثم مدّ منها خط نور.</p></div>`;
+      html += `<div class="p-section"><h3>🔒 غرقانة بالعتمة</h3><p class="muted">حرّر المحافظة اللي جنبها بالأول.</p></div>`;
     }
   } else {
     // المهام صارت محطات داخل الجزيرة ثلاثية الأبعاد؛ اللوحة للإصلاح وخطوط النور فقط
@@ -714,7 +714,7 @@ function revealRewards(iso) {
   // دمشق: أدواتها وصلت مع بطاقات الاكتشاف، وما عاد في معركة بعدها؛ منروح فوراً للتحرير والخاتمة
   if (iso === 'SYR-DI') { for (const r of g.rewards) if (!S.tools.find((t) => t.n === r.n)) S.tools.push({ ...r, from: g.name }); save(); renderHUD(); return Promise.resolve(); }
   return new Promise((res) => {
-    $('#reveal-title').textContent = `${g.name}: حصلتَ على ${toolsCount(g.rewards.length)}`;
+    $('#reveal-title').textContent = `${g.name}: صار معك ${toolsCount(g.rewards.length)}`;
     const wrap = $('#reveal-cards'); wrap.innerHTML = '';
     g.rewards.forEach((r, i) => {
       const c = document.createElement('div'); c.className = 'rcard';
@@ -763,7 +763,7 @@ async function liberate0(iso) {
 function nextOrReplay(iso, nb) {
   return new Promise((res) => {
     const ov = document.createElement('section'); ov.className = 'overlay show'; ov.id = 'next-or-replay';
-    ov.innerHTML = `<div class="glass sheet" style="text-align:center;max-width:420px"><h2 style="margin:0 0 6px">عاد النور إلى ${GOV[iso].name}</h2><p style="margin:0 0 14px;color:#c9cfe6">${GOV[nb].name} صارت متاحة.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn primary big" data-go="next">إلى ${GOV[nb].name} ←</button><button class="btn big" data-go="replay">↺ العب ${GOV[iso].name} من جديد</button></div></div>`;
+    ov.innerHTML = `<div class="glass sheet" style="text-align:center;max-width:420px"><h2 style="margin:0 0 6px">رجع النور على ${GOV[iso].name}</h2><p style="margin:0 0 14px;color:#c9cfe6">${GOV[nb].name} صارت فاتحة.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn primary big" data-go="next">إلى ${GOV[nb].name} ←</button><button class="btn big" data-go="replay">↺ العب ${GOV[iso].name} من جديد</button></div></div>`;
     ov.onclick = (e) => { const b = e.target.closest('[data-go]'); if (!b) return; sfx('click', 0.5); ov.remove(); res(b.dataset.go === 'next' ? nb : iso); };
     document.body.appendChild(ov);
   });
@@ -793,7 +793,7 @@ async function tryBuild(i, free) {
     sfx('err', 0.5);
     for (const [k, v] of Object.entries(r.cost)) if ((S.res[k] || 0) < v) { const c = chip(k); if (c) { c.classList.remove('short'); void c.offsetWidth; c.classList.add('short'); } }
     const miss = Object.entries(r.cost).filter(([k, v]) => (S.res[k] || 0) < v).map(([k, v]) => `${v - (S.res[k] || 0)} ${RES[k].name}`).join(' و');
-    toast(`ينقصك ${miss}. أعد المهام أو اجمع فقاعات الإنتاج.`);
+    toast(`ناقصك ${miss}. عيد المهمات أو لمّ فقاعات الإنتاج.`);
     return;
   }
   building = true; closePanel(); hideHint(); hideDragHand();
@@ -809,7 +809,7 @@ async function tryBuild(i, free) {
   sfx('boom', 0.6); shockwave(p.cx, p.cz, 0xff3b4e, 4, 1.2); shake = 0.15;
   await transition(r.b, 1, p.cx, p.cz, 1.3);
   syncAll(false); building = false;
-  if (!free) hint(`${p.g.name} متاحة الآن! اضغط عليها لتبدأ مهامها`, 5000);
+  if (!free) hint(`${p.g.name} فتحت! اضغط عليها لتبلّش`, 5000);
 }
 
 // ───────────────────────── الإنتاج: فقاعات تُجمع ─────────────────────────
@@ -850,7 +850,7 @@ function startRaid(forceTarget) {
   raid.head = new THREE.Mesh(new THREE.SphereGeometry(0.75, 8, 8), new THREE.MeshBasicMaterial({ visible: false })); raid.head.userData.worm = true; scene.add(raid.head);
   Object.assign(raid, { on: true, t: 0, hp: 3, target, dur: 15 });
   $('.raid-vignette').classList.add('on'); setMusic('tense'); sfx('glitch', 0.7);
-  toast(`⚠ زيرو يزحف نحو ${GOV[target].name}! اضغط عليه 3 مرات`, 3500);
+  toast(`⚠ زيرو عم يقرّب على ${GOV[target].name}! اضغط عليه 3 مرات`, 3500);
 }
 function endRaid() {
   for (const m of raid.segs) scene.remove(m); scene.remove(raid.head); raid.segs = []; raid.on = false;
@@ -863,7 +863,7 @@ function hitWorm() {
   if (raid.hp <= 0) {
     const pos = raid.segs[0].position.clone(); burst(pos, 0xffd36b, 60); sfx('boom', 0.7, 1.2);
     const [x, y] = screenOf(pos); flyRes('sparks', 2, [x, y]);
-    toast('عقلك أسرع من الآلة! +2 شرارة'); endRaid();
+    toast('عقلك أسرع من الآلة! +2 ⭐'); endRaid();
   }
 }
 function updateRaid(dt) {
@@ -879,7 +879,7 @@ function updateRaid(dt) {
   if (raid.t >= 1) {
     const iso = raid.target; S.prov[iso].hacked = true; save();
     sfx('err', 0.7); sfx('glitch', 0.8); shake = 0.3; burst(raid.segs[0].position, 0xff6a00, 40);
-    toast(`اخترق زيرو ${GOV[iso].name}! توقّف إنتاجها. اضغط عليها لإصلاحها`, 4000);
+    toast(`زيرو اخترق ${GOV[iso].name}! وقف إنتاجها. اضغط عليها لتصلّحها`, 4000);
     endRaid(); syncAll(false);
     const p = P[iso]; if (p.bubble) { p.group.remove(p.bubble); p.bubble.element.remove(); p.bubble = null; }
   }
@@ -994,8 +994,8 @@ $('#arena-stop').onclick = () => stopArena(false);
 $('#arena-skip').onclick = () => stopArena(true);
 $('#btn-bag').onclick = () => {
   const L = $('#bag-list');
-  L.innerHTML = S.tools.length ? S.tools.map((t, i) => `<button class="tool" data-i="${i}"><div class="ti${rewardSVG(t.n) ? ' art' : ''}">${iconHTML(t.n)}</div><b>${t.n}</b></button>`).join('') : '<p class="muted">الحقيبة فارغة. أنهِ محافظة لتحصل على أدواتها.</p>';
-  const D = $('#bag-desc'); D.innerHTML = S.tools.length ? '<span class="muted">اضغط أداة لتقرأ وصفها.</span>' : '';
+  L.innerHTML = S.tools.length ? S.tools.map((t, i) => `<button class="tool" data-i="${i}"><div class="ti${rewardSVG(t.n) ? ' art' : ''}">${iconHTML(t.n)}</div><b>${t.n}</b></button>`).join('') : '<p class="muted">الحقيبة فاضية. خلّص أول لعبة ليصير معك أول أداة.</p>';
+  const D = $('#bag-desc'); D.innerHTML = S.tools.length ? '<span class="muted">اضغط على أداة لتعرف شو بتعمل.</span>' : '';
   L.querySelectorAll('.tool').forEach((b) => b.onclick = () => { const t = S.tools[+b.dataset.i]; L.querySelectorAll('.tool').forEach((x) => x.classList.toggle('sel', x === b)); D.innerHTML = `<b>${t.n}</b> <span class="from">من ${t.from}</span><br><span>«${t.d}»</span>`; sfx('click', 0.3); });
   $('#toast').classList.remove('show'); $('#bag').classList.add('show'); sfx('click', 0.4);
 };
@@ -1008,12 +1008,12 @@ $('#d-team').onclick = async () => { $('#dir').classList.remove('show'); sfx('cl
 $('#d-res').onclick = () => { for (const k in RES) S.res[k] = (S.res[k] || 0) + 5; save(); renderHUD(); refreshPanel(); toast('+5 من كل خامة'); };
 $('#d-win').onclick = async () => {
   $('#dir').classList.remove('show');
-  const cur = Object.keys(S.prov).find((k) => S.prov[k].st === 1); if (!cur) { toast('لا توجد محافظة حمراء الآن'); return; }
+  const cur = Object.keys(S.prov).find((k) => S.prov[k].st === 1); if (!cur) { toast('ما في محافظة حمرا هلأ'); return; }
   if (TEAM.on) { GOV[cur].missions.forEach((m, i) => { if (!teamDone(cur)[i]) teamFinish(cur, i, 3); }); return; }
   const g = GOV[cur]; while (S.prov[cur].m.length < g.missions.length - 1) S.prov[cur].m.push(3);
   save(); finishMission(cur, S.prov[cur].m.length, 3);
 };
-$('#d-raid').onclick = () => { $('#dir').classList.remove('show'); if (litCount() < 1) { toast('أضِئ محافظة واحدة على الأقل'); return; } startRaid(); };
+$('#d-raid').onclick = () => { $('#dir').classList.remove('show'); if (litCount() < 1) { toast('حرّر محافظة وحدة بالأول'); return; } startRaid(); };
 $('#d-all').onclick = () => { for (const k in S.prov) { S.prov[k].st = 2; S.prov[k].m = GOV[k].missions.map(() => 3); } ROUTES.forEach((r, i) => S.routes[i] = true); save(); syncAll(); $('#dir').classList.remove('show'); };
 $('#d-map').onclick = () => { location.hash = '#director'; };
 // المسح بضغطتين على نفس الزر (بلا نافذة): الأولى بتسأل، والتانية خلال 4 ثواني بتمسح
@@ -1070,7 +1070,7 @@ function campaignStations(iso) {
     const state = done ? 'done' : cur ? 'cur' : 'lock';
     return { x, z, num: i + 1, title: m.t, sub: SKILL[m.s], skill: SKILL[m.s], state, stars, who,
       onClick: () => {
-        if (state === 'lock') { sfx('err', 0.4); toast(TEAM.on ? '🔒 بتنفتح لما الفريق يقرّب منها' : '🔒 أنهِ المهمة ' + (s.m.length + 1) + ' أولاً'); return; }
+        if (state === 'lock') { sfx('err', 0.4); toast(TEAM.on ? '🔒 بتنفتح لما الفريق يقرّب منها' : '🔒 خلّص المهمة ' + (s.m.length + 1) + ' أولاً'); return; }
         startArena(iso, i);
       } };
   });
@@ -1219,7 +1219,7 @@ async function teamStart(st) {
   }
   started = true; controls.enabled = true; teamReady = true;
   teamApply(st);
-  hint('👥 العبوا سوا: كل واحد يختار لعبة مختلفة', 5000);
+  hint('👥 العبوا سوا: كل واحد بياخد لعبة', 5000);
 }
 let worldWatch = 0;
 function watchWorld(iso) {
@@ -1242,7 +1242,7 @@ function watchWorld(iso) {
 
 // ───────────────────────── الخاتمة ─────────────────────────
 async function finale() {
-  hint('سيلك لينك رجع يشتغل… أول رسالة تطلع من سوريا للعالم من عشر سنين', 6000);
+  hint('سيلك لينك رجع يشتغل… أول رسالة بتطلع من سوريا للعالم من عشر سنين', 6000);
   await flyTo(0, 0.5, 26, 2);
   for (const o of routeObjs) if (S.routes[o.i]) { o.mat.uniforms.uCol.value.set(0xffffff); }
   shockwave(P['SYR-DI'].cx, P['SYR-DI'].cz, 0xffffff, 30, 3.5); sfx('win', 0.9); shake = 0.4;
@@ -1267,11 +1267,11 @@ let targetY = 0;
 let director = null;
 let mapReadyResolve; const mapReady = new Promise((r) => (mapReadyResolve = r));
 const INTRO = [
-  ['أنجزت سوريا «سيلك لينك»: شبكة ألياف ضوئية ربطت كل المدن ببعضها وبالعالم.', 'silk'],
-  ['2034. ذكاء اصطناعي خارق صنع فيروساً اسمه زيرو. أوقف سيلك لينك وأطفأ كل جهاز.', 'red'],
-  ['مرّت عشر سنين والآلة تفكّر عن الناس، حتى نسوا كيف يفكّرون.', 'year'],
-  ['2044. بقي عقل واحد يعمل: عقلك. ربّاك جدّك بين التروس لا الشاشات، وترك لك خريطة سيلك لينك.', ''],
-  ['زيرو وضع تحدّياته على طول الخط. حُلّها، ورجّع سيلك لينك من إدلب إلى دمشق.', ''],
+  ['سوريا خلّصت «سيلك لينك»: ألياف ضوئية ربطت كل المدن ببعضها وبالعالم.', 'silk'],
+  ['2034. ذكاء اصطناعي خارق عمل فيروس اسمه زيرو. وقّف سيلك لينك وطفّى كل جهاز.', 'red'],
+  ['عشر سنين والآلة عم تفكّر عن الناس، لحد ما نسيوا كيف بيفكّروا.', 'year'],
+  ['2044. ضل عقل واحد شغّال: عقلك. جدّك ربّاك بين التروس مو الشاشات، وتركلك خريطة سيلك لينك.', ''],
+  ['زيرو حطّ تحدّياته على طول الخط. حلّها، ورجّع سيلك لينك من إدلب للشام.', ''],
 ]
 // عدّاد السنين يقلب من 2034 إلى 2044 (يفسّر الفجوة بصرياً)
 function yearFlip(el) {
@@ -1291,7 +1291,7 @@ async function intro() {
     lines.innerHTML = '<p class="silk">سوريا · 2031</p>';
     mapReady.then(() => $('#intro-go').classList.add('ready'));
   } else {
-    lines.innerHTML = `<p>عُدتَ يا مهندس النور. ${litCount()} من 5 محافظات مُضاءة.</p>`;
+    lines.innerHTML = `<p>أهلين يا مهندس النور. ${litCount()} من 5 محافظات محرّرة.</p>`;
     $('#intro-go').textContent = '🧠 تابع فردي'; mapReady.then(() => $('#intro-go').classList.add('ready'));
   }
   const room = urlRoom(), sv = teamSaved();
@@ -1308,8 +1308,8 @@ async function intro() {
     introSeen();
     started = true; controls.enabled = true; scheduleRaid(); showFreed();
     const red = Object.keys(S.prov).find((k) => S.prov[k].st === 1);
-    if (fresh) hint('اضغط على إدلب لتبدأ أول مهمة', 6000);
-    else if (red) hint(`${GOV[red].name} بانتظارك`, 4000);
+    if (fresh) hint('اضغط على إدلب لتبلّش', 6000);
+    else if (red) hint(`${GOV[red].name} ناطرتك`, 4000);
   };
   // لاعب راجع (مثلاً بعد فوز أو تحديث تلقائي): بلا بطاقة فردي/جماعي، بيكمل مباشرة. الجماعي من ⚙ الإعدادات
   if (!fresh && !room && !sv) { addEventListener('pointerdown', () => initAudio().catch(() => {}), { once: true }); go(); }
@@ -1331,13 +1331,13 @@ async function prologue() {
   pSkip = false;
   const pro = $('#prologue'); pro.innerHTML = ''; pro.classList.add('show'); document.body.classList.add('in-prologue');
   pEl('pro-bar top'); pEl('pro-bar bot'); pEl('pro-cap'); pro.lastChild.id = 'pro-cap';
-  const skip = pEl('pro-skip', 'تخطّي ⏭'); skip.onclick = () => { pSkip = true; sfx('click', 0.4); };
+  const skip = pEl('pro-skip', 'تخطّى ⏭'); skip.onclick = () => { pSkip = true; sfx('click', 0.4); };
   $('#labels').style.opacity = 0; syncMotesAs(2);
   // ── 2031: سيلك لينك
   const C5 = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'].map((k) => P[k]); const cx5 = C5.reduce((a, p) => a + p.cx, 0) / 5, cz5 = C5.reduce((a, p) => a + p.cz, 0) / 5;
   if (innerHeight > innerWidth) await flyTo(cx5, cz5, 34, 1.4); else await flyTo(0, 0.5, 26, 1.4);
   for (const o of mainRoutes()) { o.mesh.visible = true; o.mat.uniforms.uCol.value.set(0x66ffd0); o.mat.uniforms.uState.value = 2; o.mat.uniforms.uProg.value = 0; }
-  cap('2031', 'سيلك لينك: ضوء يربط سوريا ببعضها وبالعالم'); sfx('field', 0.5, 1.3);
+  cap('2031', 'سيلك لينك: ضو بيربط سوريا ببعضها وبالعالم'); sfx('field', 0.5, 1.3);
   await new Promise((r) => tween(pSkip ? 0.01 : 1.6, (e) => { for (const o of mainRoutes()) o.mat.uniforms.uProg.value = e; }, r));
   for (const o of mainRoutes()) o.mat.uniforms.uState.value = 3;
   const OFF = { 'SYR-HL': [70, -30], 'SYR-ID': [-90, -40], 'SYR-HM': [-110, 10], 'SYR-HI': [100, 20], 'SYR-DI': [-70, 50] };
@@ -1345,7 +1345,7 @@ async function prologue() {
   await pwait(3.2);
   // ── 2034: زيرو
   const eye = pEl('pro-eye', '<i></i>'); sfx('glitch', 0.9); shake = 0.25;
-  cap('2034', 'ذكاء اصطناعي صنع فيروساً: زيرو');
+  cap('2034', 'ذكاء اصطناعي عمل فيروس: زيرو');
   await pwait(1.2);
   const glyph = '░▒▓█01<>#';
   bubbles.forEach((b, i) => setTimeout(() => { b.classList.add('hack'); b.textContent = Array.from({ length: 9 }, () => glyph[(Math.random() * glyph.length) | 0]).join(''); }, i * 140));
@@ -1357,11 +1357,11 @@ async function prologue() {
   bubbles.forEach((b) => b.remove());
   for (const p of Object.values(P)) { const u = p.mat.uniforms; u.uFrom.value = 2; u.uTo.value = 0; u.uCenter.value.set(D.cx, D.cz); u.uR.value = 30; u.uMix.value = 0; }
   const darkT = tween(pSkip ? 0.01 : 2.6, (e) => { for (const p of Object.values(P)) p.mat.uniforms.uMix.value = e; groundMat.uniforms.uLit.value = 1 - e; }, null, easeOut);
-  cap('2034', 'أوقف سيلك لينك… وأطفأ كل جهاز');
+  cap('2034', 'وقّف سيلك لينك… وطفّى كل جهاز');
   await pwait(2.6); eye.classList.add('away');
   // ── عشر سنين
   const yr = pEl('pro-year', '2034'); let n = 2034;
-  cap('', 'عشر سنين والآلة تفكّر عن الناس… حتى نسوا كيف يفكّرون');
+  cap('', 'عشر سنين والآلة عم تفكّر عن الناس… لحد ما نسيوا كيف بيفكّروا');
   await new Promise((r) => { const t = setInterval(() => { n++; yr.textContent = n; if (pSkip || n >= 2044) { clearInterval(t); yr.textContent = '2044'; r(); } }, 230); });
   yr.classList.add('done'); await pwait(1.1); yr.remove(); eye.remove();
   S.seen = true; save();
@@ -1372,7 +1372,7 @@ async function prologue() {
   // ── 2044: نبضة في إدلب + خريطة الجدّ
   const I = P['SYR-ID'];
   await flyTo(I.cx, I.cz + 1, innerHeight > innerWidth ? 22 : 14, pSkip ? 0.3 : 1.8);
-  cap('2044', 'بقي عقل واحد يفكّر: عقلك');
+  cap('2044', 'ضل عقل واحد عم يفكّر: عقلك');
   const beat = setInterval(() => { shockwave(I.cx, I.cz, 0xffb347, 2.2, 1.1); }, 900); shockwave(I.cx, I.cz, 0xffb347, 2.2, 1.1);
   await pwait(1.8);
   const paper = pEl('pro-paper', `<svg viewBox="0 0 300 200" direction="ltr" aria-hidden="true">

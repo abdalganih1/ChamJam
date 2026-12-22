@@ -3,8 +3,8 @@
 //  1) يحقن radaa-audio.js (مستويات الصوت) وradaa-net.js (العدّاد) وradaa-perf.js (الجودة) أول شيء في كل صفحة
 //  2) يربط الظلال والتوهّج (bloom) بقرار الجودة
 //  3) يستبدل three.js من jsdelivr بنسخة محلية مصغّرة (أسرع، وتعمل دون اتصال)
-//  4) يجعل خطوط Google غير معطِّلة للعرض
-import { readdirSync, statSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'fs';
+//  4) يحقن radaa-ui.css آخر شيء: خط واحد، رموز واحدة، زر واحد
+import { readdirSync, statSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync } from 'fs';
 import { join, relative, dirname, posix, resolve } from 'path';
 
 const DIST = resolve('dist');
@@ -46,11 +46,12 @@ function patchCode(code) {
 
 const stats = { html: 0, js: 0, cdn: 0, fonts: 0, keptCdn: 0 };
 for (const f of files) {
-  const isHtml = f.endsWith('.html'), isJs = f.endsWith('.js') || f.endsWith('.mjs');
-  if (!isHtml && !isJs) continue;
+  const isHtml = f.endsWith('.html'), isJs = f.endsWith('.js') || f.endsWith('.mjs'), isCss = f.endsWith('.css');
+  if (!isHtml && !isJs && !isCss) continue;
   if (/\/(test|tests|tools)\//.test(f)) continue;
   let s = readFileSync(f, 'utf8'); const before = s;
-  s = patchCode(s);
+  if (!isJs) s = s.replace(/@font-face\s*\{[^}]*(Cairo|Lalezar)[^}]*\}/g, ''); // radaa-ui.css بيعرّفهم
+  if (!isCss) s = patchCode(s);
   if (isHtml) {
     const rel = posix.relative(dirname(f).split('\\').join('/'), DIST.split('\\').join('/')) || '.';
     // three@0.160 من jsdelivr → محلي (فقط إذا كل الإضافات المستوردة موجودة محلياً)
@@ -70,11 +71,12 @@ for (const f of files) {
         stats.cdn++;
       } else stats.keptCdn++;
     }
-    // خطوط Google: لا تمنع ظهور الصفحة
-    s = s.replace(/<link([^>]*href=["']https:\/\/fonts\.googleapis\.com\/css2[^"']*["'][^>]*)>/g, (m, a) => {
-      if (/media=/.test(a) || !/stylesheet/.test(a)) return m; stats.fonts++;
-      return `<link${a.replace(/\s*\/$/, '')} media="print" onload="this.media='all'">`;
-    });
+    // شكل واحد (radaa-ui.css): بلا خطوط Google، وبلا نسخ محلية مكرّرة من Cairo/Lalezar
+    s = s.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\s*/g, () => { stats.fonts++; return ''; });
+    if (!s.includes('radaa-ui.css')) {
+      const ui = `<link rel="preload" as="font" type="font/woff2" crossorigin href="${rel}/assets/fonts/Cairo-Variable.woff2"><link rel="stylesheet" href="${rel}/radaa-ui.css">`;
+      s = /<\/head>/i.test(s) ? s.replace(/<\/head>/i, (m) => ui + m) : s.replace(/<body[^>]*>/i, (m) => ui + m);
+    }
     // محرّك الجودة أول شيء في الصفحة
     if (!s.includes('radaa-perf.js')) {
       const tag = `<script src="${rel}/radaa-audio.js"></script><script src="${rel}/radaa-net.js"></script><script src="${rel}/radaa-perf.js"></script>`;
@@ -91,3 +93,5 @@ for (const f of files) {
   if (s !== before) { writeFileSync(f, s); isHtml ? stats.html++ : stats.js++; }
 }
 console.log('optimize:', JSON.stringify(stats), 'three addons:', copied.size);
+// خطوط العوالم المحلية صارت بلا استعمال
+for (const d of ['aleppo/hub/fonts', 'idlib/world/fonts', 'hama/assets/fonts', 'damascus/dist/fonts']) if (existsSync(join(GAMES, d))) for (const f of readdirSync(join(GAMES, d))) if (/Cairo|Lalezar/.test(f)) rmSync(join(GAMES, d, f));

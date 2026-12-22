@@ -7,13 +7,13 @@ const R3 = {
     } catch (e) { return false; }
     const r = this.renderer;
     r.outputColorSpace = THREE.SRGBColorSpace;
-    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.92;
     this.pmrem = new THREE.PMREMGenerator(r);
     this.env = this.pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.composer = new EffectComposer(r);
     this.rp = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
     this.composer.addPass(this.rp);
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.85, 0.55, 0.62);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.5, 0.86);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.ok = true; this.resize(); return true;

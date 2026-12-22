@@ -23,7 +23,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 function openSheet() {
   const t = $('#install-text'), go = $('#install-go');
   if (deferred) {
-    t.textContent = 'العبها من شاشتك الرئيسية بملء الشاشة، وتشتغل حتى بدون إنترنت بعد أول تحميل.';
+    t.textContent = 'بتفتح من شاشتك على كامل الشاشة، وبتشتغل حتى بلا نت بعد أول مرة.';
     go.hidden = false;
   } else if (ios) {
     t.innerHTML = 'افتح الرابط في <b class="ios">Safari</b>، ثم اضغط زر المشاركة <b class="ios">⬆︎</b> أسفل الشاشة، واختر <b class="ios">إضافة إلى الشاشة الرئيسية ➕</b>.';

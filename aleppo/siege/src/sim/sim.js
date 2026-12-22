@@ -85,7 +85,7 @@ export function createMatch({ seed = 1, plans, tools = [[], []], names = ['أن�
       const dev = { id: st.did++, team, k: d.k, x: d.x, z: d.z, hp: DEV[d.k].hp, mx: DEV[d.k].hp, pri: d.pri ?? 1, cd: 0, off: 0, trip: 0, pw: false, open: true, armed: true, rearm: 0, label: 0, rot: d.rot || 0, alive: true };
       st.devs.push(dev); st.devAt[idx(d.x, d.z)] = dev;
     }
-    // ترقيم الأجهزة حسب النوع: بوابة ١، فخ ٢ ...
+    // ترقيم الأجهزة حسب النوع: بوابة 1، فخ 2 ...
     const cnt = {}; st.devs.filter(d => d.team === team).forEach(d => { cnt[d.k] = (cnt[d.k] || 0) + 1; d.label = cnt[d.k]; });
     // الجيش يخرج من حول النواة
     const core = CORE[team], spots = [];

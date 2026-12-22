@@ -71,7 +71,7 @@ function buildUI() {
       <label class="tl-name"><span>اسمك</span><input id="tl-name" maxlength="18" autocomplete="off" enterkeyhint="done"></label>
       <div id="tl-players"></div>
       <div class="tl-actions">
-        <button class="btn primary big" id="tl-start">▶ ابدأ اللعب</button>
+        <button class="btn primary big" id="tl-start">▶ يلا نلعب</button>
         <button class="btn small" id="tl-share">🔗 رابط</button>
         <button class="btn small ghost" id="tl-leave">↩ فردي</button>
         <button class="btn small ghost" id="tl-close" hidden>✕</button>
@@ -84,7 +84,7 @@ function buildUI() {
   $('#tl-name').addEventListener('change', () => { const v = $('#tl-name').value.trim(); if (!v) return; TEAM.name = v; localStorage.setItem('radaa.name', v); persist(); send({ type: 'name', name: v }); });
   $('#tl-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
   $('#tl-start').onclick = () => { $('#tl-name').dispatchEvent(new Event('change')); H.sfx && H.sfx('ok', 0.5); if (TEAM.state && TEAM.state.started) { joinNow = true; if (TEAM.on) closeLobby(); else begin(); } else send({ type: 'start' }); };
-  $('#tl-share').onclick = async () => { const u = joinUrl(TEAM.code); try { if (navigator.share) await navigator.share({ title: 'ردع الظلام · فريق', url: u }); else { await navigator.clipboard.writeText(u); H.toast && H.toast('تم نسخ الرابط'); } } catch (e) {} };
+  $('#tl-share').onclick = async () => { const u = joinUrl(TEAM.code); try { if (navigator.share) await navigator.share({ title: 'ردع الظلام · فريق', url: u }); else { await navigator.clipboard.writeText(u); H.toast && H.toast('انتسخ الرابط'); } } catch (e) {} };
   $('#tl-leave').onclick = () => { leave(); H.onLeave && H.onLeave(); };
   $('#tl-close').onclick = () => closeLobby();
   setInterval(() => { const t = $('#th-time'); if (t && TEAM.on) t.textContent = '⏱ ' + fmt(elapsed()); const g = document.getElementById('game'); document.body.classList.toggle('game-open', !!g && g.classList.contains('show')); }, 500);
@@ -99,7 +99,7 @@ function renderLobby() {
   const el = $('#tl-players'); if (!el || !TEAM.state) return;
   el.innerHTML = TEAM.state.players.map((p) => `<span class="tp${p.online ? '' : ' off'}${p.pid === TEAM.pid ? ' me' : ''}" style="--c:${p.color}"><i>${esc((p.name || '؟')[0])}</i>${esc(p.name)}</span>`).join('');
   $('#tl-start').hidden = TEAM.on;
-  $('#tl-start').textContent = TEAM.state.started ? '▶ ادخل اللعب' : '▶ ابدأ اللعب';
+  $('#tl-start').textContent = TEAM.state.started ? '▶ ادخل اللعب' : '▶ يلا نلعب';
 }
 function renderHud() {
   const el = $('#th-players'); if (!el || !TEAM.state) return;

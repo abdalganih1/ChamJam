@@ -73,7 +73,7 @@
     + '.rz-gl{position:fixed;inset:0;z-index:2147482999;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,30,60,.16) 0 2px,transparent 2px 5px),rgba(255,0,40,.12);mix-blend-mode:screen;animation:rzg .7s steps(6) forwards}'
     + '@keyframes rzg{0%{opacity:1;transform:translateX(-6px)}30%{transform:translateX(5px)}60%{opacity:.8;transform:translateX(-3px)}100%{opacity:0;transform:none}}'
     + '@media (max-height:430px){.rz-bub{font-size:13px;padding:5px 12px 5px 8px}.rz-eye{width:22px;height:22px}}';
-  var bub = null, hideT = 0, queue = [], busy = false;
+  var bub = null, hideT = 0, waitT = 0, queue = [], busy = false;
   function ensure() {
     if (bub || !document.body) return;
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -81,8 +81,15 @@
     bub.innerHTML = '<i class="rz-eye"></i><span><b>زيرو:</b><span class="rz-t"></span></span>';
     document.body.appendChild(bub);
   }
+  // إذا في عنوان بطاقة أو زر مكان الفقاعة (أعلى الشاشة)، زيرو بيستنى لتتسكّر حتى ما يغطّيه
+  function topBusy() {
+    var hs = document.querySelectorAll('h1,h2,h3,button'), mid = innerWidth / 2;
+    for (var i = 0; i < hs.length; i++) { var r = hs[i].getBoundingClientRect(); if (r.width && r.top < 66 && r.bottom > 4 && r.left < mid + 160 && r.right > mid - 160) { var e = document.elementFromPoint(Math.max(1, Math.min(innerWidth - 1, (r.left + r.right) / 2)), Math.max(1, (r.top + r.bottom) / 2)); if (e && (hs[i] === e || hs[i].contains(e) || e.contains(hs[i]))) return true; } }
+    return false;
+  }
   function next() {
     if (busy || !queue.length) return; busy = true;
+    if (topBusy()) { busy = false; clearTimeout(waitT); waitT = setTimeout(next, 500); return; }
     var it = queue.shift(); ensure(); if (!bub) { busy = false; return; }
     bub.querySelector('.rz-t').textContent = it.t; tone();
     requestAnimationFrame(function () { bub.classList.add('on'); });

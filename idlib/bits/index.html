@@ -400,7 +400,7 @@ body:has(.modal.on) #tut,body:has(.sheet.on) #tut{visibility:hidden} /* a card a
   .cnt{flex-direction:row;gap:6px;min-height:0;padding:2px 8px;border-radius:10px;flex:1}
   .cnt b{font-size:14px}
   .pal .pt{height:48px;border-radius:12px}.pal .pt svg{height:22px}.pal .pt span{font-size:11px}
-  #tut .bub{width:min(60%,420px)}
+  #tut .bub{width:min(46%,360px)}#tut .bub .who{display:none}#tut .bub p{padding-inline-start:26px}#tut:not(.hide):not(.min)~*{} body:has(#tut:not(.hide):not(.min)) #pGoal{visibility:hidden}
 }
 @media (orientation:landscape) and (max-height:320px){
   #home .top{padding-top:calc(4px + var(--safe-t))}
@@ -425,7 +425,7 @@ body:has(.modal.on) #tut,body:has(.sheet.on) #tut{visibility:hidden} /* a card a
 <div id="boot">
   <svg class="bt-logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#121929" stroke="rgba(250,170,65,.35)"/><path d="M13 17h15a15 15 0 0 1 0 30H13z" fill="none" stroke="#faaa41" stroke-width="4"/><path d="M43 32h9" stroke="#faaa41" stroke-width="4" stroke-linecap="round"/><circle class="pulse" cx="54" cy="32" r="4" fill="#fff"/><rect x="17" y="30" width="4.5" height="12" rx="1" fill="#ffcf4a"/><rect x="24" y="23" width="4.5" height="19" rx="1" fill="#ffcf4a"/><rect class="pulse" x="31" y="33" width="4.5" height="9" rx="1" fill="#eb7f73"/></svg>
   <div class="bits">01001101 01000100</div>
-  <div id="bootTxt">تُضاء المدينة…</div>
+  <div id="bootTxt">عم تضوي المدينة…</div>
 </div>
 
 <!-- HOME -->
@@ -440,18 +440,18 @@ body:has(.modal.on) #tut,body:has(.sheet.on) #tut{visibility:hidden} /* a card a
   <div class="logo">
     <div class="bitrow">0 1 0 0 1 1 0 1</div>
     <h1>عقل إيبلا</h1>
-    <div class="tag">ابنِ عقل الأرشيف من البوابات المنطقية… <b>وأضئ مدن إدلب</b></div>
-    <div class="stats"><span class="pill">⚡ المراحل <b id="hsDone">0</b>/<b id="hsTot">8</b></span><span class="pill">⭐ <b id="hsStars">0</b></span><span class="pill">🏙️ <b id="hsLit">0%</b> مضاءة</span></div>
+    <div class="tag">ابني عقل الأرشيف من البوابات المنطقية… <b>وضوّي مدن إدلب</b></div>
+    <div class="stats"><span class="pill">⚡ المراحل <b id="hsDone">0</b>/<b id="hsTot">8</b></span><span class="pill">⭐ <b id="hsStars">0</b></span><span class="pill">🏙️ <b id="hsLit">0%</b> مضوّية</span></div>
   </div>
   <div class="mid"><div class="dlabels" id="dLabels"></div></div>
   <div class="bottom pe">
-    <button class="btn cy" id="bPlay"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span class="bcol"><span id="bPlayT">ابدأ البناء</span><small id="bPlayS">المرحلة ١ — أول ضوء في سراقب</small></span></button>
+    <button class="btn cy" id="bPlay"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span class="bcol"><span id="bPlayT">يلا نبني</span><small id="bPlayS">المرحلة 1 — أول ضوء في سراقب</small></span></button>
     <div class="row3">
       <button class="btn glass" id="bLevels"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V9l5-4 5 4v12M13 21V3h8v18M2 21h20"/></svg>المدن</button>
       <button class="btn glass" id="bBook"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h5"/></svg>الاختراعات</button>
       <button class="btn glass" id="bLab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>المختبر</button>
     </div>
-    <button class="btn glass" id="bHow" style="min-height:46px;font-size:15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>كيف ألعب؟</button>
+    <button class="btn glass" id="bHow" style="min-height:46px;font-size:15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>كيف بلعب؟</button>
   </div>
 </section>
 
@@ -467,13 +467,13 @@ body:has(.modal.on) #tut,body:has(.sheet.on) #tut{visibility:hidden} /* a card a
   <div id="boardArea"></div>
   <div class="side pe">
     <div id="tt">
-      <div class="tth"><h4 id="ttH">جدول الحقيقة</h4><small id="ttS"></small><button class="xbtn ttx" id="ttX" aria-label="إغلاق"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="tth"><h4 id="ttH">جدول الحقيقة</h4><small id="ttS"></small><button class="xbtn ttx" id="ttX" aria-label="سكّر"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="ttb" id="ttB"></div>
     </div>
     <div class="dock">
       <div class="r1">
-        <button class="ttbtn" id="ttBtn"><span class="tdots" id="ttDots"></span><span class="tl"><b id="ttBtnT">جدول الحقيقة</b><small id="ttBtnS">اضغط لعرضه</small></span></button>
-        <div class="cnt" id="pCnt"><b id="pCntV">0</b><span id="pCntP">الأفضل ٠</span></div>
+        <button class="ttbtn" id="ttBtn"><span class="tdots" id="ttDots"></span><span class="tl"><b id="ttBtnT">جدول الحقيقة</b><small id="ttBtnS">اضغط لتشوفه</small></span></button>
+        <div class="cnt" id="pCnt"><b id="pCntV">0</b><span id="pCntP">الأحسن 0</span></div>
         <button class="btn cy" id="verify"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>تحقّق</button>
       </div>
       <div class="pal" id="pal"></div>
@@ -483,7 +483,7 @@ body:has(.modal.on) #tut,body:has(.sheet.on) #tut{visibility:hidden} /* a card a
 
 <!-- selection toolbar & dial -->
 <div id="selbar" class="hide"><span class="nm" id="selNm"></span><button id="selInfo" aria-label="معلومات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button><button class="del" id="selDel" aria-label="حذف"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
-<div id="dialPop" class="hide"><h5 id="dialH">اختر العدد</h5><div class="dg" id="dialG"></div><div class="bn" id="dialB"></div></div>
+<div id="dialPop" class="hide"><h5 id="dialH">اختار العدد</h5><div class="dg" id="dialG"></div><div class="bn" id="dialB"></div></div>
 <svg class="ghost hide" id="ghost" viewBox="0 0 64 48"></svg>
 
 <!-- levels sheet -->
@@ -519,7 +519,7 @@ body:has(.modal.on) #tut,body:has(.sheet.on) #tut{visibility:hidden} /* a card a
 
 <!-- guide -->
 <div class="sheet" id="shHow"><div class="panel"><div class="grab"></div>
-  <div class="sh-h"><h2>كيف ألعب؟</h2><button class="xbtn" data-close="shHow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sh-h"><h2>كيف بلعب؟</h2><button class="xbtn" data-close="shHow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="sh-b"><div class="gpages" id="gPages"></div><div class="gdots" id="gDots"></div>
     <div class="acts" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button class="btn glass" id="gPrev" style="min-height:48px">السابق</button><button class="btn cy" id="gNext" style="min-height:48px">التالي</button></div>
   </div>
@@ -531,7 +531,7 @@ body:has(.modal.on) #tut,body:has(.sheet.on) #tut{visibility:hidden} /* a card a
 <div class="modal" id="mGen"><div class="card" id="genCard"></div></div>
 
 <div id="toast"></div>
-<div id="tut" class="hide"><div class="ring hide" id="tRing"></div><div class="hand hide" id="tHand">👆</div><button class="tchip hide" id="tChip" aria-label="أظهر الدليل">🤖</button><div class="bub" id="tBub"><button class="tx" id="tMin" aria-label="إخفاء">✕</button><div class="who"><i>🤖</i>بِتّو — دليلك في المدينة</div><p id="tTxt"></p><div class="tacts"><button id="tSkip">تخطَّ الدرس</button><button class="nx hide" id="tNext">فهمت</button></div></div></div>
+<div id="tut" class="hide"><div class="ring hide" id="tRing"></div><div class="hand hide" id="tHand">👆</div><button class="tchip hide" id="tChip" aria-label="أظهر الدليل">🤖</button><div class="bub" id="tBub"><button class="tx" id="tMin" aria-label="إخفاء">✕</button><div class="who"><i>🤖</i>بِتّو، دليلك</div><p id="tTxt"></p><div class="tacts"><button id="tSkip">تخطّى الدرس</button><button class="nx hide" id="tNext">فهمت</button></div></div></div>
 <script>setTimeout(function(){var b=document.getElementById("boot");if(b&&!b.classList.contains("off"))document.getElementById("bootTxt").textContent="تعذّر تحميل المحرك — تحقّق من الاتصال ثم أعد المحاولة";},20000)</script>
 <script type="module">
 import * as THREE from 'three';
@@ -823,43 +823,43 @@ const BL = (function () {
 })();
 // ===== «مدينة البتّات» — chapters (city districts) & levels =====
 const PNAME = {
-  NOT: 'ليس', AND: 'و', OR: 'أو', NAND: 'ليس-و', NOR: 'ليس-أو', XOR: 'إمّا…أو', XNOR: 'التطابق', ONE: 'مصدر ١',
+  NOT: 'ليس', AND: 'و', OR: 'أو', NAND: 'ليس-و', NOR: 'ليس-أو', XOR: 'إمّا…أو', XNOR: 'التطابق', ONE: 'مصدر 1',
   HA: 'نصف جامع', FA: 'جامع كامل', MUX: 'مُنتقٍ', DEC: 'موزّع', SPLIT: 'مُفرِّق', JOIN: 'مُجمِّع',
-  ADD4: 'جامع ٤', SUB4: 'طارح ٤', INC4: 'زائد ١', AND4: 'و ×٤', OR4: 'أو ×٤', MUX4: 'مُنتقٍ ×٤',
-  DLAT: 'قفل D', DFF: 'قلّاب D', CNT2: 'عدّاد', DFF4: 'قلّاب ×٤', REG4: 'سجلّ', ALU: 'وحدة الحساب', PC: 'عدّاد البرنامج', CTRL: 'وحدة التحكّم', ROM: 'ذاكرة البرنامج'
+  ADD4: 'جامع 4', SUB4: 'طارح 4', INC4: 'زائد 1', AND4: 'و ×4', OR4: 'أو ×4', MUX4: 'مُنتقٍ ×4',
+  DLAT: 'قفل D', DFF: 'قلّاب D', CNT2: 'عدّاد', DFF4: 'قلّاب ×4', REG4: 'سجلّ', ALU: 'وحدة الحساب', PC: 'عدّاد البرنامج', CTRL: 'وحدة التحكّم', ROM: 'ذاكرة البرنامج'
 };
 const PINFO = {
-  NOT: 'تعكس الإشارة: ١ تصير ٠، و٠ تصير ١.', AND: 'تخرج ١ فقط إذا كان المدخلان كلاهما ١.', OR: 'تخرج ١ إذا كان أحد المدخلين على الأقل ١.',
-  NAND: 'عكس «و»: تخرج ٠ فقط إذا كان المدخلان ١. منها وحدها يُبنى أي حاسوب!', NOR: 'عكس «أو»: تخرج ١ فقط إذا كان المدخلان ٠.',
-  XOR: 'تخرج ١ إذا اختلف المدخلان. قلب آلات الجمع.', XNOR: 'تخرج ١ إذا تطابق المدخلان.', ONE: 'مصدر ثابت يعطي ١ دائماً.',
-  HA: 'تجمع بتّين: المجموع S والمحمول C.', FA: 'تجمع ثلاثة بتّات (مع المحمول القادم).', MUX: 'إذا كان S=٠ يمرّر A، وإذا كان ١ يمرّر B.',
-  DEC: 'يحوّل عنواناً من بتّين إلى سلك واحد مضيء من أربعة.', SPLIT: 'يفكّ ناقلاً من ٤ أسلاك إلى ٤ بتّات.', JOIN: 'يجمع ٤ بتّات في ناقل واحد.',
-  ADD4: 'يجمع عددين من ٤ بتّات (٠–١٥).', SUB4: 'يطرح B من A بحيلة المتمّم.', INC4: 'يضيف ١ إلى العدد.', AND4: 'بوابة «و» على الأسلاك الأربعة معاً.', OR4: 'بوابة «أو» على الأسلاك الأربعة معاً.',
-  MUX4: 'مُنتقٍ لناقل كامل من ٤ أسلاك.', DLAT: 'يحفظ D ما دام E=١، ويتذكّره حين E=٠.', DFF: 'يلتقط D لحظة صعود النبضة فقط.', CNT2: 'يعدّ ٠،١،٢،٣ مع كل نبضة.',
-  DFF4: 'قلّاب D لأربعة أسلاك معاً.', REG4: 'ذاكرة عدد: يحمّل D عند النبضة إذا كان LD=١.', ALU: 'جمع، طرح، و، أو — حسب O1 O0.', PC: 'يزيد ١ كل نبضة، أو يقفز إلى ADR.',
+  NOT: 'بتقلب الإشارة: 1 بتصير 0، و0 بتصير 1.', AND: 'بتطلّع 1 بس إذا المدخلين 1.', OR: 'بتطلّع 1 إذا واحد من المدخلين 1.',
+  NAND: 'عكس «و»: تخرج 0 فقط إذا كان المدخلان 1. منها وحدها يُبنى أي حاسوب!', NOR: 'عكس «أو»: تخرج 1 فقط إذا كان المدخلان 0.',
+  XOR: 'بتطلّع 1 إذا اختلف المدخلان. قلب آلات الجمع.', XNOR: 'بتطلّع 1 إذا تطابق المدخلان.', ONE: 'مصدر ثابت يعطي 1 دائماً.',
+  HA: 'تجمع بتّين: المجموع S والمحمول C.', FA: 'تجمع ثلاثة بتّات (مع المحمول القادم).', MUX: 'إذا كان S=0 يمرّر A، وإذا كان 1 يمرّر B.',
+  DEC: 'يحوّل عنواناً من بتّين إلى سلك واحد مضيء من أربعة.', SPLIT: 'يفكّ ناقلاً من 4 أسلاك إلى 4 بتّات.', JOIN: 'يجمع 4 بتّات في ناقل واحد.',
+  ADD4: 'يجمع عددين من 4 بتّات (0–15).', SUB4: 'يطرح B من A بحيلة المتمّم.', INC4: 'يضيف 1 إلى العدد.', AND4: 'بوابة «و» على الأسلاك الأربعة معاً.', OR4: 'بوابة «أو» على الأسلاك الأربعة معاً.',
+  MUX4: 'مُنتقٍ لناقل كامل من 4 أسلاك.', DLAT: 'يحفظ D ما دام E=1، ويتذكّره حين E=0.', DFF: 'يلتقط D لحظة صعود النبضة فقط.', CNT2: 'يعدّ 0،1،2،3 مع كل نبضة.',
+  DFF4: 'قلّاب D لأربعة أسلاك معاً.', REG4: 'ذاكرة عدد: يحمّل D عند النبضة إذا كان LD=1.', ALU: 'جمع، طرح، و، أو — حسب O1 O0.', PC: 'يزيد 1 كل نبضة، أو يقفز إلى ADR.',
   CTRL: 'يفكّ التعليمة إلى إشارات تحكّم.', ROM: 'تحفظ البرنامج: تعطي التعليمة عند العنوان ADR.'
 };
 const CHAPTERS = [
-  { n: 'سراقب', sub: 'البوابات الأولى', col: '#faad48', col2: '#c57d1e', ic: '⚡', story: 'بوابة إيبلا انفتحت، ونواة الطاقة في مكانها. لكن عقل الأرشيف الرقمي ما زال صامتاً. ابدأ من سراقب: علّم شوارعها متى تضيء ومتى تُفتح أبوابها.' },
+  { n: 'سراقب', sub: 'البوابات الأولى', col: '#faad48', col2: '#c57d1e', ic: '⚡', story: 'بوابة إيبلا انفتحت، بس عقل الأرشيف لسا ساكت. ابدأ من سراقب: علّم شوارعها إيمت تضوي وإيمت تنفتح أبوابها.' },
   { n: 'أريحا', sub: 'شروط أطول', col: '#9bc53d', col2: '#4e7a12', ic: '🌳', story: 'أريحا مدينة الكرز على جبل الأربعين. اربط البوابات معاً لتبني قرارات أذكى، فيعود النور إلى بيوتها.' }
 ];
 function GW(g) { return { t: 'gate', g }; }
 const LEVELS = [
   // ---------------- حيّ الشرارة
   { id: 'spark', ch: 0, n: 'أول ضوء في سراقب', goal: 'وصّل المفتاح بمصباح ساحة سراقب ليضيء حين تشغّله.',
-    lesson: { h: 'البتّ: ١ أو ٠', p: 'كل شيء في الحاسوب مصنوع من <b>البتّات</b>. البتّ إمّا <b class="on1">١</b> (فيه كهرباء) أو <b class="on0">٠</b> (لا كهرباء). المفتاح يرسل بتّاً، والسلك ينقله كما هو.', w: { t: 'bit' } },
+    lesson: { h: 'البتّ: 1 أو 0', p: 'كل شيء في الحاسوب مصنوع من <b>البتّات</b>. البتّ إمّا <b class="on1">1</b> (فيه كهرباء) أو <b class="on0">0</b> (لا كهرباء). المفتاح يرسل بتّاً، والسلك ينقله كما هو.', w: { t: 'bit' } },
     ins: [{ id: 'a', n: 'مفتاح', ic: '🔘' }], outs: [{ id: 'y', n: 'مصباح الشارع', k: 'lamp' }],
     parts: '', sol: 'y=a', f: a => [a], par: 0, hint: 'اسحب من النقطة المضيئة يمين المفتاح إلى النقطة يسار المصباح.' },
-  { id: 'night', ch: 0, n: 'مصباح الليل', goal: 'زيرو أطفأ مبدّل سيلك لينك في سراقب… شغّل مصباحه بعقلك: يضيء ليلاً فقط، حين لا تكون هناك شمس.',
-    lesson: { h: 'بوابة «ليس» NOT', p: 'أول بوابة منطقية! تقلب الإشارة: إذا دخلها ١ خرج ٠، وإذا دخلها ٠ خرج ١. جرّبها:', w: GW('NOT') },
+  { id: 'night', ch: 0, n: 'مصباح الليل', goal: 'زيرو طفّى مبدّل سيلك لينك بسراقب… شغّل مصباحه بعقلك: بيضوي بالليل بس، لما ما يكون في شمس.',
+    lesson: { h: 'بوابة «ليس» NOT', p: 'أول بوابة منطقية! بتقلب الإشارة: بيدخل 1 بيطلع 0، وبيدخل 0 بيطلع 1. جرّبها:', w: GW('NOT') },
     ins: [{ id: 's', n: 'حسّاس الشمس', ic: '☀️' }], outs: [{ id: 'y', n: 'مصباح الشارع', k: 'lamp' }],
-    parts: 'NOT', sol: 'n=NOT s;y=n', f: s => [s ^ 1], par: 1, hint: 'ضع بوابة «ليس» بين الحسّاس والمصباح.', unlock: 'NOT' },
-  { id: 'door', ch: 0, n: 'باب الأرشيف', goal: 'باب أرشيف إيبلا يُفتح فقط إذا وُضع المفتاح وتطابقت البصمة معاً.',
-    lesson: { h: 'بوابة «و» AND', p: 'تخرج <b class="on1">١</b> فقط إذا كان المدخل الأول <b>و</b> الثاني كلاهما ١. مثل باب يحتاج شرطين.', w: GW('AND') },
+    parts: 'NOT', sol: 'n=NOT s;y=n', f: s => [s ^ 1], par: 1, hint: 'حط بوابة «ليس» بين الحسّاس والمصباح.', unlock: 'NOT' },
+  { id: 'door', ch: 0, n: 'باب الأرشيف', goal: 'باب أرشيف إيبلا بينفتح بس إذا المفتاح موجود والبصمة مطابقة سوا.',
+    lesson: { h: 'بوابة «و» AND', p: 'بتطلّع <b class="on1">1</b> فقط إذا كان المدخل الأول <b>و</b> الثاني كلاهما 1. مثل باب يحتاج شرطين.', w: GW('AND') },
     ins: [{ id: 'k', n: 'المفتاح', ic: '🔑' }, { id: 'p', n: 'البصمة', ic: '👆' }], outs: [{ id: 'y', n: 'الباب', k: 'door' }],
-    parts: 'AND NOT', sol: 'g=AND k p;y=g', f: (k, p) => [k & p], par: 1, hint: 'بوابة «و» واحدة تكفي.', unlock: 'AND' },
+    parts: 'AND NOT', sol: 'g=AND k p;y=g', f: (k, p) => [k & p], par: 1, hint: 'بوابة «و» وحدة بتكفّي.', unlock: 'AND' },
   { id: 'bell', ch: 0, n: 'جرس الخان', goal: 'يرنّ جرس الخان القديم إذا ضُغط زر الباب الأمامي أو الخلفي.',
-    lesson: { h: 'بوابة «أو» OR', p: 'تخرج ١ إذا كان أحد المدخلين <b>أو</b> كلاهما ١. لا تخرج ٠ إلا إذا كان الاثنان ٠.', w: GW('OR') },
+    lesson: { h: 'بوابة «أو» OR', p: 'بتطلّع 1 إذا كان أحد المدخلين <b>أو</b> كلاهما 1. لا تخرج 0 إلا إذا كان الاثنان 0.', w: GW('OR') },
     ins: [{ id: 'f', n: 'الباب الأمامي', ic: '🚪' }, { id: 'b', n: 'الباب الخلفي', ic: '🚪' }], outs: [{ id: 'y', n: 'الجرس', k: 'siren' }],
     parts: 'AND OR NOT', sol: 'g=OR f b;y=g', f: (f, b) => [f | b], par: 1, hint: 'أي زر يكفي… هذه مهمة «أو».', unlock: 'OR' },
   { id: 'fire', ch: 1, n: 'إنذار البستان', goal: 'إنذار الحريق في بستان الكرز ينطلق عند وجود دخان، إلا إذا كان وضع الصيانة مفعّلاً.',
@@ -868,17 +868,17 @@ const LEVELS = [
     parts: 'AND NOT', sol: 'n=NOT t;g=AND d n;y=g', f: (d, t) => [d & (t ^ 1)], par: 2, hint: 'اعكس «وضع الصيانة» ببوابة «ليس» ثم أدخله مع الدخان في «و».' },
   { id: 'vault', ch: 1, n: 'خزنة الألواح', goal: 'خزنة ألواح إيبلا تحتاج المفاتيح الثلاثة معاً.',
     lesson: { h: 'سلسلة البوابات', p: 'البوابة لها مدخلان فقط، لكن خرجها يمكن أن يدخل بوابة أخرى. هكذا نبني شروطاً أطول: (أ و ب) و ج.', w: null },
-    ins: [{ id: 'a', n: 'المفتاح ١', ic: '🔑' }, { id: 'b', n: 'المفتاح ٢', ic: '🔑' }, { id: 'c', n: 'المفتاح ٣', ic: '🔑' }], outs: [{ id: 'y', n: 'الخزنة', k: 'door' }],
+    ins: [{ id: 'a', n: 'المفتاح 1', ic: '🔑' }, { id: 'b', n: 'المفتاح 2', ic: '🔑' }, { id: 'c', n: 'المفتاح 3', ic: '🔑' }], outs: [{ id: 'y', n: 'الخزنة', k: 'door' }],
     parts: 'AND OR NOT', sol: 'g1=AND a b;g2=AND g1 c;y=g2', f: (a, b, c) => [a & b & c], par: 2, hint: 'بوابتا «و» متتاليتان.' },
   { id: 'guard', ch: 1, n: 'ضوء الحراسة', goal: 'ضوء حراسة المتحف يضيء فقط إذا كانت القاعتان فارغتين.',
     lesson: { h: 'عكس «أو»', p: '«لا أحد في الغرفة الأولى ولا في الثانية» تساوي «<b>ليس</b> (أحد هنا <b>أو</b> هناك)». فكّر بأقل عدد من البوابات.', w: null },
-    ins: [{ id: 'a', n: 'الغرفة ١ مشغولة', ic: '🧍' }, { id: 'b', n: 'الغرفة ٢ مشغولة', ic: '🧍' }], outs: [{ id: 'y', n: 'ضوء الحراسة', k: 'house' }],
+    ins: [{ id: 'a', n: 'الغرفة 1 مشغولة', ic: '🧍' }, { id: 'b', n: 'الغرفة 2 مشغولة', ic: '🧍' }], outs: [{ id: 'y', n: 'ضوء الحراسة', k: 'house' }],
     parts: 'AND OR NOT', sol: 'o=OR a b;n=NOT o;y=n', f: (a, b) => [(a | b) ^ 1], par: 2, hint: '«أو» ثم «ليس» — بوابتان فقط.' },
   { id: 'vote', ch: 1, n: 'مجلس أريحا', goal: 'تُضاء قاعة مجلس أريحا إذا وافق اثنان على الأقل من الأعضاء الثلاثة.',
-    lesson: { h: 'دارة الأغلبية', p: 'الحاسوب لا يعرف «أغلبية»، لكنك تستطيع وصفها بالبوابات. تحدٍّ: أفضل حل يحتاج ٤ بوابات فقط!', w: null },
-    ins: [{ id: 'a', n: 'العضو ١', ic: '✋' }, { id: 'b', n: 'العضو ٢', ic: '✋' }, { id: 'c', n: 'العضو ٣', ic: '✋' }], outs: [{ id: 'y', n: 'المجلس', k: 'house' }],
+    lesson: { h: 'دارة الأغلبية', p: 'الحاسوب لا يعرف «أغلبية»، لكنك تستطيع وصفها بالبوابات. تحدٍّ: أفضل حل يحتاج 4 بوابات فقط!', w: null },
+    ins: [{ id: 'a', n: 'العضو 1', ic: '✋' }, { id: 'b', n: 'العضو 2', ic: '✋' }, { id: 'c', n: 'العضو 3', ic: '✋' }], outs: [{ id: 'y', n: 'المجلس', k: 'house' }],
     parts: 'AND OR NOT', sol: 'o=OR a b;x=AND a b;w=AND o c;m=OR x w;y=m', f: (a, b, c) => [+(a + b + c >= 2)], par: 4,
-    hint: 'إمّا أن يوافق ١ و٢ معاً، أو يوافق ٣ مع واحد منهما على الأقل: (١ و ٢) أو (٣ و (١ أو ٢)).' }
+    hint: 'إمّا أن يوافق 1 و2 معاً، أو يوافق 3 مع واحد منهما على الأقل: (1 و 2) أو (3 و (1 أو 2)).' }
 ];
 const KEEP = ['night', 'door']; /* user 2026-12-21: every mission has exactly 2 stages */
 LEVELS.splice(0, LEVELS.length, ...KEEP.map(id => LEVELS.find(L => L.id === id)));
@@ -1005,13 +1005,13 @@ const R3 = {
     } catch (e) { return false; }
     const r = this.renderer;
     r.outputColorSpace = THREE.SRGBColorSpace;
-    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.92;
     this.pmrem = new THREE.PMREMGenerator(r);
     this.env = this.pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.composer = new EffectComposer(r);
     this.rp = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
     this.composer.addPass(this.rp);
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.85, 0.55, 0.62);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.5, 0.86);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.ok = true; this.resize(); return true;
@@ -1115,14 +1115,14 @@ const Hall = (function () {
       const col = new THREE.Group(); [-1, 1].forEach(s => { for (let i = 0; i < 3; i++) { const b = piece(m, 'Colonnade_Bay'); b.position.set(s * 34, 0, 8 + i * 15); col.add(b); } }); g.add(bake(col));
       const rack = bake(piece(m, 'Tablet_Rack')); [-1, 1].forEach(s => { const r = rack.clone(); r.userData.s = s; g.add(r); H._racks.push(r); });
       [[-1, 3, 0], [-1, 6.3, 1], [1, 3.5, 0.5]].forEach(([s, dz, k]) => { const j = piece(m, 'Ebla_Jar'); j.scale.setScalar(k ? 0.8 : 1); j.userData.p = [s, dz]; g.add(j); H._jars.push(j); });
-      [-1, 1].forEach(s => { const L = piece(m, 'Ebla_Lantern'); const pl = new THREE.PointLight('#ffb46a', 55, 80, 1.3); L.add(pl); L.userData.pl = pl; L.userData.s = s; g.add(L); lamps.push(L); });
+      [-1, 1].forEach(s => { const L = piece(m, 'Ebla_Lantern'); const pl = new THREE.PointLight('#ffb46a', 24, 80, 1.3); L.add(pl); L.userData.pl = pl; L.userData.s = s; g.add(L); lamps.push(L); });
       const cd = find(m, 'Conduit'); [-1, 1].forEach(s => { const p = new THREE.Group(), k = cd.clone(true); k.position.x += 9; p.add(k); p.userData.s = s; g.add(p); H._pipes.push(p); });
       const fr = new THREE.Group(); ['Console_Frame', 'Console_Back'].forEach(n => { const k = piece(m, n); if (n === 'Console_Back') { k.position.z = 0.3; k.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.side = THREE.DoubleSide; o.material.color.multiplyScalar(0.35); } }); } fr.add(k); }); fr.userData.ros = piece(m, 'Console_Rosette'); g.add(fr, fr.userData.ros); H._frame = fr;
       H._plinth = piece(m, 'Console_Plinth'); H._step = piece(m, 'Console_Step'); g.add(H._plinth, H._step);
       if (H._pw) H.fitPanel(H._pw, H._ph);
     });
     // fill light on the console so it reads clearly
-    const sp = new THREE.SpotLight('#ffe0b0', 18, 90, 0.6, 0.6, 1.1); sp.position.set(0, 26, 30); g.add(sp); g.add(sp.target); H._spot = sp;
+    const sp = new THREE.SpotLight('#ffe0b0', 11, 90, 0.6, 0.6, 1.1); sp.position.set(0, 26, 30); g.add(sp); g.add(sp.target); H._spot = sp;
     return g;
   };
   // fit the architecture around a panel of size pw x ph (room units)
@@ -1144,7 +1144,7 @@ const Hall = (function () {
     H._pipes.forEach(p => { p.position.set(p.userData.s * (pw / 2 - 1), 0, 0); p.scale.set(-p.userData.s, (yc - ph / 2) / 4.2, 1); });
     H._spot.target.position.set(0, yc, 0);
   };
-  H.tick = function (t) { lamps.forEach((L, i) => { L.rotation.z = Math.sin(t * 0.9 + i) * 0.03; L.userData.pl.intensity = 55 + Math.sin(t * 7.3 + i * 2) * 1.5 + Math.sin(t * 13 + i); }); };
+  H.tick = function (t) { lamps.forEach((L, i) => { L.rotation.z = Math.sin(t * 0.9 + i) * 0.03; L.userData.pl.intensity = 24 + Math.sin(t * 7.3 + i * 2) * 1.5 + Math.sin(t * 13 + i); }); };
   return H;
 })();
 // ===== 3D circuit board =====
@@ -2234,7 +2234,7 @@ const City = (function () {
 })();
 // ===== UI helpers: modals, sheets, widgets, notebook, guide =====
 const $ = id => document.getElementById(id);
-const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const AR = n => String(n).replace(/\d/g, d => '0123456789'[d]);
 const UI = {
   toastT: 0,
   toast(msg, kind, ms) {
@@ -2259,7 +2259,7 @@ const Widget = {
   },
   bit(el) {
     let v = 0;
-    const draw = () => { el.innerHTML = `<div class="wrow"><button class="wsw ${v ? 'on' : ''}" id="wA">${v}<small>مفتاح</small></button><svg width="70" height="20"><path d="M0 10H70" stroke="${v ? '#faaa41' : '#2b3858'}" stroke-width="4" stroke-linecap="round"/></svg><div class="wlamp ${v ? 'on' : ''}">${v}</div></div><div class="wnote">المس المفتاح: ${v ? 'تسري الكهرباء = <b class="on1">١</b>' : 'لا كهرباء = <b class="on0">٠</b>'}</div>`; el.querySelector('#wA').onclick = () => { v ^= 1; v ? SND.on1() : SND.off0(); draw(); }; };
+    const draw = () => { el.innerHTML = `<div class="wrow"><button class="wsw ${v ? 'on' : ''}" id="wA">${v}<small>مفتاح</small></button><svg width="70" height="20"><path d="M0 10H70" stroke="${v ? '#faaa41' : '#2b3858'}" stroke-width="4" stroke-linecap="round"/></svg><div class="wlamp ${v ? 'on' : ''}">${v}</div></div><div class="wnote">المس المفتاح: ${v ? 'تسري الكهرباء = <b class="on1">1</b>' : 'لا كهرباء = <b class="on0">0</b>'}</div>`; el.querySelector('#wA').onclick = () => { v ^= 1; v ? SND.on1() : SND.off0(); draw(); }; };
     draw();
   },
   gate(el, spec) {
@@ -2270,7 +2270,7 @@ const Widget = {
       const cur = rows.findIndex(r => r.every((x, i) => x === iv[i]));
       el.innerHTML = `<div class="wrow"><div style="display:flex;flex-direction:column;gap:8px">${iv.map((x, i) => `<button class="wsw ${x ? 'on' : ''}" data-i="${i}">${x}<small>${n > 1 ? (i ? 'ب' : 'أ') : 'الدخل'}</small></button>`).join('')}</div>${gateWidgetSVG(t, iv, out)}<div class="wlamp ${out ? 'on' : ''}">${out}</div></div>
       <table class="wtt"><tr>${iv.map((_, i) => `<th>${n > 1 ? (i ? 'ب' : 'أ') : 'دخل'}</th>`).join('')}<th>خرج</th></tr>${rows.map((r, k) => `<tr class="${k === cur ? 'cur' : ''}">${r.map(x => `<td>${x}</td>`).join('')}<td>${p.f(r, { st: 0 })[0]}</td></tr>`).join('')}</table>
-      <div class="wnote">بوابة «${PNAME[t]}» <span class="mono">${t}</span> — المس المداخل وراقب الجدول</div>`;
+      <div class="wnote">بوابة «${PNAME[t]}» <span class="mono">${t}</span> : المس المداخل وشوف الجدول</div>`;
       el.querySelectorAll('.wsw').forEach(b => b.onclick = () => { const i = +b.dataset.i; iv[i] ^= 1; iv[i] ? SND.on1() : SND.off0(); draw(); });
     };
     draw();
@@ -2322,7 +2322,7 @@ const Widget = {
     el.innerHTML = `<svg viewBox="0 0 300 150" width="100%" style="max-width:340px"><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="#fcc782"/></marker></defs>
       ${[['PC', 10, 60, '#f2e4cc'], ['ROM', 70, 60, '#f2e4cc'], ['CTL', 140, 10, '#f2e4cc'], ['ALU', 140, 100, '#f2e4cc'], ['MUX', 200, 60, '#7dffb0'], ['ACC', 250, 30, '#ef998f'], ['OUT', 250, 100, '#ef998f']].map(([n, x, y, c]) => `<rect x="${x}" y="${y}" width="44" height="30" rx="6" fill="#121929" stroke="${c}" stroke-width="2"/><text x="${x + 22}" y="${y + 19}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="11" fill="${c}">${n}</text>`).join('')}
       <g stroke="#fcc782" stroke-width="1.6" fill="none" marker-end="url(#ar)"><path d="M54 75H68"/><path d="M114 68L138 30"/><path d="M114 80L138 112"/><path d="M114 75H198"/><path d="M184 115H210V92"/><path d="M244 70L250 52"/><path d="M272 60V98"/><path d="M272 30V18H120V105H138"/></g></svg>
-      <div class="wnote">كل نبضة ساعة = تعليمة واحدة. البرنامج يعدّ ١ ← ٣ ← ٧ ← ١٥ فتمتلئ أضواء المدينة.</div>`;
+      <div class="wnote">كل نبضة ساعة = تعليمة واحدة. البرنامج يعدّ 1 ← 3 ← 7 ← 15 فتمتلئ أضواء المدينة.</div>`;
   }
 };
 
@@ -2331,20 +2331,20 @@ function bitCell(v, w, cls) { return `<span class="b ${cls || ''} ${v ? 'on' : '
 
 // ---------- guide pages
 const GUIDE = [
-  { h: 'المدينة مظلمة!', p: 'كل مرحلة دارة كهربائية صغيرة تحلّها بالبوابات المنطقية. عندما تنجح يضيء مبنى جديد في المدينة. أكمل المراحل الثلاث حتى يعود عقل إيبلا إلى العمل.', ill: 'city' },
-  { h: 'المفاتيح والمصابيح', p: 'على يسار اللوحة المفاتيح (المداخل) وعلى يمينها المصابيح (المخارج). المس المفتاح ليتبدّل بين <b class="on1">١</b> و<b class="on0">٠</b>. المفتاح البنفسجي يحمل عدداً كاملاً: المسه واختر العدد.', ill: 'io' },
-  { h: 'ضع البوابات', p: 'اسحب أي بوابة من الصندوق أسفل الشاشة إلى اللوحة، أو المسها فتوضع في مكان فارغ. اسحبها لتحرّكها، والمسها لتحديدها ثم احذفها 🗑.', ill: 'place' },
-  { h: 'وصّل الأسلاك', p: 'اسحب من نقطة خروج (يمين القطعة) إلى نقطة دخول (يسار قطعة أخرى). المخرج الواحد يغذّي مداخل كثيرة، لكن كل مدخل يأخذ سلكاً واحداً. اسحب طرف سلك موجود لتغييره، أو المس السلك لحذفه.', ill: 'wire' },
-  { h: 'جدول الحقيقة', p: 'يعرض كل الحالات التي يجب أن تنجح فيها دارتك. النقطة الخضراء = هذا السطر يعمل الآن. المس أي سطر لتجرّب تلك الحالة على اللوحة.', ill: 'table' },
-  { h: 'اجمع النجوم', p: 'لا زرّ للتحقّق: لحظة تصير دارتك صحيحة تُختبر وحدها سطراً سطراً وتفوز. ⭐⭐⭐ لمن يحلّها بأقل عدد من القطع. الاختراعات الجديدة تصير قطعاً جاهزة في صندوقك لتبني بها ما هو أكبر.', ill: 'stars' },
-  { h: 'حرّك الكاميرا', p: 'حرّك وكبّر وصغّر اللوحة بإصبعين (أو بعجلة الفأرة). زر ⤢ يعيد العرض، و↶ يتراجع عن آخر خطوة، و💡 يعطيك تلميحاً.', ill: 'cam' }
+  { h: 'المدينة مطفية!', p: 'كل مرحلة دارة كهربا زغيرة بتحلّها بالبوابات المنطقية. لما تنجح بيضوي مبنى جديد. خلّص المرحلتين ليرجع عقل إيبلا يشتغل.', ill: 'city' },
+  { h: 'المفاتيح والمصابيح', p: 'عيسار اللوحة المفاتيح (المداخل) وعيمينها المصابيح (المخارج). المس المفتاح ليتبدّل بين <b class="on1">1</b> و<b class="on0">0</b>. المفتاح البنفسجي يحمل عدداً كاملاً: المسه واختار العدد.', ill: 'io' },
+  { h: 'ضع البوابات', p: 'اسحب أي بوابة من الصندوق تحت للوحة، أو المسها فبتنحط لحالها. اسحبها لتحرّكها، والمسها لتحذفها 🗑.', ill: 'place' },
+  { h: 'وصّل الأسلاك', p: 'اسحب من نقطة خروج (يمين القطعة) لنقطة دخول (يسار قطعة تانية). المخرج بيغذّي مداخل كتيرة، بس كل مدخل بياخد سلك واحد. المس السلك لتحذفه.', ill: 'wire' },
+  { h: 'جدول الحقيقة', p: 'بيفرجيك كل الحالات اللي لازم تنجح فيها دارتك. النقطة الخضرا = هالسطر زابط. المس أي سطر لتجرّبه.', ill: 'table' },
+  { h: 'اجمع النجوم', p: 'أول ما تصير دارتك صح بتنفحص لحالها وبتربح. ⭐⭐⭐ للي بيحلّها بأقل قطع.', ill: 'stars' },
+  { h: 'حرّك الكاميرا', p: 'حرّك اللوحة وكبّرها بإصبعتين. زر ⤢ بيرجّع المنظر، و↶ بيرجّع خطوة، و💡 بيعطيك تلميح.', ill: 'cam' }
 ];
 function guideIll(k) {
   const g = (t, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})">${partSVG(t).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;
   const wire = (d, on) => `<path d="${d}" fill="none" stroke="${on ? '#faaa41' : '#2b3858'}" stroke-width="3" stroke-linecap="round" ${on ? 'style="filter:drop-shadow(0 0 4px #faaa41)"' : ''}/>`;
   switch (k) {
     case 'city': return `<svg viewBox="0 0 320 170">${[[40, 80, 30, '#2b3b5f'], [80, 50, 60, '#ffcf4a'], [125, 70, 40, '#2b3b5f'], [160, 30, 80, '#faaa41'], [205, 60, 50, '#eb7f73'], [245, 85, 25, '#2b3b5f']].map(([x, y, h, c]) => `<rect x="${x}" y="${y}" width="32" height="${h + 40}" rx="3" fill="#1a243a" stroke="${c}" stroke-width="1.5"/>${c !== '#2b3b5f' ? [0, 1, 2, 3].map(i => `<rect x="${x + 6 + (i % 2) * 12}" y="${y + 8 + Math.floor(i / 2) * 14}" width="7" height="8" fill="${c}"/>`).join('') : ''}`).join('')}<ellipse cx="160" cy="152" rx="140" ry="10" fill="#faaa41" opacity=".15"/><circle cx="270" cy="30" r="14" fill="none" stroke="#faaa41" stroke-width="3"/></svg>`;
-    case 'io': return `<svg viewBox="0 0 320 170">${g('IN', 20, 40, 1.4)}${g('IN', 20, 100, 1.4)}${g('OUT', 210, 70, 1.6)}<text x="55" y="38" fill="#faaa41" font-size="13" text-anchor="middle" font-family=CairoLocal>مفتاح = ١</text><text x="55" y="168" fill="#a9a293" font-size="13" text-anchor="middle" font-family=CairoLocal>مفتاح = ٠</text><text x="265" y="160" fill="#ffcf4a" font-size="13" text-anchor="middle" font-family=CairoLocal>مصباح</text></svg>`;
+    case 'io': return `<svg viewBox="0 0 320 170">${g('IN', 20, 40, 1.4)}${g('IN', 20, 100, 1.4)}${g('OUT', 210, 70, 1.6)}<text x="55" y="38" fill="#faaa41" font-size="13" text-anchor="middle" font-family=CairoLocal>مفتاح = 1</text><text x="55" y="168" fill="#a9a293" font-size="13" text-anchor="middle" font-family=CairoLocal>مفتاح = 0</text><text x="265" y="160" fill="#ffcf4a" font-size="13" text-anchor="middle" font-family=CairoLocal>مصباح</text></svg>`;
     case 'place': return `<svg viewBox="0 0 320 170"><rect x="10" y="120" width="300" height="44" rx="12" fill="rgba(255,255,255,.05)" stroke="rgba(164,178,211,.2)"/>${g('AND', 30, 122, .8)}${g('OR', 100, 122, .8)}${g('NOT', 170, 122, .8)}<path d="M200 130Q230 70 200 40" fill="none" stroke="#ffcf4a" stroke-width="2" stroke-dasharray="5 5"/>${g('NOT', 150, 10, 1.4)}<text x="270" y="30" font-size="28">👆</text></svg>`;
     case 'wire': return `<svg viewBox="0 0 320 170">${g('IN', 10, 60, 1.2)}${g('AND', 120, 50, 1.6)}${g('OUT', 240, 62, 1.2)}${wire('M82 89C110 89 100 76 126 76', true)}<circle cx="82" cy="89" r="6" fill="#faaa41"/><circle cx="126" cy="76" r="6" fill="none" stroke="#faaa41" stroke-width="2"/><text x="96" y="120" font-size="26">👆</text><text x="160" y="160" fill="#a9a293" font-size="12" text-anchor="middle" font-family=CairoLocal>من الخروج ← إلى الدخول</text></svg>`;
     case 'table': return `<svg viewBox="0 0 320 170" font-family="JetBrains Mono" font-size="15">${[[0, 0, 0, 1], [0, 1, 1, 1], [1, 0, 1, 0], [1, 1, 1, 0]].map((r, i) => `<rect x="40" y="${18 + i * 36}" width="240" height="30" rx="8" fill="${i === 1 ? 'rgba(250,170,65,.12)' : 'rgba(255,255,255,.04)'}"/><text x="80" y="${38 + i * 36}" fill="${r[0] ? '#faaa41' : '#736c5f'}">${r[0]}</text><text x="120" y="${38 + i * 36}" fill="${r[1] ? '#faaa41' : '#736c5f'}">${r[1]}</text><text x="190" y="${38 + i * 36}" fill="${r[2] ? '#ffcf4a' : '#736c5f'}">${r[2]}</text><circle cx="250" cy="${33 + i * 36}" r="6" fill="${r[3] ? '#6dff8e' : '#ff5d6c'}"/>`).join('')}</svg>`;
@@ -2389,18 +2389,18 @@ const Tutor = (function () {
   const inG = () => comp(g => g.t === 'IN'), outG = () => comp(g => g.t === 'OUT'), gate = () => comp(g => g.t !== 'IN' && g.t !== 'OUT');
   const rectOf = id => { const r = $(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
   const S1 = [
-    { txt: 'أهلاً! أنا <b>بِتّو</b> 🤖. هذه لوحة الدارة: على اليسار <b>مفتاح</b>، وعلى اليمين <b>مصباح الشارع</b>. هيا نضيئه!', next: 1, bub: 'top' },
+    { txt: 'أهلين! أنا <b>بِتّو</b> 🤖. هي لوحة الدارة: عاليسار <b>مفتاح</b>، وعاليمين <b>مصباح الشارع</b>. يلا نضوّيه!', next: 1, bub: 'top' },
     { txt: 'المس <b>المفتاح</b> لتشغيله.', wait: 'toggle', point: () => { const g = inG(); return g && Board.compScreen(g); }, bub: 'top' },
-    { txt: 'المفتاح صار <b class="on1">١</b>… لكن المصباح لم يضئ لأنه غير موصول! <b>اسحب</b> من النقطة المضيئة بجانب المفتاح إلى النقطة بجانب المصباح.', wait: 'connect', drag: () => { const a = inG(), b = outG(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
-    { txt: 'رائع! الآن <b>بدّل المفتاح</b> عدّة مرات وراقب الإشارة تسري في السلك ⚡', wait: 'toggle', point: () => { const g = inG(); return g && Board.compScreen(g); }, bub: 'top' },
-    { txt: 'هنا <b>جدول الحقيقة</b>: كل الحالات التي يجب أن تنجح فيها دارتك. النقطة الخضراء تعني أن هذا السطر يعمل الآن.', next: 1, point: () => rectOf(innerWidth >= 900 ? 'ttB' : 'ttBtn'), bub: 'mid' },
-    { txt: 'رائع! الدارة تُختبر وحدها في كل الحالات…', wait: 'win', bub: 'mid' }
+    { txt: 'المفتاح صار <b class="on1">1</b>… بس المصباح ما ضوّى لأنه مو موصول! <b>اسحب</b> من النقطة المضوّية جنب المفتاح للنقطة جنب المصباح.', wait: 'connect', drag: () => { const a = inG(), b = outG(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
+    { txt: 'حلو! هلأ <b>بدّل المفتاح</b> عدّة مرات وراقب الإشارة تسري في السلك ⚡', wait: 'toggle', point: () => { const g = inG(); return g && Board.compScreen(g); }, bub: 'top' },
+    { txt: 'هنا <b>جدول الحقيقة</b>: كل الحالات اللي لازم تنجح فيها دارتك. النقطة الخضرا يعني هالسطر زابط.', next: 1, point: () => rectOf(innerWidth >= 900 ? 'ttB' : 'ttBtn'), bub: 'mid' },
+    { txt: 'حلو! الدارة عم تنفحص لحالها بكل الحالات…', wait: 'win', bub: 'mid' }
   ];
   const S2 = [
-    { txt: 'نحتاج <b>بوابة</b>! اسحب بوابة <b>«ليس»</b> من الصندوق إلى وسط اللوحة (أو المسها مرة واحدة).', wait: 'place', point: () => { const el = document.querySelector('.pt'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, bub: 'top' },
-    { txt: 'وصّل <b>حسّاس الشمس</b> بمدخل البوابة (النقطة على يسارها).', wait: 'connect', cond: d => d.dst.t !== 'OUT', drag: () => { const a = inG(), b = gate(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
-    { txt: 'ثم وصّل <b>مخرج البوابة</b> (يمينها) بالمصباح.', wait: 'connect', cond: d => d.dst.t === 'OUT', drag: () => { const a = gate(), b = outG(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
-    { txt: 'جرّب: حين تكون الشمس <b class="on1">١</b> ينطفئ المصباح، وحين <b class="on0">٠</b> يضيء. هذه هي «ليس»!', wait: 'win', bub: 'mid' }
+    { txt: 'بدنا <b>بوابة</b>! اسحب بوابة <b>«ليس»</b> من الصندوق إلى وسط اللوحة (أو المسها مرة واحدة).', wait: 'place', point: () => { const el = document.querySelector('.pt'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, bub: 'top' },
+    { txt: 'وصّل <b>حسّاس الشمس</b> بمدخل البوابة (النقطة عيسارها).', wait: 'connect', cond: d => d.dst.t !== 'OUT', drag: () => { const a = inG(), b = gate(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
+    { txt: 'وبعدين وصّل <b>مخرج البوابة</b> (يمينها) بالمصباح.', wait: 'connect', cond: d => d.dst.t === 'OUT', drag: () => { const a = gate(), b = outG(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
+    { txt: 'جرّب: لما الشمس <b class="on1">1</b> بيطفي المصباح، ولما <b class="on0">0</b> بيضوي. هي هيّة «ليس»!', wait: 'win', bub: 'mid' }
   ];
   T.maybeStart = function (L) {
     if (LS.get('tut', 0) >= 2) return;
@@ -2550,7 +2550,7 @@ const Game = {
     $('hsLit').textContent = AR(Math.round(done / LEVELS.length * 100)) + '٪';
     const u = this.unlockedIdx(), L = LEVELS[u];
     const all = done === LEVELS.length;
-    $('bPlayT').textContent = done === 0 ? 'ابدأ البناء' : all ? 'المدينة مضاءة! أعد أي مرحلة' : 'تابع البناء';
+    $('bPlayT').textContent = done === 0 ? 'يلا نبني' : all ? 'المدينة مضوّية! العب أي مرحلة' : 'كمّل البنا';
     $('bPlayS').textContent = all ? 'اختار المرحلة اللي بدك ياها' : 'المرحلة ' + AR(u + 1) + ' — ' + L.n;
     // district labels
     const host = $('dLabels'); host.innerHTML = '';
@@ -2578,7 +2578,7 @@ const Game = {
     });
     h += '</div>';
     $('lvBody').innerHTML = h;
-    $('lvBody').querySelectorAll('.lv').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!this.isOpen(i)) { SND.bad(); UI.toast('أكمل المرحلة السابقة أولاً 🔒'); return; } SND.tap(); UI.close('shLv'); this.play(i); });
+    $('lvBody').querySelectorAll('.lv').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!this.isOpen(i)) { SND.bad(); UI.toast('خلّص المرحلة اللي قبلها 🔒'); return; } SND.tap(); UI.close('shLv'); this.play(i); });
     UI.open('shLv');
     setTimeout(() => { const ch = chips.querySelector('.on'); if (ch) ch.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }, 50);
   },
@@ -2596,7 +2596,7 @@ const Game = {
       this.C.comps.forEach(g => { if (g.t === 'ROM') g.prog = this.prog; });
     } else this.C = this.loadCirc(L, this.B) || (L.sandbox ? BL.newCircuit() : BL.makeLevelCircuit(L, this.B));
     $('pTitle').textContent = L.n;
-    $('pSub').innerHTML = L.sandbox ? 'كل اختراعاتك في مكان واحد' : `<b>${ch.n}</b> · المرحلة ${AR(L.i + 1)} من ${AR(LEVELS.length)}`;
+    $('pSub').innerHTML = L.sandbox ? 'كل اختراعاتك بمكان واحد' : `<b>${ch.n}</b> · المرحلة ${AR(L.i + 1)} من ${AR(LEVELS.length)}`;
     $('pGoalT').textContent = L.goal; $('pGi').textContent = L.sandbox ? '🧪' : (L.mystery ? '🕵️' : ch.ic);
     $('pGoal').querySelector('.gl').style.display = L.sandbox ? 'none' : '';
     $('verify').style.display = L.sandbox ? 'none' : '';
@@ -2624,7 +2624,7 @@ const Game = {
     const c = UI.modal('mLesson', `<div class="kick" style="color:${ch.col}">${ch.ic} ${ch.n} · المرحلة ${AR(L.i + 1)}</div><h3>${ls.h || L.n}</h3><p>${ls.p || ''}</p><div class="widget" id="lw"></div>
       <div class="goal" style="margin:12px 0 0;--cc:${ch.col}"><span class="gi">🎯</span><span><b style="font-family:var(--head)">${L.n}:</b> ${L.goal}</span></div>
       ${L.par ? `<div class="wnote" style="margin-top:8px">⭐⭐⭐ لمن يحلّها بـ ${AR(L.par)} ${L.prog ? 'تعليمات' : L.par > 2 ? 'قطع' : 'قطعة'} أو أقل</div>` : ''}
-      <div class="acts"><button class="btn cy" id="lGo">${start ? 'ابدأ البناء' : 'متابعة'}</button></div>`);
+      <div class="acts"><button class="btn cy" id="lGo">${start ? 'يلا نبني' : 'متابعة'}</button></div>`);
     Widget.mount(c.querySelector('#lw'), ls.w);
     c.querySelector('#lGo').onclick = () => { SND.tap(); UI.close('mLesson'); if (start) Board.intro(); Tutor.maybeStart(this.L); };
   },
@@ -2634,8 +2634,8 @@ const Game = {
     const pal = $('pal'); pal.innerHTML = '';
     const L = this.L;
     if (L.prog) { this.buildRom(); return; }
-    if (!L.pal.length) { pal.innerHTML = '<div class="hintp">لا تحتاج أي بوابة هنا — فقط سلك واحد! اسحب من نقطة المفتاح إلى نقطة المصباح.</div>'; return; }
-    const SBN = { IN: ['IN', 'مفتاح'], CLK: ['IN', 'ساعة'], DIAL: ['IN', 'عدد ٤'], OUT: ['OUT', 'مصباح'], NUM: ['OUT', 'شاشة'] };
+    if (!L.pal.length) { pal.innerHTML = '<div class="hintp">ما بدها بوابات، بس سلك واحد! اسحب من نقطة المفتاح لنقطة المصباح.</div>'; return; }
+    const SBN = { IN: ['IN', 'مفتاح'], CLK: ['IN', 'ساعة'], DIAL: ['IN', 'عدد 4'], OUT: ['OUT', 'مصباح'], NUM: ['OUT', 'شاشة'] };
     L.pal.forEach(p => {
       const el = document.createElement('div'); el.className = 'pt'; el.dataset.t = p.t;
       const sb = SBN[p.t];
@@ -2683,7 +2683,7 @@ const Game = {
   },
   canAdd(t) { const p = this.L.pal.find(q => q.t === t); if (!p) return false; if (p.max < 0) return true; return (BL.countParts(this.C).n[t] || 0) < p.max; },
   addComp(t, x, z) {
-    if (!this.canAdd(t)) { SND.bad(); UI.toast('نفدت هذه القطعة في هذه المرحلة'); return null; }
+    if (!this.canAdd(t)) { SND.bad(); UI.toast('خلصت هالقطعة بهالمرحلة'); return null; }
     this.snapshot();
     let g;
     const sb = { IN: { t: 'IN', w: 1 }, CLK: { t: 'IN', w: 1, clk: 1 }, DIAL: { t: 'IN', w: 4 }, OUT: { t: 'OUT', w: 1 }, NUM: { t: 'OUT', w: 4 } }[t];
@@ -2718,7 +2718,7 @@ const Game = {
     SND.del(); vib(8); this.changed(); hideSel();
   },
   connect(src, o, dst, i) {
-    if (BL.outWidth(src, o) !== BL.inWidth(dst, i)) { SND.bad(); UI.toast(BL.outWidth(src, o) > 1 ? 'هذا ناقل من ٤ أسلاك — لا يدخل في سلك واحد. استخدم «المُفرِّق».' : 'هذا المدخل ناقل من ٤ أسلاك — اجمع البتّات أولاً بـ«المُجمِّع».', 'bad', 3200); return false; }
+    if (BL.outWidth(src, o) !== BL.inWidth(dst, i)) { SND.bad(); UI.toast(BL.outWidth(src, o) > 1 ? 'هذا ناقل من 4 أسلاك — لا يدخل في سلك واحد. استخدم «المُفرِّق».' : 'هذا المدخل ناقل من 4 أسلاك — اجمع البتّات أولاً بـ«المُجمِّع».', 'bad', 3200); return false; }
     const cur = dst.ins[i]; if (cur && cur.c === src.id && cur.o === o) return false;
     this.snapshot(); dst.ins[i] = { c: src.id, o }; this.save.st.wires++;
     SND.zap(); vib(15); Board.spark(dst, 'in', i);
@@ -2776,7 +2776,7 @@ const Game = {
   buildLabTable() {
     const ins = this.C.comps.filter(g => g.t === 'IN' && g.w === 1 && !g.clk), outs = this.C.comps.filter(g => g.t === 'OUT');
     $('ttH').textContent = 'جدول دارتك';
-    if (!ins.length || !outs.length || ins.length > 5) { $('ttS').textContent = ''; $('ttB').innerHTML = `<div class="ttnote" style="padding:14px">${ins.length > 5 ? 'أكثر من ٥ مفاتيح — الجدول كبير جداً.' : 'أضف مفاتيح ومصابيح ووصّلها، وسيُحسب جدول الحقيقة هنا تلقائياً.'}</div>`; $('ttDots').innerHTML = ''; return; }
+    if (!ins.length || !outs.length || ins.length > 5) { $('ttS').textContent = ''; $('ttB').innerHTML = `<div class="ttnote" style="padding:14px">${ins.length > 5 ? 'أكثر من 5 مفاتيح — الجدول كبير جداً.' : 'أضف مفاتيح ومصابيح ووصّلها، وسيُحسب جدول الحقيقة هنا تلقائياً.'}</div>`; $('ttDots').innerHTML = ''; return; }
     const N = 1 << ins.length; let h = '<table class="tt"><tr>' + ins.map(g => `<th>${g.lbl}</th>`).join('') + '<th class="sep"></th>' + outs.map(g => `<th>${g.lbl}</th>`).join('') + '</tr>';
     for (let n = 0; n < N; n++) {
       const C = BL.relink(BL.clone(this.C)); const iv = ins.map((g, j) => (n >> (ins.length - 1 - j)) & 1);
@@ -2797,11 +2797,11 @@ const Game = {
   updateLive() {
     const L = this.L; if (!L) return;
     const cnt = BL.countParts(this.C).tot;
-    if (!L.sandbox) { const el = $('pCntV'); el.textContent = AR(cnt); el.className = cnt <= L.par ? 'ok' : 'ov'; $('pCntP').textContent = 'الأفضل ' + AR(L.par); }
+    if (!L.sandbox) { const el = $('pCntV'); el.textContent = AR(cnt); el.className = cnt <= L.par ? 'ok' : 'ov'; $('pCntP').textContent = 'الأحسن ' + AR(L.par); }
     if (L.sandbox) { this.buildLabTable(); return; }
     if (L.prog) {
       const r = BL.runProg(this.C, L, this.prog); this.lastProg = r;
-      const el = $('pCntV'); el.textContent = r.pass ? AR(r.used) : '—'; el.className = r.pass && r.used <= L.par ? 'ok' : 'ov'; $('pCntP').textContent = 'الأفضل ' + AR(L.par);
+      const el = $('pCntV'); el.textContent = r.pass ? AR(r.used) : '—'; el.className = r.pass && r.used <= L.par ? 'ok' : 'ov'; $('pCntP').textContent = 'الأحسن ' + AR(L.par);
       let okN = 0;
       document.querySelectorAll('#pgGot td.g').forEach(td => { const i = +td.dataset.i, v = r.seq[i], good = v === L.target[i]; if (good) okN++; td.innerHTML = bitCell(v == null ? null : v, 1, v == null ? 'q' : good ? '' : 'got'); });
       $('ttDots').querySelectorAll('i').forEach((d, i) => d.className = r.seq[i] === L.target[i] ? 'ok' : r.seq[i] == null ? '' : 'no');
@@ -2938,12 +2938,12 @@ const Game = {
     const L = this.L, ch = CHAPTERS[L.ch], last = L.i === LEVELS.length - 1;
     const star = (i, on) => `<svg viewBox="0 0 50 50" class="${i === 1 ? 'mid' : ''}"><path d="M25 3l6.6 14 15.4 2-11.3 10.6 2.9 15.2L25 37.5 11.4 44.8l2.9-15.2L3 19l15.4-2z" fill="${on ? '#ffcf4a' : '#1f2b46'}" stroke="${on ? '#fff3cc' : '#2b3858'}" stroke-width="1.5" style="${on ? 'filter:drop-shadow(0 0 10px rgba(255,207,74,.8))' : ''}"/></svg>`;
     const chDone = CH_LEVELS[L.ch].every(q => this.solved(q.i));
-    const lit = firstWin ? (chDone ? `🎆 اكتمل «${ch.n}»! الحيّ كله مضاء.` : `🏙️ أضاء مبنى جديد في «${ch.n}»`) : '';
-    const inv = L.unlock && firstWin ? `<div class="inv">${partSVG(L.unlock)}<div><b>اختراع جديد: ${PNAME[L.unlock]} <span class="mono" style="font-size:12px;color:#a9a293">${L.unlock}</span></b><small>${PINFO[L.unlock]} صار قطعة جاهزة في صندوقك ودفتر الاختراعات.</small></div></div>` : '';
+    const lit = firstWin ? (chDone ? `🎆 اكتمل «${ch.n}»! الحيّ كله ضوّى.` : `🏙️ ضوّى مبنى جديد بـ«${ch.n}»`) : '';
+    const inv = L.unlock && firstWin ? `<div class="inv">${partSVG(L.unlock)}<div><b>اختراع جديد: ${PNAME[L.unlock]} <span class="mono" style="font-size:12px;color:#a9a293">${L.unlock}</span></b><small>${PINFO[L.unlock]} صار قطعة جاهزة بصندوقك.</small></div></div>` : '';
     const c = UI.modal('mResult', `<div class="kick" style="justify-content:center">${ch.ic} ${ch.n}</div><h3 style="text-align:center">${last ? 'المعالج يعمل! المدينة مضاءة 🎉' : ['', 'نجحت!', 'أحسنت!', 'مذهل! دارة مثالية'][st]}</h3>
       <div class="stars">${[0, 1, 2].map(i => star(i, i < st)).join('')}</div>
-      <div class="res-row"><span class="pill">${L.prog ? '📜 تعليماتك' : '🔧 قطعك'} <b>${AR(cnt)}</b></span><span class="pill">🏆 الأفضل <b>${AR(L.par)}</b></span>${this.solShown ? '<span class="pill">💡 بالحل</span>' : ''}</div>
-      ${st < 3 && !this.solShown ? `<p style="text-align:center;font-size:13px;color:var(--mute)">جرّب حلاً بـ ${AR(L.par)} ${L.prog ? 'تعليمات' : L.par > 2 ? 'قطع' : 'قطعة'} للحصول على ثلاث نجوم.</p>` : ''}
+      <div class="res-row"><span class="pill">${L.prog ? '📜 تعليماتك' : '🔧 قطعك'} <b>${AR(cnt)}</b></span><span class="pill">🏆 الأحسن <b>${AR(L.par)}</b></span>${this.solShown ? '<span class="pill">💡 بالحل</span>' : ''}</div>
+      ${st < 3 && !this.solShown ? `<p style="text-align:center;font-size:13px;color:var(--mute)">جرّب حلاً بـ ${AR(L.par)} ${L.prog ? 'تعليمات' : L.par > 2 ? 'قطع' : 'قطعة'} لتاخد تلات نجوم.</p>` : ''}
       ${lit ? `<p style="text-align:center;margin-top:6px">${lit}</p>` : ''}${inv}
       <div class="acts"><button class="btn" id="rNext" style="background:linear-gradient(180deg,#5be37d,#22a447);color:#06200e;font-size:20px;min-height:56px;font-weight:800">التالي ◀</button></div>
       <button class="btn glass" id="rAgain" style="width:100%;margin-top:10px;min-height:46px;font-size:14px">${st < 3 ? 'أعد المحاولة للنجوم الثلاث' : 'العب المرحلة من جديد'}</button>`);
@@ -2970,8 +2970,8 @@ const Game = {
   hint() {
     const L = this.L; SND.tap(); this.save.st.hints++;
     const c = UI.modal('mGen', `<div class="kick">💡 تلميح</div><h3>${L.n}</h3><p>${L.hint}</p>
-      <div class="acts two"><button class="btn glass" id="hSol">أرني الحل</button><button class="btn cy" id="hOk">سأحاول</button></div>
-      <p style="font-size:12px;color:var(--mute);margin-top:8px;text-align:center">«أرني الحل» يضع الدارة كاملة، والمرحلة تُحسب بنجمة واحدة.</p>`);
+      <div class="acts two"><button class="btn glass" id="hSol">فرجيني الحل</button><button class="btn cy" id="hOk">بدي جرّب</button></div>
+      <p style="font-size:12px;color:var(--mute);margin-top:8px;text-align:center">«فرجيني الحل» بيحط الدارة كاملة، والمرحلة بتنحسب بنجمة وحدة.</p>`);
     c.querySelector('#hOk').onclick = () => { SND.tap(); UI.close('mGen'); };
     c.querySelector('#hSol').onclick = () => { SND.tap(); UI.close('mGen'); this.showSolution(); };
   },
@@ -2979,17 +2979,17 @@ const Game = {
     this.snapshot();
     if (this.L.prog) { this.L.progSol.forEach((w, i) => this.prog[i] = w.slice()); this.solShown = true; SND.whoosh(); this.progChanged(); UI.toast('هذا برنامج الحل — اقرأه تعليمة تعليمة', 'good', 3600); return; } BL.placeSolution(this.C, this.L, this.B); this.solShown = true;
     this.C.comps.forEach(g => { if (g.t === 'ROM') g.prog = this.L.rom; });
-    SND.whoosh(); this.changed(); UI.toast('هذه دارة الحل — تتبّع الأسلاك وافهمها', 'good', 3600);
+    SND.whoosh(); this.changed(); UI.toast('هي دارة الحل، تتبّع الأسلاك وافهمها', 'good', 3600);
   },
   menu() {
     SND.tap();
     const L = this.L;
     const c = UI.modal('mGen', `<div class="kick">☰ ${L.n}</div><h3>القائمة</h3>
       ${L.sandbox ? '' : '<button class="opt" id="mLes"><span class="oi">📘</span><span><b>الدرس</b><small>اقرأ الشرح وجرّب الأداة التفاعلية</small></span></button>'}
-      <button class="opt" id="mUndo"><span class="oi">↶</span><span><b>تراجع</b><small>ألغِ آخر خطوة</small></span></button>
-      <button class="opt" id="mClr"><span class="oi">🧹</span><span><b>امسح اللوحة</b><small>احذف كل القطع والأسلاك</small></span></button>
-      <button class="opt" id="mHow"><span class="oi">❓</span><span><b>كيف ألعب؟</b><small>شرح مصوّر للتحكّم</small></span></button>
-      <button class="opt" id="mCity"><span class="oi">🏙️</span><span><b>إلى المدينة</b><small>يُحفظ عملك تلقائياً</small></span></button>
+      <button class="opt" id="mUndo"><span class="oi">↶</span><span><b>تراجع</b><small>رجّع آخر خطوة</small></span></button>
+      <button class="opt" id="mClr"><span class="oi">🧹</span><span><b>امسح اللوحة</b><small>بيحذف كل القطع والأسلاك</small></span></button>
+      <button class="opt" id="mHow"><span class="oi">❓</span><span><b>كيف بلعب؟</b><small>شرح بالصور</small></span></button>
+      <button class="opt" id="mCity"><span class="oi">🏙️</span><span><b>عالمدينة</b><small>شغلك بينحفظ لحاله</small></span></button>
       <div class="acts"><button class="btn glass" id="mX">إغلاق</button></div>`);
     const on = (id, f) => { const b = c.querySelector('#' + id); if (b) b.onclick = () => { SND.tap(); UI.close('mGen'); f(); }; };
     on('mLes', () => this.lesson(false)); on('mUndo', () => this.undo()); on('mClr', () => this.clearBoard()); on('mHow', () => openGuide()); on('mCity', () => this.home()); on('mX', () => { });
@@ -3018,7 +3018,7 @@ function showRomEd(a) {
   const w = Game.prog[a];
   $('dialH').innerHTML = 'الخانة ' + AR(a) + ' — اختر التعليمة ثم الرقم';
   $('dialG').innerHTML = OPN.map((n, k) => `<button class="opb ${w[0] === k ? 'on' : ''}" data-op="${k}" style="grid-column:span 1;font-family:var(--head);font-size:14px">${n}</button>`).join('') + Array.from({ length: 16 }, (_, k) => `<button class="${w[1] === k && w[0] !== 2 ? 'on' : ''}" data-v="${k}" ${w[0] === 2 ? 'disabled style="opacity:.3"' : ''}>${k}</button>`).join('');
-  $('dialB').textContent = w[0] === 2 ? 'أظهر: تنقل المجمّع إلى أضواء المدينة (لا تحتاج رقماً)' : w[0] === 3 ? 'اقفز إلى الخانة رقم ن' : w[0] === 1 ? 'أضف ن إلى المجمّع (١٥ = اطرح ١)' : 'ضع الرقم ن في المجمّع';
+  $('dialB').textContent = w[0] === 2 ? 'أظهر: تنقل المجمّع إلى أضواء المدينة (لا تحتاج رقماً)' : w[0] === 3 ? 'اقفز إلى الخانة رقم ن' : w[0] === 1 ? 'أضف ن إلى المجمّع (15 = اطرح 1)' : 'ضع الرقم ن في المجمّع';
   $('dialG').querySelectorAll('button').forEach(b => b.onclick = () => {
     Game.snapshot();
     if (b.dataset.op != null) Game.prog[a][0] = +b.dataset.op; else Game.prog[a][1] = +b.dataset.v;
@@ -3031,7 +3031,7 @@ function showRomEd(a) {
 let dialFor = null;
 function showDial(g) {
   dialFor = g; const pop = $('dialPop'); pop.classList.remove('hide');
-  $('dialH').textContent = 'اختر العدد (٠–١٥)';
+  $('dialH').textContent = 'اختار العدد (0–15)';
   $('dialG').innerHTML = Array.from({ length: 16 }, (_, k) => `<button class="${g.out[0] === k ? 'on' : ''}" data-v="${k}">${k}</button>`).join('');
   $('dialB').textContent = g.out[0].toString(2).padStart(4, '0').split('').join(' ');
   $('dialG').querySelectorAll('button').forEach(b => b.onclick = () => { const v = +b.dataset.v; dialFor.out[0] = v; SND.on1(); Game.sim(true); Game.updateLive(); Game.saveCirc(); showDial(dialFor); });
@@ -3208,10 +3208,10 @@ function palUp(e) {
   Board.ghost(null); ghostEl.classList.add('hide'); ghostEl.classList.remove('gone');
   if (!pd.moved) {
     if (!pd.scroll && Math.hypot(e.clientX - pd.x0, e.clientY - pd.y0) < 10) {
-      const s = Game.findSpot(t); if (s) Game.addComp(t, s.x, s.z); else { SND.bad(); UI.toast('لا مكان فارغ على اللوحة'); }
+      const s = Game.findSpot(t); if (s) Game.addComp(t, s.x, s.z); else { SND.bad(); UI.toast('ما في مكان فاضي عاللوحة'); }
     }
   } else if (pd.over && pd.ok) { Game.addComp(t, pd.gx, pd.gz); }
-  else if (pd.over) { SND.bad(); UI.toast(Game.canAdd(t) ? 'المكان مشغول — اختر مكاناً فارغاً داخل اللوحة' : 'نفدت هذه القطعة'); }
+  else if (pd.over) { SND.bad(); UI.toast(Game.canAdd(t) ? 'المكان مشغول، اختار مكان فاضي' : 'خلصت هالقطعة'); }
   pd = null;
 }
 window.addEventListener('pointerup', palUp); window.addEventListener('pointercancel', palUp);
@@ -3262,7 +3262,7 @@ function openBook(sel) {
     $('nbDet').innerHTML = s; if (p.gate) Widget.mount($('nbW'), { t: 'gate', g: t });
     $('nbDet').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
-  $('bookBody').querySelectorAll('.nb').forEach(b => b.onclick = () => { const t = b.dataset.t; if (!Game.known(t)) { SND.bad(); UI.toast('لم تكتشف هذا الاختراع بعد'); return; } SND.tap(); det(t); });
+  $('bookBody').querySelectorAll('.nb').forEach(b => b.onclick = () => { const t = b.dataset.t; if (!Game.known(t)) { SND.bad(); UI.toast('لسا ما اكتشفت هالاختراع'); return; } SND.tap(); det(t); });
   UI.open('shBook');
   if (sel) det(sel);
 }
@@ -3274,7 +3274,7 @@ function openSet() {
   $('oPerf').onclick = () => { Game.set.perf = !Game.set.perf; LS.set('set', Game.set); R3.setPerf(Game.set.perf); upd(); SND.tap(); };
   $('oTut').onclick = () => { LS.set('tut', 0); UI.close('shSet'); SND.tap(); Game.play(0); };
   $('oReset').onclick = () => {
-    const c = UI.modal('mGen', `<h3>امسح كل التقدّم؟</h3><p>ستعود المدينة مظلمة وتُحذف كل الدارات المحفوظة.</p><div class="acts two"><button class="btn glass" id="rsN">لا</button><button class="btn pk" id="rsY">امسح</button></div>`);
+    const c = UI.modal('mGen', `<h3>بدك تمسح كل تقدّمك؟</h3><p>المدينة بترجع مطفية وبينحذفوا كل الدارات.</p><div class="acts two"><button class="btn glass" id="rsN">لا</button><button class="btn pk" id="rsY">امسح</button></div>`);
     c.querySelector('#rsN').onclick = () => UI.close('mGen');
     c.querySelector('#rsY').onclick = () => { Game.save = { done: {}, best: {}, circ: {}, seen: {}, unl: {}, st: { gates: 0, wires: 0, time: 0, verifs: 0, hints: 0 } }; Game.persist(); LS.set('tut', 0); LS.set('lab', null); UI.close('mGen'); UI.close('shSet'); Game.home(); City.update(LEVELS.map(() => false), false); UI.toast('بدأت من جديد'); };
   };
@@ -3337,7 +3337,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && Gam
 // ---------- boot
 (function boot() {
   SND.on = Game.set.snd;
-  if (!R3.init(cv)) { $('bootTxt').textContent = 'جهازك لا يدعم الرسوم ثلاثية الأبعاد (WebGL)'; return; }
+  if (!R3.init(cv)) { $('bootTxt').textContent = 'جهازك ما بيدعم الرسوم ثلاثية الأبعاد (WebGL)'; return; }
   R3.setPerf(!!Game.set.perf);
   Board.init(); City.init();
   City.update(LEVELS.map((L, i) => Game.solved(i)), false);

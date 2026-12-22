@@ -9,7 +9,7 @@ const EMBED = window.parent !== window; if (EMBED) document.documentElement.clas
 const S = (() => { try { return JSON.parse(localStorage.getItem('chamjam-aleppo-v1') || '{}'); } catch (e) { return {}; } })();
 const cleared = new Set(S.cleared || []);
 const siegeStars = +(localStorage.getItem('siege.stars') || 0);
-const textileStars = +(localStorage.getItem('aleppo.patch.stars') || 0); // المهمة ٦ صارت «رقعة الحرير» (patch/)، النول محفوظ بـ loom/
+const textileStars = +(localStorage.getItem('aleppo.patch.stars') || 0); // المهمة 6 صارت «رقعة الحرير» (patch/)، النول محفوظ بـ loom/
 // تقدّم الخريطة الموحدة أولاً (نفس الأصل): m.length = عدد المهام المخلّصة بالترتيب، m[i] = نجومها. بلا حفظ للخريطة نرجع لحفظ حلب.
 // الفوز اللي صار جوّا العالم بتحفظه الخريطة بـ prov.ex (معلّق لحد ما يطلع اللاعب): بنضمّه هون حتى ما ترجع العلامة حمرا، وما منزّل نجمة أبداً
 // وضع الفريق: الخريطة بتكتب prov.team.done = {رقم المهمة: نجوم} → كل المهام مفتوحة، واللي خلّصها الفريق خضرا وبتنعاد
@@ -120,12 +120,12 @@ function hub() {
     const pin = h('button', 'pin ' + st + (p.n === nextN() ? ' cur' : ''), `<span class="pin-dot">${s ? '✓' : st === 'locked' ? '🔒' : p.d}</span><span class="pin-lbl">${p.name}${s ? ' <em>' + '★'.repeat(s) + '</em>' : ''}</span>`);
     pin.onclick = () => { if (st !== 'locked') return enter(p); sfx('click'); const nx = pins[PLACES.findIndex(q => q.n === nextN())]; if (nx) { nx[0].classList.remove('nudge'); void nx[0].offsetWidth; nx[0].classList.add('nudge'); } }; layer.append(pin); return [pin, pinPt(p)];
   });
-  layer.append(allDone ?h('div', 'hub-card good', '<h3>🟢 حلب خضراء</h3><p>عقلك حرّر القلعة كلها</p><div class="hc-btns">' + (EMBED ? '<button class="next" id="toMap">التالي</button>' : '') + '<button class="again" id="replay">↺ العب حلب من جديد</button></div>') : h('div', 'hub-card', '<p>اكبس ع العلامة اللي عم تلمع ☀️</p>'));
+  layer.append(allDone ?h('div', 'hub-card good', '<h3>🟢 حلب خضرا</h3><p>عقلك حرّر القلعة كلها</p><div class="hc-btns">' + (EMBED ? '<button class="next" id="toMap">كمّل</button>' : '') + '<button class="again" id="replay">↺ العب حلب من جديد</button></div>') : h('div', 'hub-card', '<p>اكبس ع العلامة اللي عم تلمع ☀️</p>'));
   overview(); focusNext(); // بعد ما تنحط البطاقة: الكاميرا بتقيسها
   if ($('#replay')) $('#replay').onclick = () => { sfx('click'); // بنضل بعالم حلب: كل العلامات مفتوحة وبتلمع، اختار أي لعبة
     const c = layer.querySelector('.hub-card'); c.className = 'hub-card'; c.innerHTML = '<p>اختار أي لعبة والعبها من جديد ☀️</p>';
     layer.querySelectorAll('.pin.done').forEach(e => e.classList.add('replay')); overview(); };
-  if ($('#toMap')) $('#toMap').onclick = () => { sfx('click'); $('#syria').onclick(); }; // بعد ٤/٤: الخريطة بتعطي بطاقات الاكتشاف وبتحرّر حلب
+  if ($('#toMap')) $('#toMap').onclick = () => { sfx('click'); $('#syria').onclick(); }; // بعد 4/4: الخريطة بتعطي بطاقات الاكتشاف وبتحرّر حلب
 }
 // بعد نظرة عامة قصيرة، الكاميرا بتنزلق للعلامة الجاية وبتقرّب عليها (مثل عالم حماة)
 let focusT = 0;
@@ -162,17 +162,17 @@ function story() {
   Object.assign(view.camT, { tx: 0, tz: 0, ty: -2, dist: 60, pitch: .35, yaw: .2 });
   // القصة العامة (2034/2044) بتحكيها الخريطة مرة وحدة؛ هون بس سطور حلب اللي بتكمّل الحكاية
   const general = [
-    ['2034', 'بنت سوريا «سيلك لينك»: ضوء يجري في ألياف زجاج ويصلها بالعالم. فجأة أطفأه فيروس اسمه «زيرو».'],
-    ['2044', 'عشر سنين والبشر نسيوا كيف يفكّرون. عقلك آخر عقل بشري يعمل.']
+    ['2034', 'سوريا بنت «سيلك لينك»: ضو بيمشي بألياف زجاج وبيوصلها بالعالم. فجأة طفّاه فيروس اسمه «زيرو».'],
+    ['2044', 'عشر سنين والبشر نسيوا كيف بيفكّروا. عقلك آخر عقل بشري شغّال.']
   ];
   const own = [
-    ['حلب', 'الضوء اللي رجّعته بإدلب مشي بالكابل لحد حلب… ووقف عند القلعة. هون مركز تبديل سيلك لينك، وزيرو قاعد فيه.'],
+    ['حلب', 'الضو اللي رجّعته بإدلب مشي بالكابل لحد حلب… ووقف عند القلعة. هون مركز تبديل سيلك لينك، وزيرو قاعد فيه.'],
     ['حلب', 'زيرو حاصر القلعة، ومزّق قماش الخان، وقطع جسور السوق. فكّها وحدة وحدة، والكابل بيكمل لحماة.']
   ];
   const lines = localStorage.getItem('radaa.introSeen') === '1' ? own : [...general, ...own];
   try { localStorage.setItem('radaa.introSeen', '1'); } catch (e) { }
   let i = 0;
-  const card = h('div', 'story-card'), title = h('div', 'story-title'), text = h('p'), next = h('button', 'cta', 'التالي'), skip = h('button', 'skip', 'تخطَّ');
+  const card = h('div', 'story-card'), title = h('div', 'story-title'), text = h('p'), next = h('button', 'cta', 'التالي'), skip = h('button', 'skip', 'تخطّى');
   card.append(title, text, next, skip); layer.append(card);
   const show = () => { title.textContent = lines[i][0]; text.textContent = lines[i][1]; next.textContent = i < lines.length - 1 ? 'التالي' : 'شغّل عقلك'; card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); };
   const go = () => { localStorage.setItem('aleppo.seenStory', '1'); hub(); };

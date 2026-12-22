@@ -107,7 +107,7 @@ export function face(expr, team) {
   };
   const k = team === 1 && expr === 'norm' ? 'angry' : expr; void k;
   eye(40, 32); eye(88, 32);
-  if (expr === 'shock') { x.font = '900 26px sans-serif'; x.fillText('!', 60, 22); }
+  if (expr === 'shock') { x.font = '900 26px Cairo'; x.fillText('!', 60, 22); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return (cache[key] = t);
 }

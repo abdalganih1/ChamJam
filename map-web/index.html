@@ -42,18 +42,18 @@
     <button class="icon-btn" id="btn-dir" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4L10.6 6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
   </div>
 </header>
-<div id="progress-ring"><span id="lit-count">0</span><small>/5 مُحرّرة</small></div>
+<div id="progress-ring"><span id="lit-count">0</span><small>/5 محرّرة</small></div>
 <div id="hint"></div>
 <div id="toast"></div>
 <div id="legend">
-  <span><i class="lg dark"></i>مظلمة 🔒</span>
-  <span><i class="lg red"></i>متاحة الآن ◉</span>
-  <span><i class="lg green"></i>مُضاءة ✓</span>
+  <span><i class="lg dark"></i>مطفية 🔒</span>
+  <span><i class="lg red"></i>فيك تلعبها ◉</span>
+  <span><i class="lg green"></i>محرّرة ✓</span>
 </div>
 
 <!-- لوحة المحافظة -->
 <aside id="panel" class="glass">
-  <button class="close" data-close="panel" aria-label="إغلاق">✕</button>
+  <button class="close" data-close="panel" aria-label="سكّر">✕</button>
   <div id="panel-body"></div>
 </aside>
 
@@ -61,10 +61,10 @@
 <section id="arena" class="overlay">
   <div class="arena-card glass">
     <div class="arena-top"><span id="arena-skill" class="chip"></span><h2 id="arena-title"></h2></div>
-    <p class="arena-note">هنا تنفتح لعبة المهمة الحقيقية. للتجربة: أوقف المؤشّر داخل المنطقة الذهبية.</p>
+    <p class="arena-note">وقّف المؤشّر جوّا المنطقة الذهبية.</p>
     <canvas id="arena-canvas" width="520" height="520"></canvas>
     <div class="arena-actions">
-      <button class="btn primary big" id="arena-stop">أوقِف!</button>
+      <button class="btn primary big" id="arena-stop">وقّف!</button>
       <button class="btn ghost" id="arena-skip">فوز فوري (مدير)</button>
     </div>
   </div>
@@ -75,16 +75,16 @@
   <div class="reveal-wrap">
     <h2 id="reveal-title"></h2>
     <div id="reveal-cards"></div>
-    <button class="btn primary big" id="reveal-ok">أعِد النور!</button>
+    <button class="btn primary big" id="reveal-ok">رجّع النور!</button>
   </div>
 </section>
 
 <!-- الحقيبة -->
 <section id="bag" class="overlay">
   <div class="glass sheet">
-    <button class="close" data-close="bag" aria-label="إغلاق">✕</button>
+    <button class="close" data-close="bag" aria-label="سكّر">✕</button>
     <h2>حقيبة الأدوات</h2>
-    <p class="muted">كل أداة تبقى معك للأبد. أوصافها غامضة عمداً… أنت تقرّر أين تنفع.</p>
+    <p class="muted">كل أداة بتضل معك للآخر. فكّر وين بتنفعك.</p>
     <div id="bag-list"></div>
     <div id="bag-desc"></div>
   </div>
@@ -115,7 +115,7 @@
       <button class="btn dev" id="d-all">ضوّي كل شي</button>
     </div>
     <div class="set-foot"><button class="btn" id="d-team">👥 لعب جماعي</button><button class="btn danger" id="d-reset">ابدأ من الصفر</button></div>
-    <details class="credits"><summary>المصادر والرخص</summary><p>حدود المحافظات geoBoundaries (CC BY 3.0 IGO) · Kenney Castle/Nature Kit وأصوات Kenney (CC0) · Poly Pizza: Quaternius، Kay Lousberg (CC0)، Icawfype، Don Carson، Zsky، KolosStudios، CreativeTrio، Poly by Google (CC BY 3.0) · موسيقى OpenGameArt: yd، Fupi (CC0) · أصوات Freesound (CC0) · رموز Twemoji (CC BY 4.0) · خطوط Cairo وLalezar (OFL).</p></details>
+    <details class="credits"><summary>المصادر والرخص</summary><p>حدود المحافظات geoBoundaries (CC BY 3.0 IGO) · Kenney Castle/Nature Kit وأصوات Kenney (CC0) · Poly Pizza: Quaternius، Kay Lousberg (CC0)، Icawfype، Don Carson، Zsky، KolosStudios، CreativeTrio، Poly by Google (CC BY 3.0) · موسيقى OpenGameArt: yd، Fupi (CC0) · أصوات Freesound (CC0) · رموز Microsoft Fluent Emoji (MIT)، Noto Symbols (OFL) · خطوط Cairo وLalezar (OFL).</p></details>
   </div>
 </section>
 
@@ -133,23 +133,23 @@
 
 <section id="install" class="overlay">
   <div class="glass sheet install-sheet">
-    <button class="close" data-close="install" aria-label="إغلاق">✕</button>
+    <button class="close" data-close="install" aria-label="سكّر">✕</button>
     <img src="./apple-touch-icon.png" alt="" width="84" height="84" style="border-radius:20px" />
     <h2>ثبّت «ردع الظلام»</h2>
     <p id="install-text" class="muted"></p>
-    <div class="dir-grid" style="grid-template-columns:1fr"><button class="btn primary" id="install-go" hidden>ثبّت الآن</button><button class="btn" data-close="install">لاحقاً</button></div>
+    <div class="dir-grid" style="grid-template-columns:1fr"><button class="btn primary" id="install-go" hidden>ثبّت الآن</button><button class="btn" data-close="install">بعدين</button></div>
   </div>
 </section>
 <section id="learn" class="overlay"><div class="learn-wrap">
   <div class="learn-silk" id="learn-silk"></div>
-  <div class="learn-tag">💡 لحظة اكتشاف</div>
+  <div class="learn-tag">💡 شو اكتشفت؟</div>
   <h3 id="learn-1"></h3><p id="learn-2"></p>
   <div class="learn-zero"><i class="zeye"></i><span id="learn-z"></span></div>
   <div class="learn-tool" id="learn-tool"><div class="ti"></div><div><b></b><small></small></div></div>
-  <button class="btn primary big" id="learn-ok">تابع ←</button>
+  <button class="btn primary big" id="learn-ok">كمّل ←</button>
 </div></section>
 <div id="freed"><b>🎉 سوريا تحرّرت ✓</b><button class="btn primary" id="freed-again">العب من جديد</button></div>
-<section id="victory" class="overlay"><div class="victory-wrap"><div class="glitch" data-t="تحرّرت سوريا">تحرّرت سوريا</div><p>سيلك لينك رجع يشتغل من باب الهوى إلى دمشق، وعقلك البشري هزم زيرو.</p><button class="btn primary big" id="victory-ok">🎉 أحسنت</button></div></section>
+<section id="victory" class="overlay"><div class="victory-wrap"><div class="glitch" data-t="تحرّرت سوريا">تحرّرت سوريا</div><p>سيلك لينك رجع يشتغل من باب الهوى إلى دمشق، وعقلك البشري هزم زيرو.</p><button class="btn primary big" id="victory-ok">🎉 يسلم عقلك</button></div></section>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

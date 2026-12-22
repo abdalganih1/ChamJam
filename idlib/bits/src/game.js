@@ -85,7 +85,7 @@ const Game = {
     $('hsLit').textContent = AR(Math.round(done / LEVELS.length * 100)) + '٪';
     const u = this.unlockedIdx(), L = LEVELS[u];
     const all = done === LEVELS.length;
-    $('bPlayT').textContent = done === 0 ? 'ابدأ البناء' : all ? 'المدينة مضاءة! أعد أي مرحلة' : 'تابع البناء';
+    $('bPlayT').textContent = done === 0 ? 'يلا نبني' : all ? 'المدينة مضوّية! العب أي مرحلة' : 'كمّل البنا';
     $('bPlayS').textContent = all ? 'اختار المرحلة اللي بدك ياها' : 'المرحلة ' + AR(u + 1) + ' — ' + L.n;
     // district labels
     const host = $('dLabels'); host.innerHTML = '';
@@ -113,7 +113,7 @@ const Game = {
     });
     h += '</div>';
     $('lvBody').innerHTML = h;
-    $('lvBody').querySelectorAll('.lv').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!this.isOpen(i)) { SND.bad(); UI.toast('أكمل المرحلة السابقة أولاً 🔒'); return; } SND.tap(); UI.close('shLv'); this.play(i); });
+    $('lvBody').querySelectorAll('.lv').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!this.isOpen(i)) { SND.bad(); UI.toast('خلّص المرحلة اللي قبلها 🔒'); return; } SND.tap(); UI.close('shLv'); this.play(i); });
     UI.open('shLv');
     setTimeout(() => { const ch = chips.querySelector('.on'); if (ch) ch.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }, 50);
   },
@@ -131,7 +131,7 @@ const Game = {
       this.C.comps.forEach(g => { if (g.t === 'ROM') g.prog = this.prog; });
     } else this.C = this.loadCirc(L, this.B) || (L.sandbox ? BL.newCircuit() : BL.makeLevelCircuit(L, this.B));
     $('pTitle').textContent = L.n;
-    $('pSub').innerHTML = L.sandbox ? 'كل اختراعاتك في مكان واحد' : `<b>${ch.n}</b> · المرحلة ${AR(L.i + 1)} من ${AR(LEVELS.length)}`;
+    $('pSub').innerHTML = L.sandbox ? 'كل اختراعاتك بمكان واحد' : `<b>${ch.n}</b> · المرحلة ${AR(L.i + 1)} من ${AR(LEVELS.length)}`;
     $('pGoalT').textContent = L.goal; $('pGi').textContent = L.sandbox ? '🧪' : (L.mystery ? '🕵️' : ch.ic);
     $('pGoal').querySelector('.gl').style.display = L.sandbox ? 'none' : '';
     $('verify').style.display = L.sandbox ? 'none' : '';
@@ -159,7 +159,7 @@ const Game = {
     const c = UI.modal('mLesson', `<div class="kick" style="color:${ch.col}">${ch.ic} ${ch.n} · المرحلة ${AR(L.i + 1)}</div><h3>${ls.h || L.n}</h3><p>${ls.p || ''}</p><div class="widget" id="lw"></div>
       <div class="goal" style="margin:12px 0 0;--cc:${ch.col}"><span class="gi">🎯</span><span><b style="font-family:var(--head)">${L.n}:</b> ${L.goal}</span></div>
       ${L.par ? `<div class="wnote" style="margin-top:8px">⭐⭐⭐ لمن يحلّها بـ ${AR(L.par)} ${L.prog ? 'تعليمات' : L.par > 2 ? 'قطع' : 'قطعة'} أو أقل</div>` : ''}
-      <div class="acts"><button class="btn cy" id="lGo">${start ? 'ابدأ البناء' : 'متابعة'}</button></div>`);
+      <div class="acts"><button class="btn cy" id="lGo">${start ? 'يلا نبني' : 'متابعة'}</button></div>`);
     Widget.mount(c.querySelector('#lw'), ls.w);
     c.querySelector('#lGo').onclick = () => { SND.tap(); UI.close('mLesson'); if (start) Board.intro(); Tutor.maybeStart(this.L); };
   },
@@ -169,8 +169,8 @@ const Game = {
     const pal = $('pal'); pal.innerHTML = '';
     const L = this.L;
     if (L.prog) { this.buildRom(); return; }
-    if (!L.pal.length) { pal.innerHTML = '<div class="hintp">لا تحتاج أي بوابة هنا — فقط سلك واحد! اسحب من نقطة المفتاح إلى نقطة المصباح.</div>'; return; }
-    const SBN = { IN: ['IN', 'مفتاح'], CLK: ['IN', 'ساعة'], DIAL: ['IN', 'عدد ٤'], OUT: ['OUT', 'مصباح'], NUM: ['OUT', 'شاشة'] };
+    if (!L.pal.length) { pal.innerHTML = '<div class="hintp">ما بدها بوابات، بس سلك واحد! اسحب من نقطة المفتاح لنقطة المصباح.</div>'; return; }
+    const SBN = { IN: ['IN', 'مفتاح'], CLK: ['IN', 'ساعة'], DIAL: ['IN', 'عدد 4'], OUT: ['OUT', 'مصباح'], NUM: ['OUT', 'شاشة'] };
     L.pal.forEach(p => {
       const el = document.createElement('div'); el.className = 'pt'; el.dataset.t = p.t;
       const sb = SBN[p.t];
@@ -218,7 +218,7 @@ const Game = {
   },
   canAdd(t) { const p = this.L.pal.find(q => q.t === t); if (!p) return false; if (p.max < 0) return true; return (BL.countParts(this.C).n[t] || 0) < p.max; },
   addComp(t, x, z) {
-    if (!this.canAdd(t)) { SND.bad(); UI.toast('نفدت هذه القطعة في هذه المرحلة'); return null; }
+    if (!this.canAdd(t)) { SND.bad(); UI.toast('خلصت هالقطعة بهالمرحلة'); return null; }
     this.snapshot();
     let g;
     const sb = { IN: { t: 'IN', w: 1 }, CLK: { t: 'IN', w: 1, clk: 1 }, DIAL: { t: 'IN', w: 4 }, OUT: { t: 'OUT', w: 1 }, NUM: { t: 'OUT', w: 4 } }[t];
@@ -253,7 +253,7 @@ const Game = {
     SND.del(); vib(8); this.changed(); hideSel();
   },
   connect(src, o, dst, i) {
-    if (BL.outWidth(src, o) !== BL.inWidth(dst, i)) { SND.bad(); UI.toast(BL.outWidth(src, o) > 1 ? 'هذا ناقل من ٤ أسلاك — لا يدخل في سلك واحد. استخدم «المُفرِّق».' : 'هذا المدخل ناقل من ٤ أسلاك — اجمع البتّات أولاً بـ«المُجمِّع».', 'bad', 3200); return false; }
+    if (BL.outWidth(src, o) !== BL.inWidth(dst, i)) { SND.bad(); UI.toast(BL.outWidth(src, o) > 1 ? 'هذا ناقل من 4 أسلاك — لا يدخل في سلك واحد. استخدم «المُفرِّق».' : 'هذا المدخل ناقل من 4 أسلاك — اجمع البتّات أولاً بـ«المُجمِّع».', 'bad', 3200); return false; }
     const cur = dst.ins[i]; if (cur && cur.c === src.id && cur.o === o) return false;
     this.snapshot(); dst.ins[i] = { c: src.id, o }; this.save.st.wires++;
     SND.zap(); vib(15); Board.spark(dst, 'in', i);
@@ -311,7 +311,7 @@ const Game = {
   buildLabTable() {
     const ins = this.C.comps.filter(g => g.t === 'IN' && g.w === 1 && !g.clk), outs = this.C.comps.filter(g => g.t === 'OUT');
     $('ttH').textContent = 'جدول دارتك';
-    if (!ins.length || !outs.length || ins.length > 5) { $('ttS').textContent = ''; $('ttB').innerHTML = `<div class="ttnote" style="padding:14px">${ins.length > 5 ? 'أكثر من ٥ مفاتيح — الجدول كبير جداً.' : 'أضف مفاتيح ومصابيح ووصّلها، وسيُحسب جدول الحقيقة هنا تلقائياً.'}</div>`; $('ttDots').innerHTML = ''; return; }
+    if (!ins.length || !outs.length || ins.length > 5) { $('ttS').textContent = ''; $('ttB').innerHTML = `<div class="ttnote" style="padding:14px">${ins.length > 5 ? 'أكثر من 5 مفاتيح — الجدول كبير جداً.' : 'أضف مفاتيح ومصابيح ووصّلها، وسيُحسب جدول الحقيقة هنا تلقائياً.'}</div>`; $('ttDots').innerHTML = ''; return; }
     const N = 1 << ins.length; let h = '<table class="tt"><tr>' + ins.map(g => `<th>${g.lbl}</th>`).join('') + '<th class="sep"></th>' + outs.map(g => `<th>${g.lbl}</th>`).join('') + '</tr>';
     for (let n = 0; n < N; n++) {
       const C = BL.relink(BL.clone(this.C)); const iv = ins.map((g, j) => (n >> (ins.length - 1 - j)) & 1);
@@ -332,11 +332,11 @@ const Game = {
   updateLive() {
     const L = this.L; if (!L) return;
     const cnt = BL.countParts(this.C).tot;
-    if (!L.sandbox) { const el = $('pCntV'); el.textContent = AR(cnt); el.className = cnt <= L.par ? 'ok' : 'ov'; $('pCntP').textContent = 'الأفضل ' + AR(L.par); }
+    if (!L.sandbox) { const el = $('pCntV'); el.textContent = AR(cnt); el.className = cnt <= L.par ? 'ok' : 'ov'; $('pCntP').textContent = 'الأحسن ' + AR(L.par); }
     if (L.sandbox) { this.buildLabTable(); return; }
     if (L.prog) {
       const r = BL.runProg(this.C, L, this.prog); this.lastProg = r;
-      const el = $('pCntV'); el.textContent = r.pass ? AR(r.used) : '—'; el.className = r.pass && r.used <= L.par ? 'ok' : 'ov'; $('pCntP').textContent = 'الأفضل ' + AR(L.par);
+      const el = $('pCntV'); el.textContent = r.pass ? AR(r.used) : '—'; el.className = r.pass && r.used <= L.par ? 'ok' : 'ov'; $('pCntP').textContent = 'الأحسن ' + AR(L.par);
       let okN = 0;
       document.querySelectorAll('#pgGot td.g').forEach(td => { const i = +td.dataset.i, v = r.seq[i], good = v === L.target[i]; if (good) okN++; td.innerHTML = bitCell(v == null ? null : v, 1, v == null ? 'q' : good ? '' : 'got'); });
       $('ttDots').querySelectorAll('i').forEach((d, i) => d.className = r.seq[i] === L.target[i] ? 'ok' : r.seq[i] == null ? '' : 'no');
@@ -473,12 +473,12 @@ const Game = {
     const L = this.L, ch = CHAPTERS[L.ch], last = L.i === LEVELS.length - 1;
     const star = (i, on) => `<svg viewBox="0 0 50 50" class="${i === 1 ? 'mid' : ''}"><path d="M25 3l6.6 14 15.4 2-11.3 10.6 2.9 15.2L25 37.5 11.4 44.8l2.9-15.2L3 19l15.4-2z" fill="${on ? '#ffcf4a' : '#1f2b46'}" stroke="${on ? '#fff3cc' : '#2b3858'}" stroke-width="1.5" style="${on ? 'filter:drop-shadow(0 0 10px rgba(255,207,74,.8))' : ''}"/></svg>`;
     const chDone = CH_LEVELS[L.ch].every(q => this.solved(q.i));
-    const lit = firstWin ? (chDone ? `🎆 اكتمل «${ch.n}»! الحيّ كله مضاء.` : `🏙️ أضاء مبنى جديد في «${ch.n}»`) : '';
-    const inv = L.unlock && firstWin ? `<div class="inv">${partSVG(L.unlock)}<div><b>اختراع جديد: ${PNAME[L.unlock]} <span class="mono" style="font-size:12px;color:#a9a293">${L.unlock}</span></b><small>${PINFO[L.unlock]} صار قطعة جاهزة في صندوقك ودفتر الاختراعات.</small></div></div>` : '';
+    const lit = firstWin ? (chDone ? `🎆 اكتمل «${ch.n}»! الحيّ كله ضوّى.` : `🏙️ ضوّى مبنى جديد بـ«${ch.n}»`) : '';
+    const inv = L.unlock && firstWin ? `<div class="inv">${partSVG(L.unlock)}<div><b>اختراع جديد: ${PNAME[L.unlock]} <span class="mono" style="font-size:12px;color:#a9a293">${L.unlock}</span></b><small>${PINFO[L.unlock]} صار قطعة جاهزة بصندوقك.</small></div></div>` : '';
     const c = UI.modal('mResult', `<div class="kick" style="justify-content:center">${ch.ic} ${ch.n}</div><h3 style="text-align:center">${last ? 'المعالج يعمل! المدينة مضاءة 🎉' : ['', 'نجحت!', 'أحسنت!', 'مذهل! دارة مثالية'][st]}</h3>
       <div class="stars">${[0, 1, 2].map(i => star(i, i < st)).join('')}</div>
-      <div class="res-row"><span class="pill">${L.prog ? '📜 تعليماتك' : '🔧 قطعك'} <b>${AR(cnt)}</b></span><span class="pill">🏆 الأفضل <b>${AR(L.par)}</b></span>${this.solShown ? '<span class="pill">💡 بالحل</span>' : ''}</div>
-      ${st < 3 && !this.solShown ? `<p style="text-align:center;font-size:13px;color:var(--mute)">جرّب حلاً بـ ${AR(L.par)} ${L.prog ? 'تعليمات' : L.par > 2 ? 'قطع' : 'قطعة'} للحصول على ثلاث نجوم.</p>` : ''}
+      <div class="res-row"><span class="pill">${L.prog ? '📜 تعليماتك' : '🔧 قطعك'} <b>${AR(cnt)}</b></span><span class="pill">🏆 الأحسن <b>${AR(L.par)}</b></span>${this.solShown ? '<span class="pill">💡 بالحل</span>' : ''}</div>
+      ${st < 3 && !this.solShown ? `<p style="text-align:center;font-size:13px;color:var(--mute)">جرّب حلاً بـ ${AR(L.par)} ${L.prog ? 'تعليمات' : L.par > 2 ? 'قطع' : 'قطعة'} لتاخد تلات نجوم.</p>` : ''}
       ${lit ? `<p style="text-align:center;margin-top:6px">${lit}</p>` : ''}${inv}
       <div class="acts"><button class="btn" id="rNext" style="background:linear-gradient(180deg,#5be37d,#22a447);color:#06200e;font-size:20px;min-height:56px;font-weight:800">التالي ◀</button></div>
       <button class="btn glass" id="rAgain" style="width:100%;margin-top:10px;min-height:46px;font-size:14px">${st < 3 ? 'أعد المحاولة للنجوم الثلاث' : 'العب المرحلة من جديد'}</button>`);
@@ -505,8 +505,8 @@ const Game = {
   hint() {
     const L = this.L; SND.tap(); this.save.st.hints++;
     const c = UI.modal('mGen', `<div class="kick">💡 تلميح</div><h3>${L.n}</h3><p>${L.hint}</p>
-      <div class="acts two"><button class="btn glass" id="hSol">أرني الحل</button><button class="btn cy" id="hOk">سأحاول</button></div>
-      <p style="font-size:12px;color:var(--mute);margin-top:8px;text-align:center">«أرني الحل» يضع الدارة كاملة، والمرحلة تُحسب بنجمة واحدة.</p>`);
+      <div class="acts two"><button class="btn glass" id="hSol">فرجيني الحل</button><button class="btn cy" id="hOk">بدي جرّب</button></div>
+      <p style="font-size:12px;color:var(--mute);margin-top:8px;text-align:center">«فرجيني الحل» بيحط الدارة كاملة، والمرحلة بتنحسب بنجمة وحدة.</p>`);
     c.querySelector('#hOk').onclick = () => { SND.tap(); UI.close('mGen'); };
     c.querySelector('#hSol').onclick = () => { SND.tap(); UI.close('mGen'); this.showSolution(); };
   },
@@ -514,17 +514,17 @@ const Game = {
     this.snapshot();
     if (this.L.prog) { this.L.progSol.forEach((w, i) => this.prog[i] = w.slice()); this.solShown = true; SND.whoosh(); this.progChanged(); UI.toast('هذا برنامج الحل — اقرأه تعليمة تعليمة', 'good', 3600); return; } BL.placeSolution(this.C, this.L, this.B); this.solShown = true;
     this.C.comps.forEach(g => { if (g.t === 'ROM') g.prog = this.L.rom; });
-    SND.whoosh(); this.changed(); UI.toast('هذه دارة الحل — تتبّع الأسلاك وافهمها', 'good', 3600);
+    SND.whoosh(); this.changed(); UI.toast('هي دارة الحل، تتبّع الأسلاك وافهمها', 'good', 3600);
   },
   menu() {
     SND.tap();
     const L = this.L;
     const c = UI.modal('mGen', `<div class="kick">☰ ${L.n}</div><h3>القائمة</h3>
       ${L.sandbox ? '' : '<button class="opt" id="mLes"><span class="oi">📘</span><span><b>الدرس</b><small>اقرأ الشرح وجرّب الأداة التفاعلية</small></span></button>'}
-      <button class="opt" id="mUndo"><span class="oi">↶</span><span><b>تراجع</b><small>ألغِ آخر خطوة</small></span></button>
-      <button class="opt" id="mClr"><span class="oi">🧹</span><span><b>امسح اللوحة</b><small>احذف كل القطع والأسلاك</small></span></button>
-      <button class="opt" id="mHow"><span class="oi">❓</span><span><b>كيف ألعب؟</b><small>شرح مصوّر للتحكّم</small></span></button>
-      <button class="opt" id="mCity"><span class="oi">🏙️</span><span><b>إلى المدينة</b><small>يُحفظ عملك تلقائياً</small></span></button>
+      <button class="opt" id="mUndo"><span class="oi">↶</span><span><b>تراجع</b><small>رجّع آخر خطوة</small></span></button>
+      <button class="opt" id="mClr"><span class="oi">🧹</span><span><b>امسح اللوحة</b><small>بيحذف كل القطع والأسلاك</small></span></button>
+      <button class="opt" id="mHow"><span class="oi">❓</span><span><b>كيف بلعب؟</b><small>شرح بالصور</small></span></button>
+      <button class="opt" id="mCity"><span class="oi">🏙️</span><span><b>عالمدينة</b><small>شغلك بينحفظ لحاله</small></span></button>
       <div class="acts"><button class="btn glass" id="mX">إغلاق</button></div>`);
     const on = (id, f) => { const b = c.querySelector('#' + id); if (b) b.onclick = () => { SND.tap(); UI.close('mGen'); f(); }; };
     on('mLes', () => this.lesson(false)); on('mUndo', () => this.undo()); on('mClr', () => this.clearBoard()); on('mHow', () => openGuide()); on('mCity', () => this.home()); on('mX', () => { });
@@ -553,7 +553,7 @@ function showRomEd(a) {
   const w = Game.prog[a];
   $('dialH').innerHTML = 'الخانة ' + AR(a) + ' — اختر التعليمة ثم الرقم';
   $('dialG').innerHTML = OPN.map((n, k) => `<button class="opb ${w[0] === k ? 'on' : ''}" data-op="${k}" style="grid-column:span 1;font-family:var(--head);font-size:14px">${n}</button>`).join('') + Array.from({ length: 16 }, (_, k) => `<button class="${w[1] === k && w[0] !== 2 ? 'on' : ''}" data-v="${k}" ${w[0] === 2 ? 'disabled style="opacity:.3"' : ''}>${k}</button>`).join('');
-  $('dialB').textContent = w[0] === 2 ? 'أظهر: تنقل المجمّع إلى أضواء المدينة (لا تحتاج رقماً)' : w[0] === 3 ? 'اقفز إلى الخانة رقم ن' : w[0] === 1 ? 'أضف ن إلى المجمّع (١٥ = اطرح ١)' : 'ضع الرقم ن في المجمّع';
+  $('dialB').textContent = w[0] === 2 ? 'أظهر: تنقل المجمّع إلى أضواء المدينة (لا تحتاج رقماً)' : w[0] === 3 ? 'اقفز إلى الخانة رقم ن' : w[0] === 1 ? 'أضف ن إلى المجمّع (15 = اطرح 1)' : 'ضع الرقم ن في المجمّع';
   $('dialG').querySelectorAll('button').forEach(b => b.onclick = () => {
     Game.snapshot();
     if (b.dataset.op != null) Game.prog[a][0] = +b.dataset.op; else Game.prog[a][1] = +b.dataset.v;
@@ -566,7 +566,7 @@ function showRomEd(a) {
 let dialFor = null;
 function showDial(g) {
   dialFor = g; const pop = $('dialPop'); pop.classList.remove('hide');
-  $('dialH').textContent = 'اختر العدد (٠–١٥)';
+  $('dialH').textContent = 'اختار العدد (0–15)';
   $('dialG').innerHTML = Array.from({ length: 16 }, (_, k) => `<button class="${g.out[0] === k ? 'on' : ''}" data-v="${k}">${k}</button>`).join('');
   $('dialB').textContent = g.out[0].toString(2).padStart(4, '0').split('').join(' ');
   $('dialG').querySelectorAll('button').forEach(b => b.onclick = () => { const v = +b.dataset.v; dialFor.out[0] = v; SND.on1(); Game.sim(true); Game.updateLive(); Game.saveCirc(); showDial(dialFor); });
@@ -743,10 +743,10 @@ function palUp(e) {
   Board.ghost(null); ghostEl.classList.add('hide'); ghostEl.classList.remove('gone');
   if (!pd.moved) {
     if (!pd.scroll && Math.hypot(e.clientX - pd.x0, e.clientY - pd.y0) < 10) {
-      const s = Game.findSpot(t); if (s) Game.addComp(t, s.x, s.z); else { SND.bad(); UI.toast('لا مكان فارغ على اللوحة'); }
+      const s = Game.findSpot(t); if (s) Game.addComp(t, s.x, s.z); else { SND.bad(); UI.toast('ما في مكان فاضي عاللوحة'); }
     }
   } else if (pd.over && pd.ok) { Game.addComp(t, pd.gx, pd.gz); }
-  else if (pd.over) { SND.bad(); UI.toast(Game.canAdd(t) ? 'المكان مشغول — اختر مكاناً فارغاً داخل اللوحة' : 'نفدت هذه القطعة'); }
+  else if (pd.over) { SND.bad(); UI.toast(Game.canAdd(t) ? 'المكان مشغول، اختار مكان فاضي' : 'خلصت هالقطعة'); }
   pd = null;
 }
 window.addEventListener('pointerup', palUp); window.addEventListener('pointercancel', palUp);
@@ -797,7 +797,7 @@ function openBook(sel) {
     $('nbDet').innerHTML = s; if (p.gate) Widget.mount($('nbW'), { t: 'gate', g: t });
     $('nbDet').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
-  $('bookBody').querySelectorAll('.nb').forEach(b => b.onclick = () => { const t = b.dataset.t; if (!Game.known(t)) { SND.bad(); UI.toast('لم تكتشف هذا الاختراع بعد'); return; } SND.tap(); det(t); });
+  $('bookBody').querySelectorAll('.nb').forEach(b => b.onclick = () => { const t = b.dataset.t; if (!Game.known(t)) { SND.bad(); UI.toast('لسا ما اكتشفت هالاختراع'); return; } SND.tap(); det(t); });
   UI.open('shBook');
   if (sel) det(sel);
 }
@@ -809,7 +809,7 @@ function openSet() {
   $('oPerf').onclick = () => { Game.set.perf = !Game.set.perf; LS.set('set', Game.set); R3.setPerf(Game.set.perf); upd(); SND.tap(); };
   $('oTut').onclick = () => { LS.set('tut', 0); UI.close('shSet'); SND.tap(); Game.play(0); };
   $('oReset').onclick = () => {
-    const c = UI.modal('mGen', `<h3>امسح كل التقدّم؟</h3><p>ستعود المدينة مظلمة وتُحذف كل الدارات المحفوظة.</p><div class="acts two"><button class="btn glass" id="rsN">لا</button><button class="btn pk" id="rsY">امسح</button></div>`);
+    const c = UI.modal('mGen', `<h3>بدك تمسح كل تقدّمك؟</h3><p>المدينة بترجع مطفية وبينحذفوا كل الدارات.</p><div class="acts two"><button class="btn glass" id="rsN">لا</button><button class="btn pk" id="rsY">امسح</button></div>`);
     c.querySelector('#rsN').onclick = () => UI.close('mGen');
     c.querySelector('#rsY').onclick = () => { Game.save = { done: {}, best: {}, circ: {}, seen: {}, unl: {}, st: { gates: 0, wires: 0, time: 0, verifs: 0, hints: 0 } }; Game.persist(); LS.set('tut', 0); LS.set('lab', null); UI.close('mGen'); UI.close('shSet'); Game.home(); City.update(LEVELS.map(() => false), false); UI.toast('بدأت من جديد'); };
   };
@@ -872,7 +872,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && Gam
 // ---------- boot
 (function boot() {
   SND.on = Game.set.snd;
-  if (!R3.init(cv)) { $('bootTxt').textContent = 'جهازك لا يدعم الرسوم ثلاثية الأبعاد (WebGL)'; return; }
+  if (!R3.init(cv)) { $('bootTxt').textContent = 'جهازك ما بيدعم الرسوم ثلاثية الأبعاد (WebGL)'; return; }
   R3.setPerf(!!Game.set.perf);
   Board.init(); City.init();
   City.update(LEVELS.map((L, i) => Game.solved(i)), false);

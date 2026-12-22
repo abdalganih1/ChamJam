@@ -109,15 +109,15 @@ export function startTunnels(ctx) {
       h('div', {}, h('span', {}, '🔄 غيّرت'), h('b', { id: 'swapW' }, '0'), h('div', { class: 'prog' }, h('i', { id: 'swapB', class: 'gold' })))),
     h('div', { class: 'tn-say hidden', id: 'say' }),
     h('div', { class: 'tn-choice hidden', id: 'choice' },
-      h('button', { class: 'cta ghost', id: 'stayBtn' }, '🔒 أبقى'),
-      h('button', { class: 'cta', id: 'swapBtn' }, '🔄 أغيّر')),
+      h('button', { class: 'cta ghost', id: 'stayBtn' }, '🔒 بضل'),
+      h('button', { class: 'cta', id: 'swapBtn' }, '🔄 بغيّر')),
     h('div', { class: 'banner hidden', id: 'banner' }),
     h('div', { class: 'center-start', id: 'startBox' },
       h('div', { class: 'brief' },
         h('h2', {}, 'أنفاق قاسيون'),
-        h('p', {}, '🎭 حكواتي مقهى النوفرة يحكيلك: ليف سيلك لينك لازم يعبر قلب الجبل. نفق واحد نافذ عند كل مفرق، وزيرو بيعرف أيّا.'),
-        h('div', { class: 'chips' }, h('span', {}, '👆 اختر نفقاً'), h('span', {}, '🪨 زيرو يسدّ الباقي'), h('span', {}, '🤔 تبقى أم تغيّر؟')),
-        h('button', { class: 'cta', id: 'goBtn' }, '▶ ابدأ'))));
+        h('p', {}, '🎭 حكواتي مقهى النوفرة بيحكيلك: ليف سيلك لينك لازم يعبر قلب الجبل. بكل مفرق في نفق واحد نافذ، وزيرو بيعرف أيّا.'),
+        h('div', { class: 'chips' }, h('span', {}, '👆 اختار نفق'), h('span', {}, '🪨 زيرو بيسدّ الباقي'), h('span', {}, '🤔 بتضل ولا بتغيّر؟')),
+        h('button', { class: 'cta', id: 'goBtn' }, '▶ يلا'))));
   hud.append(ui);
   const $ = id => ui.querySelector('#' + id);
   const say = t => { const s = $('say'); s.textContent = t || ''; s.classList.toggle('hidden', !t); };
@@ -171,7 +171,7 @@ export function startTunnels(ctx) {
     E.setFollow(null); E.camera.position.copy(p).add(new THREE.Vector3(0, 0, 25)); E.camTo(p.toArray(), l.toArray(), 1.2);
     C.mouths.forEach(mo => { mo.tag.className = 'tn-tag pick'; });
     S.phase = 'pick'; hudUpd();
-    say(S.j === 0 ? `المرحلة ${S.st + 1}: ${n} أنفاق` : 'اختر نفقاً');
+    say(S.j === 0 ? `المرحلة ${S.st + 1}: ${n} أنفاق` : 'اختار نفق');
     if (S.j === 0 && charged !== S.st) { charged = S.st; AB.recharge('fireflies'); AB.recharge('lie_detector'); if (S.st > 0) zero.glitch(); }
     AB.refresh();
   }
@@ -231,7 +231,7 @@ export function startTunnels(ctx) {
     if (!win) C.mouths[mine].seal.visible = true;
     hudUpd();
     if (win) {
-      sfx('ok'); banner('🌬️ نفق نافذ! الكابل يتقدّم', 'good', 1.4);
+      sfx('ok'); banner('🌬️ نفق نافذ! الكابل ماشي', 'good', 1.4);
       await wait(900); if (!alive) return;
       const mp = C.mouths[mine].m.getWorldPosition(new THREE.Vector3());
       await E.camTo(mp.clone().add(new THREE.Vector3(0, 6, 4)).toArray(), mp.clone().add(new THREE.Vector3(0, 6, -40)).toArray(), 1.0);
@@ -244,7 +244,7 @@ export function startTunnels(ctx) {
         banner(`✓ المرحلة ${S.st} · بكرة جديدة`, 'good', 1.6);
       }
     } else {
-      sfx('err', 0.6); E.shake(0.5); banner('🪨 مسدود! خسرت طول كابل', 'bad', 1.4); zero.glitch();
+      sfx('err', 0.6); E.shake(0.5); banner('🪨 مسدود! راح منك طول كابل', 'bad', 1.4); zero.glitch();
       await wait(1500); if (!alive) return;
     }
     const need = STAGES[S.st].j - S.j;
@@ -256,14 +256,14 @@ export function startTunnels(ctx) {
     const box = h('div', { class: 'center-start' }, h('div', { class: 'brief' },
       h('h2', {}, 'خلص الكابل 🧵'),
       h('p', {}, `بقيت: ${S.stay[0]} من ${S.stay[1]} · غيّرت: ${S.swap[0]} من ${S.swap[1]}`),
-      h('p', {}, 'قارن الرقمين... أيهما يربح أكثر؟'),
-      h('button', { class: 'cta', onclick: () => { box.remove(); S.done -= S.j; S.j = 0; S.spool = STAGES[S.st].spool; newJunction(); } }, '↻ أعد المرحلة')));
+      h('p', {}, 'قارن الرقمين... مين بيربح أكتر؟'),
+      h('button', { class: 'cta', onclick: () => { box.remove(); S.done -= S.j; S.j = 0; S.spool = STAGES[S.st].spool; newJunction(); } }, '↻ عيد المرحلة')));
     ui.append(box);
   }
   async function finish() {
     S.phase = 'done'; setMusic('calm'); sfx('win');
     ui.querySelector('.tn-stats').classList.add('hidden'); say(''); $('choice').classList.add('hidden'); ui.querySelector('.hud-top').style.visibility = 'hidden';
-    banner('الكابل خرج من قلب الجبل!', 'good', 2.5);
+    banner('الكابل طلع من قلب الجبل!', 'good', 2.5);
     // نعود إلى الخارج: الضوء يصعد على الكابل إلى برج قاسيون
     W.hemi.intensity = saved.hemi; W.moonL.intensity = saved.moon; E.scene.fog.density = saved.fog;
     dropChamber(); root.visible = false;
@@ -314,8 +314,8 @@ export function startTunnels(ctx) {
     await wait(4400); if (!alive) return;
     const stars = S.left >= 4 ? 3 : S.left >= 2 ? 2 : 1;
     const pc = a => Math.round(a[0] / a[1] * 100) + '%';
-    const nums = (S.stay[1] ? `لما بقيت ربحت ${pc(S.stay)}` : 'ما جرّبت البقاء أبداً') + '، ' + (S.swap[1] ? `ولما غيّرت ربحت ${pc(S.swap)}` : 'وما جرّبت التغيير أبداً');
-    complete(stars, `ألياف سيلك لينك عبرت قلب قاسيون. أرقامك: ${nums}.`, '📐 مع 3 أنفاق: البقاء بيربح 1 من 3، والتغيير 2 من 3\nومع 6 أنفاق: التغيير بيربح 5 من 6');
+    const nums = (S.stay[1] ? `لما ضلّيت ربحت ${pc(S.stay)}` : 'ما جرّبت تضل ولا مرة') + '، ' + (S.swap[1] ? `ولما غيّرت ربحت ${pc(S.swap)}` : 'وما جرّبت تغيّر ولا مرة');
+    complete(stars, `ألياف سيلك لينك عبرت قلب قاسيون. أرقامك: ${nums}.`, '📐 مع 3 أنفاق: إذا ضلّيت بتربح 1 من 3، وإذا غيّرت 2 من 3\nومع 6 أنفاق: إذا غيّرت بتربح 5 من 6');
   }
   const outside = [];
 

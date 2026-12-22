@@ -6,18 +6,18 @@ const Tutor = (function () {
   const inG = () => comp(g => g.t === 'IN'), outG = () => comp(g => g.t === 'OUT'), gate = () => comp(g => g.t !== 'IN' && g.t !== 'OUT');
   const rectOf = id => { const r = $(id).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
   const S1 = [
-    { txt: 'أهلاً! أنا <b>بِتّو</b> 🤖. هذه لوحة الدارة: على اليسار <b>مفتاح</b>، وعلى اليمين <b>مصباح الشارع</b>. هيا نضيئه!', next: 1, bub: 'top' },
+    { txt: 'أهلين! أنا <b>بِتّو</b> 🤖. هي لوحة الدارة: عاليسار <b>مفتاح</b>، وعاليمين <b>مصباح الشارع</b>. يلا نضوّيه!', next: 1, bub: 'top' },
     { txt: 'المس <b>المفتاح</b> لتشغيله.', wait: 'toggle', point: () => { const g = inG(); return g && Board.compScreen(g); }, bub: 'top' },
-    { txt: 'المفتاح صار <b class="on1">١</b>… لكن المصباح لم يضئ لأنه غير موصول! <b>اسحب</b> من النقطة المضيئة بجانب المفتاح إلى النقطة بجانب المصباح.', wait: 'connect', drag: () => { const a = inG(), b = outG(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
-    { txt: 'رائع! الآن <b>بدّل المفتاح</b> عدّة مرات وراقب الإشارة تسري في السلك ⚡', wait: 'toggle', point: () => { const g = inG(); return g && Board.compScreen(g); }, bub: 'top' },
-    { txt: 'هنا <b>جدول الحقيقة</b>: كل الحالات التي يجب أن تنجح فيها دارتك. النقطة الخضراء تعني أن هذا السطر يعمل الآن.', next: 1, point: () => rectOf(innerWidth >= 900 ? 'ttB' : 'ttBtn'), bub: 'mid' },
-    { txt: 'رائع! الدارة تُختبر وحدها في كل الحالات…', wait: 'win', bub: 'mid' }
+    { txt: 'المفتاح صار <b class="on1">1</b>… بس المصباح ما ضوّى لأنه مو موصول! <b>اسحب</b> من النقطة المضوّية جنب المفتاح للنقطة جنب المصباح.', wait: 'connect', drag: () => { const a = inG(), b = outG(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
+    { txt: 'حلو! هلأ <b>بدّل المفتاح</b> عدّة مرات وراقب الإشارة تسري في السلك ⚡', wait: 'toggle', point: () => { const g = inG(); return g && Board.compScreen(g); }, bub: 'top' },
+    { txt: 'هنا <b>جدول الحقيقة</b>: كل الحالات اللي لازم تنجح فيها دارتك. النقطة الخضرا يعني هالسطر زابط.', next: 1, point: () => rectOf(innerWidth >= 900 ? 'ttB' : 'ttBtn'), bub: 'mid' },
+    { txt: 'حلو! الدارة عم تنفحص لحالها بكل الحالات…', wait: 'win', bub: 'mid' }
   ];
   const S2 = [
-    { txt: 'نحتاج <b>بوابة</b>! اسحب بوابة <b>«ليس»</b> من الصندوق إلى وسط اللوحة (أو المسها مرة واحدة).', wait: 'place', point: () => { const el = document.querySelector('.pt'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, bub: 'top' },
-    { txt: 'وصّل <b>حسّاس الشمس</b> بمدخل البوابة (النقطة على يسارها).', wait: 'connect', cond: d => d.dst.t !== 'OUT', drag: () => { const a = inG(), b = gate(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
-    { txt: 'ثم وصّل <b>مخرج البوابة</b> (يمينها) بالمصباح.', wait: 'connect', cond: d => d.dst.t === 'OUT', drag: () => { const a = gate(), b = outG(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
-    { txt: 'جرّب: حين تكون الشمس <b class="on1">١</b> ينطفئ المصباح، وحين <b class="on0">٠</b> يضيء. هذه هي «ليس»!', wait: 'win', bub: 'mid' }
+    { txt: 'بدنا <b>بوابة</b>! اسحب بوابة <b>«ليس»</b> من الصندوق إلى وسط اللوحة (أو المسها مرة واحدة).', wait: 'place', point: () => { const el = document.querySelector('.pt'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, bub: 'top' },
+    { txt: 'وصّل <b>حسّاس الشمس</b> بمدخل البوابة (النقطة عيسارها).', wait: 'connect', cond: d => d.dst.t !== 'OUT', drag: () => { const a = inG(), b = gate(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
+    { txt: 'وبعدين وصّل <b>مخرج البوابة</b> (يمينها) بالمصباح.', wait: 'connect', cond: d => d.dst.t === 'OUT', drag: () => { const a = gate(), b = outG(); return a && b && [Board.pinScreen(a, 'out', 0), Board.pinScreen(b, 'in', 0)]; }, bub: 'top' },
+    { txt: 'جرّب: لما الشمس <b class="on1">1</b> بيطفي المصباح، ولما <b class="on0">0</b> بيضوي. هي هيّة «ليس»!', wait: 'win', bub: 'mid' }
   ];
   T.maybeStart = function (L) {
     if (LS.get('tut', 0) >= 2) return;

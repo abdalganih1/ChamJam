@@ -47,18 +47,18 @@ p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
 <body>
 <canvas id="c"></canvas>
 
-<div id="rot"><div class="ph">📱</div><h2>أدِر الهاتف بالعرض</h2><button class="btn gh" onclick="forcePortrait()">العب هيك</button></div>
+<div id="rot"><div class="ph">📱</div><h2>لفّ الموبايل بالعرض</h2><button class="btn gh" onclick="forcePortrait()">العب هيك</button></div>
 
 <div class="ov on" id="intro"><div class="card">
   <h1>ردع الظلام</h1>
   <p class="small">حمص · 2044</p>
   <p>🚂 القطارات فقدت عقلها. امنع التصادم فوق <b>جسر العاصي</b>!<br><span class="small">كابل سيلك لينك ماشي جنب السكة: رجّع القطارات، بيرجع النور للكابل.</span></p>
-  <button class="btn" onclick="startGame()">ابدأ</button><button class="btn gh" onclick="radaaBack()">↩ رجوع</button>
+  <button class="btn" onclick="startGame()">يلا</button><button class="btn gh" onclick="radaaBack()">↩ رجوع</button>
 </div></div>
 
 <div class="ov" id="menu"><div class="card">
   <h2>سكة حمص: القطارات الخارجة عن السيطرة</h2>
-  <p class="small">كل الجولات مفتوحة للتجربة</p>
+  <p class="small">كل الجولات مفتوحة</p>
   <button class="btn go" id="resume" style="display:none" onclick="ov(null);paused=false">▶ كمّل</button>
   <div class="rounds" id="roundsBox"></div>
   <button class="btn gh" onclick="radaaBack()">↩ رجوع</button>
@@ -68,10 +68,10 @@ p{margin:6px 0;font-size:16px;line-height:1.7;color:#e9dcc0}
 
 <div class="ov" id="rules"><div class="card">
   <h2>برمج المحطة</h2>
-  <p class="small">اضغط كل خانة ❓ لتختار</p>
-  <div class="rule"><span class="kw">إذا</span> كان الجسر <button class="chip" data-k="c1"></button> <span class="kw">←</span> اجعل الإشارات <button class="chip" data-k="a1"></button></div>
-  <div class="rule"><span class="kw">وإلا</span> <span class="kw">←</span> اجعل الإشارات <button class="chip" data-k="a2"></button></div>
-  <div class="rule"><span class="kw">إذا</span> كان القطار القادم يحمل <button class="chip" data-k="c3"></button> <span class="kw">←</span> وجّه المفرق نحو <button class="chip" data-k="a3"></button><span class="kw">، وإلا</span> نحو <button class="chip" data-k="a4"></button></div>
+  <p class="small">اضغط على كل خانة ❓ واختار</p>
+  <div class="rule"><span class="kw">إذا</span> كان الجسر <button class="chip" data-k="c1"></button> <span class="kw">←</span> خلّي الإشارات <button class="chip" data-k="a1"></button></div>
+  <div class="rule"><span class="kw">وإلا</span> <span class="kw">←</span> خلّي الإشارات <button class="chip" data-k="a2"></button></div>
+  <div class="rule"><span class="kw">إذا</span> كان القطار الجاي حامل <button class="chip" data-k="c3"></button> <span class="kw">←</span> حوّل المفرق على <button class="chip" data-k="a3"></button><span class="kw">، وإلا</span> نحو <button class="chip" data-k="a4"></button></div>
   <p class="small" id="ruleHint"></p>
   <button class="btn cy" onclick="runAuto()">شغّل النظام ⚙️</button>
   <button class="btn gh" onclick="showMenu()">رجوع</button>
@@ -90,6 +90,7 @@ function resize(){
   scale=Math.min(cv.width/W,cv.height/H);ox=(cv.width-W*scale)/2;oy=(cv.height-H*scale)/2;
   document.getElementById('rot').style.display=(innerHeight>innerWidth&&!portraitOK)?'flex':'none';
 }
+const SW_=()=>ox/scale; // عرض الجانب الزايد عن العالم (شاشات أعرض من 16:9)
 addEventListener('resize',resize);resize();
 // canvas font size that never renders below 12.5 CSS px on screen
 const F=px=>Math.round(Math.max(px,12.5*dpr/scale));
@@ -142,7 +143,7 @@ const ROUNDS=[
   {name:'الجولة 2: المحطة تشتغل وحدها',short:'علّم المحطة قواعدها… وزيرو بيرمي براميل',goal:3,total:99,gap:[1.8,2.4],spd:[130,160],zero:true,auto:true,time:30}
 ];
 let RULE={c1:null,a1:null,a2:null,c3:null,a3:null,a4:null};
-const OPT={c1:['مشغولاً','فارغاً'],a1:['حمراء','خضراء'],a2:['خضراء','حمراء'],c3:['نواة طاقة','برتقالاً'],a3:['محطة الكهرباء','السوق'],a4:['السوق','محطة الكهرباء']};
+const OPT={c1:['مشغول','فاضي'],a1:['حمرا','خضرا'],a2:['خضرا','حمرا'],c3:['نواة طاقة','برتقال'],a3:['محطة الكهرباء','السوق'],a4:['السوق','محطة الكهرباء']};
 for(const k in OPT)if(Math.random()<.5)OPT[k].reverse();
 
 function newRound(i){
@@ -171,7 +172,7 @@ function posOf(t,d){const e=curEntry(t,d);return segAt(SEG[e.seg],d-e.start);}
 function lastEntry(t){return t.route[t.route.length-1];}
 function bridgeBusy(){return G.trains.some(t=>t.onBridge);}
 function allowPass(t){
-  if(G.R.auto){const busy=bridgeBusy();const condTrue=(RULE.c1==='مشغولاً')?busy:!busy;const col=condTrue?RULE.a1:RULE.a2;return col==='خضراء';}
+  if(G.R.auto){const busy=bridgeBusy();const condTrue=(RULE.c1==='مشغول')?busy:!busy;const col=condTrue?RULE.a1:RULE.a2;return col==='خضرا';}
   return SIG[t.line].green;
 }
 function chooseBranch(t){
@@ -211,7 +212,7 @@ function deliver(t){
   const p=segAt(SEG[seg],SEG[seg].len-150);
   if(good){G.delivered++;SFX.ok();burst(p.x,p.y,t.cargo==='core'?'#7ff4ff':'#ffb347',26);pop(p.x,p.y-30,t.cargo==='core'?'+⚡':'+🍊','#bfffb0');}
   else{G.wrong++;SFX.bad();
-    if(t.cargo==='orange'&&toPower){pop(p.x-80,p.y-40,'تم توليد 0 واط… بس صار عندنا عصير 🧃','#ffcf6e',2.6);say('هههه برتقال لمحطة الكهرباء؟ البرتقال للسوق يا نور!',3);}
+    if(t.cargo==='orange'&&toPower){pop(p.x-80,p.y-40,'تم توليد 0 واط… بس صار عندنا عصير 🧃','#ffcf6e',2.6);say('هههه برتقال لمحطة الكهرباء؟ البرتقال للسوق يا ذكي!',3);}
     else{pop(p.x-80,p.y-40,'نواة طاقة بالسوق؟ أبو محمود حطها بالبرّاد 😅','#ffcf6e',2.6);}
   }
 }
@@ -229,7 +230,7 @@ function checkCollisions(){
 function crash(list,x,y,barrel){
   list.forEach(t=>t.dead=true);SFX.crash();G.shake=.6;G.flash=.25;burst(x,y,'#ff8a3d',60,380);burst(x,y,'#ffe08a',30,240);smoke(x,y);
   G.hearts--;
-  const lines=['أوووف! تصادم فوق الجسر 💥','قطاران على الجسر نفسه؟ الجسر مو كنبة لاثنين!','بووم! روبوت التنظيف رح يزعل منك','حاج! السرعات مختلفة، السريع لحّق البطيء'];
+  const lines=['أوووف! تصادم فوق الجسر 💥','قطارين على نفس الجسر؟ الجسر مو كنبة لتنين!','بووم! روبوت التنظيف رح يزعل منك','حاج! السرعات مختلفة، السريع لحّق البطيء'];
   say(lines[Math.floor(Math.random()*lines.length)],3);
   if(G.R.auto){G.over=true;setTimeout(()=>autoFail(barrel?'زيرو فجّر قطار ببرميل! 💣 المرة الجاية اضغط عليه أو عالبرميل بسرعة.':'صار تصادم! راجع قاعدة الإشارات: لما الجسر مشغول، شو لازم يصير؟'),1100);return;}
   if(G.hearts<=0){G.over=true;setTimeout(lose,1200);}
@@ -247,7 +248,7 @@ function updateZero(dt){
   }
   if(z.st==='act'){z.timer-=0;if(z.timer<=0||(z.timer-=dt*0)<=0){}
     z.act=(z.act||0)+dt;
-    if(z.act>1){z.act=0;const s=SIG[z.target];SFX.zap();burst(s.x,s.y,'#ff3b3b',30,200);if(G.R.auto)pop(s.x,s.y-50,'زيرو رمى برميل 💣','#ff8080');else{s.green=true;pop(s.x,s.y-50,'زيرو خلّاها خضراء!','#ff8080');}
+    if(z.act>1){z.act=0;const s=SIG[z.target];SFX.zap();burst(s.x,s.y,'#ff3b3b',30,200);if(G.R.auto)pop(s.x,s.y-50,'زيرو رمى برميل 💣','#ff8080');else{s.green=true;pop(s.x,s.y-50,'زيرو خلّاها خضرا!','#ff8080');}
       if(G.R.auto||Math.random()<.75){try{window.RADAA_ZERO&&RADAA_ZERO.glitch();}catch(e){}const segs=['BR','Am','Bm'];const sg=SEG[segs[Math.floor(Math.random()*3)]];const p=segAt(sg,rnd(.3,.7)*sg.len);G.barrels.push({x:p.x,y:p.y,gone:false,t:0});}
       z.st='out';z.tx=1380;z.ty=rnd(450,560);SFX.laugh();}
   }
@@ -326,7 +327,7 @@ function drawBridge(){
   ctx.save();ctx.lineCap='round';strokeSeg(s,44,'rgba(0,0,0,.5)');strokeSeg(s,38,busy?'rgba(255,80,60,.35)':'rgba(120,255,160,.18)');ctx.restore();
   // arches
   ctx.save();ctx.fillStyle='#8a7350';for(let x=600;x<=690;x+=45){ctx.beginPath();ctx.arc(x,428,16,Math.PI,0);ctx.lineTo(x+16,440);ctx.lineTo(x-16,440);ctx.closePath();ctx.globalAlpha=.6;ctx.fill();}ctx.restore();
-  ctx.save();ctx.font=`900 ${F(24)}px Cairo`;ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(busy?'الجسر مشغول':'الجسر فارغ',645,365);ctx.fillStyle=busy?'#ff9a8a':'#b9ffcb';ctx.fillText(busy?'الجسر مشغول':'الجسر فارغ',645,365);ctx.restore();
+  ctx.save();ctx.font=`900 ${F(24)}px Cairo`;ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(busy?'الجسر مشغول':'الجسر فاضي',645,365);ctx.fillStyle=busy?'#ff9a8a':'#b9ffcb';ctx.fillText(busy?'الجسر مشغول':'الجسر فاضي',645,365);ctx.restore();
 }
 function drawStations(){
   // power station
@@ -346,7 +347,7 @@ function drawStations(){
 }
 function stationLbl(t,y){const f=F(23);ctx.font=`900 ${f}px Cairo`;ctx.textAlign='center';const w=ctx.measureText(t).width,x=Math.min(0,W-10-1205-w/2);ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(t,x,y+f-23);ctx.fillStyle='#ffd27a';ctx.fillText(t,x,y+f-23);}
 function drawSignal(k){
-  const s=SIG[k];let green=s.green;if(G.R.auto){const busy=bridgeBusy();const ct=(RULE.c1==='مشغولاً')?busy:!busy;green=(ct?RULE.a1:RULE.a2)==='خضراء';}
+  const s=SIG[k];let green=s.green;if(G.R.auto){const busy=bridgeBusy();const ct=(RULE.c1==='مشغول')?busy:!busy;green=(ct?RULE.a1:RULE.a2)==='خضرا';}
   ctx.save();ctx.translate(s.x,s.y);
   ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(0,40,16,5,0,0,7);ctx.fill();
   ctx.fillStyle='#3a3226';ctx.fillRect(-3,-10,6,50);
@@ -386,7 +387,7 @@ function drawTrains(){
   all.sort((a,b)=>a.p.y-b.p.y);for(const c of all)drawCar(c.p,c.i,c.t);
   // arrival timers
   for(const t of G.trains){if(t.passed||t.d<20)continue;const e=SEG[t.route[0].seg];const rem=e.len-t.d;const p=posOf(t,t.d);
-    const s=t.v>1?(rem/t.v):rem/t.vmax;const f=F(18),tx=t.v<1?'⏸ ينتظر':'⏱ '+s.toFixed(1);ctx.save();ctx.font=`900 ${f}px Cairo`;ctx.textAlign='center';const bw=Math.max(68,ctx.measureText(tx).width+16),bh=f+10;ctx.fillStyle='rgba(0,0,0,.65)';roundRect(p.x-bw/2,p.y-28-bh,bw,bh,9);ctx.fill();ctx.fillStyle=s<2?'#ff8a7a':'#ffe2a3';ctx.fillText(tx,p.x,p.y-28-bh*.3);ctx.restore();}
+    const s=t.v>1?(rem/t.v):rem/t.vmax;const f=F(18),tx=t.v<1?'⏸ ناطر':'⏱ '+s.toFixed(1);ctx.save();ctx.font=`900 ${f}px Cairo`;ctx.textAlign='center';const bw=Math.max(68,ctx.measureText(tx).width+16),bh=f+10;ctx.fillStyle='rgba(0,0,0,.65)';roundRect(p.x-bw/2,p.y-28-bh,bw,bh,9);ctx.fill();ctx.fillStyle=s<2?'#ff8a7a':'#ffe2a3';ctx.fillText(tx,p.x,p.y-28-bh*.3);ctx.restore();}
 }
 function sprite(im,x,y,h,flip){if(!im.complete||!im.naturalWidth)return;const w=im.naturalWidth/im.naturalHeight*h;ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();}
 function shadow(x,y,r){ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y,r,r*.28,0,0,7);ctx.fill();}
@@ -407,7 +408,7 @@ function drawChars(){
     ctx.fillStyle='#2a1c08';ctx.textAlign='right';lines.forEach((l,i)=>ctx.fillText(l,bx+maxW+14,byy+9+bf+i*lh));ctx.restore();}
 }
 const AUTO_TXT='🔒 التحكم اليدوي مقطوع — نظامك هو اللي بيشتغل';
-function hudLayout(bubbleW){const nf=F(15),bf=F(17),nameY=78+nf;ctx.save();ctx.font=`700 ${nf}px Cairo`;const nameL=W-20-ctx.measureText(G.R.name).width;ctx.font=`900 ${bf}px Cairo`;const aw=ctx.measureText(AUTO_TXT).width;ctx.restore();
+function hudLayout(bubbleW){const nf=F(15),bf=F(17),PRn=Math.max(24,22*dpr/scale),nameY=(SW_()<2*PRn+14?2*PRn+18:24)+nf;ctx.save();ctx.font=`700 ${nf}px Cairo`;const nameL=W-20-ctx.measureText(G.R.name).width;ctx.font=`900 ${bf}px Cairo`;const aw=ctx.measureText(AUTO_TXT).width;ctx.restore();
   const bannerY=G.R.auto&&W/2+aw/2+16>nameL?nameY+Math.round(bf*1.3):70+bf;let bubbleY=G.R.auto?bannerY+Math.round(bf*.6)+10:96;if(W/2+bubbleW/2>nameL)bubbleY=Math.max(bubbleY,G.R.auto?bannerY+Math.round(bf*.6)+10:nameY+Math.round(nf*.6)+10);return{nameY,bannerY,bubbleY};}
 function wrap(t,mw){const w=t.split(' ');const out=[];let cur='';for(const x of w){const n=cur?cur+' '+x:x;if(ctx.measureText(n).width>mw&&cur){out.push(cur);cur=x;}else cur=n;}if(cur)out.push(cur);return out;}
 function drawFX(dt){
@@ -417,9 +418,29 @@ function drawFX(dt){
   for(const p of G.pops){p.life-=dt;p.y-=30*dt;const a=Math.min(1,p.life/p.max*2);ctx.save();ctx.globalAlpha=a;ctx.font=`900 ${F(19)}px Cairo`;ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(p.txt,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.txt,p.x,p.y);ctx.restore();}
   G.pops=G.pops.filter(p=>p.life>0);
 }
+// جوانب الشاشة العريضة: جدار حجري بفتحات أنفاق، والقطارات بتطلع منها وبتدخل فيها
+let sideCv=null,sideKey='';
+function drawSides(){
+  const w=SW_();if(w<2)return;const key=[Math.round(w),scale.toFixed(3)].join();
+  if(key!==sideKey){sideKey=key;sideCv=document.createElement('canvas');const c=sideCv.getContext('2d'),cw=Math.ceil((w+3)*scale),ch=Math.ceil(H*scale);sideCv.width=cw*2;sideCv.height=ch;
+    const seg=[[SEG.Ain.p[0][1],SEG.Bin.p[0][1]],[SEG.TP.p[SEG.TP.p.length-1][1],SEG.TS.p[SEG.TS.p.length-1][1]]];
+    [0,1].forEach(side=>{c.save();c.translate(side*cw,0);c.scale(scale,scale);if(side){c.translate(w+3,0);c.scale(-1,1);}
+      // side 0: من 0 (طرف الشاشة) لـ w+3 (حافة العالم + سماكة الجدار)
+      c.beginPath();c.rect(0,0,w+3,H);c.clip();c.fillStyle='#2b2a33';c.fillRect(0,0,w+3,H);
+      for(let y=0,r=0;y<H;y+=36,r++)for(let x=-(r%2)*38;x<w+3;x+=76){const v=34+((r*7+Math.round(x/38)*13)%5)*4;c.fillStyle=`rgb(${v+8},${v+5},${v+6})`;c.fillRect(x+1.5,y+1.5,73,33);}
+      const g=c.createLinearGradient(0,0,w+3,0);g.addColorStop(0,'rgba(2,3,10,.82)');g.addColorStop(1,'rgba(2,3,10,.25)');c.fillStyle=g;c.fillRect(0,0,w+3,H);
+      for(const y of seg[side]){const R=62,X=w+3;c.save();c.translate(X,y+14);
+        c.fillStyle='#6d5a3c';c.beginPath();c.moveTo(-78,0);c.lineTo(-78,-38);c.arc(-0,-38,78,Math.PI,1.5*Math.PI);c.lineTo(0,0);c.fill();
+        c.strokeStyle='rgba(20,14,6,.7)';c.lineWidth=2;for(let a=0;a<=5;a++){const t=Math.PI+a*Math.PI/10;c.beginPath();c.moveTo(Math.cos(t)*R,-38+Math.sin(t)*R);c.lineTo(Math.cos(t)*78,-38+Math.sin(t)*78);c.stroke();}
+        c.fillStyle='#020308';c.beginPath();c.moveTo(-R,0);c.lineTo(-R,-38);c.arc(0,-38,R,Math.PI,1.5*Math.PI);c.lineTo(0,0);c.fill();
+        c.fillStyle='#5a4a30';c.fillRect(-84,0,84,8);c.restore();}
+      const e=c.createLinearGradient(w-11,0,w+3,0);e.addColorStop(0,'rgba(255,210,140,0)');e.addColorStop(1,'rgba(255,210,140,.16)');c.fillStyle=e;c.fillRect(w-11,0,14,H);
+      c.restore();});}
+  const cw=sideCv.width/2;ctx.drawImage(sideCv,0,0,cw,sideCv.height,-w,0,w+3,H);ctx.drawImage(sideCv,cw,0,cw,sideCv.height,W-3,0,w+3,H);
+}
 function drawHUD(){
   // hearts
-  ctx.save();ctx.translate(30,26);ctx.fillStyle='rgba(20,15,8,.8)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;roundRect(0,0,170,52,26);ctx.fill();ctx.stroke();
+  ctx.save();ctx.translate(SW_()>150?16-SW_():30,26);ctx.fillStyle='rgba(20,15,8,.8)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;roundRect(0,0,170,52,26);ctx.fill();ctx.stroke();
   for(let i=0;i<3;i++){const on=i<G.hearts;const x=30+i*52;ctx.shadowColor='#00e5ff';ctx.shadowBlur=on?16:0;ctx.fillStyle=on?'#0fb5c9':'#2a2a2a';ctx.beginPath();ctx.arc(x,26,17,0,7);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffcf6e';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=on?'#e8ffff':'#555';ctx.font='900 16px Cairo';ctx.textAlign='center';ctx.fillText('⏳',x,32);}
   ctx.restore();
   // center plate
@@ -429,7 +450,7 @@ function drawHUD(){
   ctx.restore();
   ctx.save();ctx.fillStyle='rgba(255,230,180,.85)';ctx.font=`700 ${F(15)}px Cairo`;ctx.textAlign='right';ctx.fillText(G.R.name,W-20,hudLayout(0).nameY);ctx.restore();
   // pause btn
-  {const PR=Math.max(24,22*dpr/scale),k=PR/24;ctx.save();ctx.translate(W-PR-12,PR+12);ctx.fillStyle='rgba(20,15,8,.85)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,PR,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd27a';ctx.fillRect(-8*k,-9*k,5*k,18*k);ctx.fillRect(3*k,-9*k,5*k,18*k);ctx.restore();}
+  {const PR=Math.max(24,22*dpr/scale),k=PR/24;ctx.save();ctx.translate(W+SW_()-PR-12,PR+12);ctx.fillStyle='rgba(20,15,8,.85)';ctx.strokeStyle='#b8893c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,PR,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ffd27a';ctx.fillRect(-8*k,-9*k,5*k,18*k);ctx.fillRect(3*k,-9*k,5*k,18*k);ctx.restore();}
   if(G.R.auto){ctx.save();ctx.globalAlpha=.6+.4*Math.sin(G.t*5);ctx.fillStyle='#ff6b6b';ctx.font=`900 ${F(17)}px Cairo`;ctx.textAlign='center';ctx.fillText(AUTO_TXT,W/2,hudLayout(0).bannerY);ctx.restore();}
 }
 
@@ -443,7 +464,7 @@ function frame(now){
     if(!paused&&!G.over&&!rotOn)update(dt);else if(G.over){G.t+=dt;}
     const sh=G.shake>0?G.shake*14:0;if(G.shake>0)G.shake-=dt;
     ctx.setTransform(scale,0,0,scale,ox+rnd(-sh,sh)*scale,oy+rnd(-sh,sh)*scale);
-    ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+    ctx.save();ctx.beginPath();ctx.rect(-SW_(),0,W+2*SW_(),H);ctx.clip();
     G.light+=((Math.min(1,G.delivered/G.R.goal))-G.light)*Math.min(1,dt*2);
     drawBG();
     const live=SW.to;
@@ -451,8 +472,8 @@ function frame(now){
     drawTrack(SEG.TP,live!=='TP');drawTrack(SEG.TS,live!=='TS');
     drawStations();drawSignal('A');drawSignal('B');drawSwitch();
     drawTrains();drawChars();drawFX(paused?0:dt);drawIdleHint();
-    if(G.flash>0){ctx.fillStyle=`rgba(255,200,120,${G.flash})`;ctx.fillRect(0,0,W,H);G.flash-=dt;}
-    drawHUD();
+    if(G.flash>0){ctx.fillStyle=`rgba(255,200,120,${G.flash})`;ctx.fillRect(-SW_(),0,W+2*SW_(),H);G.flash-=dt;}
+    drawSides();drawHUD();
     ctx.restore();
   }
   requestAnimationFrame(frame);
@@ -462,7 +483,7 @@ function update(dt){
   const R=G.R;
   G.nextSpawn-=dt;if(G.nextSpawn<=0&&G.spawned<R.total){spawnTrain();if(G.nextSpawn<=0)G.nextSpawn=rnd(R.gap[0],R.gap[1]);}
   G.slow=Math.max(0,(G.slow||0)-dt);updateTrains(dt);checkCollisions();updateZero(dt);updateClean(dt);
-  if(R.auto){G.autoT-=dt;if(G.autoT<=0&&!G.over){G.over=true;if(G.delivered>=R.goal&&G.wrong===0)setTimeout(win,700);else setTimeout(()=>autoFail(G.wrong?'نظامك منع التصادم 👏 بس في قطارات راحت للمكان الغلط. راجع قاعدة المفرق.':'ما في تصادم، بس وصل قليل من الطاقة. هل الإشارات بتصير خضراء لما الجسر يفضى؟'),700);}}
+  if(R.auto){G.autoT-=dt;if(G.autoT<=0&&!G.over){G.over=true;if(G.delivered>=R.goal&&G.wrong===0)setTimeout(win,700);else setTimeout(()=>autoFail(G.wrong?'نظامك منع التصادم 👏 بس في قطارات راحت للمكان الغلط. راجع قاعدة المفرق.':'ما في تصادم، بس وصل قليل من الطاقة. الإشارات عم تصير خضرا لما يفضى الجسر؟'),700);}}
   else{
     if(G.delivered>=R.goal&&!G.over){G.over=true;setTimeout(win,900);}
     else if(G.spawned>=R.total&&G.trains.length===0&&!G.over){G.over=true;setTimeout(lose,600);}
@@ -484,8 +505,8 @@ function showMenu(){paused=true;document.getElementById('resume').style.display=
 function renderRounds(){const box=document.getElementById('roundsBox');box.innerHTML='';ROUNDS.forEach((r,i)=>{const s=save['r'+i]||0;const d=document.createElement('div');d.className='rd';d.innerHTML=`<b>${r.name}</b><span>${r.short}</span><div class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div>`;d.onclick=()=>{SFX.click();openBrief(i);};box.appendChild(d);});}
 function openBrief(i){
   const B=[
-    `<p>🌉 الجسر يتسع لقطار واحد.<br>🔴🟢 اضغط الإشارة · ➡️ اضغط المفرق<br><b style="color:#7ff4ff">⚡ النوى للكهرباء</b> · <b style="color:#ffb347">🍊 البرتقال للسوق</b><br>🤖 اضغط على <b>زيرو</b> ليهرب · 🛢️ اضغط البرميل ليكنسه روبوت التنظيف</p>`,
-    `<p>🧠 اكتب قواعد المحطة، ثم تعمل وحدها <b>30 ثانية</b>.<br>🎯 3 نوى طاقة بلا تصادم.<br>💣 زيرو رح يرمي براميل: اضغط عليه أو عالبرميل.</p>`
+    `<p>🌉 الجسر بيوسع قطار واحد.<br>🔴🟢 اضغط الإشارة · ➡️ اضغط المفرق<br><b style="color:#7ff4ff">⚡ النوى للكهرباء</b> · <b style="color:#ffb347">🍊 البرتقال للسوق</b><br>🤖 اضغط على <b>زيرو</b> ليهرب · 🛢️ اضغط على البرميل ليكنّسه روبوت التنظيف</p>`,
+    `<p>🧠 اكتب قواعد المحطة لتشتغل لحالها <b>30 ثانية</b>.<br>🎯 3 نوى طاقة بلا تصادم.<br>💣 زيرو رح يرمي براميل: اضغط عليه أو عالبرميل.</p>`
   ];
   document.getElementById('bT').textContent=ROUNDS[i].name;document.getElementById('bB').innerHTML=B[i];
   document.getElementById('bGo').onclick=()=>{SFX.click();if(ROUNDS[i].auto){newRound(i);paused=true;openRules();}else{newRound(i);ov(null);paused=false;}};
@@ -497,9 +518,9 @@ function openRules(hint){
   document.getElementById('ruleHint').textContent=hint||'🍊 البرتقال ما بيولّد كهرباء… مهما حاولنا';
   ov('rules');
 }
-function rulesOK(){const R=RULE;return((R.c1==='مشغولاً'&&R.a1==='حمراء'&&R.a2==='خضراء')||(R.c1==='فارغاً'&&R.a1==='خضراء'&&R.a2==='حمراء'))&&((R.c3==='نواة طاقة'&&R.a3==='محطة الكهرباء'&&R.a4==='السوق')||(R.c3==='برتقالاً'&&R.a3==='السوق'&&R.a4==='محطة الكهرباء'));}
+function rulesOK(){const R=RULE;return((R.c1==='مشغول'&&R.a1==='حمرا'&&R.a2==='خضرا')||(R.c1==='فاضي'&&R.a1==='خضرا'&&R.a2==='حمرا'))&&((R.c3==='نواة طاقة'&&R.a3==='محطة الكهرباء'&&R.a4==='السوق')||(R.c3==='برتقال'&&R.a3==='السوق'&&R.a4==='محطة الكهرباء'));}
 function nextChip(){const R=RULE;for(const k of ['c1','a1','a2','c3','a3','a4'])if(!R[k])return k;
-  const busyRed=R.c1==='مشغولاً';if(R.a1!==(busyRed?'حمراء':'خضراء'))return 'a1';if(R.a2!==(busyRed?'خضراء':'حمراء'))return 'a2';
+  const busyRed=R.c1==='مشغول';if(R.a1!==(busyRed?'حمرا':'خضرا'))return 'a1';if(R.a2!==(busyRed?'خضرا':'حمرا'))return 'a2';
   const core=R.c3==='نواة طاقة';if(R.a3!==(core?'محطة الكهرباء':'السوق'))return 'a3';if(R.a4!==(core?'السوق':'محطة الكهرباء'))return 'a4';return null;}
 let autoGoT=0;
 function rulesChanged(){clearTimeout(autoGoT);if(rulesOK()){document.getElementById('ruleHint').textContent='✅ القواعد صح! المحطة رح تشتغل…';SFX.good&&SFX.good();autoGoT=setTimeout(()=>{if(document.getElementById('rules').classList.contains('on'))runAuto();},1100);}}
@@ -509,9 +530,9 @@ function win(){
   paused=true;SFX.win();const stars=G.R.auto?3:Math.max(1,G.hearts);save['r'+G.ri]=Math.max(save['r'+G.ri]||0,stars);localStorage.setItem('homs_rail',JSON.stringify(save));
   G.light=1;
   const last=G.ri===ROUNDS.length-1;
-  document.getElementById('rT').textContent=last?'أضاءت سكة حمص! 🎉':'أحسنت يا نور!';
+  document.getElementById('rT').textContent=last?'ضوّت سكة حمص! 🎉':'يسلم عقلك!';
   document.getElementById('rB').innerHTML=`<div style="font-size:34px;color:#ffcf4a;letter-spacing:4px">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`+
-   (last?`<img class="rew" src="assets/card.png" alt=""><p><b style="color:#ffd27a">المكافأة: المتحكّم المنطقي</b></p><p class="small">"يفكّر بدلاً عنك حين تكثر الأشياء."</p>`:`<p>وصلت ${G.delivered} نوى طاقة، وحمص صارت أضوأ.</p>`);
+   (last?`<img class="rew" src="assets/card.png" alt=""><p><b style="color:#ffd27a">المكافأة: المتحكّم المنطقي</b></p><p class="small">"بيفكّر عنك لما تكتر الأشياء."</p>`:`<p>وصلت ${G.delivered} نوى طاقة، وحمص صارت أضوأ.</p>`);
   const b=document.getElementById('rBtns');b.innerHTML='';
   if(!last){const n=document.createElement('button');n.className='btn go';n.textContent='الجولة التالية ←';n.onclick=()=>{SFX.click();const i=G.ri+1;newRound(i);paused=true;openRules();};b.appendChild(n);}
   if(last)addBackBtn(b,stars);else if(EMB){const x=document.createElement('button');x.className='btn gh';x.textContent='↩ رجوع';x.onclick=radaaBack;b.appendChild(x);}
@@ -520,15 +541,15 @@ function win(){
 function lose(){
   paused=true;SFX.bad();
   document.getElementById('rT').textContent='انطفأت المحطة 😢';
-  const why=G.hearts<=0?'كثرت التصادمات.':`وصلت ${G.delivered} من ${G.R.goal} فقط.`;
+  const why=G.hearts<=0?'كترت التصادمات.':`وصلت ${G.delivered} من ${G.R.goal} فقط.`;
   document.getElementById('rB').innerHTML=`<p>${why}</p><p>🍊 أبو محمود بياع العصير: <b>"ولا يهمك، الأربعاء الجاي منعيدها!"</b></p>`;
   const b=document.getElementById('rBtns');b.innerHTML='';
-  const r=document.createElement('button');r.className='btn go';r.textContent='↻ أعد المحاولة';r.onclick=()=>{SFX.click();const i=G.ri;newRound(i);if(G.R.auto){paused=true;openRules();}else{ov(null);paused=false;}};b.appendChild(r);
+  const r=document.createElement('button');r.className='btn go';r.textContent='↻ جرّب مرة تانية';r.onclick=()=>{SFX.click();const i=G.ri;newRound(i);if(G.R.auto){paused=true;openRules();}else{ov(null);paused=false;}};b.appendChild(r);
   const bk=document.createElement('button');bk.className='btn gh';bk.textContent='↩ رجوع';bk.onclick=radaaBack;b.appendChild(bk);
   ov('result');
 }
 // pause button
-cv.addEventListener('pointerdown',e=>{if(!G||paused)return;const x=(e.clientX*dpr-ox)/scale,y=(e.clientY*dpr-oy)/scale;const PR=Math.max(24,22*dpr/scale);if(Math.hypot(x-(W-PR-12),y-(PR+12))<PR+10){paused=true;showMenu();}},true);
+cv.addEventListener('pointerdown',e=>{if(!G||paused)return;const x=(e.clientX*dpr-ox)/scale,y=(e.clientY*dpr-oy)/scale;const PR=Math.max(24,22*dpr/scale);if(Math.hypot(x-(W+SW_()-PR-12),y-(PR+12))<PR+10){paused=true;showMenu();}},true);
 // preview bg before start
 (function boot(){const first=MISSION!==null?MISSION:(save.r0?1:0);document.getElementById('intro').classList.remove('on');newRound(first);if(ROUNDS[first].auto){paused=true;openRules();}else{ov(null);paused=false;}})();
 window.__G=()=>G;window.__T={SIG,SW,RULE,newRound,ROUNDS};

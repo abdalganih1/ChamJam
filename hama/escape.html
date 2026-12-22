@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>حلاوة جبن سلورة</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#05070d;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#f3ead8}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070d;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:Cairo,sans-serif;color:#f3ead8}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 #top{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:5}
 .b{pointer-events:auto;background:rgba(14,20,34,.8);border:1px solid rgba(255,214,140,.35);color:#ffe3a8;border-radius:12px;height:40px;min-width:40px;padding:0 10px;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;font-family:inherit}
@@ -50,7 +50,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070d;touch-action:n
 <div id="flash"></div>
 <div id="boo">👻</div>
 <div class="ov show" id="start"><div class="card">
-  <div class="big">🏃‍♀️🤖</div>
+  <div class="big">🏃🤖</div>
   <h1>حلاوة جبن سلورة</h1>
   <p>هرّبي مفتاح لحام «سيلك لينك» من عيون «زيرو» 👀</p>
   <button class="go" id="startBtn">▶ اهربي</button>
@@ -69,7 +69,7 @@ const cv=$('#cv'),cx=cv.getContext('2d');
 let W=960,H=540,K=1,DPR=1,PORT=false,T=0;
 const EMB=window.parent!==window;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a,b)=>a+Math.random()*(b-a);
-const EMOF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const EMOF='RadaaIcons,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const G={mist:0,done:{},sent:false};
 
 /* ---------- sound ---------- */
@@ -106,7 +106,7 @@ function drawP(){cx.save();cx.globalCompositeOperation='lighter';for(const p of 
 function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 function glow(x,y,r,c,a=1){if(r<=0)return;const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=a;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill();cx.restore()}
 function emo(s,x,y,size){cx.font=size+'px '+EMOF;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(s,x,y)}
-function txt(s,x,y,size,col='#ffe3a8',al='center'){cx.font='bold '+size+'px system-ui,Tahoma,sans-serif';cx.fillStyle=col;cx.textAlign=al;cx.textBaseline='middle';cx.fillText(s,x,y)}
+function txt(s,x,y,size,col='#ffe3a8',al='center'){cx.font='bold '+size+'px Cairo,sans-serif';cx.fillStyle=col;cx.textAlign=al;cx.textBaseline='middle';cx.fillText(s,x,y)}
 /* ablaq stone (Hama's black basalt + white limestone rows) */
 function mkPat(a,b,line,sz=96){const o=document.createElement('canvas');o.width=o.height=sz;const g=o.getContext('2d');const rh=sz/4;for(let r=0;r<4;r++){g.fillStyle=r%2?b:a;g.fillRect(0,r*rh,sz,rh);g.strokeStyle=line;g.lineWidth=1.5;g.beginPath();g.moveTo(0,r*rh+.5);g.lineTo(sz,r*rh+.5);g.stroke();const off=r%2?sz/4:0;for(let x=off;x<sz+1;x+=sz/2){g.beginPath();g.moveTo(x,r*rh);g.lineTo(x,r*rh+rh);g.stroke()}}for(let i=0;i<500;i++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,.08)':'rgba(255,255,255,.05)';g.fillRect(Math.random()*sz,Math.random()*sz,2,2)}return cx.createPattern(o,'repeat')}
 let PAT_WALL,PAT_IN,PAT_FLOOR,PAT_TILE;
@@ -214,7 +214,7 @@ const SLV=[
   stone:[.44,.88,.06,.1],path:[[.05,.85],[.12,.85],[.12,.2],[.29,.2],[.31,.8],[.48,.8],[.5,.2],[.68,.2],[.69,.8],[.88,.8],[.95,.12]]}
 ];
 SLV[0].stone=[.6,.74,.07,.12];SLV[0].path=[[.05,.5],[.38,.5],[.44,.18],[.63,.18],[.68,.5],[.95,.5]];
-/* أدوات الخريطة (بالنقر فقط، طلب المستخدم 21/12): حجر القلعة = عمود مخبأ إضافي، خوارزمية السوق = الطريق الآمن ٣ ثواني.
+/* أدوات الخريطة (بالنقر فقط، طلب المستخدم 21/12): حجر القلعة = عمود مخبأ إضافي، خوارزمية السوق = الطريق الآمن 3 ثواني.
    لا شي بيشتغل لحاله: زر صغير لكل أداة مع اللاعب، والشحنة بترجع بكل مرحلة */
 const TOOLS={stone:false,souk:false},TB={};
 function readTools(){TOOLS.stone=false;TOOLS.souk=false;if(TB.s)TB.s.recharge(1);if(TB.k)TB.k.recharge(1)}
@@ -278,7 +278,7 @@ SCN.sensor={
   cx.restore();cx.strokeStyle='#8e1f22';cx.lineWidth=4;rr(R.x,R.y,R.w,R.h,14);cx.stroke();
   if(this.tg){const J=this.tg,dx=J.x-J.cx,dy=J.y-J.cy,d=Math.hypot(dx,dy),k=d>JR?JR/d:1;cx.fillStyle='rgba(10,14,24,.35)';cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=3;cx.beginPath();cx.arc(J.cx,J.cy,JR,0,6.283);cx.fill();cx.stroke();cx.fillStyle='rgba(255,211,107,.85)';cx.beginPath();cx.arc(J.cx+dx*k,J.cy+dy*k,JR*.45,0,6.283);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}
   const sy=R.y-this.sb-2,sh=this.sb;const sg=cx.createLinearGradient(0,sy,0,sy+sh);sg.addColorStop(0,'#cfe6f0');sg.addColorStop(1,'#9fc6d8');cx.fillStyle=sg;rr(R.x,sy,R.w,sh,10);cx.fill();cx.strokeStyle='#8e1f22';cx.lineWidth=2;cx.stroke();
-  cx.save();cx.direction='rtl';cx.font='900 '+Math.round(sh*.78)+'px system-ui,Tahoma,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText('سلورة',R.x+R.w/2,sy+sh*.54);cx.fillStyle='#d3263a';cx.fillText('سلورة',R.x+R.w/2,sy+sh*.54);cx.restore();
+  cx.save();cx.direction='rtl';cx.font='900 '+Math.round(sh*.78)+'px Cairo,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText('سلورة',R.x+R.w/2,sy+sh*.54);cx.fillStyle='#d3263a';cx.fillText('سلورة',R.x+R.w/2,sy+sh*.54);cx.restore();
   trayHalawa(R.x+sh*.7,sy+sh/2,sh*.38);trayBaklava(R.x+R.w-sh*.75,sy+sh/2,sh*.7,sh*.6);
  },
  down(x,y){if(this.won)return;

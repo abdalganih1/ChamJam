@@ -111,20 +111,20 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="load">تُضاء أطراف إدلب…</div>
+<div id="load">عم يضوّي إدلب…</div>
 
 <div class="ui" id="ui">
   <div class="topbar"><div class="brand"><b>ردع الظلام</b><span><i class="dot" id="gDot"></i>إدلب · <span id="gCnt">0/2</span></span></div>
     <div class="tbb"><button id="bagBtn" aria-label="الحقيبة">🎒</button><button id="sndBtn" aria-label="الصوت">🔊</button><button id="syriaBtn" class="hidden">↩ سوريا</button></div></div>
   <div class="sp2"></div>
-  <div class="story-card hidden" id="story"><div class="story-title" id="sT"></div><p id="sP"></p><button class="cta" id="sNext">التالي</button><button class="skip" id="sSkip">تخطَّ</button></div>
-  <div class="hub-card hidden" id="hub"><p>اضغط العلامة الحمراء وابدأ</p></div>
+  <div class="story-card hidden" id="story"><div class="story-title" id="sT"></div><p id="sP"></p><button class="cta" id="sNext">كمّل</button><button class="skip" id="sSkip">تخطّى</button></div>
+  <div class="hub-card hidden" id="hub"><p>اضغط على العلامة الحمرا</p></div>
 </div>
 <div id="labels"></div>
 
 <div class="ov" id="win" style="background:linear-gradient(rgba(6,10,20,.35),rgba(6,10,20,.7)),url(rewards/bg.svg) center/cover"><div>
-  <h1 style="background:linear-gradient(180deg,#fff,#d8f5a6 40%,#9bc53d 75%,#4e7a12);-webkit-background-clip:text;background-clip:text">عاد النور إلى إدلب</h1>
-  <p>حقيبتك فيها أداتان. أوصافهما غامضة عن قصد: عليك أن تقرر أين تفيدك كل واحدة.</p>
+  <h1 style="background:linear-gradient(180deg,#fff,#d8f5a6 40%,#9bc53d 75%,#4e7a12);-webkit-background-clip:text;background-clip:text">رجع النور على إدلب</h1>
+  <p>صار بحقيبتك أداتين. فكّر وين بتنفعك كل وحدة.</p>
   <div class="rw" id="rw"></div>
   <button class="go" id="winGo">تابع</button>
   <button class="go hidden" id="winReplay" style="margin-top:10px;background:rgba(255,255,255,.08);color:#f3ecdf;border:1px solid rgba(255,255,255,.25);box-shadow:none;font-size:17px">↺ العب إدلب من جديد</button>
@@ -137,7 +137,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadAll as loadModels, find as findNode, part, piece, bake, instance } from './glbkit.js';
 
 const $ = s => document.querySelector(s);
-const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const ar = n => String(n).replace(/\d/g, d => '0123456789'[d]);
 const EMBED = window.parent !== window;
 const post = m => { if (EMBED) try { parent.postMessage(Object.assign({ governorate: 'idlib' }, m), '*'); } catch (e) {} };
 try { sessionStorage.removeItem('idlib.fromWorld'); } catch (e) {} /* set again by enter(): a game opened straight from the map must not think it came from here */
@@ -148,9 +148,9 @@ const M = [
   { id: 'human', name: 'أثبت إنك إنسان', sub: 'معركة عقل مع زيرو', n: 1, key: 'idlib.human.stars', f: p => (p[0] ? { 0: p[0] } : {}), /* user 2026-12-21: replaces the gear press as mission 1 */
     story: 'زيرو لقط إشارة عقل بشري لسا شغّال. كسّر دروعه بتحدّيات ما بيحلّها إلا إنسان.', pos: [-6, 0, 4] },
   { id: 'bits', name: 'عقل إيبلا', sub: 'بوابات منطقية', n: 2, key: 'idlib.bits.save', f: p => { const d = p.done || {}, o = {}; ['night', 'door'].forEach(k => { if (d[k]) o[k] = d[k]; }); return o; }, /* only the 3 stages the game still has */
-    story: 'المولّد يدور، لكن عقل أرشيف إيبلا صامت. ابنه من البوابات المنطقية لتضيء سراقب وأريحا.', pos: [6, 0, -3] }
+    story: 'المولّد شغّال، بس عقل أرشيف إيبلا ساكت. ابنيه من البوابات المنطقية لتضوي سراقب وأريحا.', pos: [6, 0, -3] }
 ];
-const REW = [['ترس الزيتون', 'صغير يدير كبيراً… فيُبطئ ما يركض.', 'rewards/olive_gear.svg'], ['لوح إيبلا المنطقي', 'يعرف متى تكون الجملة صادقة.', 'rewards/ebla_tablet.svg']]; // same tools the Syria map gives (games.json tools: olive_gear, ebla_tablet)
+const REW = [['ترس الزيتون', 'زغير بيدوّر كبير… وبيبطّي اللي بيركض.', 'rewards/olive_gear.svg'], ['لوح إيبلا المنطقي', 'بيعرف إيمت الجملة صح.', 'rewards/ebla_tablet.svg']]; // same tools the Syria map gives (games.json tools: olive_gear, ebla_tablet)
 // the Syria map's save (same origin) is the source of truth when present: S.prov['SYR-ID'].m = stars of missions done in order
 function mapDone() { try { const v = JSON.parse(localStorage.getItem('radaa.map.v1')); const pv = v && v.prov && v.prov['SYR-ID']; return pv && Array.isArray(pv.m) ? pv.m : null; } catch (e) { return null; } }
 // team mode (map writes prov['SYR-ID'].team = { done: { "<mission>": stars } }): any order, teammates' wins count as done, all replayable
@@ -321,8 +321,8 @@ function hubAim() { // fit every pin (and the places under them) in the free par
 }
 function nextIdx() { return S.findIndex(x => !x.full); }
 const STORY = [
-  ['٢٠٣٤', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.', () => { camT.pos.set(14, 9, -2); camT.look.set(CLOCK[0], 5, CLOCK[1]); }],
-  ['زيرو', 'فيروس صنعه ذكاء اصطناعي خارق: أطفأ سيلك لينك وكل الأجهزة وعطّل تفكير البشر. عقلك هو آخر عقل بشري ما زال يعمل.', () => { const [x, , z] = M[0].pos; camT.pos.set(x + 7, 6, z + 9); camT.look.set(x, 1.5, z); }],
+  ['2034', 'بليلة وحدة وقف كل شي رقمي بسوريا.', () => { camT.pos.set(14, 9, -2); camT.look.set(CLOCK[0], 5, CLOCK[1]); }],
+  ['زيرو', 'فيروس عمله ذكاء اصطناعي خارق: طفّى سيلك لينك وكل الأجهزة ووقّف تفكير الناس. عقلك آخر عقل بشري شغّال.', () => { const [x, , z] = M[0].pos; camT.pos.set(x + 7, 6, z + 9); camT.look.set(x, 1.5, z); }],
   ['إدلب', 'هون بلّش سيلك لينك من معصرة جدّك. زيرو حاسس إنو في عقل بشري لسا شغّال: أثبتلو إنك إنسان، وبعدين صحّي عقل أرشيف إيبلا.', () => { camT.pos.set(-8, 16, 30); camT.look.set(-2, 1, -6); }]
 ];
 let si = 0;
@@ -347,14 +347,14 @@ function ui() {
   const h = $('#hub'); h.classList.toggle('good', all); document.body.classList.toggle('alldone', all);
   h.onclick = all ? null : () => enter(nx); h.style.cursor = all ? '' : 'pointer';
   if (all) { /* liberation: same scheme as Aleppo (whole world with ✓ pins + small green card) */
-    h.innerHTML = `<h3>🟢 إدلب خضراء</h3><p>عقلك أثبت لزيرو إنك إنسان، وصحّى عقل إيبلا.</p><div class="hacts"><button class="hgo" id="hNext">التالي</button><button class="hrep" id="hRep">↺ العب إدلب من جديد</button></div>`;
+    h.innerHTML = `<h3>🟢 إدلب خضرا</h3><p>عقلك أثبت لزيرو إنك إنسان، وصحّى عقل إيبلا.</p><div class="hacts"><button class="hgo" id="hNext">كمّل</button><button class="hrep" id="hRep">↺ العب إدلب من جديد</button></div>`;
     $('#hNext').onclick = e => { e.stopPropagation(); if (EMBED) toMap(); else location.href = '../index.html'; };
     $('#hRep').onclick = e => { e.stopPropagation(); enter(0); };
-  } else h.innerHTML = `<p>التالي: <b style="color:#ffcf4a">${M[nx].name}</b>، المس العلامة اللامعة</p>`;
+  } else h.innerHTML = `<p>التالي: <b style="color:#ffcf4a">${M[nx].name}</b>، اضغط على العلامة اللي عم تلمع</p>`;
   pins.forEach((l, i) => { const lb = l.querySelector('.pin-lbl'), st = S[i].full ? Math.max(1, Math.min(3, S[i].avg || 3)) : 0; lb.innerHTML = M[i].name + (st ? ` <span class="pst">${'★'.repeat(st)}</span>` : ''); });
 }
 $('#sndBtn').onclick = () => { mute = !mute; $('#sndBtn').textContent = mute ? '🔇' : '🔊'; if (!mute) tone(660, .1); };
-$('#bagBtn').onclick = () => { $('#winReplay').classList.add('hidden'); winLeave = false; $('#winGo').textContent = 'تابع'; const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d, im]) => `<div><img class="rwi" src="${im}" alt=""><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>أنهِ مهام إدلب لتحصل على مكافآتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
+$('#bagBtn').onclick = () => { $('#winReplay').classList.add('hidden'); winLeave = false; $('#winGo').textContent = 'تابع'; const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d, im]) => `<div><img class="rwi" src="${im}" alt=""><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>خلّص ألعاب إدلب ليصير معك أدواتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
 if (EMBED) { $('#syriaBtn').classList.remove('hidden'); $('#syriaBtn').onclick = () => post({ type: 'radaa:back' }); }
 
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;

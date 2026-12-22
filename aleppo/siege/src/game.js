@@ -36,18 +36,18 @@ const DEV_SHORT = { wall: 'جدار', electric: 'كهربائي', magnet: 'مغ�
 const TOOL_ICON = { glove: '🧤', swarm: '🫒', analyzer: '📶' };
 
 // ---------- الإعداد ----------
-// قاعدة المشروع: كل مهمة = مرحلتين بالضبط → ١ المبتدئ، ٢ المهندس (بتنفتح بعد ربح ١)
+// قاعدة المشروع: كل مهمة = مرحلتين بالضبط → 1 المبتدئ، 2 المهندس (بتنفتح بعد ربح 1)
 const STAGES = 2;
 function setupScreen() {
   const open2 = localStorage.getItem('siege.won0') === '1';
   $('#levels').innerHTML = AI_LEVELS.slice(0, STAGES).map((l, i) => `<div class="ch${i === G.level ? ' on' : ''}${i && !open2 ? ' lock' : ''}" data-i="${i}"><div class="ico">${i && !open2 ? '🔒' : ['🤖', '🛠️'][i]}</div><b>${i + 1}. ${l.n}</b><small>${l.d}</small></div>`).join('');
   $('#tools').innerHTML = Object.entries(TOOLS).map(([k, t]) => `<div class="ch${G.tools.includes(k) ? ' on' : ''}" data-k="${k}"><div class="ico">${TOOL_ICON[k]}</div><b>${t.n}</b><small>${t.d}</small></div>`).join('');
-  $$('#levels .ch').forEach(el => el.onclick = () => { if (+el.dataset.i && !open2) { toast('اربح المرحلة ١ أول', 'bad'); AU.sfx('bad'); return; } G.level = +el.dataset.i; localStorage.setItem('siege.level', G.level); AU.initAudio(); AU.sfx('click'); setupScreen(); });
+  $$('#levels .ch').forEach(el => el.onclick = () => { if (+el.dataset.i && !open2) { toast('اربح المرحلة 1 أول', 'bad'); AU.sfx('bad'); return; } G.level = +el.dataset.i; localStorage.setItem('siege.level', G.level); AU.initAudio(); AU.sfx('click'); setupScreen(); });
   $$('#tools .ch').forEach(el => el.onclick = () => { const k = el.dataset.k; AU.initAudio(); if (G.tools.includes(k)) G.tools = G.tools.filter(x => x !== k); else { G.tools.push(k); if (G.tools.length > 2) G.tools.shift(); } AU.sfx('click'); localStorage.setItem('siege.tools', JSON.stringify(G.tools)); setupScreen(); });
   $('#bStart').classList.toggle('wait', G.tools.length !== 2);
   if (G.icons.r_shield) { $('#vsHero').src = G.icons.r_shield; $('#vsBot').src = G.icons.e_disruptor || G.icons.e_shield; }
 }
-$('#bStart').onclick = () => { if (G.tools.length !== 2) { toast('اختر أداتين', 'bad'); AU.sfx('bad'); return; } AU.initAudio(); startMatch(); };
+$('#bStart').onclick = () => { if (G.tools.length !== 2) { toast('اختار أداتين', 'bad'); AU.sfx('bad'); return; } AU.initAudio(); startMatch(); };
 
 function startMatch() {
   G.speed = 1;
@@ -66,7 +66,7 @@ function enterBuild() {
   G.phase = 'build'; G.timeLeft = PHASE_T.build; G.tool = 'electric';
   showOnly(['#buildBar', '#buildSide', '#bConfirm']); $('#bConfirm').className = 'go'; $('#phaseName').textContent = 'البناء';
   view.showGrid(true); view.focus('own'); view.heroBase = 'think'; view.pose('think', 3);
-  AU.music('build'); AU.sfx('phase'); banner('ابنِ دفاعك', 'tq');
+  AU.music('build'); AU.sfx('phase'); banner('ابني دفاعك', 'tq');
   refreshPreview(); buildBar();
 }
 function buildBar() {
@@ -105,7 +105,7 @@ function openCtx(d, cell) {
   if (pd && pw) toast(`${DEV[d.k].n}: ${pd.pw ? 'يعمل ⚡' : pd.why || 'بلا كهرباء'}`, pd.pw ? 'good' : 'bad');
   m.querySelectorAll('button[data-a]').forEach(b => b.onclick = e => {
     e.stopPropagation(); const a = b.dataset.a; pushUndo();
-    if (a === 'del' || a === 'move') { G.plan.devs = G.plan.devs.filter(x => x !== d); AU.sfx('remove'); if (a === 'move') { G.tool = d.k; toast('اختر المكان الجديد'); } }
+    if (a === 'del' || a === 'move') { G.plan.devs = G.plan.devs.filter(x => x !== d); AU.sfx('remove'); if (a === 'move') { G.tool = d.k; toast('اختار المكان الجديد'); } }
     if (a === 'pri') { d.pri = pri === 0 ? 2 : pri === 1 ? 0 : 1; AU.sfx('click'); toast(d.pri === 0 ? 'أولوية عالية للكهرباء' : d.pri === 1 ? 'أولوية عادية' : 'أولوية منخفضة'); }
     hideCtx(); refreshPreview(); buildBar();
   });
@@ -117,7 +117,7 @@ $('#bTest').onclick = () => {
   const st = createMatch({ seed: G.seed, plans: [{ ...G.plan, army: [], base: G.plan.base }, aiPlan(1, G.level, G.seed)] });
   runAll(st, s => aiTick(s, 1, G.level));
   const fell = st.res.winner === 1; AU.sfx(fell ? 'alarm' : 'cap');
-  toast(fell ? `🧪 سقطت النواة عند ${Math.round(st.res.t)}ث` : `🧪 صمدت ${Math.round(st.res.t)}ث ✔`, fell ? 'bad' : 'good', 2600);
+  toast(fell ? `🧪 وقعت النواة عند ${Math.round(st.res.t)}ث` : `🧪 صمدت ${Math.round(st.res.t)}ث ✔`, fell ? 'bad' : 'good', 2600);
   view.pose(fell ? 'frustrated' : 'celebrate', 2);
 };
 let camI = 0; const camCycle = () => { const opts = G.phase === 'build' ? ['overview', 'own', 'enemy'] : ['overview', 'own', 'enemy', 'cinema']; camI = (camI + 1) % opts.length; view.focus(opts[camI]); AU.sfx('click'); };
@@ -165,7 +165,7 @@ function drawRoads() {
     // علامة الممر مع عدد روبوتاته
     const m = laneMid(L), c = document.createElement('canvas'); c.width = 128; c.height = 128; const x = c.getContext('2d');
     x.fillStyle = on ? col : 'rgba(9,18,38,.85)'; x.beginPath(); x.arc(64, 64, 56, 0, 7); x.fill(); x.lineWidth = 6; x.strokeStyle = col; x.stroke();
-    x.fillStyle = on ? '#08101e' : '#fff'; x.font = 'bold 54px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(G.lanes[L].length), 64, 68);
+    x.fillStyle = on ? '#08101e' : '#fff'; x.font = '900 54px Cairo'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(G.lanes[L].length), 64, 68);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, toneMapped: false })); sp.scale.set(1.3, 1.3, 1); sp.position.set(cx(m.x), 2, cz(m.z)); sp.renderOrder = 30; sp.userData.lane = L; roads.add(sp);
   }
@@ -181,7 +181,7 @@ function planUI() {
 }
 function addUnit(k) {
   if (planCount() >= ARMY_MAX) { toast('الحد ' + ARMY_MAX + ' روبوتات', 'bad'); AU.sfx('bad'); return; }
-  if (ARMY_BUDGET - planCostNow() < BOT[k].cost) { toast('الميزانية لا تكفي', 'bad'); AU.sfx('bad'); return; }
+  if (ARMY_BUDGET - planCostNow() < BOT[k].cost) { toast('الرصيد ما بيكفّي', 'bad'); AU.sfx('bad'); return; }
   G.lanes[G.lane].push(k); AU.sfx('place'); drawRoads(); planUI();
   const m = laneMid(G.lane); view.fx.sparks(new THREE.Vector3(cx(m.x), 1.5, cz(m.z)), LANE_COL[G.lane], 12, 2);
 }
@@ -203,7 +203,7 @@ function armyUI() {
   $$('#army .sq').forEach(el => el.onclick = e => {
     const k = el.dataset.k, d = e.target.closest('button')?.dataset.d;
     if (d && k !== 'base') {
-      if (+d > 0) { if (G.plan.army.length >= ARMY_MAX) { toast('الحد ' + ARMY_MAX + ' روبوتات', 'bad'); AU.sfx('bad'); return; } if (armyCost() + BOT[k].cost > ARMY_BUDGET) { toast('الميزانية لا تكفي', 'bad'); AU.sfx('bad'); return; } G.plan.army.push({ cls: k, lane: G.plan.lane[k], held: G.plan.heldCls[k] }); AU.sfx('place'); }
+      if (+d > 0) { if (G.plan.army.length >= ARMY_MAX) { toast('الحد ' + ARMY_MAX + ' روبوتات', 'bad'); AU.sfx('bad'); return; } if (armyCost() + BOT[k].cost > ARMY_BUDGET) { toast('الرصيد ما بيكفّي', 'bad'); AU.sfx('bad'); return; } G.plan.army.push({ cls: k, lane: G.plan.lane[k], held: G.plan.heldCls[k] }); AU.sfx('place'); }
       else { const i = G.plan.army.map(a => a.cls).lastIndexOf(k); if (i >= 0) { G.plan.army.splice(i, 1); AU.sfx('remove'); } }
     }
     if (G.edTarget !== k) { G.edTarget = k; loadEditor(); } armyUI();
@@ -216,7 +216,7 @@ function loadEditor() {
   if (k === 'base') $('#squadOpts').innerHTML = '';
   else {
     const ln = G.plan.lane[k] || '', held = !!G.plan.heldCls[k];
-    $('#squadOpts').innerHTML = `<button id="sqLane">🛤️ ${ln ? LANE_N[ln] : 'تلقائي'}</button><button id="sqHeld">${held ? '⏸ ينتظر' : '▶ ينطلق'}</button>`;
+    $('#squadOpts').innerHTML = `<button id="sqLane">🛤️ ${ln ? LANE_N[ln] : 'تلقائي'}</button><button id="sqHeld">${held ? '⏸ ناطر' : '▶ ينطلق'}</button>`;
     $('#sqLane').onclick = () => { const o = ['', 'N', 'M', 'S']; G.plan.lane[k] = o[(o.indexOf(G.plan.lane[k] || '') + 1) % 4]; G.plan.army.forEach(a => { if (a.cls === k) a.lane = G.plan.lane[k] || null; }); AU.sfx('click'); loadEditor(); };
     $('#sqHeld').onclick = () => { G.plan.heldCls[k] = !G.plan.heldCls[k]; G.plan.army.forEach(a => { if (a.cls === k) a.held = G.plan.heldCls[k]; }); AU.sfx('click'); loadEditor(); };
   }
@@ -231,7 +231,7 @@ function basePreset(k) {
   const B = o => ({ id: newId(), ...o });
   if (k === 'none') return [];
   if (k === 'lure') return dc ? [B({ op: 'when', c: { k: 'enemies_at', dev: dc, v: 2 }, body: [B({ op: 'wait', s: 3 }), B({ op: 'decoy_off', dev: dc })] })] : [];
-  // الفخ المثالي: عندما يدخل ٣ أعداء الممر: أغلق البوابة، انتظر، شغّل البرج بقوة، أطفئ الخدعة، أطلق روبوتات السرعة عبر طريق بديل
+  // الفخ المثالي: عندما يدخل 3 أعداء الممر: أغلق البوابة، انتظر، شغّل البرج بقوة، أطفئ الخدعة، أطلق روبوتات السرعة عبر طريق بديل
   const body = [];
   if (g) body.push(B({ op: 'gate', dev: g, open: false })); body.push(B({ op: 'wait', s: 1 }));
   if (e) body.push(B({ op: 'device', dev: e })); if (dc) body.push(B({ op: 'decoy_off', dev: dc }));
@@ -258,7 +258,7 @@ function enterSiege() {
     editor.load(k === 'base' ? G.plan.base : G.plan.programs[k], k === 'base' ? 'base' : 'bot', k, devRefs());
     if (editor.errs.length && G.timeLeft > 0) { G.edTarget = k; armyUI(); loadEditor(); toast('⚠️ ' + editor.errs[0].msg, 'bad', 2600); AU.sfx('bad'); return false; }
   }
-  if (!G.plan.army.length) { toast('أضف روبوتاً واحداً على الأقل', 'bad'); AU.sfx('bad'); return false; }
+  if (!G.plan.army.length) { toast('حط روبوت واحد ع القليلة', 'bad'); AU.sfx('bad'); return false; }
   // على طريقة «برج الحصار»: جولتان. أولاً يهاجم زيرو حصنك، ثم يهاجم جيشك حصنه. الأسرع في إسقاط الراية يفوز.
   G.runs = []; G.alt = null; hideCtx(); view.preview(null); view.showGrid(false);
   startRun(0); return true;
@@ -277,7 +277,7 @@ function startRun(i) {
   showOnly(['#siegeBar', '#siegeSide', '#capBars']); $('#phaseName').textContent = att === 1 ? '🛡 دفاعك' : '⚔ حصارك';
   $('#capBars .t0').hidden = att !== 0; $('#capBars .t1').hidden = att !== 1;
   view.focus(att === 1 ? 'own' : 'overview'); view.heroBase = att === 1 ? 'observe' : 'command'; view.pose(att === 1 ? 'surprise' : 'command', 2);
-  AU.music('siege'); AU.sfx('phase'); banner(att === 1 ? 'زيرو يهاجم حصنك!' : 'أسقط رايتهم!', att === 1 ? 'red' : 'tq');
+  AU.music('siege'); AU.sfx('phase'); banner(att === 1 ? 'زيرو عم يهاجم حصنك!' : 'نزّل رايتهم!', att === 1 ? 'red' : 'tq');
   G.acc = 0; G.killLog = []; G.aim = null; G.speed = G.speed || 1; $('#bSpeed').textContent = G.speed + '×'; $('#bSpeed').classList.toggle('fast', G.speed > 2);
   siegeBar();
 }
@@ -286,7 +286,7 @@ function finishRun() {
   r.fell = st.res.winner === r.att && st.res.how === 'capture'; r.t = r.fell ? st.res.t : null; r.dmg = Math.min(1, st.res.best[r.att] / HOLD_WIN);
   G.phase = 'between'; showOnly(['#capBars']); hidePick(); G.aim = null; aimTag();
   const mine = r.att === 0;
-  if (r.fell) { G.flagFall[1 - r.att] = 1; AU.sfx(mine ? 'win' : 'lose'); banner(mine ? `سقطت رايتهم في ${Math.round(r.t)}ث!` : `سقطت رايتك في ${Math.round(r.t)}ث`, mine ? 'tq' : 'red'); view.pose(mine ? 'celebrate' : 'frustrated', 3); }
+  if (r.fell) { G.flagFall[1 - r.att] = 1; AU.sfx(mine ? 'win' : 'lose'); banner(mine ? `وقعت رايتهم بـ${Math.round(r.t)}ث!` : `وقعت رايتك بـ${Math.round(r.t)}ث`, mine ? 'tq' : 'red'); view.pose(mine ? 'celebrate' : 'frustrated', 3); }
   else { AU.sfx(mine ? 'lose' : 'win'); banner(mine ? 'صمد حصنهم' : 'صمد حصنك!', mine ? 'red' : 'tq'); view.pose(mine ? 'frustrated' : 'celebrate', 3); }
   setTimeout(() => { if (G.phase !== 'between') return; if (r.i === 0) startRun(1); else endMatch(); }, 3000);
 }
@@ -316,20 +316,20 @@ function siegeBar() {
 }
 const barKey = () => G.st ? [...needs()].join() + '|' + Math.floor(G.st.cmd[0]) + '|' + G.aim + '|' + G.st.tools[0].map(t => t.left).join() + '|' + G.st.units.some(u => u.team === 0 && u.held && !u.dead) : '';
 function actPress(k) {
-  const st = G.st; if (st.cmd[0] < ACTS[k].cost) { toast('طاقة القيادة لا تكفي', 'bad'); AU.sfx('bad'); return; }
+  const st = G.st; if (st.cmd[0] < ACTS[k].cost) { toast('طاقة القيادة ما بتكفّي', 'bad'); AU.sfx('bad'); return; }
   hidePick();
-  if (k === 'repair' || k === 'reinf') { if (doAct(k)) { AU.sfx('act'); toast(ACTS[k].n + ' ✔', 'good'); } else { toast('لا شيء لإصلاحه', 'bad'); AU.sfx('bad'); } siegeBar(); return; }
+  if (k === 'repair' || k === 'reinf') { if (doAct(k)) { AU.sfx('act'); toast(ACTS[k].n + ' ✔', 'good'); } else { toast('ما في شي يتصلّح', 'bad'); AU.sfx('bad'); } siegeBar(); return; }
   if (k === 'redirect') return pickRedirect();
   if (k === 'rule') return openRule();
   G.aim = G.aim === k ? null : k; aimTag(); siegeBar(); AU.sfx('click');
 }
 function toolPress(k) {
   const t = G.st.tools[0].find(x => x.k === k); if (!t || !t.left) return;
-  if (k === 'analyzer') { doTool(k); AU.sfx('scan'); toast('📶 كُشفت الإشارات', 'good'); siegeBar(); return; }
+  if (k === 'analyzer') { doTool(k); AU.sfx('scan'); toast('📶 انكشفت الإشارات', 'good'); siegeBar(); return; }
   G.aim = G.aim === 'tool:' + k ? null : 'tool:' + k; aimTag(); siegeBar(); AU.sfx('click');
 }
 function aimTag() {
-  const m = { trap: '💥 اضغط على فخ', gate: '🚪 اضغط على بوابة', decoy: '🎭 اضغط على الخدعة', power: '⚡ اضغط على جهاز', 'tool:glove': '🧤 اختر نقطة عند الخصم', 'tool:swarm': '🫒 اختر ممراً' };
+  const m = { trap: '💥 اضغط على فخ', gate: '🚪 اضغط على بوابة', decoy: '🎭 اضغط على الخدعة', power: '⚡ اضغط على جهاز', 'tool:glove': '🧤 اختار نقطة عند زيرو', 'tool:swarm': '🫒 اختار ممر' };
   $('#aimTag').hidden = !G.aim; $('#aimTag').textContent = m[G.aim] || '';
 }
 function pickRedirect() {
@@ -358,8 +358,8 @@ function closeRule() {
   $('#progPanel').hidden = true; $('#army').parentElement.hidden = false;
   if (now !== G.ruleBefore) {
     if (editor.errs.length) { toast('⚠️ ' + editor.errs[0].msg, 'bad'); AU.sfx('bad'); return; }
-    if (act(G.st, 0, 'rule')) { G.log.push({ tick: G.st.tick, f: 'act', k: 'rule', a: {}, base: JSON.parse(now) }); G.st.plans[0].base = JSON.parse(now); G.st.brains[0] = { whens: {}, prev: {}, ifKey: null, ifFrame: null, ifDone: {}, seq: null }; AU.sfx('act'); toast('📝 القاعدة الجديدة تعمل', 'good'); }
-    else toast('طاقة القيادة لا تكفي', 'bad');
+    if (act(G.st, 0, 'rule')) { G.log.push({ tick: G.st.tick, f: 'act', k: 'rule', a: {}, base: JSON.parse(now) }); G.st.plans[0].base = JSON.parse(now); G.st.brains[0] = { whens: {}, prev: {}, ifKey: null, ifFrame: null, ifDone: {}, seq: null }; AU.sfx('act'); toast('📝 القاعدة الجديدة شغّالة', 'good'); }
+    else toast('طاقة القيادة ما بتكفّي', 'bad');
   }
   siegeBar();
 }
@@ -372,10 +372,10 @@ function aimAt(cell) {
   const want = { trap: 'trap', gate: 'gate', decoy: 'decoy', power: null }[a];
   let best = null, bd = 1.6;
   for (const d of st.devs) { if (d.team !== 0 || d.hp <= 0) continue; if (want && d.k !== want) continue; if (!want && !(DEV[d.k].pow > 0)) continue; const dd = Math.hypot(d.x - cell.x, d.z - cell.z); if (dd < bd) { bd = dd; best = d; } }
-  if (!best) { toast('لا يوجد جهاز هنا', 'bad'); AU.sfx('bad'); return; }
+  if (!best) { toast('ما في جهاز هون', 'bad'); AU.sfx('bad'); return; }
   const ok = doAct(a, { d: best.id, open: a === 'gate' ? !best.open : undefined });
   if (ok) { AU.sfx(a === 'gate' ? 'gate' : a === 'trap' ? 'trap' : 'act'); if (a === 'power') toast(best.pri === 0 ? '⚡ أولوية عالية' : '⚡ أولوية عادية', 'good'); }
-  else { toast('لا يمكن الآن', 'bad'); AU.sfx('bad'); }
+  else { toast('ما بيصير هلأ', 'bad'); AU.sfx('bad'); }
   G.aim = null; aimTag(); siegeBar();
 }
 
@@ -405,9 +405,9 @@ function collect(st, S) {
   if (st.tick % 5 === 0) S.dec.push({ t: st.t, u: st.units.filter(u => u.team === 0).map(u => [u.id, decisionText(st, u)]) });
 }
 function decisionText(st, u) {
-  if (u.dead) return '🔩 خرج من المعركة'; if (u.held) return '⏸ ينتظر أمر الإطلاق'; if (u.stun > 0) return '😵 مصعوق';
+  if (u.dead) return '🔩 طلع من المعركة'; if (u.held) return '⏸ ناطر أمرك'; if (u.stun > 0) return '😵 مصعوق';
   const id = (u.active || [])[u.active.length - 1], b = id && findBlock(st.plans[0].programs[u.cls] || [], id);
-  const it = u.intent ? { core: '🎯 نحو النواة', home: '🏠 يحرس القاعدة', charge: '🔋 يعود للشحن', repair: '🔧 يصلح', follow: '👣 يتبع', gen: '🔌 نحو المولّد', lane: '🛤️ نحو الممر', wait: '⏳ ينتظر', hold: '✋ ثابت' }[u.intent.t] || '' : '';
+  const it = u.intent ? { core: '🎯 رايح عالنواة', home: '🏠 عم يحرس', charge: '🔋 راجع يشحن', repair: '🔧 عم يصلّح', follow: '👣 لاحق', gen: '🔌 رايح عالمولّد', lane: '🛤️ رايح عالممر', wait: '⏳ ناطر', hold: '✋ ثابت' }[u.intent.t] || '' : '';
   return (b ? '▶ ' + blockLabel(b) + ' · ' : '') + it + (u.bat < 30 ? ' · 🔋' + Math.round(u.bat) + '%' : '');
 }
 // إعادة بناء المباراة حتى نبضة معينة، ثم (اختيارياً) تعديل البرامج ومتابعة المحاكاة حتى النهاية
@@ -435,7 +435,7 @@ function onEvents(evs) {
     if (e.e === 'scan') AU.sfx('scan');
     if (e.e === 'launch' && e.team === 0) AU.sfx('launch');
     if (e.e === 'die') { AU.sfx('die'); const u = st.units.find(v => v.id === e.u); if (u) G.killLog.push({ t: st.t, k: 'die', team: u.team, x: u.x, z: u.z }); }
-    if (e.e === 'capstart') { AU.sfx(e.team === 0 ? 'cap' : 'alarm'); if (e.team === 1) { view.pose('surprise', 2); toast('⚠️ نواتك تحت السيطرة!', 'bad'); view.focus('close', { x: cx(CORE[0].x), z: cz(CORE[0].z) }); } else { toast('🎯 جيشك يسيطر على النواة!', 'good'); view.focus('close', { x: cx(CORE[1].x), z: cz(CORE[1].z) }); } }
+    if (e.e === 'capstart') { AU.sfx(e.team === 0 ? 'cap' : 'alarm'); if (e.team === 1) { view.pose('surprise', 2); toast('⚠️ عم ياخدوا نواتك!', 'bad'); view.focus('close', { x: cx(CORE[0].x), z: cz(CORE[0].z) }); } else { toast('🎯 جيشك عم ياخد النواة!', 'good'); view.focus('close', { x: cx(CORE[1].x), z: cz(CORE[1].z) }); } }
     if (e.e === 'capstop') { if (e.team === 1) view.focus('overview'); }
     if ((e.e === 'fake' || e.e === 'decoyoff')) { AU.sfx('boing'); const d = st.devs.find(x => x.id === e.d); if (d && d.team === 0) { view.pose('laugh', 2); } }
   }
@@ -469,19 +469,19 @@ function endMatch() {
     for (let k = 0; k < 6; k++) setTimeout(() => view.fx.ring({ x: cx(CORE[1].x), z: cz(CORE[1].z) }, '#2fe0a0', 3 + k * 2, 1.4), k * 260);
     try { const best = +(localStorage.getItem('siege.stars') || 0); localStorage.setItem('siege.stars', Math.max(best, stars)); localStorage.setItem('aleppo.chip.strategy', '1'); } catch (e) { }
   } else { view.heroBase = 'frustrated'; view.pose('frustrated', 4); view.focus('overview'); }
-  const why = win ? (mine.t != null && theirs.t != null ? 'أسقطتَ رايتهم أسرع منهم' : mine.t != null ? 'أسقطتَ رايتهم وصمد حصنك' : 'صمد الحصنان، لكنك اقتربت من رايتهم أكثر')
-    : b === 1 ? (mine.t != null && theirs.t != null ? 'أسقطوا رايتك أسرع منك' : theirs.t != null ? 'أسقطوا رايتك وصمد حصنهم' : 'صمد الحصنان، لكنهم اقتربوا من رايتك أكثر') : 'حصاران متكافئان تماماً!';
+  const why = win ? (mine.t != null && theirs.t != null ? 'نزّلت رايتهم أسرع منهم' : mine.t != null ? 'نزّلت رايتهم وصمد حصنك' : 'الحصنين صمدوا، بس إنت قرّبت أكتر')
+    : b === 1 ? (mine.t != null && theirs.t != null ? 'نزّلوا رايتك أسرع منك' : theirs.t != null ? 'نزّلوا رايتك وصمد حصنهم' : 'الحصنين صمدوا، بس هنن قرّبوا أكتر') : 'طلعتوا متعادلين تماماً!';
   const card = (h, r, w) => `<div class="rc${w ? ' win' : ''}"><small>${h}</small><b>${r.t != null ? Math.round(r.t) + 'ث' : Math.round(r.dmg * 100) + '٪'}</b><small>${r.t != null ? 'سقطت الراية' : 'صمد الحصن'}</small></div>`;
   setTimeout(() => {
     const stage1 = win && G.level === 0; G.stage1Won = stage1;
     if (stage1) try { localStorage.setItem('siege.won0', '1'); } catch (e) { }
     if (win && !stage1 && EMBED) parent.postMessage({ type: 'radaa:done', stars, game: 'aleppo', mission: 5, governorate: 'aleppo' }, '*');
-    $('#endTitle').textContent = stage1 ? 'ربحت المرحلة ١!' : win ?'تم تحرير نواة قلعة حلب' : b === 1 ? 'هزيمة… جرّب خطة أخرى' : 'تعادل!';
+    $('#endTitle').textContent = stage1 ? 'ربحت المرحلة 1!' : win ?'تحرّرت نواة قلعة حلب' : b === 1 ? 'خسرت… جرّب خطة تانية' : 'تعادل!';
     $('#endWhy').textContent = why;
     $('#endRes').innerHTML = card('⚔ حصارك', mine, win) + card('🛡 حصار ' + AI_LEVELS[G.level].n, theirs, b === 1);
     $('#endStars').textContent = win ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
     $('#reward').hidden = !win || stage1;
-    $('#bMap').textContent = stage1 ? 'التالي: المرحلة ٢' : win ? 'التالي' : '↩ رجوع'; $('#bMap').className = win ? 'cta next' : 'sec'; // الأخضر للفوز فقط
+    $('#bMap').textContent = stage1 ? 'التالي: المرحلة 2' : win ? 'التالي' : '↩ رجوع'; $('#bMap').className = win ? 'cta next' : 'sec'; // الأخضر للفوز فقط
     $('#endStats').innerHTML = statsHTML2(theirs, mine);
     $('#end').hidden = false;
   }, win ? 3800 : 1800);
@@ -504,7 +504,7 @@ const backMap = final => { if (!EMBED || (sessionStorage.getItem('aleppo.fromWor
 $('#bMap').onclick = () => { if (G.stage1Won) { G.stage1Won = false; G.level = 1; localStorage.setItem('siege.level', '1'); $('#bAgain').onclick(); } else backMap(true); }; $('#bExit').onclick = () => backMap(false);
 // إعادة العرض: من لقطات المحاكاة المسجّلة
 $('#bReplay').onclick = () => openReplay(1); $('#bReplay0').onclick = () => openReplay(0);
-function openReplay(i) { const R0 = G.runs[i]; G.run = R0; G.st = R0.st; G.stats = R0.stats; G.log = R0.log; G.planAtStart = R0.plans[0]; view.st = G.st; view.syncDevices(G.st.devs, G.st.know[0]); const st = G.st; if (!st || !st.rec.length) return; $('#end').hidden = true; $('#replayBar').hidden = false; G.replay = { i: 0, play: true, acc: 0 }; $('#rSeek').max = st.rec.length - 1; $('#rPlay').textContent = '⏸'; replayMarks(); view.focus('overview'); toast('🔍 اضغط على روبوت لترى قراره', '', 2600); }
+function openReplay(i) { const R0 = G.runs[i]; G.run = R0; G.st = R0.st; G.stats = R0.stats; G.log = R0.log; G.planAtStart = R0.plans[0]; view.st = G.st; view.syncDevices(G.st.devs, G.st.know[0]); const st = G.st; if (!st || !st.rec.length) return; $('#end').hidden = true; $('#replayBar').hidden = false; G.replay = { i: 0, play: true, acc: 0 }; $('#rSeek').max = st.rec.length - 1; $('#rPlay').textContent = '⏸'; replayMarks(); view.focus('overview'); toast('🔍 اضغط على روبوت لتشوف شو قرّر', '', 2600); }
 $('#rPlay').onclick = () => { G.replay.play = !G.replay.play; $('#rPlay').textContent = G.replay.play ? '⏸' : '▶'; };
 $('#rBack').onclick = () => { G.replay.i = Math.max(0, G.replay.i - 20); };
 $('#rSeek').oninput = e => { G.replay.i = +e.target.value; };
@@ -561,7 +561,7 @@ function runAlt() {
   if (editor.errs.length) { toast('⚠️ ' + editor.errs[0].msg, 'bad'); AU.sfx('bad'); return; }
   const alt = G.altPlan, T = G.altTick;
   const { st: s2, S: S2 } = resimulate(T, st => { st.plans[0].programs = JSON.parse(JSON.stringify(alt.programs)); st.plans[0].base = JSON.parse(JSON.stringify(alt.base)); st.brains[0] = { whens: {}, prev: {}, ifKey: null, ifFrame: null, ifDone: {}, seq: null }; st.units.forEach(u => { if (u.team === 0) u.brain = { whens: {}, prev: {}, ifKey: null, ifFrame: null, ifDone: {}, seq: null }; }); });
-  const o = G.st.res, a = s2.res, att = G.run.att, name = r => (r.winner === att && r.how === 'capture') ? `🏳️ سقطت الراية ${Math.round(r.t)}` : '🏰 صمد الحصن';
+  const o = G.st.res, a = s2.res, att = G.run.att, name = r => (r.winner === att && r.how === 'capture') ? `🏳️ وقعت الراية ${Math.round(r.t)}` : '🏰 صمد الحصن';
   const x0 = statsOf(G.st, G.stats), x1 = statsOf(s2, S2);
   closeAlt(); G.replay = null; $('#replayBar').hidden = true; $('#end').hidden = false;
   $('#endStats').innerHTML = `<div style="width:100%;color:#e8c27a">⏪ من ${Math.round(T * TICK)}ث</div><span>الأصل: ${name(o)}</span><span style="border-color:#5ff2e0">البديل: ${name(a)}</span><div style="width:100%"></div><span>🤖 ${x0.saved} → ${x1.saved}</span><span>💥 ${x0.traps} → ${x1.traps}</span><span>🧩 ${x0.rules} → ${x1.rules}</span><span>⚡ ${x0.eff}% → ${x1.eff}%</span>`;
@@ -597,7 +597,7 @@ const ENG_N = ['', '⚡ الشبكة الكهربائية', '🧭 الخوارز
 $('#bEng').onclick = () => { const m = (view.engMode + 1) % 4; view.setEng(m); $('#engTag').hidden = !m; $('#engTag').textContent = ENG_N[m]; AU.sfx('click'); };
 
 // ---------- تأكيد المرحلة ----------
-$('#bConfirm').onclick = () => { AU.initAudio(); if (G.phase === 'build') enterProgram(); else if (G.phase === 'program') { if (!planCount()) { toast('أضف روبوتاً واحداً على الأقل', 'bad'); AU.sfx('bad'); return; } commitPlan(); enterSiege(); } };
+$('#bConfirm').onclick = () => { AU.initAudio(); if (G.phase === 'build') enterProgram(); else if (G.phase === 'program') { if (!planCount()) { toast('حط روبوت واحد ع القليلة', 'bad'); AU.sfx('bad'); return; } commitPlan(); enterSiege(); } };
 
 // ---------- الإدخال على المشهد ----------
 view.onTap = e => {
@@ -626,7 +626,7 @@ function hud() {
   const P = G.phase === 'siege' || G.phase === 'end' ? G.st : G.preview;
   const left = BUILD_BUDGET - planCost(G.plan ? G.plan.devs : []);
   $('#sEnergy span').textContent = G.phase === 'siege' ? Math.floor(G.st.cmd[0]) + '/' + CMD_MAX : left;
-  $('#sEnergy b').textContent = G.phase === 'siege' ? '🎛️' : '⚡'; { const lb = G.phase === 'siege' ? 'أوامر' : 'رصيد<i class="lw"> البناء</i>', el = $('#sEnergy small'); if (el.innerHTML !== lb) el.innerHTML = lb; }
+  $('#sEnergy b').textContent = G.phase === 'siege' ? '🎛️' : '⚡'; { const lb = G.phase === 'siege' ? 'أوامر' : 'رصيد<i class="lw"> البنا</i>', el = $('#sEnergy small'); if (el.innerHTML !== lb) el.innerHTML = lb; }
   if (P && P.grid && P.grid[0]) { let cap = 0, used = 0, over = false; P.grid[0].forEach(c => { cap += c.cap; used += c.used; over = over || c.over; }); const dem = P.grid[0].reduce((s, c) => s + c.demand, 0); $('#sPower span').textContent = dem + '/' + cap; $('#sPower').classList.toggle('bad', over); }
 }
 function timerUI() { $('#timer').textContent = fmt(G.timeLeft); $('#timer').classList.toggle('low', G.timeLeft <= 10 && G.phase !== 'end'); }
@@ -693,7 +693,7 @@ setInterval(async () => {
   try { const r = await fetch('./version.txt?' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (!window.__ver) window.__ver = v; else if (v !== window.__ver && G.phase === 'setup') location.reload(); } catch (e) { }
 }, 60000);
 
-// ===== سهولة الاستخدام: البطاقات تنعرض كاملة بأي شاشة، وضو بينبض بعد ٥ ثواني وقوف =====
+// ===== سهولة الاستخدام: البطاقات تنعرض كاملة بأي شاشة، وضو بينبض بعد 5 ثواني وقوف =====
 document.querySelectorAll('.screen .card').forEach(c => fitCard(c));
 idleHint(() => {
   if (G.paused) return $('#bResume');

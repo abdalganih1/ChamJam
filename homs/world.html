@@ -65,7 +65,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070f;font-family:Ca
 <div id="ui"></div>
 <iframe id="frame" title="مهمة" allow="fullscreen; autoplay"></iframe>
 <button id="closeFrame" title="رجوع لحمص">✕</button>
-<div class="loading" id="loading">حمص تستيقظ…</div>
+<div class="loading" id="loading">حمص عم تفيق…</div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -75,8 +75,8 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 // ================= state =================
 const KEY='chamjam.homs.world.v1';
 const MISSIONS=[
-  {id:'rail',  file:'index.html',      place:'سكة حمص',  title:'سكة حمص', sci:'البرمجة والمنطق: إذا… وإلا', desc:'القطارات تحمل نوى الطاقة ولا تعرف كيف تتوقف. أدر الإشارات والمفرق، ثم برمج المحطة لتعمل وحدها.', reward:'المتحكّم المنطقي',img:'rewards/logic_ctrl.svg'},
-  {id:'tower', file:'tower/index.html', place:'محطة الزارة الحرارية',   title:'البرج الدخيل',                  sci:'المنطق: الصادق والكاذب',       desc:'زيرو زرع برج تحكم دخيلاً في محطة الزارة الحرارية فتوقفت التوربينات. اكشف الدخيل وافصله.', reward:'كاشف الكذب',img:'rewards/lie_detector.svg'},
+  {id:'rail',  file:'index.html',      place:'سكة حمص',  title:'سكة حمص', sci:'البرمجة والمنطق: إذا… وإلا', desc:'القطارات حاملة نوى الطاقة وما عم تعرف توقف. إدير الإشارات والمفرق، وبعدين برمج المحطة لتشتغل لحالها.', reward:'المتحكّم المنطقي',img:'rewards/logic_ctrl.svg'},
+  {id:'tower', file:'tower/index.html', place:'محطة الزارة الحرارية',   title:'البرج الدخيل',                  sci:'المنطق: الصادق والكاذب',       desc:'زيرو زرع برج دخيل بمحطة الزارة فوقفت التوربينات. اكشفه وافصله.', reward:'كاشف الكذب',img:'rewards/lie_detector.svg'},
 ];
 const fresh=()=>({done:[],stars:{},seenStory:false});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{});}catch(e){S=fresh();}
@@ -290,9 +290,9 @@ function hub(auto=true){
   const pins=MISSIONS.map((m,i)=>{const st=isDone(m.id)?'done':(unlocked(i)?'open'+(i===nextI?' next':''):'locked');const lbl=h('span',{class:'pin-lbl'},m.title,S.stars[m.id]?h('em',{},' '+'★'.repeat(S.stars[m.id])):null);
     const pin=h('button',{class:'pin '+st,onclick:()=>st==='locked'?toast('🔒 خلّص «'+MISSIONS[i-1].title+'» أول'):focus(m.id)},lbl,h('span',{class:'pin-dot'},h('span',{},st==='done'?'✓':String(i+1))));layer.append(pin);return[pin,SPOT[m.id]];});
   const all=S.done.length===MISSIONS.length;
-  if(all&&!replay){const card=h('div',{class:'card hint won'},h('h3',{},'🟢 حمص خضراء'),h('p',{},'القطارات مشيت وتوربينات الزارة رجعت تدور.'),
+  if(all&&!replay){const card=h('div',{class:'card hint won'},h('h3',{},'🟢 حمص خضرا'),h('p',{},'القطارات مشيت وتوربينات الزارة رجعت تدور.'),
     h('div',{class:'won-btns'},h('button',{class:'cta go',onclick:()=>{if(EMBED){try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}else card.remove();}},'التالي'),h('button',{class:'cta gh',onclick:()=>{replay=true;card.remove();}},'↺ العب حمص من جديد')));layer.append(card);}
-  else if(!all)layer.append(h('div',{class:'card hint'},h('p',{},'اضغط الدائرة اللي عم تلمع لتبدأ.')));
+  else if(!all)layer.append(h('div',{class:'card hint'},h('p',{},'اضغط على الدايرة اللي عم تلمع.')));
   pinTick=()=>pins.forEach(([el,p])=>{const s=project(p);el.style.display=s.behind?'none':'';if(s.behind)return;const w=el.offsetWidth,ht=el.offsetHeight,x=Math.min(Math.max(s.x,w/2+8),VW-w/2-8),y=Math.min(Math.max(s.y,ht+62),VH-8);el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;});ticks.add(pinTick);
 }
 
@@ -316,8 +316,8 @@ function hubView(){
 function focus(id){
   inHub=false;const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;
   const [p,t]=VIEW[id];flyTo(p,t,2);
-  layer.append(h('div',{class:'card'},h('h3',{},m.title),h('div',{class:'sci'},'🧠 '+m.sci),h('p',{},m.desc),isDone(id)?h('p',{},'✅ أنجزتها '+'★'.repeat(S.stars[id]||1)):null,
-    h('button',{class:'cta',onclick:()=>play(id)},isDone(id)?'العب مرة ثانية':'ابدأ المهمة'),h('button',{class:'cta gh',onclick:()=>hub(false)},'رجوع')));
+  layer.append(h('div',{class:'card'},h('h3',{},m.title),h('div',{class:'sci'},'🧠 '+m.sci),h('p',{},m.desc),isDone(id)?h('p',{},'✅ خلّصتها '+'★'.repeat(S.stars[id]||1)):null,
+    h('button',{class:'cta',onclick:()=>play(id)},isDone(id)?'العب مرة تانية':'يلا نلعب'),h('button',{class:'cta gh',onclick:()=>hub(false)},'رجوع')));
 }
 // ---------- missions in a frame ----------
 const frame=$('frame'),closeBtn=$('closeFrame');let current=null;
@@ -340,19 +340,19 @@ function celebrate(id,first){
   if(S.done.length===MISSIONS.length&&first){const [p,t]=VIEW[id];inHub=false;clearLayer();status();flyTo(p,t,1.4).then(()=>{setLit(id,1,2);BEAM[id].material.opacity=.22;setLit('city',1,2.5);setLit('river',1,2.5);sky.material.uniforms.uLit.value=.7;setTimeout(()=>{replay=false;hub();},1200);});return;}
   inHub=false;const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;status();
   const [p,t]=VIEW[id];flyTo(p,t,1.6).then(()=>{setLit(id,1,2.5);BEAM[id].material.opacity=.22;const f=S.done.length/MISSIONS.length;setLit('city',f,3);setLit('river',f,3);sky.material.uniforms.uLit.value=S.done.length===MISSIONS.length?.7:f*.25;});
-  layer.append(h('div',{class:'card'},h('h3',{},`✨ عاد النور إلى ${m.place}`),first?h('div',{style:'background:url(rewards/bg.svg) center/cover;border:2px solid #d9a441;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;justify-content:center'},h('img',{src:m.img,alt:'',style:'width:72px;height:72px'}),h('b',{style:'color:#ffd27a;font-size:17px'},'🎁 '+m.reward)):null,h('p',{},S.done.length===MISSIONS.length?'حمص كلها مضيئة الآن!':`باقي ${MISSIONS.length-S.done.length} أماكن مظلمة.`),
-    S.done.length===MISSIONS.length&&EMBED?h('button',{class:'cta',onclick:()=>{try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}},'✓ للخريطة'):h('button',{class:'cta',onclick:()=>hub()},S.done.length===MISSIONS.length?'إلى منظر حمص':'التالي ←'),
+  layer.append(h('div',{class:'card'},h('h3',{},`✨ رجع النور على ${m.place}`),first?h('div',{style:'background:url(rewards/bg.svg) center/cover;border:2px solid #d9a441;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;justify-content:center'},h('img',{src:m.img,alt:'',style:'width:72px;height:72px'}),h('b',{style:'color:#ffd27a;font-size:17px'},'🎁 '+m.reward)):null,h('p',{},S.done.length===MISSIONS.length?'حمص كلها مضوّية!':`باقي ${MISSIONS.length-S.done.length} أماكن مطفية.`),
+    S.done.length===MISSIONS.length&&EMBED?h('button',{class:'cta',onclick:()=>{try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}},'✓ للخريطة'):h('button',{class:'cta',onclick:()=>hub()},S.done.length===MISSIONS.length?'على منظر حمص':'التالي ←'),
     S.done.length===MISSIONS.length?h('button',{class:'cta gh',onclick:()=>hub()},'↺ العب حمص من جديد'):null));
 }
 // ---------- story ----------
 function story(){
   clearLayer();cam.position.set(-300,260,-420);ctl.target.set(0,10,0);ctl.enabled=false;flyTo([40,190,300],[-30,10,-10],7);
   const seen=(()=>{try{return localStorage.getItem('radaa.introSeen')==='1'}catch(e){return false}})();
-  const general=[['2034','سوريا بنت «سيلك لينك»: كابلات نور بتوصل مدنها. بهالسنة، فيروس «زيرو» تبع العقل الآلي وقّفه وأطفأ كل شي رقمي.'],['2044','عشر سنين والبشر نسيوا يفكّروا… إلا أنت. زيرو ترك ألغاز ليتأكد إنه ما ضل عقل بشري.']];
+  const general=[['2034','سوريا بنت «سيلك لينك»: كابلات نور بتوصل مدنها. بهالسنة، فيروس «زيرو» تبع العقل الآلي وقّفه وطفّى كل شي رقمي.'],['2044','عشر سنين والبشر نسيوا يفكّروا… إلا أنت. زيرو ترك ألغاز ليتأكد إنه ما ضل عقل بشري.']];
   const lines=[...(seen?[]:general),['حمص','قلب الشبكة: من هون بيكمّل الكابل جنب السكة لدمشق، وكهرباه من محطة الزارة. زيرو جنّن القطارات وزرع برج دخيل بالزارة.']];
   if(!seen){try{localStorage.setItem('radaa.introSeen','1')}catch(e){}}
   let i=0;const title=h('div',{class:'big'}),text=h('p',{}),next=h('button',{class:'cta'},'التالي');
-  const wrap=h('div',{class:'story'},h('div',{class:'card'},title,text,next,h('button',{class:'cta gh',onclick:go},'تخطَّ')));layer.append(wrap);
+  const wrap=h('div',{class:'story'},h('div',{class:'card'},title,text,next,h('button',{class:'cta gh',onclick:go},'تخطّى')));layer.append(wrap);
   function show(){title.textContent=lines[i][0];text.textContent=lines[i][1];next.textContent=i<lines.length-1?'التالي':'شغّل عقلك';}
   function go(){S.seenStory=true;saveS();hub();}
   next.onclick=()=>{if(++i>=lines.length)go();else show();};show();

@@ -227,7 +227,7 @@ $('#snd').onclick = () => { audio(); soundOn = !soundOn; $('#snd').textContent =
 $('#clear').onclick = () => { SFX.click(); if (phase !== 'draw') return; me = [S0]; shopsG.forEach(g => g.userData.disc.scale.setScalar(1)); drawMe(); };
 $('#race').onclick = () => { audio(); race(); };
 $('#race').hidden = true; // السباق يبدأ لحاله أول ما يوصل طريقك
-// ضو بينبض بعد ٥ ثواني وقوف: الزر الجاي، أو الخانة الجاية على أقصر طريق، أو زر المسح إذا ضعت
+// ضو بينبض بعد 5 ثواني وقوف: الزر الجاي، أو الخانة الجاية على أقصر طريق، أو زر المسح إذا ضعت
 const hintM = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .05, 24), new THREE.MeshBasicMaterial({ color: '#ffd76a', transparent: true, opacity: 0, depthWrite: false })); scene.add(hintM); let hintT = 9;
 idleHint(() => {
   if (!$('#cover').hidden) return firstVisible('#card .cta:not(.alt)') || firstVisible('#card .cta');

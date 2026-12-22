@@ -1,6 +1,6 @@
 // ===== UI helpers: modals, sheets, widgets, notebook, guide =====
 const $ = id => document.getElementById(id);
-const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const AR = n => String(n).replace(/\d/g, d => '0123456789'[d]);
 const UI = {
   toastT: 0,
   toast(msg, kind, ms) {
@@ -25,7 +25,7 @@ const Widget = {
   },
   bit(el) {
     let v = 0;
-    const draw = () => { el.innerHTML = `<div class="wrow"><button class="wsw ${v ? 'on' : ''}" id="wA">${v}<small>مفتاح</small></button><svg width="70" height="20"><path d="M0 10H70" stroke="${v ? '#faaa41' : '#2b3858'}" stroke-width="4" stroke-linecap="round"/></svg><div class="wlamp ${v ? 'on' : ''}">${v}</div></div><div class="wnote">المس المفتاح: ${v ? 'تسري الكهرباء = <b class="on1">١</b>' : 'لا كهرباء = <b class="on0">٠</b>'}</div>`; el.querySelector('#wA').onclick = () => { v ^= 1; v ? SND.on1() : SND.off0(); draw(); }; };
+    const draw = () => { el.innerHTML = `<div class="wrow"><button class="wsw ${v ? 'on' : ''}" id="wA">${v}<small>مفتاح</small></button><svg width="70" height="20"><path d="M0 10H70" stroke="${v ? '#faaa41' : '#2b3858'}" stroke-width="4" stroke-linecap="round"/></svg><div class="wlamp ${v ? 'on' : ''}">${v}</div></div><div class="wnote">المس المفتاح: ${v ? 'تسري الكهرباء = <b class="on1">1</b>' : 'لا كهرباء = <b class="on0">0</b>'}</div>`; el.querySelector('#wA').onclick = () => { v ^= 1; v ? SND.on1() : SND.off0(); draw(); }; };
     draw();
   },
   gate(el, spec) {
@@ -36,7 +36,7 @@ const Widget = {
       const cur = rows.findIndex(r => r.every((x, i) => x === iv[i]));
       el.innerHTML = `<div class="wrow"><div style="display:flex;flex-direction:column;gap:8px">${iv.map((x, i) => `<button class="wsw ${x ? 'on' : ''}" data-i="${i}">${x}<small>${n > 1 ? (i ? 'ب' : 'أ') : 'الدخل'}</small></button>`).join('')}</div>${gateWidgetSVG(t, iv, out)}<div class="wlamp ${out ? 'on' : ''}">${out}</div></div>
       <table class="wtt"><tr>${iv.map((_, i) => `<th>${n > 1 ? (i ? 'ب' : 'أ') : 'دخل'}</th>`).join('')}<th>خرج</th></tr>${rows.map((r, k) => `<tr class="${k === cur ? 'cur' : ''}">${r.map(x => `<td>${x}</td>`).join('')}<td>${p.f(r, { st: 0 })[0]}</td></tr>`).join('')}</table>
-      <div class="wnote">بوابة «${PNAME[t]}» <span class="mono">${t}</span> — المس المداخل وراقب الجدول</div>`;
+      <div class="wnote">بوابة «${PNAME[t]}» <span class="mono">${t}</span> : المس المداخل وشوف الجدول</div>`;
       el.querySelectorAll('.wsw').forEach(b => b.onclick = () => { const i = +b.dataset.i; iv[i] ^= 1; iv[i] ? SND.on1() : SND.off0(); draw(); });
     };
     draw();
@@ -88,7 +88,7 @@ const Widget = {
     el.innerHTML = `<svg viewBox="0 0 300 150" width="100%" style="max-width:340px"><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="#fcc782"/></marker></defs>
       ${[['PC', 10, 60, '#f2e4cc'], ['ROM', 70, 60, '#f2e4cc'], ['CTL', 140, 10, '#f2e4cc'], ['ALU', 140, 100, '#f2e4cc'], ['MUX', 200, 60, '#7dffb0'], ['ACC', 250, 30, '#ef998f'], ['OUT', 250, 100, '#ef998f']].map(([n, x, y, c]) => `<rect x="${x}" y="${y}" width="44" height="30" rx="6" fill="#121929" stroke="${c}" stroke-width="2"/><text x="${x + 22}" y="${y + 19}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="11" fill="${c}">${n}</text>`).join('')}
       <g stroke="#fcc782" stroke-width="1.6" fill="none" marker-end="url(#ar)"><path d="M54 75H68"/><path d="M114 68L138 30"/><path d="M114 80L138 112"/><path d="M114 75H198"/><path d="M184 115H210V92"/><path d="M244 70L250 52"/><path d="M272 60V98"/><path d="M272 30V18H120V105H138"/></g></svg>
-      <div class="wnote">كل نبضة ساعة = تعليمة واحدة. البرنامج يعدّ ١ ← ٣ ← ٧ ← ١٥ فتمتلئ أضواء المدينة.</div>`;
+      <div class="wnote">كل نبضة ساعة = تعليمة واحدة. البرنامج يعدّ 1 ← 3 ← 7 ← 15 فتمتلئ أضواء المدينة.</div>`;
   }
 };
 
@@ -97,20 +97,20 @@ function bitCell(v, w, cls) { return `<span class="b ${cls || ''} ${v ? 'on' : '
 
 // ---------- guide pages
 const GUIDE = [
-  { h: 'المدينة مظلمة!', p: 'كل مرحلة دارة كهربائية صغيرة تحلّها بالبوابات المنطقية. عندما تنجح يضيء مبنى جديد في المدينة. أكمل المراحل الثلاث حتى يعود عقل إيبلا إلى العمل.', ill: 'city' },
-  { h: 'المفاتيح والمصابيح', p: 'على يسار اللوحة المفاتيح (المداخل) وعلى يمينها المصابيح (المخارج). المس المفتاح ليتبدّل بين <b class="on1">١</b> و<b class="on0">٠</b>. المفتاح البنفسجي يحمل عدداً كاملاً: المسه واختر العدد.', ill: 'io' },
-  { h: 'ضع البوابات', p: 'اسحب أي بوابة من الصندوق أسفل الشاشة إلى اللوحة، أو المسها فتوضع في مكان فارغ. اسحبها لتحرّكها، والمسها لتحديدها ثم احذفها 🗑.', ill: 'place' },
-  { h: 'وصّل الأسلاك', p: 'اسحب من نقطة خروج (يمين القطعة) إلى نقطة دخول (يسار قطعة أخرى). المخرج الواحد يغذّي مداخل كثيرة، لكن كل مدخل يأخذ سلكاً واحداً. اسحب طرف سلك موجود لتغييره، أو المس السلك لحذفه.', ill: 'wire' },
-  { h: 'جدول الحقيقة', p: 'يعرض كل الحالات التي يجب أن تنجح فيها دارتك. النقطة الخضراء = هذا السطر يعمل الآن. المس أي سطر لتجرّب تلك الحالة على اللوحة.', ill: 'table' },
-  { h: 'اجمع النجوم', p: 'لا زرّ للتحقّق: لحظة تصير دارتك صحيحة تُختبر وحدها سطراً سطراً وتفوز. ⭐⭐⭐ لمن يحلّها بأقل عدد من القطع. الاختراعات الجديدة تصير قطعاً جاهزة في صندوقك لتبني بها ما هو أكبر.', ill: 'stars' },
-  { h: 'حرّك الكاميرا', p: 'حرّك وكبّر وصغّر اللوحة بإصبعين (أو بعجلة الفأرة). زر ⤢ يعيد العرض، و↶ يتراجع عن آخر خطوة، و💡 يعطيك تلميحاً.', ill: 'cam' }
+  { h: 'المدينة مطفية!', p: 'كل مرحلة دارة كهربا زغيرة بتحلّها بالبوابات المنطقية. لما تنجح بيضوي مبنى جديد. خلّص المرحلتين ليرجع عقل إيبلا يشتغل.', ill: 'city' },
+  { h: 'المفاتيح والمصابيح', p: 'عيسار اللوحة المفاتيح (المداخل) وعيمينها المصابيح (المخارج). المس المفتاح ليتبدّل بين <b class="on1">1</b> و<b class="on0">0</b>. المفتاح البنفسجي يحمل عدداً كاملاً: المسه واختار العدد.', ill: 'io' },
+  { h: 'ضع البوابات', p: 'اسحب أي بوابة من الصندوق تحت للوحة، أو المسها فبتنحط لحالها. اسحبها لتحرّكها، والمسها لتحذفها 🗑.', ill: 'place' },
+  { h: 'وصّل الأسلاك', p: 'اسحب من نقطة خروج (يمين القطعة) لنقطة دخول (يسار قطعة تانية). المخرج بيغذّي مداخل كتيرة، بس كل مدخل بياخد سلك واحد. المس السلك لتحذفه.', ill: 'wire' },
+  { h: 'جدول الحقيقة', p: 'بيفرجيك كل الحالات اللي لازم تنجح فيها دارتك. النقطة الخضرا = هالسطر زابط. المس أي سطر لتجرّبه.', ill: 'table' },
+  { h: 'اجمع النجوم', p: 'أول ما تصير دارتك صح بتنفحص لحالها وبتربح. ⭐⭐⭐ للي بيحلّها بأقل قطع.', ill: 'stars' },
+  { h: 'حرّك الكاميرا', p: 'حرّك اللوحة وكبّرها بإصبعتين. زر ⤢ بيرجّع المنظر، و↶ بيرجّع خطوة، و💡 بيعطيك تلميح.', ill: 'cam' }
 ];
 function guideIll(k) {
   const g = (t, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})">${partSVG(t).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;
   const wire = (d, on) => `<path d="${d}" fill="none" stroke="${on ? '#faaa41' : '#2b3858'}" stroke-width="3" stroke-linecap="round" ${on ? 'style="filter:drop-shadow(0 0 4px #faaa41)"' : ''}/>`;
   switch (k) {
     case 'city': return `<svg viewBox="0 0 320 170">${[[40, 80, 30, '#2b3b5f'], [80, 50, 60, '#ffcf4a'], [125, 70, 40, '#2b3b5f'], [160, 30, 80, '#faaa41'], [205, 60, 50, '#eb7f73'], [245, 85, 25, '#2b3b5f']].map(([x, y, h, c]) => `<rect x="${x}" y="${y}" width="32" height="${h + 40}" rx="3" fill="#1a243a" stroke="${c}" stroke-width="1.5"/>${c !== '#2b3b5f' ? [0, 1, 2, 3].map(i => `<rect x="${x + 6 + (i % 2) * 12}" y="${y + 8 + Math.floor(i / 2) * 14}" width="7" height="8" fill="${c}"/>`).join('') : ''}`).join('')}<ellipse cx="160" cy="152" rx="140" ry="10" fill="#faaa41" opacity=".15"/><circle cx="270" cy="30" r="14" fill="none" stroke="#faaa41" stroke-width="3"/></svg>`;
-    case 'io': return `<svg viewBox="0 0 320 170">${g('IN', 20, 40, 1.4)}${g('IN', 20, 100, 1.4)}${g('OUT', 210, 70, 1.6)}<text x="55" y="38" fill="#faaa41" font-size="13" text-anchor="middle" font-family=CairoLocal>مفتاح = ١</text><text x="55" y="168" fill="#a9a293" font-size="13" text-anchor="middle" font-family=CairoLocal>مفتاح = ٠</text><text x="265" y="160" fill="#ffcf4a" font-size="13" text-anchor="middle" font-family=CairoLocal>مصباح</text></svg>`;
+    case 'io': return `<svg viewBox="0 0 320 170">${g('IN', 20, 40, 1.4)}${g('IN', 20, 100, 1.4)}${g('OUT', 210, 70, 1.6)}<text x="55" y="38" fill="#faaa41" font-size="13" text-anchor="middle" font-family=CairoLocal>مفتاح = 1</text><text x="55" y="168" fill="#a9a293" font-size="13" text-anchor="middle" font-family=CairoLocal>مفتاح = 0</text><text x="265" y="160" fill="#ffcf4a" font-size="13" text-anchor="middle" font-family=CairoLocal>مصباح</text></svg>`;
     case 'place': return `<svg viewBox="0 0 320 170"><rect x="10" y="120" width="300" height="44" rx="12" fill="rgba(255,255,255,.05)" stroke="rgba(164,178,211,.2)"/>${g('AND', 30, 122, .8)}${g('OR', 100, 122, .8)}${g('NOT', 170, 122, .8)}<path d="M200 130Q230 70 200 40" fill="none" stroke="#ffcf4a" stroke-width="2" stroke-dasharray="5 5"/>${g('NOT', 150, 10, 1.4)}<text x="270" y="30" font-size="28">👆</text></svg>`;
     case 'wire': return `<svg viewBox="0 0 320 170">${g('IN', 10, 60, 1.2)}${g('AND', 120, 50, 1.6)}${g('OUT', 240, 62, 1.2)}${wire('M82 89C110 89 100 76 126 76', true)}<circle cx="82" cy="89" r="6" fill="#faaa41"/><circle cx="126" cy="76" r="6" fill="none" stroke="#faaa41" stroke-width="2"/><text x="96" y="120" font-size="26">👆</text><text x="160" y="160" fill="#a9a293" font-size="12" text-anchor="middle" font-family=CairoLocal>من الخروج ← إلى الدخول</text></svg>`;
     case 'table': return `<svg viewBox="0 0 320 170" font-family="JetBrains Mono" font-size="15">${[[0, 0, 0, 1], [0, 1, 1, 1], [1, 0, 1, 0], [1, 1, 1, 0]].map((r, i) => `<rect x="40" y="${18 + i * 36}" width="240" height="30" rx="8" fill="${i === 1 ? 'rgba(250,170,65,.12)' : 'rgba(255,255,255,.04)'}"/><text x="80" y="${38 + i * 36}" fill="${r[0] ? '#faaa41' : '#736c5f'}">${r[0]}</text><text x="120" y="${38 + i * 36}" fill="${r[1] ? '#faaa41' : '#736c5f'}">${r[1]}</text><text x="190" y="${38 + i * 36}" fill="${r[2] ? '#ffcf4a' : '#736c5f'}">${r[2]}</text><circle cx="250" cy="${33 + i * 36}" r="6" fill="${r[3] ? '#6dff8e' : '#ff5d6c'}"/>`).join('')}</svg>`;

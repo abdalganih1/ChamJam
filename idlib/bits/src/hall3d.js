@@ -61,14 +61,14 @@ const Hall = (function () {
       const col = new THREE.Group(); [-1, 1].forEach(s => { for (let i = 0; i < 3; i++) { const b = piece(m, 'Colonnade_Bay'); b.position.set(s * 34, 0, 8 + i * 15); col.add(b); } }); g.add(bake(col));
       const rack = bake(piece(m, 'Tablet_Rack')); [-1, 1].forEach(s => { const r = rack.clone(); r.userData.s = s; g.add(r); H._racks.push(r); });
       [[-1, 3, 0], [-1, 6.3, 1], [1, 3.5, 0.5]].forEach(([s, dz, k]) => { const j = piece(m, 'Ebla_Jar'); j.scale.setScalar(k ? 0.8 : 1); j.userData.p = [s, dz]; g.add(j); H._jars.push(j); });
-      [-1, 1].forEach(s => { const L = piece(m, 'Ebla_Lantern'); const pl = new THREE.PointLight('#ffb46a', 55, 80, 1.3); L.add(pl); L.userData.pl = pl; L.userData.s = s; g.add(L); lamps.push(L); });
+      [-1, 1].forEach(s => { const L = piece(m, 'Ebla_Lantern'); const pl = new THREE.PointLight('#ffb46a', 24, 80, 1.3); L.add(pl); L.userData.pl = pl; L.userData.s = s; g.add(L); lamps.push(L); });
       const cd = find(m, 'Conduit'); [-1, 1].forEach(s => { const p = new THREE.Group(), k = cd.clone(true); k.position.x += 9; p.add(k); p.userData.s = s; g.add(p); H._pipes.push(p); });
       const fr = new THREE.Group(); ['Console_Frame', 'Console_Back'].forEach(n => { const k = piece(m, n); if (n === 'Console_Back') { k.position.z = 0.3; k.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.side = THREE.DoubleSide; o.material.color.multiplyScalar(0.35); } }); } fr.add(k); }); fr.userData.ros = piece(m, 'Console_Rosette'); g.add(fr, fr.userData.ros); H._frame = fr;
       H._plinth = piece(m, 'Console_Plinth'); H._step = piece(m, 'Console_Step'); g.add(H._plinth, H._step);
       if (H._pw) H.fitPanel(H._pw, H._ph);
     });
     // fill light on the console so it reads clearly
-    const sp = new THREE.SpotLight('#ffe0b0', 18, 90, 0.6, 0.6, 1.1); sp.position.set(0, 26, 30); g.add(sp); g.add(sp.target); H._spot = sp;
+    const sp = new THREE.SpotLight('#ffe0b0', 11, 90, 0.6, 0.6, 1.1); sp.position.set(0, 26, 30); g.add(sp); g.add(sp.target); H._spot = sp;
     return g;
   };
   // fit the architecture around a panel of size pw x ph (room units)
@@ -90,6 +90,6 @@ const Hall = (function () {
     H._pipes.forEach(p => { p.position.set(p.userData.s * (pw / 2 - 1), 0, 0); p.scale.set(-p.userData.s, (yc - ph / 2) / 4.2, 1); });
     H._spot.target.position.set(0, yc, 0);
   };
-  H.tick = function (t) { lamps.forEach((L, i) => { L.rotation.z = Math.sin(t * 0.9 + i) * 0.03; L.userData.pl.intensity = 55 + Math.sin(t * 7.3 + i * 2) * 1.5 + Math.sin(t * 13 + i); }); };
+  H.tick = function (t) { lamps.forEach((L, i) => { L.rotation.z = Math.sin(t * 0.9 + i) * 0.03; L.userData.pl.intensity = 24 + Math.sin(t * 7.3 + i * 2) * 1.5 + Math.sin(t * 13 + i); }); };
   return H;
 })();

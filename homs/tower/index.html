@@ -139,7 +139,7 @@ function botSVG(c, num) {
    <rect x="12" y="18" width="56" height="94" rx="5" fill="#d9dde3" stroke="#0005" stroke-width="2"/>
    <rect x="12" y="18" width="56" height="9" rx="4" fill="${c}"/>
    <rect x="18" y="31" width="44" height="28" rx="4" fill="#0b1324" stroke="${c}" stroke-width="2"/>
-   <text x="40" y="52" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="sans-serif">${num}</text>
+   <text x="40" y="52" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="Cairo,sans-serif">${num}</text>
    <circle class="eye" cx="22" cy="35" r="2" fill="#6ff"/>
    ${leds}
    <line x1="40" y1="62" x2="40" y2="110" stroke="#0002" stroke-width="1.5"/>
@@ -239,7 +239,7 @@ async function escape() {
   R.sfx.zap(); lives = 0; drawCity(0); window.ZARA && ZARA.fail();
   b.style.transition = 'transform .8s, opacity .8s'; b.style.transform = 'translateY(-40px) scale(.6)'; b.style.opacity = '0';
   await R.wait(900);
-  R.overlay('ov', `<h2>زيرو أطفأ المحطة! 😈</h2><p>البرج الدخيل كان رقم ${spy + 1}</p>
+  R.overlay('ov', `<h2>زيرو طفّى المحطة! 😈</h2><p>البرج الدخيل كان رقم ${spy + 1}</p>
     <div class="row"><button class="btn big" onclick="start(${lvIdx})">↻ جرّب مرة تانية</button><button class="btn ghost" onclick="finish()">↩</button></div>`);
 }
 function intro(kind, go) {

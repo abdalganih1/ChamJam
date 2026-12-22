@@ -90,7 +90,7 @@ html.emb #card{bottom:74px}html.emb .story{bottom:74px}@media (max-height:520px)
   <div class="ttl">حماة <div class="dots" id="dots"></div></div>
   <button class="ib" id="rst" aria-label="ابدأ من جديد">↺</button>
   <button class="ib" id="mus" aria-label="الموسيقى">🔊</button>
-  <button class="ib" id="back" aria-label="العودة إلى الخريطة">🗺 الخريطة</button>
+  <button class="ib" id="back" aria-label="رجوع للخريطة">🗺 الخريطة</button>
 </div>
 <div id="pins"></div>
 <div id="card"><button id="cx" aria-label="إغلاق">✕</button><div class="ic" id="cic"></div><div><h2 id="ctt"></h2><div class="st" id="cst"></div></div><button id="play" aria-label="العب">▶</button></div>
@@ -99,8 +99,8 @@ html.emb #card{bottom:74px}html.emb .story{bottom:74px}@media (max-height:520px)
 <div id="toast"><div class="ic" id="tic"></div><div><small>مكافأة</small><b id="ttt"></b></div></div>
 <div id="ov"><iframe id="ifr" title="المهمة" allow="autoplay"></iframe></div>
 <button id="ovx" aria-label="إغلاق المهمة">✕</button>
-<div class="story hide" id="intro"><div class="story-t" id="sT"></div><p id="sP"></p><button class="go" id="igo">التالي</button><button class="skip" id="sSkip">تخطَّ</button></div>
-<div class="story hide" id="fin"><h2 class="fin-t">🟢 حماة خضراء</h2><p id="fst">عقلك رجّع الضو لحماة</p><div class="fbtns"><button class="go nx" id="fgo">التالي</button><button class="go rp" id="frep">↺ العب حماة من جديد</button></div></div>
+<div class="story hide" id="intro"><div class="story-t" id="sT"></div><p id="sP"></p><button class="go" id="igo">كمّل</button><button class="skip" id="sSkip">تخطّى</button></div>
+<div class="story hide" id="fin"><h2 class="fin-t">🟢 حماة خضرا</h2><p id="fst">عقلك رجّع الضو لحماة</p><div class="fbtns"><button class="go nx" id="fgo">كمّل</button><button class="go rp" id="frep">↺ العب حماة من جديد</button></div></div>
 <div id="load">حماة…</div>
 
 <script type="module">
@@ -384,7 +384,7 @@ const city = { win: [], lamps: [] };
   const awn = cv(128, 32, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#fff6e5' : '#c8263a'; x.fillRect(i * 16, 0, 16, h); } });
   mesh(new THREE.BoxGeometry(12, 7, 9), std(0xf3ead6), cx, 6.5, cz);
   const aw = mesh(new THREE.BoxGeometry(12.5, .3, 3.5), std(0xffffff, { map: awn }), cx, 8, cz + 6); aw.rotation.x = .35;
-  const signTex = cv(256, 48, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#d6ecf5'); g.addColorStop(1, '#9cc7da'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.direction = 'rtl'; x.font = '900 38px Tahoma,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 5; x.strokeStyle = '#fff'; x.strokeText('سلورة', w / 2, h / 2 + 2); x.fillStyle = '#d3263a'; x.fillText('سلورة', w / 2, h / 2 + 2); });
+  const signTex = cv(256, 48, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#d6ecf5'); g.addColorStop(1, '#9cc7da'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.direction = 'rtl'; x.font = '900 38px Cairo'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 5; x.strokeStyle = '#fff'; x.strokeText('سلورة', w / 2, h / 2 + 2); x.fillStyle = '#d3263a'; x.fillText('سلورة', w / 2, h / 2 + 2); });
   const sign = mesh(new THREE.BoxGeometry(11, 2.1, .3), std(0xffffff, { map: signTex, emissive: 0xffffff, emissiveMap: signTex, emissiveIntensity: .25 }), cx, 10.6, cz + 4.6);
   const shopLamp = glow(0xffc46a, 10, cx, 6.5, cz + 6); shopLamp.visible = false;
   city.sign = sign; city.shopLamp = shopLamp;
@@ -570,7 +570,7 @@ addEventListener('pointerup', () => { drag = null; });
 const pins = P.map((p, i) => {
   const el = document.createElement('div'); el.className = 'pin';
   el.innerHTML = `<div class="dot"></div><div class="n">${M[i].ic}<span>${M[i].t}</span><em></em></div>`;
-  el.onclick = e => { e.stopPropagation(); play('click_002'); if (locked(i)) { toastMsg('🔒', 'ابدأ بالعلامة الحمراء'); return; } openCard(i); };
+  el.onclick = e => { e.stopPropagation(); play('click_002'); if (locked(i)) { toastMsg('🔒', 'ابدأ بالعلامة الحمرا'); return; } openCard(i); };
   $('pins').appendChild(el); return el;
 });
 const dots = M.map(() => { const d = document.createElement('i'); $('dots').appendChild(d); return d; });

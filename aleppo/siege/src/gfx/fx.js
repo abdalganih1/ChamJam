@@ -55,7 +55,7 @@ export class FX {
   // علامة فوق رأس الروبوت (! أو ؟)
   mark(obj, ch = '!', col = '#ffd84a', life = 1.6) {
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
-    x.font = '900 52px sans-serif'; x.textAlign = 'center'; x.fillStyle = col; x.strokeStyle = '#000'; x.lineWidth = 5; x.strokeText(ch, 32, 50); x.fillText(ch, 32, 50);
+    x.font = '900 52px Cairo'; x.textAlign = 'center'; x.fillStyle = col; x.strokeStyle = '#000'; x.lineWidth = 5; x.strokeText(ch, 32, 50); x.fillText(ch, 32, 50);
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false, toneMapped: false })); s.scale.setScalar(.45); s.renderOrder = 50; this.scene.add(s);
     this.items.push({ life, max: life, upd: it => { const t = 1 - it.life / it.max; s.position.set(obj.position.x, obj.position.y + 1.15 + Math.sin(t * 20) * .03 + t * .2, obj.position.z); s.material.opacity = Math.min(1, it.life * 3); }, end: () => this.scene.remove(s) });
   }

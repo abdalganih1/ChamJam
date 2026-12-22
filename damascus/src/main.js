@@ -5,17 +5,16 @@ import { buildWorld } from './world.js';
 import { h } from './ui.js';
 import * as ST from './state.js';
 import { initAudio, sfx, toggleMute } from './audio.js';
-import { startTelegraph } from './telegraph.js';
 import { startTunnels } from './tunnels.js';
-import { startGates } from './binary.js'; // الأبواب السبعة = أبواب الأرقام (gates.js القديمة بالنسخ غير مربوطة)
+import { startGates } from './binary.js'; // الأبواب السبعة = أبواب الأرقام
 import { rewardArt } from './rewardArt.js';
-import { startPuzzle } from './puzzle.js'; // الأموي = لوحة بردى (إعادة تركيب)؛ lamps.js و parity.js و mosaic.js غير مربوطة
+import { startPuzzle } from './puzzle.js'; // الأموي = لوحة بردى (إعادة تركيب)
 import { idleHint, fitCards } from './radaa.js';
 
 const E = createEngine(document.getElementById('game'));
 const W = buildWorld(E);
 const UI = document.getElementById('ui');
-const START = { train: startTelegraph, tunnels: startTunnels, gates: startGates, umayyad: startPuzzle };
+const START = { tunnels: startTunnels, gates: startGates, umayyad: startPuzzle };
 let mission = null, hubTick = null;
 
 // ---------- شريط علوي ----------
@@ -64,10 +63,10 @@ function toggleInv(force) {
           onclick: () => {
             const res = mission.onReward ? mission.onReward(id) : null;
             out.className = 'inv-msg ' + (res && res.ok ? 'ok' : 'bad');
-            out.innerHTML = `<b>${r.name}:</b> ` + (res ? res.text : 'لا يحدث شيء هنا. ربما تحتاجها في مكان آخر.');
+            out.innerHTML = `<b>${r.name}:</b> ` + (res ? res.text : 'ما صار شي هون. يمكن تلزمك بمكان تاني.');
             sfx(res && res.ok ? 'ok' : 'err', 0.5);
           }
-        }, 'استخدم هنا') : null);
+        }, 'استعملها هون') : null);
     })));
 }
 
@@ -135,19 +134,19 @@ function hub() {
   const nextId = (ST.MISSIONS.find(m => !ST.isDone(m.id) && ST.isOpen(m.id)) || {}).id;
   const pins = ST.MISSIONS.map((m, i) => {
     const st = ST.isDone(m.id) ? 'done' : ST.isOpen(m.id) ? 'open' : 'locked';
-    const pin = h('button', { class: 'pin ' + st + (m.id === nextId ? ' next' : ''), onclick: () => st === 'locked' ? toast(`🔒 ${m.place} مقفل. المهام بالترتيب: ابدأ بالعلامة الحمراء.`) : openMission(m.id) },
+    const pin = h('button', { class: 'pin ' + st + (m.id === nextId ? ' next' : ''), onclick: () => st === 'locked' ? toast(`🔒 ${m.place} مسكّرة. الألعاب بالترتيب: ابدأ بالعلامة الحمرا.`) : openMission(m.id) },
       h('span', { class: 'pin-dot' }, st === 'done' ? '✓' : st === 'locked' ? '🔒' : String(i + 1)),
       h('span', { class: 'pin-lbl' }, m.place, ST.starsOf(m.id) ? h('em', {}, ' ' + '★'.repeat(ST.starsOf(m.id))) : null));
     layer.append(pin); return [pin, SPOTS[m.id]()];
   });
   const card = ST.allDone()
     // شاشة التحرير متل حلب (المستخدم 2026-12-21): العالم كله بعلامات ✓، وتحته بطاقة صغيرة: سطر + «التالي» + «العب من جديد»
-    ? h('div', { class: 'hub-card good lib' }, h('h3', {}, '🟢 دمشق خضراء'), h('p', {}, 'عقلك رجّع الضو لسوريا كلها'),
+    ? h('div', { class: 'hub-card good lib' }, h('h3', {}, '🟢 دمشق خضرا'), h('p', {}, 'عقلك رجّع الضو لسوريا كلها'),
       h('div', { class: 'lib-btns' },
         h('button', { class: 'cta green', onclick: () => { sfx('click'); if (EMBED) backToMap(); else location.href = 'https://radaa-map.pages.dev/'; } }, 'التالي'),
         // المستخدم 2026-12-21: دايماً زر يرجعني ألعب بنفس المدينة
         h('button', { class: 'cta ghost replay', onclick: () => { card.remove(); sfx('click'); toast('↺ اختار أي علامة وارجع العبها'); } }, '↺ العب دمشق من جديد')))
-    : h('div', { class: 'hub-card' }, h('p', {}, 'ابدأ بالعلامة الحمراء'));
+    : h('div', { class: 'hub-card' }, h('p', {}, 'ابدأ بالعلامة الحمرا'));
   layer.append(card);
   // الكاميرا بعد ما تنوجد البطاقة، بارتفاعها الحقيقي (مراجعة اللمس DI-02)
   const [cp, cl] = hubCamera(card.offsetHeight);
@@ -190,12 +189,12 @@ function openMission(id) {
       const first = ST.complete(id, stars); status();
       const r = ST.REWARDS[m.reward];
       const box = h('div', { class: 'win-card' },
-        h('div', { class: 'win-title' }, 'اكتملت المهمة'),
+        h('div', { class: 'win-title' }, 'خلّصت اللعبة'),
         h('div', { class: 'stars' }, '★'.repeat(stars) + '☆'.repeat(3 - stars)),
         h('p', { class: 'win-text' }, text),
         fact ? h('p', { class: 'win-fact' }, fact) : null,
         first ? (() => { const art = h('div', { class: 'reward-art' }); art.innerHTML = rewardArt(m.reward); return h('div', { class: 'reward has-art' }, art, h('div', { class: 'reward-txt' }, h('small', {}, '🎁 مكافأة جديدة'), h('b', {}, r.name), h('span', {}, '«' + r.desc + '»'))); })() : null,
-        h('button', { class: 'cta green', onclick: () => deepLink && EMBED && !ST.allDone() ? backToMap() : hub() }, deepLink && EMBED && !ST.allDone() ? 'ارجع إلى خريطة سوريا' : ST.allDone() ? 'شاهد دمشق' : 'إلى خريطة دمشق'));
+        h('button', { class: 'cta green', onclick: () => deepLink && EMBED && !ST.allDone() ? backToMap() : hub() }, deepLink && EMBED && !ST.allDone() ? 'ارجع لخريطة سوريا' : ST.allDone() ? 'شوف دمشق' : 'على خريطة دمشق'));
       // تكامل مع خريطة اللعبة الأساسية: نبلغ الصفحة الأم بانتهاء المهمة
       notifyDone(id, stars);
       hud.append(h('div', { class: 'center-start' }, box));
@@ -253,8 +252,8 @@ function story() {
   // منحكي بس فصل دمشق، الفصل الأخير.
   let introSeen = false; try { introSeen = localStorage.getItem('radaa.introSeen') === '1'; } catch (e) {}
   const general = [
-    ['2034', 'زيرو، فيروس صنعه ذكاء اصطناعي، أطفأ «سيلك لينك» وكل جهاز.'],
-    ['2044', 'عشر سنين والآلات تفكّر عن الناس، والناس نسيت كيف تفكّر. إلا أنت: عقل بشري لسا شغّال.']
+    ['2034', 'زيرو، فيروس عمله ذكاء اصطناعي، طفّى «سيلك لينك» وكل جهاز.'],
+    ['2044', 'عشر سنين والآلات عم تفكّر عن الناس، والناس نسيت كيف بتفكّر. إلا إنت: عقل بشري لسا شغّال.']
   ];
   const lines = [
     ...(introSeen ? [] : general),
@@ -264,7 +263,7 @@ function story() {
   if (!introSeen) try { localStorage.setItem('radaa.introSeen', '1'); } catch (e) {}
   let i = 0;
   const title = h('div', { class: 'story-title' }), text = h('p', {}), next = h('button', { class: 'cta' }, 'التالي');
-  const card = h('div', { class: 'story-card' }, title, text, next, h('button', { class: 'skip', onclick: go }, 'تخطَّ'));
+  const card = h('div', { class: 'story-card' }, title, text, next, h('button', { class: 'skip', onclick: go }, 'تخطّى'));
   layer.append(card);
   function show() { title.textContent = lines[i][0]; text.textContent = lines[i][1]; next.textContent = i < lines.length - 1 ? 'التالي' : 'شغّل عقلك'; card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); }
   function go() { ST.state.seenStory = true; ST.save(); hub(); }
