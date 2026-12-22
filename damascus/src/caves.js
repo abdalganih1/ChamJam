@@ -74,11 +74,11 @@ export function decorate(id, g) {
     const rm = std(0x7a5630), pts = [];
     for (let k = 0; k < 7; k++) { const s = k % 2 ? 1 : -1, x = s * R(14, 34), z = R(-22, 14); const c = new THREE.CatmullRomCurve3([new THREE.Vector3(x * 0.5, 50, z - 6), new THREE.Vector3(x * 0.8, 34, z + R(-6, 6)), new THREE.Vector3(x + R(-5, 5), 16, z), new THREE.Vector3(x + R(-3, 3), -1, z + R(-5, 5))]); g.add(new THREE.Mesh(new THREE.TubeGeometry(c, 18, R(0.6, 1.5), 5), rm)); }
     const caps = [], stems = []; for (let i = 0; i < 26; i++) { const [x, z] = flank(i, 9, 30), h = R(1, 5), w = R(0.8, 2.6); stems.push([x, h / 2, z, w * 0.25, h, w * 0.25]); caps.push([x, h, z, w, w * 0.6, w]); }
-    many(g, once('cyl', () => new THREE.CylinderGeometry(1, 1.12, 1, 12)), std(0xdfe8c8), stems);
-    const cm = glow(0x4dffa0, 0.9); many(g, once('cap', () => new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2)), cm, caps);
+    many(g, once('cyl', () => new THREE.CylinderGeometry(1, 1.12, 1, 12)), std(0x93a37c), stems);
+    const cm = glow(0x2fc878, 0.4); many(g, once('cap', () => new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2)), cm, caps);
     const pg = new THREE.BufferGeometry(); for (let i = 0; i < 50; i++) pts.push(R(-32, 32), R(3, 28), R(-28, 26)); pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
     const fly = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xe8ff9a, size: 0.7, transparent: true, opacity: 0.9, depthWrite: false })); g.add(fly);
-    return t => { cm.emissiveIntensity = 0.8 + Math.sin(t * 1.5) * 0.3; fly.position.set(Math.sin(t * 0.5) * 2, Math.sin(t * 0.8) * 1.4, Math.cos(t * 0.4) * 2); };
+    return t => { cm.emissiveIntensity = 0.38 + Math.sin(t * 1.5) * 0.14; fly.position.set(Math.sin(t * 0.5) * 2, Math.sin(t * 0.8) * 1.4, Math.cos(t * 0.4) * 2); };
   }
   if (id === 'core') { // غرفة سيلك لينك: خزائن الشبكة، وحزم ليف مضوّية رايحة لفوق للأبراج
     const box = once('box', () => new THREE.BoxGeometry(1, 1, 1)), rk = std(0x1c2c3c, { metalness: 0.5, roughness: 0.45 });
