@@ -342,7 +342,7 @@ function finish(win) {
 }
 $('play').onclick = () => { initAudio(); $('start').classList.remove('on'); startGame(); };
 fit($('start')); say('…إشارة؟');
-if (self.RADAA_VOICE) RADAA_VOICE.load([].concat(LINES.start, LINES.ok, LINES.bad, LINES.round, ['لا لا لا!', 'كيف بهذه السرعة؟!', 'دروعي!', 'خسرت هذه الجولة… لكننا لم ننتهِ بعد.', 'لااا… إنسان ما زال يفكّر!', 'مجرّد آلة… مثل الباقين.']));
+if (self.RADAA_VOICE && RADAA_VOICE.load) RADAA_VOICE.load([].concat(LINES.start, LINES.ok, LINES.bad, LINES.round, ['لا لا لا!', 'كيف بهذه السرعة؟!', 'دروعي!', 'خسرت هذه الجولة… لكننا لم ننتهِ بعد.', 'لااا… إنسان ما زال يفكّر!', 'مجرّد آلة… مثل الباقين.']));
 window.__human = { MG, get hearts() { return hearts; }, get round() { return round; }, get idx() { return idx; }, startGame, finish, get busy() { return busy; }, get cur() { return cur; } };
 </script>
 <script type="module" src="hall.js"></script>

@@ -96,18 +96,19 @@
     if (card || performance.now() - since < 3000) return true;
     ensure(); if (bub) bub.style.top = Math.round(low + 8) + 'px'; return false;
   }
+  function canLoad() { return !!(window.RADAA_VOICE && RADAA_VOICE.load); } // نسخة قديمة مخزّنة من radaa-audio.js لحظة التحديث ما فيها load
   function next() {
     if (busy || !queue.length) return; busy = true;
     if (topBusy()) { busy = false; clearTimeout(waitT); waitT = setTimeout(next, 500); return; }
     var it = queue.shift(), V = window.RADAA_VOICE; ensure(); if (!bub) { busy = false; return; }
     // الفقاعة بتستنى تسجيل الجملة (ثانية ونص بالكتير) حتى تطلع الكتابة مع الصوت
-    Promise.race([V ? V.load([it.t]) : 0, new Promise(function (ok) { setTimeout(ok, 1500); })]).then(function () {
+    Promise.race([canLoad() ? V.load([it.t]) : 0, new Promise(function (ok) { setTimeout(ok, 1500); })]).then(function () {
       bub.querySelector('.rz-t').textContent = it.t; var sec = V ? V.say(it.t) : 0; if (!sec) tone();
       requestAnimationFrame(function () { bub.classList.add('on'); });
       clearTimeout(hideT); hideT = setTimeout(function () { bub.classList.remove('on'); setTimeout(function () { busy = false; next(); }, 500); }, Math.max(it.ms, sec * 1000 + 700));
     });
   }
-  function say(t, ms) { if (!t) return; if (window.RADAA_VOICE) RADAA_VOICE.load([t]); queue.push({ t: String(t), ms: ms || Math.min(6000, 2400 + String(t).length * 45) }); next(); }
+  function say(t, ms) { if (!t) return; if (canLoad()) RADAA_VOICE.load([t]); queue.push({ t: String(t), ms: ms || Math.min(6000, 2400 + String(t).length * 45) }); next(); }
   function glitch() { if (!document.body) return; var g = document.createElement('div'); g.className = 'rz-gl'; ensure(); document.body.appendChild(g); tone(); setTimeout(function () { g.remove(); }, 800); }
   window.RADAA_ZERO = { say: say, glitch: glitch, memory: memory };
 
@@ -126,7 +127,7 @@
     var key = game.gov + '.' + game.mission;
     if (shownFor[key]) return; shownFor[key] = 1;
     if (window.RADAA_HIT) RADAA_HIT.game(game.gov, game.mission);
-    if (window.RADAA_VOICE) RADAA_VOICE.load([game.zero[0], memLine()]);
+    if (canLoad()) RADAA_VOICE.load([game.zero[0], memLine()]);
     var go = function () { setTimeout(function () { glitch(); say(game.zero[0]); var ml = memLine(); if (ml) say(ml); }, 1200); };
     // إذا كانت للّعبة شاشة «خذ أداتين»، زيرو يتكلّم بعد اختيار الأدوات
     if (window.RADAA_TOOLS && window.RADAA_TOOLS.ready) window.RADAA_TOOLS.ready.then(go); else go();
