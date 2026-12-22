@@ -917,11 +917,13 @@ let dragLine = null;
 function setRay(e) { ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); }
 function anyOverlay() { return document.querySelector('.overlay.show') || building; }
 
+let early = null; // لمسة على محافظة والكاميرا لسا عم توصل: منتذكّرها ومنفتحها أول ما توصل
 canvas.addEventListener('pointerdown', (e) => {
+  if (!started && !DIRECTOR && !anyOverlay()) { setRay(e); const h = ray.intersectObjects(provMeshes)[0]; early = h ? h.object.userData.iso : null; }
   if (!started || anyOverlay()) return;
-  if (DIRECTOR) { down = { x: e.clientX, y: e.clientY, t: now }; return; }
+  if (DIRECTOR) { down = { x: e.clientX, y: e.clientY, t: e.timeStamp }; return; }
   setRay(e);
-  if (raid.on) { if (ray.intersectObject(raid.head).length) { hitWorm(); controls.enabled = false; down = { x: e.clientX, y: e.clientY, t: now, worm: true }; return; } }
+  if (raid.on) { if (ray.intersectObject(raid.head).length) { hitWorm(); controls.enabled = false; down = { x: e.clientX, y: e.clientY, t: e.timeStamp, worm: true }; return; } }
   const picks = Object.values(P).map((p) => p.pick);
   const hit = ray.intersectObjects(picks)[0];
   if (hit) {
@@ -930,11 +932,11 @@ canvas.addEventListener('pointerdown', (e) => {
     if (S.prov[iso].st === 2 && outs.length && !(isl && isl.active)) {
       controls.enabled = false;
       drag = { from: iso, outs, snap: -1 };
-      down = { x: e.clientX, y: e.clientY, t: now, node: iso };
+      down = { x: e.clientX, y: e.clientY, t: e.timeStamp, node: iso };
       sfx('click', 0.4, 0.8); return;
     }
   }
-  down = { x: e.clientX, y: e.clientY, t: now };
+  down = { x: e.clientX, y: e.clientY, t: e.timeStamp };
 });
 canvas.addEventListener('pointermove', (e) => {
   if (drag) {
@@ -970,7 +972,7 @@ window.addEventListener('pointerup', (e) => {
   controls.enabled = started;
   if (down.worm) { down = null; return; }
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
-  if (moved < 8 && now - down.t < 0.5 && e.target === canvas) {
+  if (moved < 10 && e.timeStamp - down.t < 600 && e.target === canvas) {
     setRay(e); const h = ray.intersectObjects(provMeshes)[0];
     if (DIRECTOR) { if (h) director.click(h.object.userData.iso); }
     else if (isl && isl.active) { /* داخل الجزيرة: المحطات هي الأزرار */ }
@@ -1304,7 +1306,7 @@ async function intro() {
   await mapReady;
   const go = $('#intro-go').onclick = async () => {
     if (teamSaved() || urlRoom()) leaveTeam();
-    await initAudio().catch(() => {});
+    initAudio().catch(() => {}); // بلا انتظار: ملفات الصوت بتلحق، والزر بيستجيب فوراً
     $('#intro').classList.remove('show'); sfx('click', 0.5);
     if (fresh) await prologue(); else { await homeView(1.8); }
     introSeen();
@@ -1312,6 +1314,7 @@ async function intro() {
     const red = Object.keys(S.prov).find((k) => S.prov[k].st === 1);
     if (fresh) hint('اضغط على إدلب لتبلّش', 6000);
     else if (red) hint(`${GOV[red].name} ناطرتك`, 4000);
+    if (early && S.prov[early] && S.prov[early].st > 0) { hideHint(); onProvince(early); } early = null;
   };
   // لاعب راجع (مثلاً بعد فوز أو تحديث تلقائي): بلا بطاقة فردي/جماعي، بيكمل مباشرة. الجماعي من ⚙ الإعدادات
   if (!fresh && !room && !sv) { addEventListener('pointerdown', () => initAudio().catch(() => {}), { once: true }); go(); }
