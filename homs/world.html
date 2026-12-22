@@ -71,6 +71,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070f;font-family:Ca
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {createCity,mergeStatic} from '../../radaa-city.js'; // عدّة المدينة المشتركة (map-web/public)
+const LITE=!!(self.RADAA_PERF&&RADAA_PERF.lite);
 
 // ================= state =================
 const KEY='chamjam.homs.world.v1';
@@ -100,7 +102,7 @@ R.setPixelRatio(Math.min(devicePixelRatio,1.75));
 // size from the element itself (iOS iframes can report a wrong innerWidth/innerHeight)
 let VW=1,VH=1;function vp(){const c=document.documentElement;VW=c.clientWidth||innerWidth;VH=c.clientHeight||innerHeight;}vp();R.setSize(VW,VH,false);
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;R.outputColorSpace=THREE.SRGBColorSpace;
-const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0b1028,.0019);
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x101a3c,.00125);
 const cam=new THREE.PerspectiveCamera(45,VW/VH,1,4000);
 const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.maxPolarAngle=1.25;ctl.minDistance=40;ctl.maxDistance=1300;ctl.enablePan=true;ctl.screenSpacePanning=false;
 var inHub=false,refit=0;function onSize(){vp();if(inHub){clearTimeout(refit);refit=setTimeout(()=>{if(inHub){const hv=hubView();flyTo(hv.p,hv.t,.8);}},250);}cam.aspect=VW/VH;cam.fov=VW<VH?62:45;cam.updateProjectionMatrix();R.setSize(VW,VH,false);}onSize();addEventListener('resize',onSize);if(window.ResizeObserver)new ResizeObserver(onSize).observe(document.documentElement);if(window.visualViewport)visualViewport.addEventListener('resize',onSize);
@@ -127,7 +129,8 @@ const limestone=new THREE.MeshStandardMaterial({map:stoneTex,roughness:.9});
 const basalt=M(0x3a3634,{r:.9});
 // lit groups: each has emissive mats + lights, value 0..1
 const LIT={};
-function litMat(group,color,base=.05,max=2.4){const m=M(0x222222,{e:color,ei:base});(LIT[group]??={mats:[],lights:[],v:0}).mats.push([m,base,max]);return m;}
+const litCache={};
+function litMat(group,color,base=.05,max=2.4){const ck=[group,color,base,max].join();if(litCache[ck])return litCache[ck];const m=litCache[ck]=M(0x222222,{e:color,ei:base});(LIT[group]??={mats:[],lights:[],v:0}).mats.push([m,base,max]);return m;}
 function litLight(group,light,max){(LIT[group]??={mats:[],lights:[],v:0}).lights.push([light,max]);light.intensity=0;scene.add(light);return light;}
 function setLit(group,v,dur=1.5){const L=LIT[group];if(!L)return;const from=L.v;let t=0;const f=dt=>{t+=dt/dur;const k=Math.min(1,t);const val=from+(v-from)*k;L.mats.forEach(([m,b,mx])=>m.emissiveIntensity=b+(mx-b)*val);L.lights.forEach(([l,mx])=>l.intensity=mx*val);if(k>=1)ticks.delete(f);};ticks.add(f);L.v=v;}
 
@@ -135,37 +138,34 @@ function setLit(group,v,dur=1.5){const L=LIT[group];if(!L)return;const from=L.v;
 // sky
 const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{uLit:{value:0}},
   vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform float uLit;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);vec3 top=mix(vec3(.01,.02,.06),vec3(.08,.16,.36),uLit),hor=mix(vec3(.06,.08,.16),vec3(.9,.5,.3),uLit*.8);gl_FragColor=vec4(mix(hor,top,pow(h,.45)),1.);}'}));
+  fragmentShader:'uniform float uLit;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);vec3 top=mix(vec3(.012,.022,.07),vec3(.05,.11,.28),uLit),hor=mix(vec3(.07,.1,.22),vec3(.86,.46,.26),uLit*.8);gl_FragColor=vec4(mix(hor,top,pow(h,.45)),1.);}'}));
 scene.add(sky);
 {const p=[];for(let i=0;i<2000;i++){const th=rnd()*6.283,ph=Math.acos(.05+rnd()*.95);p.push(2800*Math.sin(ph)*Math.cos(th),2800*Math.cos(ph),2800*Math.sin(ph)*Math.sin(th));}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.3,sizeAttenuation:false,fog:false})));}
 const moon=new THREE.Mesh(new THREE.SphereGeometry(50,20,12),new THREE.MeshBasicMaterial({color:0xfff4d6,fog:false}));moon.position.set(-1200,800,-1800);scene.add(moon);
-scene.add(new THREE.HemisphereLight(0x7a92d8,0x2a2218,.95));
-const moonL=new THREE.DirectionalLight(0xa8bcff,1.1);moonL.position.set(-250,400,150);moonL.castShadow=true;moonL.shadow.mapSize.set(2048,2048);Object.assign(moonL.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:1200});scene.add(moonL);
+scene.add(new THREE.HemisphereLight(0x8ba4e8,0x3a3026,1.25));
+const moonL=new THREE.DirectionalLight(0xb4c6ff,1.7);moonL.position.set(-250,400,150);moonL.castShadow=true;moonL.shadow.mapSize.set(2048,2048);Object.assign(moonL.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:1200});scene.add(moonL);
 
-// terrain with hills and Krak hill in west
-function H(x,z){const krak=38*Math.exp(-((x+150)**2+(z+110)**2)/(2*55*55));const ring=Math.max(0,(Math.hypot(x,z)-330)*.18);const n=Math.sin(x*.03)*Math.cos(z*.025)*2.2;return Math.max(0,krak+ring+n*(Math.hypot(x,z)>120?1:0));}
-{const g=new THREE.PlaneGeometry(1400,1400,140,140);g.rotateX(-Math.PI/2);const p=g.attributes.position,cols=[];const a=new THREE.Color(0x4a4a30),b=new THREE.Color(0x6a5a40),c=new THREE.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=H(x,z);p.setY(i,y);c.lerpColors(a,b,Math.min(1,y/30+rnd()*.2));cols.push(c.r,c.g,c.b);}g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.computeVertexNormals();
-  const t=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));t.receiveShadow=true;scene.add(t);}
-
-// Orontes river (ribbon)
-const riverPts=[];for(let z=-420;z<=420;z+=12){riverPts.push(new THREE.Vector3(48+Math.sin(z*.012)*26+Math.sin(z*.03)*6,.6,z));}
-{const curve=new THREE.CatmullRomCurve3(riverPts);const pts=curve.getPoints(160);const pos=[],idx=[];pts.forEach((p,i)=>{const t=curve.getTangent(i/160);const n=new THREE.Vector3(-t.z,0,t.x).normalize().multiplyScalar(9);pos.push(p.x-n.x,p.y,p.z-n.z,p.x+n.x,p.y,p.z+n.z);if(i<pts.length-1){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}});
+// الأرض: سهل حمص، تلة الحصن بالغرب، وتلال بعيدة
+function H(x,z){const krak=38*Math.exp(-((x+150)**2+(z+110)**2)/(2*46*46));const r=Math.hypot(x,z),ring=Math.max(0,(r-340)*.12);const n=r>150?Math.sin(x*.03)*Math.cos(z*.025)*2.2*Math.min(1,(r-150)/80):0;const f=Math.min(1,Math.abs(x-RX(z))/26);return Math.max(0,krak*Math.min(1,f)+(ring+n)*f);}
+function RX(z){return -232+Math.sin(z*.012)*24+Math.sin(z*.03)*6;} // العاصي غرب المدينة
+const PLANT=[-30,-196];
+const ringPts=(r,n=28)=>Array.from({length:n+1},(_,i)=>[Math.cos(i/n*6.2832)*r,Math.sin(i/n*6.2832)*r]);
+const city=createCity(THREE,{seed:29,radius:318,height:H,angle:.2,lite:LITE,
+  roads:[{pts:ringPts(45),w:11},{pts:[[45,6],[110,14],[190,10],[330,34]],w:13},{pts:[[-45,-4],[-120,-14],[-205,4],[-330,0]],w:13},{pts:[[6,-45],[14,-96],[34,-150],[58,-240],[70,-340]],w:13,palm:1},{pts:[[-5,45],[4,92],[-6,170],[10,250],[2,340]],w:13,palm:1},
+    {pts:[[-160,96],[-60,86],[4,92],[90,104],[200,92],[300,120]],w:9},{pts:[[190,-300],[176,-190],[186,-80],[190,10],[206,110],[190,220],[230,310]],w:9}],
+  keep:[[0,0,50],[-80,24,44],[-80,46,30],[-150,-110,66],[PLANT[0],PLANT[1],66],[92,-62,31],[-120,130,20],[120,150,20],[250,-70,20],[236,-214,40]],
+  avoid:(x,z,m)=>Math.abs(x-RX(z))<22+m||(Math.abs(z-47)<10+m&&x<150+m&&x>-275)||Math.hypot(x,z)<50+m*.5,
+  old:(x,z)=>x>30&&x<150&&z<-20&&z>-150?1:0, // حمص القديمة حوالين الجامع
+  trees:200,soil:'#4a4633'});
+scene.add(city.group);if(/[?&]qa/.test(location.search))window.__W={scene,cam,city};LIT.city={mats:[],lights:[],v:0};
+// جامع خالد بن الوليد: تسع قبب فضية ومئذنتين بيض
+city.mosque({x:92,z:-62,rot:-.55,s:1.18,a:'#e9e4d8',b:'#cfc7b4',dome:'#c3ccd4',domes:'nine',w:34,d:30,h:10,minarets:[[-19,17,46],[19,17,46]]});
+city.mosque({x:-120,z:130,rot:.3,s:.72,a:'#3b3836',b:'#d8ccb2',minarets:[[-12,-10,38]]});city.mosque({x:120,z:150,rot:-.2,s:.7,minarets:[[13,-10,36]]});city.mosque({x:250,z:-70,rot:.4,s:.66,a:'#3b3836',b:'#d8ccb2',minarets:[[-13,10,38]]});
+// نهر العاصي وجسر السكة وجسر الشارع
+{const pos=[],idx=[];const N=120;for(let i=0;i<=N;i++){const z=-420+i*7;const x=RX(z);pos.push(x-11,.5,z,x+11,.5,z);if(i<N){const k=i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
-  const water=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x1a4a7a,emissive:0x0a2a50,emissiveIntensity:.6,roughness:.15,metalness:.4}));scene.add(water);LIT.river={mats:[[water.material,.6,1.6]],lights:[],v:0};}
-// bridge over river near square
-box(26,1.2,8,limestone,48+Math.sin(30*.012)*26,2,30);
-
-// ---------- city blocks with lit windows ----------
-const winTex=ctex(64,128,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);for(let y=8;y<h;y+=20)for(let x=6;x<w;x+=16){if(Math.random()<.6){g.fillStyle='#ffb050';g.fillRect(x,y,8,11);}}});
-const cityMats=[];
-function block(x,z,w,d,h){const bm=new THREE.MeshStandardMaterial({map:stoneTex,color:0xbfae90,roughness:.9,emissiveMap:winTex,emissive:0xffffff,emissiveIntensity:.7});cityMats.push(bm);const b=box(w,h,d,bm,x,h/2+H(x,z),z);return b;}
-const keep=[[0,0,48],[-80,30,46],[ -150,-110,70],[90,80,50],[165,-105,42],[-40,-175,30]];
-for(let i=0;i<720;i++){const x=(rnd()-.5)*760,z=(rnd()-.5)*760;if(keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r))continue;if(Math.abs(x-(48+Math.sin(z*.012)*26))<18)continue;if(Math.abs(z-48)<8&&x<60&&x>-200)continue;if(Math.hypot(x,z)>370)continue;block(x,z,6+rnd()*10,6+rnd()*10,4+rnd()*rnd()*22);}
-LIT.city={mats:cityMats.map(m=>[m,.7,1.6]),lights:[],v:0};
-// street lamps: warm dots along the city grid
-{const g=new THREE.SphereGeometry(.9,8,6),m=new THREE.MeshBasicMaterial({color:0xffc070});const n=420,im=new THREE.InstancedMesh(g,m,n),o=new THREE.Object3D();let k=0;for(let i=0;i<4000&&k<n;i++){const x=(rnd()-.5)*700,z=(rnd()-.5)*700;if(Math.hypot(x,z)>360)continue;if(keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r*.8))continue;if(Math.abs(x-(48+Math.sin(z*.012)*26))<14)continue;o.position.set(x,H(x,z)+5,z);o.updateMatrix();im.setMatrixAt(k++,o.matrix);}im.count=k;scene.add(im);}
-// minarets & domes sprinkled
-for(const [x,z] of [[-40,-60],[30,-110],[-120,60],[120,-40]]){const y0=H(x,z);cyl(1.4,1.8,26,limestone,x,y0+13,z,12);sph(2.2,limestone,x,y0+27,z);sph(.8,litMat('city',0x40ff80,.1,2.5),x,y0+29.6,z);box(10,8,10,limestone,x+7,y0+4,z);const d=new THREE.Mesh(new THREE.SphereGeometry(5,20,12,0,6.283,0,Math.PI/2),limestone);add(d,x+7,y0+8,z);}
+  const water=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x16406c,emissive:0x0a2a50,emissiveIntensity:.5,roughness:.12,metalness:.55}));scene.add(water);LIT.river={mats:[[water.material,.5,1.3]],lights:[],v:0};
+  for(const [bz,w] of [[47,12],[2,15]]){const x=RX(bz);box(40,1.4,w,limestone,x,1.4,bz);for(const d of [-1,1])box(40,1.2,.6,limestone,x,2.6,bz+d*w/2);for(let i=-1;i<=1;i++)box(3,3,w-1,limestone,x+i*12,0,bz);}}
 
 // ---------- 1) Clock tower square (heist) ----------
 const SQ=new THREE.Group();scene.add(SQ);
@@ -185,18 +185,24 @@ const SQ=new THREE.Group();scene.add(SQ);
 }
 // ---------- 2) Rail station (rail) ----------
 const ST=new THREE.Group();ST.position.set(-80,0,30);scene.add(ST);
-{box(46,12,14,limestone,0,6,-10,ST);box(48,1,16,basalt,0,12.5,-10,ST);
-  for(let i=-4;i<=4;i++){const wm=litMat('rail',0xffb050,.05,2.2);const win=new THREE.Mesh(new THREE.PlaneGeometry(2.6,5),wm);win.position.set(i*5,5.5,-2.95);ST.add(win);}
-  const clk=cyl(2,2,.4,litMat('rail',0xfff0d0,.05,1.3),0,15,-3,24,ST);clk.rotation.x=Math.PI/2;box(8,6,4,limestone,0,15,-6,ST);
-  box(60,1,8,M(0x6a6058),0,.5,4,ST);
-  // rails
-  const railM=M(0x9a9a9a,{m:.8,r:.3});for(const z of [14,20]){for(const dz of [-1,1])box(320,.4,.4,railM,40,.8,z+dz,ST);for(let x=-120;x<200;x+=3)box(.8,.3,3.2,M(0x5a3a1e),x,.5,z,ST);}
+{ // محطة قطار حمص: مبنى حجري بقناطر وساعة وسقف قرميد، رصيف بمظلة، وسكتين على حصى
+  const roof=M(0x9c4a30,{r:.85}),slM=M(0x4a3220),railM=M(0xaeb4bd,{m:.85,r:.28}),plat=M(0x8d8574),grav=M(0x4c4844,{r:1}),post=M(0x2f4a44,{m:.5,r:.5});
+  const wm=litMat('rail',0xffb765,.35,2.4);
+  box(46,10,13,limestone,0,5,-11,ST);box(48,.8,15,limestone,0,10.2,-11,ST);box(15,15,15,limestone,0,7.5,-11,ST);box(16.4,.9,16.4,limestone,0,15.2,-11,ST);
+  const hip=(w,d,h,x,y,z)=>{const g=new THREE.ConeGeometry(Math.SQRT1_2,1,4);g.rotateY(Math.PI/4);const r=new THREE.Mesh(g,roof);r.scale.set(w,h,d);add(r,x,y+h/2,z,ST);};
+  hip(17,17,5.5,0,15.6,-11);for(const x of [-15.6,15.6])hip(17.4,16,4.2,x,10.6,-11);
+  const arch=(w,h2)=>{const sh=new THREE.Shape();sh.moveTo(-w/2,0);sh.lineTo(-w/2,h2-w/2);sh.absarc(0,h2-w/2,w/2,Math.PI,0,true);sh.lineTo(w/2,0);return new THREE.ShapeGeometry(sh,10);};
+  const ag=arch(2.5,5.6),dg=arch(3.4,7.4);for(const x of [-21,-17,-13,-9.4,9.4,13,17,21])for(const f of [1,-1]){const w=new THREE.Mesh(ag,wm);w.position.set(x,1.8,-11+f*6.56);w.rotation.y=f>0?0:Math.PI;ST.add(w);}
+  for(const x of [-4.4,0,4.4])for(const f of [1,-1]){const w=new THREE.Mesh(dg,wm);w.position.set(x,.8,-11+f*7.56);w.rotation.y=f>0?0:Math.PI;ST.add(w);}
+  const clk=cyl(1.9,1.9,.4,litMat('rail',0xfff0d0,.4,1.5),0,12.4,-3.3,24,ST);clk.rotation.x=Math.PI/2;
+  box(84,1.1,8.6,plat,0,.55,4.4,ST);for(let i=-7;i<=7;i++)cyl(.18,.22,5.6,post,i*5.6,3.9,6.4,6,ST);box(82,.35,8,post,0,6.9,4.6,ST);for(let i=-6;i<=6;i+=2){const l=box(2.6,.14,.7,litMat('rail',0xffe2b0,.4,3),i*5.6+2.8,6.6,4.6,ST);l.castShadow=false;}
+  box(420,.5,13.5,grav,20,.2,17,ST);for(const z of [14,20]){for(const dz of [-.95,.95])box(420,.32,.22,railM,20,.92,z+dz,ST);for(let x=-190;x<230;x+=2.4)box(.7,.25,3.1,slM,x,.62,z,ST);}
   // train
-  const TR=new THREE.Group();ST.add(TR);TR.position.set(-10,0,14);
+  const TR=new THREE.Group();TR.userData.live=1;ST.add(TR);TR.position.set(-10,0,14);
   box(10,5,4,M(0xc9922f,{m:.5,r:.4}),0,3.2,0,TR);box(3,3,3,M(0x3a2a12),3,6.5,0,TR);
   for(let k=1;k<=3;k++){box(8,4,3.6,M(0x1aa3b5,{m:.3,r:.5}),-k*9,2.8,0,TR);sph(1.2,litMat('rail',0x40e8ff,.3,3),-k*9,5.6,0,TR);}
   const hl=litLight('rail',new THREE.SpotLight(0xffe0a0,0,90,.5,.5,1.2),800);hl.position.set(-75,4,44);hl.target.position.set(40,0,44);scene.add(hl.target);
-  ticks.add(dt=>{if(isDone('rail')){TR.position.x+=dt*14;if(TR.position.x>160)TR.position.x=-140;}});
+  ticks.add(dt=>{if(isDone('rail')){TR.position.x+=dt*14;if(TR.position.x>200)TR.position.x=-190;}});
   litLight('rail',new THREE.PointLight(0xffb060,0,60,1.3),500).position.set(-80,10,40);
 }
 // ---------- 3) Krak des Chevaliers on hill (krak) ----------
@@ -214,59 +220,56 @@ const KR=new THREE.Group();const ky=H(-150,-110);KR.position.set(-150,ky-2,-110)
   const fl=litLight('krak',new THREE.PointLight(0xffb060,0,140,1.1),2500);fl.position.set(-150,ky+40,-60);
   const ban=box(.3,6,4,litMat('krak',0x30ff70,.05,1.6),0,30,-12,KR);
 }
-// ---------- 4) Hasya factory (hasya) ----------
-const FA=new THREE.Group();FA.position.set(110,0,95);scene.add(FA);
-{const brick=M(0x6a3a30,{r:.9});const steel=M(0x5a6a7a,{m:.6,r:.5});
-  for(let i=0;i<3;i++){box(20,9,30,brick,i*21-21,4.5,0,FA);const roof=new THREE.Mesh(new THREE.CylinderGeometry(10,10,30,3,1),steel);roof.rotation.set(Math.PI/2,0,Math.PI/2);roof.rotation.set(0,0,0);roof.rotation.x=Math.PI/2;roof.rotation.z=Math.PI/6*0;add(roof,i*21-21,9+3,0,FA);roof.scale.set(1,1,.6);
-    for(let k=-1;k<=1;k++){const wm=litMat('hasya',0xffc070,.05,2.2);const win=new THREE.Mesh(new THREE.PlaneGeometry(4,3),wm);win.position.set(i*21-21+k*6,5,15.05);FA.add(win);}}
-  for(const x of [-34,30]){cyl(2.2,2.8,34,brick,x,17,-8,16,FA);box(5.2,1,5.2,M(0xc8323a),x,30,-8,FA);}
-  for(const x of [36,44]){cyl(4,4,12,M(0x9a9a96,{m:.5,r:.5}),x,6,10,20,FA);}
-  // smoke puffs when lit
-  const puffs=[];const pm=new THREE.MeshStandardMaterial({color:0xcccccc,transparent:true,opacity:.35,depthWrite:false});
-  for(let i=0;i<24;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(2.4,8,6),pm);p.userData.t=i/24;FA.add(p);puffs.push(p);}
-  ticks.add(dt=>{const on=isDone('hasya');puffs.forEach((p,i)=>{p.visible=on;p.userData.t=(p.userData.t+dt*.15)%1;const t=p.userData.t;const x=i%2?-34:30;p.position.set(x+t*14,36+t*30,-8+t*6);p.scale.setScalar(.6+t*2.2);});});
-  litLight('hasya',new THREE.PointLight(0xffd8a0,0,90,1.2),900).position.set(110,20,125);
-}
 // ---------- 5) Homs refinery (swarm) ----------
-const RF=new THREE.Group();RF.position.set(165,H(165,-105),-105);scene.add(RF);
+const RF=new THREE.Group();RF.position.set(236,H(236,-214),-214);scene.add(RF);
 {const tank=M(0xb8b8b0,{m:.4,r:.5}),steel=M(0x5a6a7a,{m:.6,r:.5}),rust=M(0x7a4a2a,{r:.8});
   for(const [x,z,r] of [[-18,-12,7],[-2,-16,6],[14,-12,7],[-14,8,5],[2,10,5]]){cyl(r,r,9,tank,x,4.5,z,24,RF);cyl(r+.3,r+.3,.6,steel,x,9.2,z,24,RF);}
   for(const x of [20,26]){cyl(1.6,2.2,30,steel,x,15,10,12,RF);for(let k=0;k<4;k++)cyl(2.6,2.6,.5,steel,x,6+k*7,10,12,RF);}
   box(36,1.2,1.2,rust,0,3,0,RF);box(1.2,1.2,30,rust,8,3,-2,RF);
   const flare=cyl(.8,1,40,steel,-28,20,14,8,RF);
-  const fm=litMat('swarm',0xff8a30,.0,4);const fire=new THREE.Mesh(new THREE.ConeGeometry(2.2,6,10),fm);fire.position.set(-28,43,14);RF.add(fire);
+  const fm=litMat('swarm',0xff8a30,.0,4);const fire=new THREE.Mesh(new THREE.ConeGeometry(2.2,6,10),fm);fire.userData.live=1;fire.position.set(-28,43,14);RF.add(fire);
   for(let i=0;i<6;i++){const wm=litMat('swarm',0x7ff4ff,.05,2.6);const l=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),wm);l.position.set(-20+i*8,12,18);RF.add(l);}
   ticks.add(dt=>{fire.scale.y=1+Math.sin(performance.now()*.012)*.15;});
-  litLight('swarm',new THREE.PointLight(0xffb070,0,110,1.2),1200).position.set(165,40,-90);
+  litLight('swarm',new THREE.PointLight(0xffb070,0,110,1.2),1200).position.set(236,40,-200);
 }
-// ---------- 6) Homs telecom towers (tower) ----------
-const TW=new THREE.Group();TW.position.set(-40,H(-40,-175),-175);scene.add(TW);
-{const steel=M(0x9aa6bc,{m:.6,r:.4});
-  for(const [x,z,hgt] of [[-12,0,46],[0,-8,58],[12,2,40],[2,12,34]]){
-    for(const [dx,dz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,hgt,6),steel);leg.position.set(x+dx*1.6,hgt/2,z+dz*1.6);leg.rotation.set(-dz*.03,0,dx*.03);TW.add(leg);}
-    for(let k=6;k<hgt;k+=7)box(3.6,.3,3.6,steel,x,k,z,TW);
-    cyl(.25,.25,10,steel,x,hgt+5,z,6,TW);
-    const bm=litMat('tower',0xff4040,.3,4);sph(.8,bm,x,hgt+10,z,TW);
-    const dm=litMat('tower',0x7ff4ff,.05,2.4);const d=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.4,16),dm);d.rotation.z=Math.PI/2;d.position.set(x+2.2,hgt*.7,z);TW.add(d);}
-  litLight('tower',new THREE.PointLight(0x9ff0ff,0,100,1.2),900).position.set(-40,H(-40,-175)+50,-160);
+// ---------- 2) محطة الزارة الحرارية (tower) ----------
+const TW=new THREE.Group();TW.position.set(PLANT[0],H(...PLANT),PLANT[1]);scene.add(TW);
+const steam=[];
+{const conc=M(0xb9b4a8,{r:.95}),steel=M(0x8b97a8,{m:.55,r:.45}),hall=M(0x7f8894,{r:.7}),red=M(0xb5352b),white=M(0xe6e2d8);
+  // برجين تبريد (قطع زائد) والبخار بيطلع منهن
+  const prof=[];for(let i=0;i<=16;i++){const t=i/16,y=t*46;prof.push(new THREE.Vector2(10.5*Math.sqrt(1+((t-.74)/.44)**2),y));}
+  const cg=new THREE.LatheGeometry(prof,36);const cm=conc.clone();cm.side=THREE.DoubleSide;
+  for(const [x,z] of [[-38,-10],[-2,-26]]){add(new THREE.Mesh(cg,cm),x,2,z,TW);for(let i=0;i<18;i++){const a=i/18*6.283;cyl(.4,.4,3.4,conc,x+Math.cos(a)*19.6,1.4,z+Math.sin(a)*19.6,5,TW);}
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(12,.35,6,40),litMat('tower',0xff5040,.3,3));rim.rotation.x=Math.PI/2;rim.position.set(x,48.2,z);TW.add(rim);
+    for(let i=0;i<9;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:city.dotT,color:0xd8dde8,transparent:true,opacity:0,depthWrite:false}));sp.userData={x,z,t:i/9,r:Math.random()};TW.add(sp);steam.push(sp);}}
+  // صالة التوربينات
+  box(62,17,20,hall,22,8.5,14,TW);box(64,1.4,22,steel,22,17.6,14,TW);box(26,28,16,hall,38,14,-6,TW);box(27,1,17,steel,38,28.4,-6,TW);
+  const wm=litMat('tower',0xffc27a,.12,2.1);for(let i=0;i<12;i++)for(const y of [4.5,11]){const w=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.6),wm);w.position.set(-6+i*5,y,24.06);TW.add(w);}
+  for(let k=0;k<5;k++){const w=new THREE.Mesh(new THREE.PlaneGeometry(20,.9),wm);w.position.set(38,6+k*4.6,2.06);TW.add(w);}
+  // مدخنتين مخططتين أحمر وأبيض
+  for(const x of [60,72]){for(let k=0;k<7;k++)cyl(2.5-k*.16,2.66-k*.16,10,k%2?red:white,x,5+k*10,-12,16,TW);sph(.9,litMat('tower',0xff4040,.5,4),x,71.4,-12,TW);sph(.7,litMat('tower',0xff4040,.5,4),x+2.4,40,-12,TW);}
+  // خزانات ومحوّلات
+  for(const [x,z,r] of [[-30,28,7],[-14,34,6]]){cyl(r,r,8,white,x,4,z,22,TW);cyl(r+.2,r+.2,.5,steel,x,8.2,z,22,TW);}
+  for(let i=0;i<5;i++){box(4,4,3,steel,2+i*8,2,33,TW);for(let k=-1;k<=1;k++)cyl(.25,.4,2.4,litMat('tower',0x9fd8ff,.1,1.6),2+i*8+k*1.2,5,33,6,TW);}
+  // عواميد التوتر العالي نازلة عالمدينة
+  const P=[[50,44],[74,82],[104,118],[138,150]],top=[];const line=new THREE.LineBasicMaterial({color:0x9fb2d0,transparent:true,opacity:.55});
+  for(const [x,z] of P){const gy=H(x+PLANT[0],z+PLANT[1])-TW.position.y;const G=new THREE.Group();G.position.set(x,gy,z);G.rotation.y=.75;TW.add(G);for(const [dx,dz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.16,.26,27,4),steel);leg.position.set(dx*1.4,13,dz*1.4);leg.rotation.set(-dz*.075,0,dx*.075);G.add(leg);}for(let k=5;k<26;k+=5)box(3.6-k*.09,.18,3.6-k*.09,steel,0,k,0,G);for(const y of [19,23,26.5])box(12-(y-19)*.7,.35,.5,steel,0,y,0,G);G.updateMatrixWorld(true);top.push([-5.4,0,5.4].map(o=>new THREE.Vector3(o,18.6,0).applyMatrix4(G.matrix)));sph(.45,litMat('tower',0xff4040,.5,4),x,gy+27.4,z,TW);}
+  for(let i=0;i<top.length-1;i++)for(let k=0;k<3;k++){const a=top[i][k],b=top[i+1][k],pts=[];for(let j=0;j<=14;j++){const t=j/14;pts.push(new THREE.Vector3().lerpVectors(a,b,t).setY(a.y+(b.y-a.y)*t-9*t*(1-t)));}TW.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),line));}
+  litLight('tower',new THREE.PointLight(0xffc890,0,90,1.4),420).position.set(PLANT[0]+22,H(...PLANT)+26,PLANT[1]+48);
+  ticks.add(dt=>{const on=LIT.tower.v;for(const sp of steam){const u=sp.userData;u.t=(u.t+dt*.07)%1;const k=u.t;sp.position.set(u.x+k*26+Math.sin(u.r*9+k*5)*3,47+k*44,u.z+k*8);sp.scale.setScalar(15+k*34);sp.material.opacity=on*.34*Math.min(1,k*6)*(1-k);}});
 }
-// trees from the licensed kit (Kenney Nature Kit, CC0)
-const gl=new GLTFLoader();
-Promise.all(['tree_fat','tree_cone','tree_palm'].map(n=>new Promise(r=>gl.load('assets/models/'+n+'.gltf.json',g=>r(g.scene),undefined,()=>r(null))))).then(([tf,tc,tp])=>{
-  const spots=[];for(let i=0;i<90;i++){const x=(rnd()-.5)*560,z=(rnd()-.5)*560;if(keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r+4))continue;spots.push([x,z]);}
-  for(let i=0;i<12;i++){const a=i/12*6.283;spots.push([Math.cos(a)*44,Math.sin(a)*44]);}
-  for(const [x,z] of spots){const src=[tf,tc,tp][Math.floor(rnd()*3)];if(!src)continue;const t=src.clone();t.scale.setScalar(4+rnd()*3);t.position.set(x,H(x,z),z);t.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(t);}
-});
+for(const g of [SQ,ST,KR,RF,TW])mergeStatic(THREE,g,o=>o.userData.live||(o.parent&&o.parent.userData.live));
 
 // green victory beams per landmark
 const BEAM={};
 function beam(id,pos,h=160){const m=new THREE.Mesh(new THREE.CylinderGeometry(2.5,6,h,16,1,true),new THREE.MeshBasicMaterial({color:0x40ff90,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.set(pos.x,pos.y+h/2,pos.z);scene.add(m);BEAM[id]=m;}
-const SPOT={heist:new THREE.Vector3(0,30,0),rail:new THREE.Vector3(-80,20,24),krak:new THREE.Vector3(-150,ky+30,-110),hasya:new THREE.Vector3(110,22,95),swarm:new THREE.Vector3(165,H(165,-105)+26,-105),tower:new THREE.Vector3(-40,H(-40,-175)+64,-175)};
-beam('rail',new THREE.Vector3(-80,0,20));beam('tower',new THREE.Vector3(-40,H(-40,-175),-175));
-const VIEW={heist:[[50,45,70],[0,14,0]],rail:[[-30,40,110],[-80,6,26]],krak:[[-80,ky+60,-20],[-150,ky+8,-110]],hasya:[[160,50,170],[110,8,95]],swarm:[[215,H(165,-105)+45,-45],[165,H(165,-105)+8,-105]],tower:[[0,H(-40,-175)+55,-100],[-40,H(-40,-175)+28,-175]]};
+const SPOT={heist:new THREE.Vector3(0,30,0),rail:new THREE.Vector3(-80,20,24),krak:new THREE.Vector3(-150,ky+30,-110),tower:new THREE.Vector3(PLANT[0]-2,H(...PLANT)+56,PLANT[1]-26)};
+beam('rail',new THREE.Vector3(-80,0,20));beam('tower',new THREE.Vector3(PLANT[0]+22,H(...PLANT),PLANT[1]+14));
+const VIEW={heist:[[50,45,70],[0,14,0]],rail:[[-30,40,110],[-80,6,26]],krak:[[-80,ky+60,-20],[-150,ky+8,-110]],tower:[[PLANT[0]+70,H(...PLANT)+46,PLANT[1]+118],[PLANT[0]+8,H(...PLANT)+20,PLANT[1]]]};
+let cityTo=.26;ticks.add(dt=>{const d=cityTo-city.lit;if(Math.abs(d)>.002)city.setLit(city.lit+Math.sign(d)*Math.min(Math.abs(d),dt*.45));city.tick(dt);});
 function applyLighting(){
   for(const m of MISSIONS){setLit(m.id,isDone(m.id)?1:0);BEAM[m.id].material.opacity=isDone(m.id)?.22:0;}
-  const f=S.done.length/MISSIONS.length;setLit('city',f);setLit('river',f);sky.material.uniforms.uLit.value=S.done.length===MISSIONS.length?.7:f*.25;
+  const f=S.done.length/MISSIONS.length;cityTo=.26+f*.74;setLit('city',f);setLit('river',f);sky.material.uniforms.uLit.value=S.done.length===MISSIONS.length?.7:f*.25;
 }
 ticks.add(()=>{for(const id in BEAM){const b=BEAM[id];if(b.material.opacity>0)b.material.opacity=.16+.08*Math.sin(clock.elapsedTime*2+b.position.x);}});
 
@@ -298,18 +301,18 @@ function hub(auto=true){
 
 // camera that fits all 4 places on any screen shape (portrait or landscape)
 function hubView(){
-  const pts=Object.values(SPOT),t=new THREE.Vector3();pts.forEach(p=>t.add(p));t.divideScalar(pts.length);t.y=10;
+  const pts=[SPOT.rail,SPOT.tower,new THREE.Vector3(0,26,0),new THREE.Vector3(92,30,-62)],t=new THREE.Vector3();pts.forEach(p=>t.add(p));t.divideScalar(pts.length);t.y=10;
   const c=cam.clone();c.aspect=VW/VH;c.fov=cam.fov;c.updateProjectionMatrix();
   const shortL=VH<500&&VW>VH,BOT=shortL?14:120,SIDE=shortL?55:70,OW=shortL?95:120,OH=shortL?52:80;
   let best=null;
   for(const [PH,OV] of [[78,1],[62,1],[62,0],[30,0]]){if(best)break;
-  for(const el of [0.6,0.75,0.95,1.15])for(let az=0;az<360;az+=15){const a=az*Math.PI/180;const d=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
+  for(const el of [0.34,0.45,0.6,0.8,1.1])for(const az of (VW>VH?[20,8,32,-8,44,-22,56]:[...Array(24)].map((_,i)=>i*15))){const a=az*Math.PI/180;const d=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
     for(let dist=120;dist<1300;dist+=15){c.position.copy(t).addScaledVector(d,dist);c.lookAt(t);c.updateMatrixWorld();
       const sc=pts.map(p=>{const q=p.clone().project(c);return[(q.x+1)/2*VW,(1-q.y)/2*VH];});
       if(!sc.every(([x,y])=>x>SIDE&&x<VW-SIDE&&y-PH>60&&y<VH-BOT))continue;
       let ok=true;if(OV)for(let m=0;m<sc.length;m++)for(let n=m+1;n<sc.length;n++)if(Math.abs(sc[m][0]-sc[n][0])<OW&&Math.abs(sc[m][1]-sc[n][1])<OH)ok=false;
       if(!ok)continue;
-      const score=dist*(1+0.1*Math.abs(Math.sin((az-15)*Math.PI/360)))*(1+0.8*(1.15-el));
+      const score=dist*(1+0.1*Math.abs(Math.sin((az-15)*Math.PI/360))*4)*(1+0.5*el);
       if(!best||score<best.s)best={s:score,p:c.position.toArray(),t:t.toArray()};break;}}}
   return best||{p:[40,190,300],t:[-30,10,-10]};
 }
