@@ -44,7 +44,7 @@ export function preloadGov(list) {
     const url = new URL(base + f, location.href).href;
     loading[iso] = (async () => {
       let r = null;
-      try { const c = await caches.open('radaa-gov-audio-v1'); r = await c.match(url); if (!r) { await c.add(url); r = await c.match(url); } } catch (e) {}
+      try { const c = await caches.open('radaa-gov-audio-v1'); r = await c.match(url); if (r && /html/.test(r.headers.get('content-type') || '')) { await c.delete(url); r = null; } if (!r) { await c.add(url); r = await c.match(url); } } catch (e) {}
       if (!r) r = await fetch(url);
       blobs[iso] = URL.createObjectURL(await r.blob());
       if (gov === iso && mode === 'tone') apply();
