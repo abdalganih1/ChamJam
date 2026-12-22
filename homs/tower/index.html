@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>ردع الظلام: البرج الدخيل</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.stage #zara{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .crowd{z-index:2}.stage .foot,.stage .timer{z-index:3}
+.crowd:before{content:'';position:absolute;left:0;right:0;bottom:-14%;height:46%;background:linear-gradient(transparent,#05070fcc 60%);z-index:-1;pointer-events:none}
+.crowd{position:absolute;left:0;right:0;bottom:12%;top:6%;display:flex;justify-content:center;align-items:flex-end;direction:ltr;padding:0 6px}
+.bot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;transition:transform .2s}
+.bot svg.body{width:100%;height:auto;filter:drop-shadow(0 6px 6px #0009);transition:transform .25s}
+.bot.sel svg.body{transform:translateY(-14px) scale(1.06);filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px #ff4d4d) drop-shadow(0 0 14px #ff4d4d)}
+.bot.sel:before{content:'✂️';position:absolute;left:50%;bottom:13%;transform:translateX(-50%);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;background:linear-gradient(#ff7a6e,#d63a2f);border:3px solid #fff;box-shadow:0 0 18px #ff4d4d,0 4px 10px #0008;z-index:6;pointer-events:none;animation:cutp 1s ease-in-out infinite}
+@keyframes cutp{50%{transform:translateX(-50%) scale(1.12)}}
+.btn.big{font-size:19px;padding:13px 26px}
+.foot .btn.red{font-size:18px;padding:13px 26px}
+.bot.sel:after{content:"";position:absolute;bottom:-6px;width:70%;height:10px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 18px #ff4d4d;opacity:.9}
+.bot.cleared{opacity:.45}
+.bot.cleared svg.body{filter:grayscale(.6)}
+.bubble{background:#f4f7ff;color:#111;border-radius:14px;padding:5px 6px;margin-bottom:8px;position:relative;display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 10px #0008;min-height:38px}
+.bubble:after{content:"";position:absolute;bottom:-7px;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:#f4f7ff;border-bottom:0}
+.crowd.v .bubble{flex-direction:column;padding:5px 3px}
+.crowd.v .arrow{transform:rotate(0)}
+.mini{border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px;width:24px;height:24px;border:2px solid #0003}
+.mark{font-size:20px;font-weight:900;line-height:1}
+.mark.y{color:#18a957}.mark.n{color:#e0352b}
+.arrow{font-size:24px;font-weight:900;color:#334}
+.mask{font-size:18px}
+.eq{font-weight:900;font-size:18px;color:#334}
+.say{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(2% + 60px);z-index:4;max-width:min(560px,94%);background:#f4f7ff;color:#111;border-radius:14px;padding:6px 12px;font-weight:700;font-size:14.5px;line-height:1.5;text-align:center;box-shadow:0 4px 14px #0006;pointer-events:none}
+.say:empty{display:none}.say b{color:#b3261e}
+.bot .verdict{position:absolute;top:58%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px;background:#1fb58f;color:#fff;white-space:nowrap;z-index:5}.bot .verdict.lie{background:#e8564b}
+.foot{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;gap:10px}
+.timer{position:absolute;top:0;left:10px;right:10px;height:8px;background:#ffffff14;border-radius:9px;overflow:hidden}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,#ff4d4d,#ffd77a,#5ef0a0);transition:width .25s linear}
+.win-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#5ef0a055,transparent 60%);opacity:0;transition:opacity .6s;pointer-events:none}
+.win-glow.on{opacity:1}
+.legend{display:flex;flex-direction:column;gap:8px;align-items:stretch;width:100%}
+.legend div{display:flex;align-items:center;gap:10px;background:#ffffff0c;border-radius:12px;padding:6px 10px;font-size:15px}
+.legend .bubble{margin:0;min-height:32px}
+.legend .bubble:after{display:none}
+.net{position:absolute;inset:-10% -5%;pointer-events:none;opacity:0;transform:scale(1.6);transition:all .35s}
+.bot.caught .net{opacity:1;transform:scale(1)}
+.bot .waves path{opacity:.25}
+.crowd.linked .bot:not(.caught) .waves path{animation:wv 1s infinite;opacity:1}
+.bot.caught .waves path{stroke:#ff4d4d;opacity:.9}
+@keyframes wv{50%{opacity:.2}}
+.bot .ant{animation:blink 1.4s infinite}.bot.caught .led{fill:#ff3030}.bot.cleared .led{fill:#555}@keyframes blink{50%{opacity:.25}}
+.idleHint{animation:ih .8s ease-in-out infinite!important;filter:drop-shadow(0 0 14px #ffd76e) drop-shadow(0 0 4px #fff)}@keyframes ih{50%{transform:scale(1.1)}}
+@media (orientation:portrait){.say{top:18px;bottom:auto}}
+@media (orientation:landscape) and (max-height:440px){
+.top{position:absolute;top:0;left:0;right:0;z-index:6;padding:4px 8px;pointer-events:none}.top>*{pointer-events:auto}
+.top .icon{width:34px;height:34px;font-size:17px}.top .pill{font-size:13px;padding:3px 9px}
+.stage .timer{top:auto;bottom:0;height:5px}
+.say{top:6px;bottom:auto;max-width:56%;font-size:13px;padding:4px 10px;line-height:1.4}
+.foot{left:auto;right:10px;bottom:12px}.foot .btn{padding:14px 18px;font-size:17px}
+.crowd{top:46px;bottom:16px;padding:0 170px 0 56px}
+.crowd:before{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="top">
+  <button class="btn ghost icon" id="back">↩</button>
+  <span class="pill" id="lvl">1</span>
+  <span class="grow"></span>
+  <button class="btn ghost icon" id="tablet" style="display:none" title="لوح إيبلا">📜</button>
+  <span class="pill" id="lives">💡💡💡</span>
+</div>
+<div class="stage" id="stage">
+  <div class="timer"><i id="tbar"></i></div>
+  <canvas id="zara"></canvas>
+  <div class="win-glow" id="glow"></div>
+  <div class="crowd" id="crowd"></div>
+  <div class="say" id="say"></div>
+  <div class="foot"><button class="btn red" id="catch" disabled>✂️ افصل البرج</button></div>
+</div>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+<script type="module" src="zara.js"></script>
+<script src="common.js"></script>
+<script>
+const KEY = 'chamjam.homs.tower';
+const STATION = 'محطة الزارة الحرارية';
+const COLORS = ['#e8564b', '#3d8bfd', '#f2b632', '#9b59d6', '#1fb58f', '#ff7fb0', '#7f8c8d'];
+const LEVELS = [
+  { n: 4, types: ['point'], t: 60 },
+  { n: 5, types: ['side', 'point'], t: 70, intro: 'side' },
+];
+let tabletUsed = false, heard = new Set(), hinted = false, idleAt = performance.now();
+let L, lvIdx, spy, stmts, sel = -1, timeLeft, timer, lives, mistakes, busy, doneStars = 0;
+// last level won: tell the world once (from «التالي ←», or from ↩ if the player leaves another way)
+function finish() { if (doneStars) { const s = doneStars; doneStars = 0; R.done('tower', s); if (window.parent === window) R.back(); } else R.back(); }
+
+// ---- logic core ----
+function truth(st, i, h) {
+  if (st.k === 'point') return (st.j === h) === st.spy;
+  if (st.k === 'side') return st.dir > 0 ? h > i : h < i;
+  if (st.k === 'pair') return ((st.j === h) === (st.m === h)) === st.same;
+}
+function randStmt(i, n, types) {
+  const k = types[R.rand(types.length)];
+  const other = () => { let j; do j = R.rand(n); while (j === i); return j; };
+  if (k === 'point') return { k, j: other(), spy: Math.random() < .5 };
+  if (k === 'side') { if (i === 0) return { k, dir: 1 }; if (i === n - 1) return { k, dir: -1 }; return { k, dir: Math.random() < .5 ? 1 : -1 }; }
+  let j = other(), m; do m = other(); while (m === j);
+  return { k, j, m, same: Math.random() < .5 };
+}
+function consistent(h, ss) { return ss.every((st, i) => truth(st, i, h) === (i !== h)); }
+function generate(n, types) {
+  for (let tries = 0; tries < 5000; tries++) {
+    const s = R.rand(n), ss = [];
+    for (let i = 0; i < n; i++) {
+      let st, g = 0;
+      do st = randStmt(i, n, types); while (truth(st, i, s) !== (i !== s) && ++g < 60);
+      ss.push(st);
+    }
+    if (!consistent(s, ss)) continue;
+    const sols = [...Array(n).keys()].filter(h => consistent(h, ss));
+    if (sols.length !== 1) continue;
+    // avoid boring: at least one direct accusation must be a lie or need 2-step reasoning
+    const direct = ss.filter((st, i) => st.k === 'point' && st.spy && st.j === s).length;
+    if (n > 3 && direct > 1) continue;
+    if (types.length > 1 && !ss.some(st => st.k === types[0])) continue;
+    return { s, ss };
+  }
+}
+
+// ---- drawing ----
+function botSVG(c, num) {
+  // a control tower: tall switchgear cabinet with a status screen, LED rows and a beacon on top
+  let leds = ''; for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) leds += `<circle cx="${25 + k * 10}" cy="${70 + r * 8}" r="2.3" fill="${(r + k) % 3 ? '#3ad17a' : '#ffcf4a'}" class="led"/>`;
+  return `<svg class="body" viewBox="0 0 80 124">
+   <g class="waves" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M28 6q-6 6 0 12"/><path d="M52 6q6 6 0 12"/><path d="M22 2q-11 10 0 20"/><path d="M58 2q11 10 0 20"/></g>
+   <rect x="36" y="8" width="8" height="10" rx="2" fill="#30363f"/><circle cx="40" cy="8" r="4.5" fill="#ff4d4d" class="ant"/>
+   <rect x="12" y="18" width="56" height="94" rx="5" fill="#d9dde3" stroke="#0005" stroke-width="2"/>
+   <rect x="12" y="18" width="56" height="9" rx="4" fill="${c}"/>
+   <rect x="18" y="31" width="44" height="28" rx="4" fill="#0b1324" stroke="${c}" stroke-width="2"/>
+   <text x="40" y="52" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="sans-serif">${num}</text>
+   <circle class="eye" cx="22" cy="35" r="2" fill="#6ff"/>
+   ${leds}
+   <line x1="40" y1="62" x2="40" y2="110" stroke="#0002" stroke-width="1.5"/>
+   <rect x="58" y="80" width="4" height="12" rx="2" fill="#888"/>
+   <rect x="9" y="110" width="62" height="8" rx="3" fill="#3b4250"/>
+  </svg>
+  <svg class="net" viewBox="0 0 100 100"><g stroke="#ff4d4d" stroke-width="5" stroke-linecap="round"><line x1="15" y1="15" x2="85" y2="85"/><line x1="85" y1="15" x2="15" y2="85"/></g></svg>`;
+}
+const PICK = (a, seed) => a[seed % a.length];
+function homsi(st, i) {
+  const n = x => (x + 1);
+  if (st.k === 'point' && st.spy) return PICK([`البرج ${n(st.j)} دخيل، أكيد متل ما الأربعا أربعا!`, `${n(st.j)}؟ عم يغمّز لزيرو… دخيل وحياة الساعة الجديدة`, `البرج ${n(st.j)} دخيل، ريحتو ريحة شيبس مو حلاوة جبن`], i + st.j);
+  if (st.k === 'point') return PICK([`البرج ${n(st.j)} آدمي، بشرفي متل حلاوة الجبن`, `${n(st.j)} من حارتنا، منّو دخيل يا زلمة`, `أنا بكفل ${n(st.j)}، نضيف متل جامع خالد بن الوليد`], i + st.j);
+  if (st.k === 'side') return st.dir > 0 ? PICK([`الدخيل رقمه أكبر من رقمي، روح لقدّام يا حبيب`, `دوّر عالأرقام الأكبر مني… أنا بريء متل الطفل`], i) : PICK([`الدخيل رقمه أصغر من رقمي، ارجع لورا شوي`, `الدخيل بالأرقام الأصغر مني، صدّقني متل ما بتصدّق أمك`], i);
+  return st.same ? PICK([`${n(st.j)} و${n(st.m)} تنيناتهن أوادم، متل الكبة والبرغل`, `لا ${n(st.j)} ولا ${n(st.m)} دخيل، هدول ولاد عم`], i) : PICK([`واحد بس من ${n(st.j)} و${n(st.m)} دخيل، والتاني آدمي`, `بين ${n(st.j)} و${n(st.m)} في واحد كذّاب… مين؟ حزّر يا شاطر`], i);
+}
+function sayLine(i) { const el = document.getElementById('say'); el.innerHTML = i < 0 ? 'اضغط على أي برج لتسمع شو بيقول 👂' : `<b>البرج ${i + 1}:</b> «${homsi(stmts[i], i)}»`; }
+const mini = j => `<span class="mini" style="background:${COLORS[j]}">${j + 1}</span>`;
+function bubbleHTML(st) {
+  if (st.k === 'point') return `${mini(st.j)}<span class="mark ${st.spy ? 'n' : 'y'}">${st.spy ? '😈' : '✓'}</span>`;
+  if (st.k === 'side') return `<span class="mask">😈</span><span class="arrow">${st.dir > 0 ? '→' : '←'}</span>`;
+  return `${mini(st.j)}<span class="eq">${st.same ? '=' : '≠'}</span>${mini(st.m)}`;
+}
+function drawCity(lit) { if (window.ZARA) ZARA.set(lit); }
+function render() {
+  const crowd = document.getElementById('crowd'), st = document.getElementById('stage');
+  const W = st.clientWidth, H = st.clientHeight, short = W > H && innerHeight <= 440;
+  const cs = getComputedStyle(crowd), CW = crowd.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), CH = crowd.clientHeight;
+  // a tower is ~1.55×bw tall plus its bubble (~50px): keep the whole thing inside the crowd box
+  const bw = short ? Math.max(34, Math.min((CW - 8) / L.n, (CH - 58) / 1.55, 110)) : Math.min((W - 20) / L.n, H * (W > H ? .26 : .36), 110);
+  crowd.innerHTML = ''; const vert = !short && bw < 78; crowd.classList.toggle('v', vert);
+  stmts.forEach((s, i) => {
+    const b = document.createElement('div'); b.className = 'bot'; b.style.width = bw + 'px';
+    b.innerHTML = `<div class="bubble" style="transform:scale(${vert ? Math.min(1.5, (bw - 4) / 32) : short ? Math.min(1, bw / 62) : Math.min(1.25, bw / 62)});transform-origin:bottom center;margin-bottom:${vert ? 14 : 8}px">${bubbleHTML(s)}</div>${botSVG(COLORS[i], i + 1)}`;
+    b.onclick = () => { if (busy || b.classList.contains('cleared')) return; if (sel === i) { accuse(); return; } R.sfx.tap(); sel = i; heard.add(i); refreshSel(); sayLine(sel); };
+    crowd.appendChild(b);
+  });
+  refreshSel();
+}
+function refreshSel() {
+  [...document.getElementById('crowd').children].forEach((b, i) => b.classList.toggle('sel', i === sel));
+  document.getElementById('catch').disabled = sel < 0 || busy;
+}
+function hud() {
+  document.getElementById('lives').textContent = '💡'.repeat(lives) + '🌑'.repeat(3 - lives);
+  document.getElementById('tbar').style.width = (100 * timeLeft / L.t) + '%';
+  drawCity(lives);
+}
+
+// ---- flow ----
+function start(i) {
+  lvIdx = i; L = LEVELS[i];
+  const g = generate(L.n, L.types); spy = g.s; stmts = g.ss;
+  sel = -1; lives = 3; mistakes = 0; heard = new Set(); hinted = false; idleAt = performance.now(); timeLeft = L.t; busy = false;
+  document.getElementById('lvl').textContent = (i + 1) + ' / ' + LEVELS.length;
+  document.getElementById('glow').classList.remove('on');
+  R.close('ov'); render(); hud(); sayLine(-1); tabletUsed = false; syncTablet(); window.ZARA && ZARA.reset();
+  const go = () => { R.close('ov'); clearInterval(timer); timer = setInterval(tick, 250); };
+  if (i === 0 || L.intro) intro(L.intro || 'basic', go); else go();
+}
+function tick() {
+  timeLeft -= .25; if (timeLeft <= 10 && Math.abs(timeLeft % 1) < .01) R.sfx.tick();
+  if (timeLeft <= 0) { timeLeft = 0; hud(); escape(); return; }
+  hud();
+}
+async function accuse() {
+  if (sel < 0 || busy) return;
+  const bots = [...document.getElementById('crowd').children];
+  busy = true; refreshSel();
+  if (sel === spy) {
+    clearInterval(timer);
+    const b = bots[spy]; b.classList.add('caught');
+    b.querySelectorAll('.eye').forEach(e => e.setAttribute('fill', '#ff2d2d'));
+    R.sfx.good(); await R.wait(500);
+    bots.forEach((x, i) => { if (i !== spy) x.querySelector('svg.body').style.transform = 'translateY(-14px)'; });
+    document.getElementById('glow').classList.add('on'); lives = Math.max(lives, 1); drawCity(3); window.ZARA && ZARA.win(); R.sfx.win(); document.getElementById('crowd').classList.add('linked');
+    await R.wait(900);
+    let stars = mistakes === 0 ? (timeLeft > L.t / 2 ? 3 : 2) : 1; if (hinted) stars = Math.min(stars, 2);
+    R.save(KEY, lvIdx, stars);
+    if (lvIdx === LEVELS.length - 1) { const d = R.load(KEY); const avg = Math.round(LEVELS.reduce((a, _, i) => a + (d[i] || 1), 0) / LEVELS.length); doneStars = Math.max(doneStars, Math.max(1, Math.min(3, avg))); }
+    const last = lvIdx === LEVELS.length - 1;
+    R.overlay('ov', `<h2>انفصل البرج الدخيل! ⚡</h2><p>دارت التوربينات وطلع البخار من أبراج التبريد</p><div class="stars">${R.starsHTML(stars)}</div>${last ? '<p>🎁 <b style="color:#ffd27a">كاشف الكذب</b></p>' : ''}
+      <div class="row"><button class="btn ghost" onclick="start(${lvIdx})">↻</button>
+      ${last ? `<button class="btn big" onclick="finish()">التالي ←</button>` : `<button class="btn big" onclick="start(${lvIdx + 1})">التالي ←</button>`}</div>`);
+  } else {
+    const b = bots[sel]; R.sfx.bad(); R.shake(document.getElementById('stage'));
+    b.classList.add('cleared');
+    mistakes++; lives--; timeLeft = Math.max(1, timeLeft - 8); R.toast('برج سليم! انطفى حي بحمص 😬 −8 ثواني'); sel = -1; hud();
+    busy = false; refreshSel();
+    if (lives <= 0) escape();
+  }
+}
+async function escape() {
+  clearInterval(timer); busy = true; refreshSel();
+  const bots = [...document.getElementById('crowd').children];
+  const b = bots[spy]; b.querySelectorAll('.eye').forEach(e => e.setAttribute('fill', '#ff2d2d'));
+  R.sfx.zap(); lives = 0; drawCity(0); window.ZARA && ZARA.fail();
+  b.style.transition = 'transform .8s, opacity .8s'; b.style.transform = 'translateY(-40px) scale(.6)'; b.style.opacity = '0';
+  await R.wait(900);
+  R.overlay('ov', `<h2>زيرو أطفأ المحطة! 😈</h2><p>البرج الدخيل كان رقم ${spy + 1}</p>
+    <div class="row"><button class="btn big" onclick="start(${lvIdx})">↻ جرّب مرة تانية</button><button class="btn ghost" onclick="finish()">↩</button></div>`);
+}
+function intro(kind, go) {
+  const ex = { point: { k: 'point', j: 1, spy: true }, ok: { k: 'point', j: 2, spy: false }, side: { k: 'side', dir: 1 }, eq: { k: 'pair', j: 0, m: 2, same: true }, ne: { k: 'pair', j: 0, m: 2, same: false } };
+  const row = (st, txt) => `<div><span class="bubble">${bubbleHTML(st)}</span><span>${txt}</span></div>`;
+  let body;
+  if (kind === 'basic') body = `<h2>${STATION} ⚡</h2><p>زيرو زرع برج دخيل فانقطعت كهربا الزارة عن كابل سيلك لينك.<br>كل برج بيحكي حمصي: السليم صادق، والدخيل بيكذب بنهفته.</p>
+    <div class="legend">${row(ex.point, '«البرج 2 هو الدخيل»')}${row(ex.ok, '«البرج 3 سليم»')}</div>`;
+  if (kind === 'side') body = `<h2>إشارة جديدة</h2><div class="legend">${row(ex.side, '«الدخيل بهالجهة مني»')}</div>`;
+  if (kind === 'pair') body = `<h2>إشارات جديدة</h2><div class="legend">${row(ex.eq, '«1 و 3 متل بعض»')}${row(ex.ne, '«واحد منهن بس دخيل»')}</div>`;
+  R.overlay('ov', body + `<button class="btn" id="gobtn">يلا!</button>`);
+  document.getElementById('gobtn').onclick = go;
+}
+function menu() {
+  clearInterval(timer);
+  const d = R.load(KEY);
+  R.overlay('ov', `<h2>⚡ البرج الدخيل</h2><p>${STATION}</p><div class="levels">${LEVELS.map((_, i) =>
+    `<button class="lv ${d[i] ? 'done' : ''}" onclick="start(${i})">${i + 1}<small>${'★'.repeat(d[i] || 0)}</small></button>`).join('')}</div>
+    <button class="btn ghost" onclick="R.back()">↩ رجوع</button>`);
+}
+function syncTablet() { const t = document.getElementById('tablet'); const ok = !!(window.RADAA_TOOLS && RADAA_TOOLS.has('ebla_tablet')); t.style.display = ok ? '' : 'none'; t.disabled = tabletUsed; t.style.opacity = tabletUsed ? .35 : 1; }
+if (window.RADAA_TOOLS && RADAA_TOOLS.ready) RADAA_TOOLS.ready.then(syncTablet);
+document.getElementById('tablet').onclick = () => {
+  if (tabletUsed || busy) return;
+  if (sel < 0) { R.toast('📜 اختار برج أول، ولوح إيبلا بيقلك إذا صادق'); return; }
+  tabletUsed = true; syncTablet(); R.sfx.good();
+  const b = document.getElementById('crowd').children[sel], v = document.createElement('div');
+  v.className = 'verdict' + (sel === spy ? ' lie' : ''); v.textContent = sel === spy ? '📜 كذّاب' : '📜 صادق'; b.style.position = 'relative'; b.appendChild(v);
+};
+document.getElementById('catch').onclick = accuse;
+// idle helper: 5 s without a touch → pulse the next thing to press
+addEventListener('pointerdown', () => { idleAt = performance.now(); document.querySelectorAll('.idleHint').forEach(e => e.classList.remove('idleHint')); }, true);
+setInterval(() => {
+  if (performance.now() - idleAt < 5000 || busy || !stmts || document.querySelector('.overlay.on')) return;
+  const bots = [...document.getElementById('crowd').children];
+  let el;
+  if (sel >= 0) el = document.getElementById('catch');
+  else { const i = stmts.findIndex((_, k) => !heard.has(k) && !bots[k].classList.contains('cleared')); if (i >= 0) el = bots[i]; else if (performance.now() - idleAt > 9000) { el = bots[spy]; hinted = true; } }
+  if (el && !el.classList.contains('idleHint')) el.classList.add('idleHint');
+}, 400);
+document.getElementById('back').onclick = () => finish();
+addEventListener('resize', () => stmts && render());
+const m = location.hash.match(/#m(\d+)/);
+if (m) start(Math.min(LEVELS.length, +m[1]) - 1); else { const d = R.load(KEY); const i = LEVELS.findIndex((_, k) => !d[k]); start(i < 0 ? 0 : i); }
+</script>
+<script>/* no-scroll rule: every overlay card shrinks to fit */(function(){function fit(){document.querySelectorAll('.overlay.on .card').forEach(function(c){c.style.maxHeight='none';c.style.transform='';var k=Math.min(1,(innerHeight-12)/c.offsetHeight,(innerWidth-12)/c.offsetWidth);if(k<1)c.style.transform='scale('+k.toFixed(3)+')';});}addEventListener('resize',fit);new MutationObserver(function(){requestAnimationFrame(fit)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});})();</script>
+</body>
+</html>

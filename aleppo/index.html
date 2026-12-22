@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a1428">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>ردع الظلام: عالم حلب</title>
+<script>
+// روابط الخريطة الموحدة: #m1..#m4 مهمات حلب، #m5 حصار العقول، #m6 نول الصور (تُفتح مباشرة دون المرور بالعالم)
+(function () { var m = (location.hash.match(/^#m([1-9])$/) || [])[1]; if (!m) return; sessionStorage.removeItem('aleppo.fromWorld'); location.replace(m === '5' ? 'siege/index.html' : m === '6' ? 'patch/index.html' : m === '9' ? 'bridge/index.html' : m === '7' ? 'oud/index.html' : m === '8' ? 'souk/index.html' : 'missions.html#m' + m); })();
+</script>
+<link rel="stylesheet" href="hub/hub.css">
+<script type="importmap">{"imports":{"three":"./siege/vendor/three.module.min.js","three/addons/":"./siege/vendor/addons/"}}</script>
+</head>
+<body>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<div id="ui">
+  <div class="topbar">
+    <div class="brand"><b>ردع الظلام</b><span id="status"></span></div>
+    <div class="tb-btns">
+      <button id="snd" title="الصوت">🔊</button>
+      <button id="syria" hidden title="خريطة سوريا">↩ سوريا</button>
+    </div>
+  </div>
+  <div id="layer" class="layer"></div>
+</div>
+<div id="loading"><div class="spin"></div></div>
+<script type="module" src="hub/hub.js"></script>
+</body>
+</html>

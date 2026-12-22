@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#05070f">
+<title>ردع الظلام: عالم حمص</title>
+<meta name="claude:search" content="عالم ثلاثي الأبعاد لمدينة حمص ليلاً في لعبة تعليمية عربية: برج الساعة ومحطة القطار وقلعة الحصن ومعامل حسياء ونهر العاصي. يختار اللاعب مكاناً فتطير الكاميرا إليه ويبدأ لعبة مصغّرة، ومع كل فوز يضيء جزء من المدينة. شبيه بخرائط المستويات في ألعاب المغامرات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070f;font-family:Cairo,system-ui,sans-serif;color:#f3e6c4}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none}
+#ui>*:not(.topbar){pointer-events:auto}
+.topbar{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.topbar>*{pointer-events:auto}
+.brand{background:rgba(10,14,30,.8);border:2px solid #b8893c;border-radius:999px;padding:6px 16px;display:flex;gap:10px;align-items:center}
+.brand b{color:#ffd27a;font-size:17px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.dot.r{background:#ff3b3b;box-shadow:0 0 8px #ff3b3b}.dot.g{background:#3bff7a;box-shadow:0 0 8px #3bff7a}
+.tb-btns{display:flex;gap:8px}
+.tb-btns button{min-width:44px;height:44px;border-radius:999px;border:2px solid #b8893c;background:rgba(10,14,30,.8);color:#ffd27a;font:900 16px Cairo;cursor:pointer;padding:0 12px}
+.pin{position:absolute;left:0;top:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 4px 8px;color:inherit}
+.pin-dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:900 22px Cairo;color:#fff;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.pin.open .pin-dot{background:#ff4b3e;animation:pulse 1.4s infinite}
+.pin.done .pin-dot{background:#2fd06a;box-shadow:0 0 18px #2fd06a}
+.pin.next .pin-dot{width:64px;height:64px;font-size:28px;background:radial-gradient(circle at 40% 35%,#ffe9a0,#ffb21e 55%,#ff6a00);color:#3a1600;border-color:#fff7d0;animation:sun 1.1s ease-in-out infinite}
+.pin.next .pin-lbl{background:#ffcf4a;color:#2a1400;font-weight:900;font-size:16px;box-shadow:0 0 22px #ffcf4a}
+.pin.next:after{content:'👆';position:absolute;top:100%;font-size:34px;animation:hand 1s ease-in-out infinite;pointer-events:none}
+@keyframes sun{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,200,60,.9),0 0 30px 8px rgba(255,190,40,.8)}50%{transform:scale(1.18);box-shadow:0 0 0 22px rgba(255,200,60,0),0 0 60px 22px rgba(255,190,40,.95)}}
+@keyframes hand{50%{transform:translateY(10px)}}
+.pin.locked .pin-dot{background:#333;border-color:#777;color:#aaa}
+.pin.locked .pin-lbl{opacity:.7}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,75,62,.7)}70%{box-shadow:0 0 0 18px rgba(255,75,62,0)}100%{box-shadow:0 0 0 0 rgba(255,75,62,0)}}
+.pin-lbl{white-space:nowrap;background:rgba(10,14,30,.85);border:1px solid #b8893c;border-radius:10px;padding:2px 10px;font:900 14px Cairo;color:#ffe2a3}
+.pin-lbl em{color:#ffcf4a;font-style:normal}
+.card{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:linear-gradient(160deg,#1d1a14,#0f1320);border:2px solid #b8893c;border-radius:20px;padding:14px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card h3{margin:0 0 4px;color:#ffd27a;font-size:21px}
+.card p{margin:4px 0;font-size:15px;line-height:1.7;color:#e9dcc0}
+.card .sci{display:inline-block;margin:4px 0;padding:2px 12px;border-radius:999px;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.4);color:#bff8ff;font-size:13px;font-weight:700}
+.cta{display:inline-block;margin:8px 6px 0;padding:10px 26px;border-radius:14px;border:2px solid #ffcf6e;background:linear-gradient(#e0a640,#9a6620);color:#1b1105;font:900 18px Cairo;cursor:pointer;box-shadow:0 5px 0 #5c3b0f}
+.cta.gh{background:transparent;color:#ffd27a;box-shadow:none}
+.story{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(5,7,15,.35),rgba(5,7,15,.85));padding:16px}
+.story .card{position:static;transform:none}
+.card.won{border-color:#5fe08f;box-shadow:0 0 30px rgba(95,224,143,.25),0 20px 60px rgba(0,0,0,.6)}.card.won h3{color:#6ff0a0;font-size:26px}.won-btns{display:flex;gap:10px;justify-content:center;margin-top:8px}.cta.go{background:linear-gradient(#7ff0a8,#2fb867);color:#05230f;border-color:#bfffd5;font-size:20px;padding:10px 30px}
+.story .big{font-size:34px;font-weight:900;color:#ffd27a;text-shadow:0 0 20px rgba(255,190,80,.5)}
+#frame{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#05070f;z-index:20}
+#closeFrame{position:fixed;top:10px;left:10px;z-index:21;display:none;width:44px;height:44px;border-radius:50%;border:2px solid #b8893c;background:rgba(10,14,30,.85);color:#ffd27a;font:900 20px Cairo;cursor:pointer}
+.toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:rgba(10,14,30,.9);border:2px solid #9dffb0;border-radius:14px;padding:8px 18px;font-weight:900;color:#9dffb0;pointer-events:none}
+.loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:900 20px Cairo;color:#ffd27a;background:#05070f;z-index:30}
+@media (max-height:500px) and (orientation:landscape){.card{left:auto;right:12px;transform:none;width:min(400px,46%);bottom:10px;padding:10px 14px}.card h3{font-size:18px}.card p{font-size:13px;line-height:1.5}.cta{padding:6px 18px;font-size:16px}.card.hint:not(:has(h3)){display:none}.pin-dot{width:34px;height:34px;font-size:15px}.pin-lbl{font-size:12px;padding:1px 8px}.pin{gap:3px}}
+@media (prefers-reduced-motion:reduce){.pin.open .pin-dot{animation:none}}
+.story{align-items:flex-end;background:linear-gradient(180deg,rgba(5,7,15,0) 40%,rgba(5,7,15,.75))}
+.story .card{background:linear-gradient(160deg,rgba(14,24,48,.88),rgba(6,10,22,.92));border:1px solid rgba(217,164,65,.6);border-radius:18px;text-align:right;max-width:620px;width:100%}
+.story .big{font-size:40px;color:#ff4b3e;text-shadow:0 0 20px rgba(255,60,60,.5);line-height:1.1}
+.story .card p{font-size:17px}
+@media (max-height:500px){.story .big{font-size:28px}.story .card p{font-size:14px;margin:2px 0 6px}.story .card{padding:10px 16px}}
+#closeFrame{top:50%!important;left:0!important;transform:translateY(-50%);width:34px!important;height:64px!important;border-radius:0 14px 14px 0!important;border-left:0!important;font-size:16px!important;opacity:.85}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="ui"></div>
+<iframe id="frame" title="مهمة" allow="fullscreen; autoplay"></iframe>
+<button id="closeFrame" title="رجوع لحمص">✕</button>
+<div class="loading" id="loading">حمص تستيقظ…</div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+// ================= state =================
+const KEY='chamjam.homs.world.v1';
+const MISSIONS=[
+  {id:'rail',  file:'index.html',      place:'سكة حمص',  title:'سكة حمص', sci:'البرمجة والمنطق: إذا… وإلا', desc:'القطارات تحمل نوى الطاقة ولا تعرف كيف تتوقف. أدر الإشارات والمفرق، ثم برمج المحطة لتعمل وحدها.', reward:'المتحكّم المنطقي',img:'rewards/logic_ctrl.svg'},
+  {id:'tower', file:'tower/index.html', place:'محطة الزارة الحرارية',   title:'البرج الدخيل',                  sci:'المنطق: الصادق والكاذب',       desc:'زيرو زرع برج تحكم دخيلاً في محطة الزارة الحرارية فتوقفت التوربينات. اكشف الدخيل وافصله.', reward:'كاشف الكذب',img:'rewards/lie_detector.svg'},
+];
+const fresh=()=>({done:[],stars:{},seenStory:false});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{});}catch(e){S=fresh();}
+S.done=S.done.filter(id=>MISSIONS.some(m=>m.id===id));
+// progress shared with the Syria map (same origin): prov['SYR-HI'].m = stars of missions done in order
+try{const MP=JSON.parse(localStorage.getItem('radaa.map.v1')||'null');const pr=MP&&MP.prov&&MP.prov['SYR-HI'];if(pr&&Array.isArray(pr.m))pr.m.forEach((st,i)=>{const m=MISSIONS[i];if(m&&!S.done.includes(m.id)){S.done.push(m.id);S.stars[m.id]=Math.max(1,st|0);}});}catch(e){}
+const saveS=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const isDone=id=>S.done.includes(id);
+// team mode (map writes prov['SYR-HI'].team = {done:{"<missionIdx>":stars}}): teammates' wins count, every mission is open
+let TEAM=null;
+function syncTeam(){try{const MP=JSON.parse(localStorage.getItem('radaa.map.v1')||'null');const pr=MP&&MP.prov&&MP.prov['SYR-HI'];TEAM=pr&&pr.team?pr.team:null;
+  if(TEAM&&TEAM.done)for(const k in TEAM.done){const m=MISSIONS[+k];if(!m)continue;if(!S.done.includes(m.id))S.done.push(m.id);S.stars[m.id]=Math.max(S.stars[m.id]||0,Math.max(1,TEAM.done[k]|0));}}catch(e){}}
+syncTeam();
+const unlocked=i=>!!TEAM||i===0||isDone(MISSIONS[i-1].id);
+const EMBED=(()=>{try{return window.parent!==window}catch(e){return true}})();
+
+// ================= engine =================
+const canvas=document.getElementById('game');
+const R=new THREE.WebGLRenderer({canvas,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));
+// size from the element itself (iOS iframes can report a wrong innerWidth/innerHeight)
+let VW=1,VH=1;function vp(){const c=document.documentElement;VW=c.clientWidth||innerWidth;VH=c.clientHeight||innerHeight;}vp();R.setSize(VW,VH,false);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0b1028,.0019);
+const cam=new THREE.PerspectiveCamera(45,VW/VH,1,4000);
+const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.maxPolarAngle=1.25;ctl.minDistance=40;ctl.maxDistance=1300;ctl.enablePan=true;ctl.screenSpacePanning=false;
+var inHub=false,refit=0;function onSize(){vp();if(inHub){clearTimeout(refit);refit=setTimeout(()=>{if(inHub){const hv=hubView();flyTo(hv.p,hv.t,.8);}},250);}cam.aspect=VW/VH;cam.fov=VW<VH?62:45;cam.updateProjectionMatrix();R.setSize(VW,VH,false);}onSize();addEventListener('resize',onSize);if(window.ResizeObserver)new ResizeObserver(onSize).observe(document.documentElement);if(window.visualViewport)visualViewport.addEventListener('resize',onSize);
+const ticks=new Set();
+let fly=null;
+function flyTo(pos,target,dur=2){const prev=fly;return new Promise(res=>{fly={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...pos),t1:new THREE.Vector3(...target),t:0,dur,res:()=>{res();if(prev)prev.res();}};});}
+const clock=new THREE.Clock();
+function loop(){const dt=Math.min(.05,clock.getDelta());
+  if(fly){fly.t+=dt/fly.dur;const k=fly.t>=1?1:(1-Math.cos(Math.PI*fly.t))/2;cam.position.lerpVectors(fly.p0,fly.p1,k);ctl.target.lerpVectors(fly.t0,fly.t1,k);if(fly.t>=1){const r=fly.res;fly=null;r();}}
+  ctl.update();ticks.forEach(f=>f(dt));R.render(scene,cam);requestAnimationFrame(loop);}
+function project(v){const p=v.clone().project(cam);return{x:(p.x+1)/2*VW,y:(1-p.y)/2*VH,behind:p.z>1||p.z<-1||p.x<-1.05||p.x>1.05||p.y<-1.05||p.y>1.05};}
+
+// ================= helpers =================
+const rnd=(()=>{let s=11;return()=>(s=(s*16807)%2147483647)/2147483647;})();
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:o.r??.85,metalness:o.m??0,emissive:o.e??0,emissiveIntensity:o.ei??1,...(o.x||{})});
+function add(mesh,x,y,z,parent=scene){mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);return mesh;}
+const box=(w,h,d,m,x,y,z,p)=>add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),x,y,z,p);
+const cyl=(a,b,h,m,x,y,z,seg=20,p)=>add(new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,seg),m),x,y,z,p);
+const sph=(r,m,x,y,z,p)=>add(new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m),x,y,z,p);
+function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep);}return t;}
+const stoneTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#cdbb98';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16){const off=(y/16%2)*20;for(let x=-40;x<w;x+=40){g.fillStyle=`hsl(38,${20+Math.random()*10}%,${62+Math.random()*12}%)`;g.fillRect(x+off+1,y+1,38,14);}}});
+stoneTex.wrapS=stoneTex.wrapT=THREE.RepeatWrapping;
+const limestone=new THREE.MeshStandardMaterial({map:stoneTex,roughness:.9});
+const basalt=M(0x3a3634,{r:.9});
+// lit groups: each has emissive mats + lights, value 0..1
+const LIT={};
+function litMat(group,color,base=.05,max=2.4){const m=M(0x222222,{e:color,ei:base});(LIT[group]??={mats:[],lights:[],v:0}).mats.push([m,base,max]);return m;}
+function litLight(group,light,max){(LIT[group]??={mats:[],lights:[],v:0}).lights.push([light,max]);light.intensity=0;scene.add(light);return light;}
+function setLit(group,v,dur=1.5){const L=LIT[group];if(!L)return;const from=L.v;let t=0;const f=dt=>{t+=dt/dur;const k=Math.min(1,t);const val=from+(v-from)*k;L.mats.forEach(([m,b,mx])=>m.emissiveIntensity=b+(mx-b)*val);L.lights.forEach(([l,mx])=>l.intensity=mx*val);if(k>=1)ticks.delete(f);};ticks.add(f);L.v=v;}
+
+// ================= world =================
+// sky
+const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{uLit:{value:0}},
+  vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform float uLit;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);vec3 top=mix(vec3(.01,.02,.06),vec3(.08,.16,.36),uLit),hor=mix(vec3(.06,.08,.16),vec3(.9,.5,.3),uLit*.8);gl_FragColor=vec4(mix(hor,top,pow(h,.45)),1.);}'}));
+scene.add(sky);
+{const p=[];for(let i=0;i<2000;i++){const th=rnd()*6.283,ph=Math.acos(.05+rnd()*.95);p.push(2800*Math.sin(ph)*Math.cos(th),2800*Math.cos(ph),2800*Math.sin(ph)*Math.sin(th));}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.3,sizeAttenuation:false,fog:false})));}
+const moon=new THREE.Mesh(new THREE.SphereGeometry(50,20,12),new THREE.MeshBasicMaterial({color:0xfff4d6,fog:false}));moon.position.set(-1200,800,-1800);scene.add(moon);
+scene.add(new THREE.HemisphereLight(0x7a92d8,0x2a2218,.95));
+const moonL=new THREE.DirectionalLight(0xa8bcff,1.1);moonL.position.set(-250,400,150);moonL.castShadow=true;moonL.shadow.mapSize.set(2048,2048);Object.assign(moonL.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:1200});scene.add(moonL);
+
+// terrain with hills and Krak hill in west
+function H(x,z){const krak=38*Math.exp(-((x+150)**2+(z+110)**2)/(2*55*55));const ring=Math.max(0,(Math.hypot(x,z)-330)*.18);const n=Math.sin(x*.03)*Math.cos(z*.025)*2.2;return Math.max(0,krak+ring+n*(Math.hypot(x,z)>120?1:0));}
+{const g=new THREE.PlaneGeometry(1400,1400,140,140);g.rotateX(-Math.PI/2);const p=g.attributes.position,cols=[];const a=new THREE.Color(0x4a4a30),b=new THREE.Color(0x6a5a40),c=new THREE.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=H(x,z);p.setY(i,y);c.lerpColors(a,b,Math.min(1,y/30+rnd()*.2));cols.push(c.r,c.g,c.b);}g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.computeVertexNormals();
+  const t=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));t.receiveShadow=true;scene.add(t);}
+
+// Orontes river (ribbon)
+const riverPts=[];for(let z=-420;z<=420;z+=12){riverPts.push(new THREE.Vector3(48+Math.sin(z*.012)*26+Math.sin(z*.03)*6,.6,z));}
+{const curve=new THREE.CatmullRomCurve3(riverPts);const pts=curve.getPoints(160);const pos=[],idx=[];pts.forEach((p,i)=>{const t=curve.getTangent(i/160);const n=new THREE.Vector3(-t.z,0,t.x).normalize().multiplyScalar(9);pos.push(p.x-n.x,p.y,p.z-n.z,p.x+n.x,p.y,p.z+n.z);if(i<pts.length-1){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  const water=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x1a4a7a,emissive:0x0a2a50,emissiveIntensity:.6,roughness:.15,metalness:.4}));scene.add(water);LIT.river={mats:[[water.material,.6,1.6]],lights:[],v:0};}
+// bridge over river near square
+box(26,1.2,8,limestone,48+Math.sin(30*.012)*26,2,30);
+
+// ---------- city blocks with lit windows ----------
+const winTex=ctex(64,128,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);for(let y=8;y<h;y+=20)for(let x=6;x<w;x+=16){if(Math.random()<.6){g.fillStyle='#ffb050';g.fillRect(x,y,8,11);}}});
+const cityMats=[];
+function block(x,z,w,d,h){const bm=new THREE.MeshStandardMaterial({map:stoneTex,color:0xbfae90,roughness:.9,emissiveMap:winTex,emissive:0xffffff,emissiveIntensity:.7});cityMats.push(bm);const b=box(w,h,d,bm,x,h/2+H(x,z),z);return b;}
+const keep=[[0,0,48],[-80,30,46],[ -150,-110,70],[90,80,50],[165,-105,42],[-40,-175,30]];
+for(let i=0;i<720;i++){const x=(rnd()-.5)*760,z=(rnd()-.5)*760;if(keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r))continue;if(Math.abs(x-(48+Math.sin(z*.012)*26))<18)continue;if(Math.abs(z-48)<8&&x<60&&x>-200)continue;if(Math.hypot(x,z)>370)continue;block(x,z,6+rnd()*10,6+rnd()*10,4+rnd()*rnd()*22);}
+LIT.city={mats:cityMats.map(m=>[m,.7,1.6]),lights:[],v:0};
+// street lamps: warm dots along the city grid
+{const g=new THREE.SphereGeometry(.9,8,6),m=new THREE.MeshBasicMaterial({color:0xffc070});const n=420,im=new THREE.InstancedMesh(g,m,n),o=new THREE.Object3D();let k=0;for(let i=0;i<4000&&k<n;i++){const x=(rnd()-.5)*700,z=(rnd()-.5)*700;if(Math.hypot(x,z)>360)continue;if(keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r*.8))continue;if(Math.abs(x-(48+Math.sin(z*.012)*26))<14)continue;o.position.set(x,H(x,z)+5,z);o.updateMatrix();im.setMatrixAt(k++,o.matrix);}im.count=k;scene.add(im);}
+// minarets & domes sprinkled
+for(const [x,z] of [[-40,-60],[30,-110],[-120,60],[120,-40]]){const y0=H(x,z);cyl(1.4,1.8,26,limestone,x,y0+13,z,12);sph(2.2,limestone,x,y0+27,z);sph(.8,litMat('city',0x40ff80,.1,2.5),x,y0+29.6,z);box(10,8,10,limestone,x+7,y0+4,z);const d=new THREE.Mesh(new THREE.SphereGeometry(5,20,12,0,6.283,0,Math.PI/2),limestone);add(d,x+7,y0+8,z);}
+
+// ---------- 1) Clock tower square (heist) ----------
+const SQ=new THREE.Group();scene.add(SQ);
+{const cob=ctex(512,512,(g,w,h)=>{g.fillStyle='#4a4050';g.fillRect(0,0,w,h);for(let r=250;r>0;r-=22){for(let a=0;a<6.283;a+=8/r){g.fillStyle=(Math.round(r/22)%2)?`hsl(255,10%,${30+Math.random()*8}%)`:`hsl(20,12%,${50+Math.random()*10}%)`;g.fillRect(256+Math.cos(a)*r-3,256+Math.sin(a)*r-3,6,6);}}});
+  const plaza=new THREE.Mesh(new THREE.CircleGeometry(40,48),new THREE.MeshStandardMaterial({map:cob,roughness:.8}));plaza.rotation.x=-Math.PI/2;plaza.position.y=.3;plaza.receiveShadow=true;SQ.add(plaza);
+  const T=new THREE.Group();SQ.add(T);T.scale.setScalar(1.6);
+  box(4.4,1.2,4.4,limestone,0,.6,0,T);box(3.6,10.5,3.6,limestone,0,6.4,0,T);box(4.2,.5,4.2,limestone,0,11.8,0,T);box(3.4,2.6,3.4,limestone,0,13.3,0,T);box(3.9,.35,3.9,limestone,0,14.75,0,T);
+  const pyr=new THREE.Mesh(new THREE.ConeGeometry(2.2,1.8,4),limestone);pyr.rotation.y=Math.PI/4;add(pyr,0,15.8,0,T);
+  const face=ctex(256,256,(g,w,h)=>{g.fillStyle='#f6eedb';g.beginPath();g.arc(128,128,120,0,7);g.fill();g.lineWidth=9;g.strokeStyle='#2a2420';g.stroke();g.fillStyle='#2a2420';for(let i=0;i<12;i++){const a=i*Math.PI/6;g.fillRect(128+Math.sin(a)*100-3,128-Math.cos(a)*100-10,6,20);}g.lineWidth=8;g.beginPath();g.moveTo(128,128);g.lineTo(128,40);g.stroke();g.beginPath();g.moveTo(128,128);g.lineTo(190,128);g.stroke();});
+  const fm=new THREE.MeshStandardMaterial({map:face,emissive:0xffeedd,emissiveMap:face,emissiveIntensity:.05});LIT.heist={mats:[[fm,.05,1.1]],lights:[],v:0};
+  for(const r of [0,Math.PI/2,Math.PI,-Math.PI/2]){const c=new THREE.Mesh(new THREE.CircleGeometry(1.35,32),fm);c.position.set(Math.sin(r)*1.72,13.3,Math.cos(r)*1.72);c.rotation.y=r;T.add(c);}
+  litLight('heist',new THREE.PointLight(0xffd8a0,0,80,1.2),900).position.set(0,10,8);
+  // fountain
+  cyl(5,5.2,1.2,limestone,0,.9,18,8,SQ);const w=cyl(4.5,4.5,.2,litMat('heist',0x30d8f0,.2,2.2),0,1.5,18,24,SQ);
+  // lamps
+  for(let i=0;i<8;i++){const a=i/8*6.283;const x=Math.cos(a)*34,z=Math.sin(a)*34;cyl(.2,.25,6,basalt,x,3,z,8,SQ);sph(.6,litMat('heist',0xffb050,.2,4),x,6.4,z,SQ);}
+}
+// ---------- 2) Rail station (rail) ----------
+const ST=new THREE.Group();ST.position.set(-80,0,30);scene.add(ST);
+{box(46,12,14,limestone,0,6,-10,ST);box(48,1,16,basalt,0,12.5,-10,ST);
+  for(let i=-4;i<=4;i++){const wm=litMat('rail',0xffb050,.05,2.2);const win=new THREE.Mesh(new THREE.PlaneGeometry(2.6,5),wm);win.position.set(i*5,5.5,-2.95);ST.add(win);}
+  const clk=cyl(2,2,.4,litMat('rail',0xfff0d0,.05,1.3),0,15,-3,24,ST);clk.rotation.x=Math.PI/2;box(8,6,4,limestone,0,15,-6,ST);
+  box(60,1,8,M(0x6a6058),0,.5,4,ST);
+  // rails
+  const railM=M(0x9a9a9a,{m:.8,r:.3});for(const z of [14,20]){for(const dz of [-1,1])box(320,.4,.4,railM,40,.8,z+dz,ST);for(let x=-120;x<200;x+=3)box(.8,.3,3.2,M(0x5a3a1e),x,.5,z,ST);}
+  // train
+  const TR=new THREE.Group();ST.add(TR);TR.position.set(-10,0,14);
+  box(10,5,4,M(0xc9922f,{m:.5,r:.4}),0,3.2,0,TR);box(3,3,3,M(0x3a2a12),3,6.5,0,TR);
+  for(let k=1;k<=3;k++){box(8,4,3.6,M(0x1aa3b5,{m:.3,r:.5}),-k*9,2.8,0,TR);sph(1.2,litMat('rail',0x40e8ff,.3,3),-k*9,5.6,0,TR);}
+  const hl=litLight('rail',new THREE.SpotLight(0xffe0a0,0,90,.5,.5,1.2),800);hl.position.set(-75,4,44);hl.target.position.set(40,0,44);scene.add(hl.target);
+  ticks.add(dt=>{if(isDone('rail')){TR.position.x+=dt*14;if(TR.position.x>160)TR.position.x=-140;}});
+  litLight('rail',new THREE.PointLight(0xffb060,0,60,1.3),500).position.set(-80,10,40);
+}
+// ---------- 3) Krak des Chevaliers on hill (krak) ----------
+const KR=new THREE.Group();const ky=H(-150,-110);KR.position.set(-150,ky-2,-110);scene.add(KR);
+{const st=new THREE.MeshStandardMaterial({map:stoneTex,color:0xd8c2a0,roughness:.95});
+  const rt=(x,z,r,h)=>{cyl(r,r*1.15,h,st,x,h/2,z,20,KR);for(let i=0;i<10;i++){const a=i/10*6.283;box(.9,1.2,.7,st,x+Math.cos(a)*r,h+.6,z+Math.sin(a)*r,KR);}};
+  // outer ring wall (polygon)
+  const N=10,Ro=34;for(let i=0;i<N;i++){const a0=i/N*6.283,a1=(i+1)/N*6.283;const x0=Math.cos(a0)*Ro,z0=Math.sin(a0)*Ro,x1=Math.cos(a1)*Ro,z1=Math.sin(a1)*Ro;const len=Math.hypot(x1-x0,z1-z0);const w=box(len,10,3,st,(x0+x1)/2,5,(z0+z1)/2,KR);w.rotation.y=-Math.atan2(z1-z0,x1-x0);rt(x0,z0,4.2,13);}
+  // inner keep
+  const Ni=8,Ri=18;for(let i=0;i<Ni;i++){const a0=i/Ni*6.283,a1=(i+1)/Ni*6.283;const x0=Math.cos(a0)*Ri,z0=Math.sin(a0)*Ri,x1=Math.cos(a1)*Ri,z1=Math.sin(a1)*Ri;const len=Math.hypot(x1-x0,z1-z0);const w=box(len,18,3,st,(x0+x1)/2,9,(z0+z1)/2,KR);w.rotation.y=-Math.atan2(z1-z0,x1-x0);}
+  rt(-10,-12,6,26);rt(10,-12,6,24);rt(0,14,5,22);
+  // glacis ring
+  const gl=new THREE.Mesh(new THREE.CylinderGeometry(Ro+2,Ro+8,5,N,1,true),st);add(gl,0,2.5,0,KR);
+  for(let i=0;i<12;i++){const a=i/12*6.283;const wm=litMat('krak',0xffa040,.05,3);const f=new THREE.Mesh(new THREE.PlaneGeometry(1,1.6),wm);f.position.set(Math.cos(a)*(Ri+1.6),12,Math.sin(a)*(Ri+1.6));f.lookAt(Math.cos(a)*100,12,Math.sin(a)*100);KR.add(f);}
+  const fl=litLight('krak',new THREE.PointLight(0xffb060,0,140,1.1),2500);fl.position.set(-150,ky+40,-60);
+  const ban=box(.3,6,4,litMat('krak',0x30ff70,.05,1.6),0,30,-12,KR);
+}
+// ---------- 4) Hasya factory (hasya) ----------
+const FA=new THREE.Group();FA.position.set(110,0,95);scene.add(FA);
+{const brick=M(0x6a3a30,{r:.9});const steel=M(0x5a6a7a,{m:.6,r:.5});
+  for(let i=0;i<3;i++){box(20,9,30,brick,i*21-21,4.5,0,FA);const roof=new THREE.Mesh(new THREE.CylinderGeometry(10,10,30,3,1),steel);roof.rotation.set(Math.PI/2,0,Math.PI/2);roof.rotation.set(0,0,0);roof.rotation.x=Math.PI/2;roof.rotation.z=Math.PI/6*0;add(roof,i*21-21,9+3,0,FA);roof.scale.set(1,1,.6);
+    for(let k=-1;k<=1;k++){const wm=litMat('hasya',0xffc070,.05,2.2);const win=new THREE.Mesh(new THREE.PlaneGeometry(4,3),wm);win.position.set(i*21-21+k*6,5,15.05);FA.add(win);}}
+  for(const x of [-34,30]){cyl(2.2,2.8,34,brick,x,17,-8,16,FA);box(5.2,1,5.2,M(0xc8323a),x,30,-8,FA);}
+  for(const x of [36,44]){cyl(4,4,12,M(0x9a9a96,{m:.5,r:.5}),x,6,10,20,FA);}
+  // smoke puffs when lit
+  const puffs=[];const pm=new THREE.MeshStandardMaterial({color:0xcccccc,transparent:true,opacity:.35,depthWrite:false});
+  for(let i=0;i<24;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(2.4,8,6),pm);p.userData.t=i/24;FA.add(p);puffs.push(p);}
+  ticks.add(dt=>{const on=isDone('hasya');puffs.forEach((p,i)=>{p.visible=on;p.userData.t=(p.userData.t+dt*.15)%1;const t=p.userData.t;const x=i%2?-34:30;p.position.set(x+t*14,36+t*30,-8+t*6);p.scale.setScalar(.6+t*2.2);});});
+  litLight('hasya',new THREE.PointLight(0xffd8a0,0,90,1.2),900).position.set(110,20,125);
+}
+// ---------- 5) Homs refinery (swarm) ----------
+const RF=new THREE.Group();RF.position.set(165,H(165,-105),-105);scene.add(RF);
+{const tank=M(0xb8b8b0,{m:.4,r:.5}),steel=M(0x5a6a7a,{m:.6,r:.5}),rust=M(0x7a4a2a,{r:.8});
+  for(const [x,z,r] of [[-18,-12,7],[-2,-16,6],[14,-12,7],[-14,8,5],[2,10,5]]){cyl(r,r,9,tank,x,4.5,z,24,RF);cyl(r+.3,r+.3,.6,steel,x,9.2,z,24,RF);}
+  for(const x of [20,26]){cyl(1.6,2.2,30,steel,x,15,10,12,RF);for(let k=0;k<4;k++)cyl(2.6,2.6,.5,steel,x,6+k*7,10,12,RF);}
+  box(36,1.2,1.2,rust,0,3,0,RF);box(1.2,1.2,30,rust,8,3,-2,RF);
+  const flare=cyl(.8,1,40,steel,-28,20,14,8,RF);
+  const fm=litMat('swarm',0xff8a30,.0,4);const fire=new THREE.Mesh(new THREE.ConeGeometry(2.2,6,10),fm);fire.position.set(-28,43,14);RF.add(fire);
+  for(let i=0;i<6;i++){const wm=litMat('swarm',0x7ff4ff,.05,2.6);const l=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),wm);l.position.set(-20+i*8,12,18);RF.add(l);}
+  ticks.add(dt=>{fire.scale.y=1+Math.sin(performance.now()*.012)*.15;});
+  litLight('swarm',new THREE.PointLight(0xffb070,0,110,1.2),1200).position.set(165,40,-90);
+}
+// ---------- 6) Homs telecom towers (tower) ----------
+const TW=new THREE.Group();TW.position.set(-40,H(-40,-175),-175);scene.add(TW);
+{const steel=M(0x9aa6bc,{m:.6,r:.4});
+  for(const [x,z,hgt] of [[-12,0,46],[0,-8,58],[12,2,40],[2,12,34]]){
+    for(const [dx,dz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,hgt,6),steel);leg.position.set(x+dx*1.6,hgt/2,z+dz*1.6);leg.rotation.set(-dz*.03,0,dx*.03);TW.add(leg);}
+    for(let k=6;k<hgt;k+=7)box(3.6,.3,3.6,steel,x,k,z,TW);
+    cyl(.25,.25,10,steel,x,hgt+5,z,6,TW);
+    const bm=litMat('tower',0xff4040,.3,4);sph(.8,bm,x,hgt+10,z,TW);
+    const dm=litMat('tower',0x7ff4ff,.05,2.4);const d=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.4,16),dm);d.rotation.z=Math.PI/2;d.position.set(x+2.2,hgt*.7,z);TW.add(d);}
+  litLight('tower',new THREE.PointLight(0x9ff0ff,0,100,1.2),900).position.set(-40,H(-40,-175)+50,-160);
+}
+// trees from the licensed kit (Kenney Nature Kit, CC0)
+const gl=new GLTFLoader();
+Promise.all(['tree_fat','tree_cone','tree_palm'].map(n=>new Promise(r=>gl.load('assets/models/'+n+'.gltf.json',g=>r(g.scene),undefined,()=>r(null))))).then(([tf,tc,tp])=>{
+  const spots=[];for(let i=0;i<90;i++){const x=(rnd()-.5)*560,z=(rnd()-.5)*560;if(keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r+4))continue;spots.push([x,z]);}
+  for(let i=0;i<12;i++){const a=i/12*6.283;spots.push([Math.cos(a)*44,Math.sin(a)*44]);}
+  for(const [x,z] of spots){const src=[tf,tc,tp][Math.floor(rnd()*3)];if(!src)continue;const t=src.clone();t.scale.setScalar(4+rnd()*3);t.position.set(x,H(x,z),z);t.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(t);}
+});
+
+// green victory beams per landmark
+const BEAM={};
+function beam(id,pos,h=160){const m=new THREE.Mesh(new THREE.CylinderGeometry(2.5,6,h,16,1,true),new THREE.MeshBasicMaterial({color:0x40ff90,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.set(pos.x,pos.y+h/2,pos.z);scene.add(m);BEAM[id]=m;}
+const SPOT={heist:new THREE.Vector3(0,30,0),rail:new THREE.Vector3(-80,20,24),krak:new THREE.Vector3(-150,ky+30,-110),hasya:new THREE.Vector3(110,22,95),swarm:new THREE.Vector3(165,H(165,-105)+26,-105),tower:new THREE.Vector3(-40,H(-40,-175)+64,-175)};
+beam('rail',new THREE.Vector3(-80,0,20));beam('tower',new THREE.Vector3(-40,H(-40,-175),-175));
+const VIEW={heist:[[50,45,70],[0,14,0]],rail:[[-30,40,110],[-80,6,26]],krak:[[-80,ky+60,-20],[-150,ky+8,-110]],hasya:[[160,50,170],[110,8,95]],swarm:[[215,H(165,-105)+45,-45],[165,H(165,-105)+8,-105]],tower:[[0,H(-40,-175)+55,-100],[-40,H(-40,-175)+28,-175]]};
+function applyLighting(){
+  for(const m of MISSIONS){setLit(m.id,isDone(m.id)?1:0);BEAM[m.id].material.opacity=isDone(m.id)?.22:0;}
+  const f=S.done.length/MISSIONS.length;setLit('city',f);setLit('river',f);sky.material.uniforms.uLit.value=S.done.length===MISSIONS.length?.7:f*.25;
+}
+ticks.add(()=>{for(const id in BEAM){const b=BEAM[id];if(b.material.opacity>0)b.material.opacity=.16+.08*Math.sin(clock.elapsedTime*2+b.position.x);}});
+
+// ================= UI =================
+const UI=document.getElementById('ui');
+function h(tag,attrs,...kids){const el=document.createElement(tag);for(const k in attrs||{}){const v=attrs[k];if(k==='class')el.className=v;else if(k.startsWith('on'))el.addEventListener(k.slice(2),v);else if(v!=null)el.setAttribute(k,v);}for(const c of kids.flat())if(c!=null)el.append(c.nodeType?c:document.createTextNode(c));return el;}
+const top=h('div',{class:'topbar'},h('div',{class:'brand'},h('b',{},'ردع الظلام'),h('span',{id:'status'})),h('div',{class:'tb-btns',id:'tbb'}));
+const layer=h('div',{});UI.append(layer,top);
+const $=id=>document.getElementById(id);
+if(EMBED){$('tbb').append(h('button',{title:'خريطة سوريا',onclick:()=>{try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}},'↩ سوريا'));}
+$('tbb').append(h('button',{title:'منظر حمص',onclick:()=>hub(false)},'🏙️'));
+function status(){const all=S.done.length===MISSIONS.length;$('status').innerHTML='';$('status').append(h('i',{class:'dot '+(all?'g':'r')}),`حمص · ${S.done.length}/${MISSIONS.length}`);}
+let pinTick=null,replay=false;
+function clearLayer(){layer.innerHTML='';if(pinTick){ticks.delete(pinTick);pinTick=null;}}
+function toast(t){const el=h('div',{class:'toast'},t);layer.append(el);setTimeout(()=>el.remove(),2600);}
+function hub(auto=true){
+  clearLayer();status();applyLighting();ctl.enabled=true;
+  const portrait=VW<VH;
+  inHub=true;const hv=hubView();const nextI=MISSIONS.findIndex((m,i)=>!isDone(m.id)&&unlocked(i));
+  flyTo(hv.p,hv.t,2.2).then(()=>{if(!inHub||nextI<0)return;const [vp,vt]=VIEW[MISSIONS[nextI].id],L=(a,b,k)=>a.map((x,j)=>x+(b[j]-x)*k);flyTo(L(hv.p,vp,.42),L(hv.t,vt,.6),1.6).then(()=>{if(auto&&inHub)focus(MISSIONS[nextI].id);});});
+  const pins=MISSIONS.map((m,i)=>{const st=isDone(m.id)?'done':(unlocked(i)?'open'+(i===nextI?' next':''):'locked');const lbl=h('span',{class:'pin-lbl'},m.title,S.stars[m.id]?h('em',{},' '+'★'.repeat(S.stars[m.id])):null);
+    const pin=h('button',{class:'pin '+st,onclick:()=>st==='locked'?toast('🔒 خلّص «'+MISSIONS[i-1].title+'» أول'):focus(m.id)},lbl,h('span',{class:'pin-dot'},h('span',{},st==='done'?'✓':String(i+1))));layer.append(pin);return[pin,SPOT[m.id]];});
+  const all=S.done.length===MISSIONS.length;
+  if(all&&!replay){const card=h('div',{class:'card hint won'},h('h3',{},'🟢 حمص خضراء'),h('p',{},'القطارات مشيت وتوربينات الزارة رجعت تدور.'),
+    h('div',{class:'won-btns'},h('button',{class:'cta go',onclick:()=>{if(EMBED){try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}else card.remove();}},'التالي'),h('button',{class:'cta gh',onclick:()=>{replay=true;card.remove();}},'↺ العب حمص من جديد')));layer.append(card);}
+  else if(!all)layer.append(h('div',{class:'card hint'},h('p',{},'اضغط الدائرة اللي عم تلمع لتبدأ.')));
+  pinTick=()=>pins.forEach(([el,p])=>{const s=project(p);el.style.display=s.behind?'none':'';if(s.behind)return;const w=el.offsetWidth,ht=el.offsetHeight,x=Math.min(Math.max(s.x,w/2+8),VW-w/2-8),y=Math.min(Math.max(s.y,ht+62),VH-8);el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;});ticks.add(pinTick);
+}
+
+// camera that fits all 4 places on any screen shape (portrait or landscape)
+function hubView(){
+  const pts=Object.values(SPOT),t=new THREE.Vector3();pts.forEach(p=>t.add(p));t.divideScalar(pts.length);t.y=10;
+  const c=cam.clone();c.aspect=VW/VH;c.fov=cam.fov;c.updateProjectionMatrix();
+  const shortL=VH<500&&VW>VH,BOT=shortL?14:120,SIDE=shortL?55:70,OW=shortL?95:120,OH=shortL?52:80;
+  let best=null;
+  for(const [PH,OV] of [[78,1],[62,1],[62,0],[30,0]]){if(best)break;
+  for(const el of [0.6,0.75,0.95,1.15])for(let az=0;az<360;az+=15){const a=az*Math.PI/180;const d=new THREE.Vector3(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
+    for(let dist=120;dist<1300;dist+=15){c.position.copy(t).addScaledVector(d,dist);c.lookAt(t);c.updateMatrixWorld();
+      const sc=pts.map(p=>{const q=p.clone().project(c);return[(q.x+1)/2*VW,(1-q.y)/2*VH];});
+      if(!sc.every(([x,y])=>x>SIDE&&x<VW-SIDE&&y-PH>60&&y<VH-BOT))continue;
+      let ok=true;if(OV)for(let m=0;m<sc.length;m++)for(let n=m+1;n<sc.length;n++)if(Math.abs(sc[m][0]-sc[n][0])<OW&&Math.abs(sc[m][1]-sc[n][1])<OH)ok=false;
+      if(!ok)continue;
+      const score=dist*(1+0.1*Math.abs(Math.sin((az-15)*Math.PI/360)))*(1+0.8*(1.15-el));
+      if(!best||score<best.s)best={s:score,p:c.position.toArray(),t:t.toArray()};break;}}}
+  return best||{p:[40,190,300],t:[-30,10,-10]};
+}
+function focus(id){
+  inHub=false;const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;
+  const [p,t]=VIEW[id];flyTo(p,t,2);
+  layer.append(h('div',{class:'card'},h('h3',{},m.title),h('div',{class:'sci'},'🧠 '+m.sci),h('p',{},m.desc),isDone(id)?h('p',{},'✅ أنجزتها '+'★'.repeat(S.stars[id]||1)):null,
+    h('button',{class:'cta',onclick:()=>play(id)},isDone(id)?'العب مرة ثانية':'ابدأ المهمة'),h('button',{class:'cta gh',onclick:()=>hub(false)},'رجوع')));
+}
+// ---------- missions in a frame ----------
+const frame=$('frame'),closeBtn=$('closeFrame');let current=null;
+function play(id){const m=MISSIONS.find(x=>x.id===id);current=id;frame.src=m.file;frame.style.display='block';closeBtn.style.display='block';}
+function closeFrame(){frame.style.display='none';closeBtn.style.display='none';frame.src='about:blank';current=null;}
+closeBtn.onclick=()=>{closeFrame();hub();};
+addEventListener('storage',e=>{if(e.key&&e.key!=='radaa.map.v1')return;syncTeam();status();applyLighting();if(inHub)hub();});
+addEventListener('message',e=>{
+  const d=e.data;if(!d||typeof d!=='object')return;
+  if(e.source!==frame.contentWindow)return;
+  if(d.type==='radaa:back'&&current){closeFrame();hub();return;}
+  if(d.type==='radaa:done'&&current){
+    const id=current,stars=Math.max(1,Math.min(3,d.stars|0)),first=!isDone(id);
+    if(first)S.done.push(id);S.stars[id]=Math.max(S.stars[id]||0,stars);saveS();closeFrame();
+    if(EMBED){try{parent.postMessage({type:'radaa:done',stars,mission:id,governorate:'homs'},'*');}catch(err){}}
+    celebrate(id,first);
+  }
+});
+function celebrate(id,first){
+  if(S.done.length===MISSIONS.length&&first){const [p,t]=VIEW[id];inHub=false;clearLayer();status();flyTo(p,t,1.4).then(()=>{setLit(id,1,2);BEAM[id].material.opacity=.22;setLit('city',1,2.5);setLit('river',1,2.5);sky.material.uniforms.uLit.value=.7;setTimeout(()=>{replay=false;hub();},1200);});return;}
+  inHub=false;const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;status();
+  const [p,t]=VIEW[id];flyTo(p,t,1.6).then(()=>{setLit(id,1,2.5);BEAM[id].material.opacity=.22;const f=S.done.length/MISSIONS.length;setLit('city',f,3);setLit('river',f,3);sky.material.uniforms.uLit.value=S.done.length===MISSIONS.length?.7:f*.25;});
+  layer.append(h('div',{class:'card'},h('h3',{},`✨ عاد النور إلى ${m.place}`),first?h('div',{style:'background:url(rewards/bg.svg) center/cover;border:2px solid #d9a441;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;justify-content:center'},h('img',{src:m.img,alt:'',style:'width:72px;height:72px'}),h('b',{style:'color:#ffd27a;font-size:17px'},'🎁 '+m.reward)):null,h('p',{},S.done.length===MISSIONS.length?'حمص كلها مضيئة الآن!':`باقي ${MISSIONS.length-S.done.length} أماكن مظلمة.`),
+    S.done.length===MISSIONS.length&&EMBED?h('button',{class:'cta',onclick:()=>{try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}},'✓ للخريطة'):h('button',{class:'cta',onclick:()=>hub()},S.done.length===MISSIONS.length?'إلى منظر حمص':'التالي ←'),
+    S.done.length===MISSIONS.length?h('button',{class:'cta gh',onclick:()=>hub()},'↺ العب حمص من جديد'):null));
+}
+// ---------- story ----------
+function story(){
+  clearLayer();cam.position.set(-300,260,-420);ctl.target.set(0,10,0);ctl.enabled=false;flyTo([40,190,300],[-30,10,-10],7);
+  const seen=(()=>{try{return localStorage.getItem('radaa.introSeen')==='1'}catch(e){return false}})();
+  const general=[['2034','سوريا بنت «سيلك لينك»: كابلات نور بتوصل مدنها. بهالسنة، فيروس «زيرو» تبع العقل الآلي وقّفه وأطفأ كل شي رقمي.'],['2044','عشر سنين والبشر نسيوا يفكّروا… إلا أنت. زيرو ترك ألغاز ليتأكد إنه ما ضل عقل بشري.']];
+  const lines=[...(seen?[]:general),['حمص','قلب الشبكة: من هون بيكمّل الكابل جنب السكة لدمشق، وكهرباه من محطة الزارة. زيرو جنّن القطارات وزرع برج دخيل بالزارة.']];
+  if(!seen){try{localStorage.setItem('radaa.introSeen','1')}catch(e){}}
+  let i=0;const title=h('div',{class:'big'}),text=h('p',{}),next=h('button',{class:'cta'},'التالي');
+  const wrap=h('div',{class:'story'},h('div',{class:'card'},title,text,next,h('button',{class:'cta gh',onclick:go},'تخطَّ')));layer.append(wrap);
+  function show(){title.textContent=lines[i][0];text.textContent=lines[i][1];next.textContent=i<lines.length-1?'التالي':'شغّل عقلك';}
+  function go(){S.seenStory=true;saveS();hub();}
+  next.onclick=()=>{if(++i>=lines.length)go();else show();};show();
+}
+// deep links #m1..#m4 open a mission directly
+const HASH={m1:'rail',m2:'tower',m6:'tower'};
+loop();
+document.getElementById('loading').remove();
+status();applyLighting();
+const dl=HASH[(location.hash||'').slice(1)];
+if(dl){cam.position.set(40,190,300);ctl.target.set(-30,10,-10);S.seenStory=true;focus(dl);}
+else if(S.seenStory){cam.position.set(-200,200,-300);ctl.target.set(0,10,0);hub();}
+else story();
+window.__homs={S,MISSIONS,celebrate:id=>{if(!isDone(id))S.done.push(id);S.stars[id]=3;saveS();celebrate(id,true);},reset:()=>{localStorage.removeItem(KEY);location.reload();}};
+</script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ردع الظلام: إدلب</title>
+<meta name="claude:search" content="عالم إدلب ثلاثي الأبعاد في لعبة ردع الظلام التعليمية. تطير الكاميرا فوق إدلب ليلاً بين خمسة أماكن: معصرة الزيتون، بساتين إدلب، أطلال البارة، بوابة إيبلا، وعقل إيبلا الرقمي، ولكل مكان لعبة STEM بأسلوب ألعاب نزال. الأماكن تضيء كلما حللت مراحلها.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<style>
+@font-face{font-family:CairoLocal;src:url('world/fonts/Cairo-Variable.ttf');font-weight:200 1000;font-display:swap}@font-face{font-family:LalezarLocal;src:url('world/fonts/Lalezar-Regular.ttf');font-display:swap}
+
+:root{--line:rgba(140,190,255,.16);--ink:#eaf2ff;--mute:#9db0c9;--gold:#f2b544;--gold2:#ffe1a0;--olive:#9bc53d;--red:#ff4d4d;--head:LalezarLocal,CairoLocal,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#03060c;color:var(--ink);font:16px/1.55 CairoLocal,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.ui>*{pointer-events:auto}
+.top{display:flex;align-items:center;gap:8px}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:99px;background:rgba(6,12,24,.72);border:1px solid var(--line);backdrop-filter:blur(8px);font-size:14px;color:var(--mute)}
+.pill b{color:var(--ink)}
+.ib{min-height:44px;padding:0 14px;border-radius:14px;background:rgba(6,12,24,.72);border:1px solid var(--line);backdrop-filter:blur(8px);font-weight:700;color:var(--gold2)}
+.title{text-align:center;margin-top:6px;pointer-events:none}
+.title h1{font-family:var(--head);font-size:clamp(44px,12vw,72px);line-height:1;margin:0;background:linear-gradient(180deg,#fff,#ffc2c2 40%,#ff4d4d 75%,#7a1212);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 24px rgba(255,77,77,.4))}
+.title h1.lit{background:linear-gradient(180deg,#fff,#d8f5a6 40%,#9bc53d 75%,#4e7a12);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 4px 24px rgba(155,197,61,.45))}
+.title p{margin:4px 0 0;color:var(--mute);font-size:14px;text-shadow:0 2px 8px #000}
+.sp2{flex:1;pointer-events:none}
+.card{position:relative;margin:0 auto;width:min(520px,100%);background:linear-gradient(180deg,rgba(14,26,46,.92),rgba(6,12,24,.95));border:1px solid var(--line);border-radius:24px;padding:16px;backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.row{display:flex;align-items:center;gap:12px}
+.num{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-family:var(--head);font-size:24px;background:linear-gradient(180deg,#ffd98a,#f2b544);color:#2a1a02}
+.num.done{background:rgba(155,197,61,.2);color:#d8f5a6}
+.card h2{font-family:var(--head);margin:0;font-size:24px;line-height:1.2}
+.card small{color:var(--mute);display:block}
+.story{color:var(--mute);margin:10px 0 12px;font-size:15px}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--gold);transition:width .5s}
+.bar.done i{background:var(--olive)}
+.acts{display:flex;gap:10px}
+.go{flex:1;min-height:56px;border-radius:18px;background:linear-gradient(180deg,#ffd98a,#f2b544);color:#2a1a02;font-weight:800;font-size:18px;box-shadow:0 10px 30px rgba(242,181,68,.3)}
+.nav{width:56px;min-height:56px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:22px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:8px;height:8px;border-radius:9px;background:rgba(255,255,255,.2)}.dots i.on{background:var(--gold);width:22px}.dots i.ok{background:var(--olive)}
+.lbl{position:fixed;left:0;top:0;pointer-events:auto;padding:6px 12px;border-radius:99px;background:rgba(6,12,24,.8);border:1px solid var(--line);font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer;transition:opacity .3s}
+.lbl.sel{border-color:var(--gold);color:var(--gold2);box-shadow:0 0 18px rgba(242,181,68,.4)}
+.lbl.ok{color:#d8f5a6;border-color:rgba(155,197,61,.6)}
+.ov{position:fixed;inset:0;display:none;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 30%,rgba(20,32,58,.9),rgba(3,6,12,.97));z-index:5;text-align:center}
+.ov.on{display:grid}
+.glitch{font-family:ui-monospace,monospace;color:var(--red);font-size:12px;direction:ltr;letter-spacing:1px;animation:fl 2.4s infinite}
+@keyframes fl{0%,92%,100%{opacity:.85}94%{opacity:.2}96%{opacity:.9}97%{opacity:.3}}
+.ov h1{font-family:var(--head);font-size:clamp(44px,13vw,76px);line-height:1.1;margin:10px 0;background:linear-gradient(180deg,#fff7e0,#ffe1a0 35%,#f2b544 65%,#b06f10);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ov p{color:var(--mute);max-width:440px;margin:10px auto;font-size:17px}.ov p b{color:var(--ink)}
+.rwi{display:block;width:86px;height:86px;margin:0 auto 6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+@media (orientation:landscape) and (max-height:560px){.rwi{width:54px;height:54px;margin-bottom:2px}}
+@media (orientation:landscape) and (max-height:320px){.ov{padding:6px}.ov h1{font-size:24px;margin:0}#win > div > p{display:none}.rw{margin-top:4px;gap:6px}.rw div{padding:5px 8px}.rwi{width:38px;height:38px;margin-bottom:0}.rw b{font-size:13px}.rw p{font-size:11px}.ov .go{display:inline-block!important;width:auto!important;min-width:170px;min-height:36px!important;margin:6px 4px 0!important;font-size:15px!important;padding:4px 16px}}
+@media (orientation:portrait) and (max-height:720px){.ov{padding:12px}.ov h1{font-size:40px;margin:4px 0}.ov p{font-size:15px;margin:6px auto}.rwi{width:60px;height:60px}.rw{gap:8px;margin-top:8px}.rw div{padding:10px}.ov .go{margin-top:10px!important;min-height:50px}}
+.ov .go{max-width:320px;width:100%;margin-top:18px}
+.rw{display:grid;gap:10px;max-width:440px;margin:14px auto 0;text-align:start}
+.rw div{padding:14px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(40,30,12,.85),rgba(10,14,24,.85));border:1px solid rgba(242,181,68,.35)}
+.rw b{font-family:var(--head);color:var(--gold2);font-size:19px}.rw p{margin:2px 0 0;font-size:15px;font-style:italic}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);z-index:6;background:#03060c;transition:opacity .6s}
+#load.off{opacity:0;pointer-events:none}
+@media (orientation:landscape) and (max-height:560px){
+.title{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin:0}.title h1{font-size:34px}.title p{display:none}
+.card{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right));width:min(340px,46vw);padding:12px;border-radius:20px}
+.story,.dots{display:none}.num{width:40px;height:40px;font-size:19px;border-radius:12px}.card h2{font-size:19px}.bar{margin:10px 0}
+.go,.nav{min-height:46px;border-radius:14px}.nav{width:46px}.go{font-size:16px}}
+@media (orientation:portrait) and (max-height:640px){.title h1{font-size:40px}.title p{display:none}.story{font-size:14px;margin:8px 0 10px}.dots{display:none}}
+/* Damascus-style entry */
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-12px -14px 0;padding:calc(10px + env(safe-area-inset-top)) 12px 18px;background:linear-gradient(rgba(0,0,0,.65),transparent);pointer-events:none}
+.brand{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.brand b{font-family:LalezarLocal,var(--head);font-size:26px;color:#f6d27a;text-shadow:0 2px 10px rgba(0,0,0,.6);margin-inline-end:10px;font-weight:400}
+.brand span{font-size:14px;opacity:.9}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:var(--red);box-shadow:0 0 8px var(--red)}.dot.g{background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+.tbb{display:flex;gap:6px;flex:none;pointer-events:auto}
+.tbb button{min-width:44px;height:44px;font-size:18px;border-radius:12px;background:rgba(10,18,36,.78);border:1px solid rgba(217,164,65,.55);backdrop-filter:blur(6px);padding:0 10px}
+#syriaBtn{font-size:14px;font-weight:800}
+.pin{position:fixed;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;width:130px;margin-left:-65px;background:none;padding:0;transition:opacity .4s;pointer-events:auto}
+.pin-dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:LalezarLocal,var(--head);font-size:22px;border:3px solid #fff;background:var(--red);color:#fff;animation:pulse 1.4s infinite}
+.pin.locked .pin-dot{background:#333;border-color:#777;animation:none;font-size:18px}.pin.locked .pin-lbl{opacity:.6}.pin.shake{animation:shk .35s}@keyframes shk{25%{margin-left:-71px}75%{margin-left:-59px}}
+.pin.done .pin-dot{background:#2ecc71;box-shadow:0 0 18px #2ecc71;animation:none}
+.pin.next .pin-dot{width:58px;height:58px;font-size:28px;background:#ff4b3e;border-color:#ffe08a;box-shadow:0 0 26px 6px rgba(255,200,90,.85);animation:nextGlow 1.1s ease-in-out infinite}
+.pin.next .pin-lbl{background:#ffcf4a;color:#2a1a00;font-size:17px;box-shadow:0 0 18px rgba(255,207,74,.7)}
+.pin.next::before{content:'';position:absolute;top:-14px;left:50%;width:86px;height:86px;margin-left:-43px;border-radius:50%;border:3px solid #ffe08a;animation:nextRing 1.4s ease-out infinite;pointer-events:none}
+@keyframes nextGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}@keyframes nextRing{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.pin-lbl{background:rgba(0,0,0,.72);padding:3px 10px;border-radius:10px;font-weight:800;font-size:15px;white-space:nowrap}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,75,62,.7)}70%{box-shadow:0 0 0 22px rgba(255,75,62,0)}100%{box-shadow:0 0 0 0 rgba(255,75,62,0)}}
+.hacts{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:nowrap}.hacts button{min-height:48px;border-radius:14px;padding:0 22px;font:800 18px var(--head);cursor:pointer}.hgo{background:linear-gradient(180deg,#6fe08a,#2fae55);color:#06260f;border:3px solid #1f7a3a;min-width:120px;flex:1 1 0;max-width:200px}.hrep{flex:1 1 0;max-width:240px;white-space:nowrap}.hrep{background:#121a33;color:#ffe9b0;border:2px solid #e8c27a}.pst{color:#ffcf4a;letter-spacing:1px}
+@media (orientation:landscape) and (max-height:300px){.hub-card.good>p{display:none}}
+@media (orientation:landscape) and (max-height:420px){body.alldone .pin-lbl{display:none}}
+@media (max-width:400px){.hacts button{padding:0 10px;font-size:16px}}
+@media (orientation:landscape) and (max-height:420px){.hacts{margin-top:4px}.hacts button{min-height:38px;font-size:15px;padding:0 14px}.hub-card h3{font-size:20px}}
+.hub-card{margin:0 auto;width:min(560px,100%);background:rgba(10,18,36,.78);border:1px solid rgba(217,164,65,.5);border-radius:16px;padding:14px 16px;text-align:center;font-size:16px;backdrop-filter:blur(6px)}
+.hub-card.good{border-color:#2ecc71}.hub-card h3{font-family:LalezarLocal,var(--head);font-weight:400;font-size:26px;margin:0;color:#2ecc71}.hub-card p{margin:4px 0}
+.story-card{position:relative;margin:0 auto;width:min(620px,100%);background:linear-gradient(160deg,rgba(14,24,48,.88),rgba(6,10,22,.92));border:1px solid rgba(217,164,65,.6);border-radius:18px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.story-card.in{animation:rise .6s ease}@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.story-title{font-family:LalezarLocal,var(--head);font-size:44px;color:var(--red);line-height:1.1;text-shadow:0 0 20px rgba(255,60,60,.5)}
+.story-title.olive{color:#9bc53d;text-shadow:0 0 20px rgba(155,197,61,.45)}
+.story-card p{font-size:17px;line-height:1.7;margin:8px 0 14px}
+.skip{position:absolute;top:12px;left:12px;font-size:13px;padding:4px 10px;border-radius:10px;background:rgba(10,18,36,.78);border:1px solid rgba(217,164,65,.55)}
+.cta{background:linear-gradient(#e7b54e,#b9822a);color:#1b1206;font-weight:900;font-size:19px;padding:12px 28px;border-radius:14px;box-shadow:0 4px 0 #6d4a14,0 8px 24px rgba(0,0,0,.4)}
+.cta:active{transform:translateY(3px);box-shadow:0 1px 0 #6d4a14}
+.hidden{display:none!important}
+@media (orientation:landscape) and (max-height:560px){.topbar{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:8px}.brand b{font-size:20px}.story-card{padding:10px 16px}.story-title{font-size:30px}.story-card p{font-size:15px;margin:4px 0 8px;line-height:1.5}.pin-dot{width:36px;height:36px;font-size:18px}.pin-lbl{font-size:13px}.hub-card{width:min(420px,60vw);padding:8px 12px}}
+@media (orientation:landscape) and (max-height:560px){.ov{padding:10px}.ov h1{font-size:30px;margin:2px 0}.ov p{font-size:14px;margin:4px auto}.rw{grid-template-columns:repeat(2,1fr);gap:8px;max-width:620px;margin-top:8px}.rw div{padding:8px}.rw b{font-size:15px}.rw p{font-size:12.5px}.ov .go{min-height:44px;margin-top:10px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load">تُضاء أطراف إدلب…</div>
+
+<div class="ui" id="ui">
+  <div class="topbar"><div class="brand"><b>ردع الظلام</b><span><i class="dot" id="gDot"></i>إدلب · <span id="gCnt">0/2</span></span></div>
+    <div class="tbb"><button id="bagBtn" aria-label="الحقيبة">🎒</button><button id="sndBtn" aria-label="الصوت">🔊</button><button id="syriaBtn" class="hidden">↩ سوريا</button></div></div>
+  <div class="sp2"></div>
+  <div class="story-card hidden" id="story"><div class="story-title" id="sT"></div><p id="sP"></p><button class="cta" id="sNext">التالي</button><button class="skip" id="sSkip">تخطَّ</button></div>
+  <div class="hub-card hidden" id="hub"><p>اضغط العلامة الحمراء وابدأ</p></div>
+</div>
+<div id="labels"></div>
+
+<div class="ov" id="win" style="background:linear-gradient(rgba(6,10,20,.35),rgba(6,10,20,.7)),url(rewards/bg.svg) center/cover"><div>
+  <h1 style="background:linear-gradient(180deg,#fff,#d8f5a6 40%,#9bc53d 75%,#4e7a12);-webkit-background-clip:text;background-clip:text">عاد النور إلى إدلب</h1>
+  <p>حقيبتك فيها أداتان. أوصافهما غامضة عن قصد: عليك أن تقرر أين تفيدك كل واحدة.</p>
+  <div class="rw" id="rw"></div>
+  <button class="go" id="winGo">تابع</button>
+  <button class="go hidden" id="winReplay" style="margin-top:10px;background:rgba(255,255,255,.08);color:#f3ecdf;border:1px solid rgba(255,255,255,.25);box-shadow:none;font-size:17px">↺ العب إدلب من جديد</button>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { loadAll as loadModels, find as findNode, part, piece, bake, instance } from './glbkit.js';
+
+const $ = s => document.querySelector(s);
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const EMBED = window.parent !== window;
+const post = m => { if (EMBED) try { parent.postMessage(Object.assign({ governorate: 'idlib' }, m), '*'); } catch (e) {} };
+try { sessionStorage.removeItem('idlib.fromWorld'); } catch (e) {} /* set again by enter(): a game opened straight from the map must not think it came from here */
+const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------- missions (order = mission index used by the Syria map) ---------- */
+const M = [
+  { id: 'human', name: 'أثبت إنك إنسان', sub: 'معركة عقل مع زيرو', n: 1, key: 'idlib.human.stars', f: p => (p[0] ? { 0: p[0] } : {}), /* user 2026-12-21: replaces the gear press as mission 1 */
+    story: 'زيرو لقط إشارة عقل بشري لسا شغّال. كسّر دروعه بتحدّيات ما بيحلّها إلا إنسان.', pos: [-6, 0, 4] },
+  { id: 'bits', name: 'عقل إيبلا', sub: 'بوابات منطقية', n: 2, key: 'idlib.bits.save', f: p => { const d = p.done || {}, o = {}; ['night', 'door'].forEach(k => { if (d[k]) o[k] = d[k]; }); return o; }, /* only the 3 stages the game still has */
+    story: 'المولّد يدور، لكن عقل أرشيف إيبلا صامت. ابنه من البوابات المنطقية لتضيء سراقب وأريحا.', pos: [6, 0, -3] }
+];
+const REW = [['ترس الزيتون', 'صغير يدير كبيراً… فيُبطئ ما يركض.', 'rewards/olive_gear.svg'], ['لوح إيبلا المنطقي', 'يعرف متى تكون الجملة صادقة.', 'rewards/ebla_tablet.svg']]; // same tools the Syria map gives (games.json tools: olive_gear, ebla_tablet)
+// the Syria map's save (same origin) is the source of truth when present: S.prov['SYR-ID'].m = stars of missions done in order
+function mapDone() { try { const v = JSON.parse(localStorage.getItem('radaa.map.v1')); const pv = v && v.prov && v.prov['SYR-ID']; return pv && Array.isArray(pv.m) ? pv.m : null; } catch (e) { return null; } }
+// team mode (map writes prov['SYR-ID'].team = { done: { "<mission>": stars } }): any order, teammates' wins count as done, all replayable
+function mapTeam() { try { const v = JSON.parse(localStorage.getItem('radaa.map.v1')); const pv = v && v.prov && v.prov['SYR-ID']; return pv && pv.team && typeof pv.team === 'object' ? (pv.team.done || {}) : null; } catch (e) { return null; } }
+const state = () => { const md = mapDone(), tm = mapTeam(); return M.map((m, i) => { const st = state1(m); if (tm && tm[i] != null && !st.full) { const sv = Math.max(1, Math.min(3, +tm[i] || 3)); return { done: m.n, full: true, stars: sv * m.n, avg: sv }; } if (tm) return st; if (md && i < md.length) { const sv = Math.max(1, Math.min(3, +md[i] || 3)); return { done: m.n, full: true, stars: Math.max(st.stars, sv * m.n), avg: Math.max(st.avg, sv) }; } return st; }); };
+const state1 = m => { const v = Object.values(m.f(LS.get(m.key))).filter(x => x > 0); const done = Math.min(v.length, m.n); return { done, full: done >= m.n, stars: v.reduce((a, b) => a + b, 0), avg: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0 }; };
+
+/* ---------- renderer & scene ---------- */
+const cv = $('#c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+R.setPixelRatio(Math.min(2, devicePixelRatio)); R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#0a1020', 0.012);
+const cam = new THREE.PerspectiveCamera(48, 1, 0.1, 300);
+const hemi = new THREE.HemisphereLight('#6a84c8', '#1a1612', 0.75); scene.add(hemi);
+const moon = new THREE.DirectionalLight('#a8bcff', 1.25); moon.position.set(-20, 30, 10); moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024);
+Object.assign(moon.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 }); scene.add(moon);
+
+// sky dome with stars
+{ const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uLit: { value: 0 } },
+    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform float uLit; varying vec3 vP; void main(){ float h = clamp(vP.y, 0.0, 1.0); vec3 top = mix(vec3(0.01,0.02,0.06), vec3(0.10,0.18,0.38), uLit), hor = mix(vec3(0.07,0.09,0.17), vec3(0.95,0.55,0.32), uLit); gl_FragColor = vec4(mix(hor, top, pow(h, 0.45)), 1.0); }' });
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(150, 32, 16), skyMat)); window.__sky = skyMat;
+  const sp = []; for (let k = 0; k < 1800; k++) { const th = Math.random() * Math.PI * 2, ph = Math.acos(0.05 + Math.random() * 0.95); sp.push(140 * Math.sin(ph) * Math.cos(th), 140 * Math.cos(ph), 140 * Math.sin(ph) * Math.sin(th)); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 1.4, sizeAttenuation: false, transparent: true, opacity: 0.9, fog: false }))); }
+
+// terrain: low hills of Idlib (procedural)
+const noise = (x, z) => Math.sin(x * .18) * Math.cos(z * .21) * 1.1 + Math.sin(x * .07 + z * .05) * 1.6 + Math.sin(x * .5 + 1) * Math.sin(z * .43) * .25;
+const flat = (x, z) => { let f = 1; for (const m of M) { const d = Math.hypot(x - m.pos[0], z - m.pos[2]); f = Math.min(f, THREE.MathUtils.smoothstep(d, 3.5, 7)); } return f; };
+const H = (x, z) => { const r = Math.hypot(x, z); return noise(x, z) * flat(x, z) * .8 - Math.max(0, r - 26) * .6; };
+{ const g = new THREE.PlaneGeometry(90, 90, 160, 160); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = [];
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = H(x, z); p.setY(i, y); const rn = noise(z * 1.7, x * 1.3), c = new THREE.Color().setHSL(.055 + rn * .012, .34, .16 + y * .018 + rn * .012); col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); m.receiveShadow = true; scene.add(m); }
+// roads between places (glow when the earlier mission is done)
+const roads = [];
+for (let i = 0; i < M.length - 1; i++) {
+  const a = new THREE.Vector3(...M[i].pos), b = new THREE.Vector3(...M[i + 1].pos), mid = a.clone().add(b).multiplyScalar(.5).add(new THREE.Vector3(Math.sin(i * 7) * 2, 0, Math.cos(i * 5) * 2));
+  const pts = new THREE.QuadraticBezierCurve3(a, mid, b).getPoints(60).map(p => new THREE.Vector3(p.x, H(p.x, p.z) + .08, p.z));
+  const mat = new THREE.MeshBasicMaterial({ color: '#2a3550' }); scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, .08, 6), mat)); roads.push(mat);
+}
+
+/* ---------- places ---------- */
+const loader = new GLTFLoader(), cache = {};
+const load = n => cache[n] || (cache[n] = new Promise(res => loader.load('world/models/' + n + '.gltf.json', g => res(g.scene), undefined, () => res(null))));
+function fit(obj, h) { obj.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(obj), s = new THREE.Vector3(); b.getSize(s); obj.scale.multiplyScalar(h < 0 ? -h / Math.max(s.x, s.y, s.z) : h / (s.y || 1)); obj.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(obj), c = new THREE.Vector3(); b2.getCenter(c); obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= b2.min.y; obj.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); return obj; }
+async function put(group, name, h, x, z, ry = 0) { const s = await load(name); if (!s) return null; const o = fit(s.clone(true), h); const w = new THREE.Group(); w.add(o); w.position.set(x, 0, z); w.rotation.y = ry; group.add(w); return w; }
+const P = [];
+const mat = (c, e = '#000', ei = 0) => new THREE.MeshStandardMaterial({ color: c, emissive: e, emissiveIntensity: ei, roughness: .8 });
+function base(i, r = 3.6) {
+  const g = new THREE.Group(), [x, , z] = M[i].pos; g.position.set(x, H(x, z), z); scene.add(g);
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(r, r + .3, .3, 48), mat('#1a1f2a')); pad.position.y = .05; pad.receiveShadow = true; g.add(pad);
+  const ringM = new THREE.MeshBasicMaterial({ color: '#ff4d4d', transparent: true, opacity: .6 }); const ring = new THREE.Mesh(new THREE.TorusGeometry(r + .1, .05, 8, 96), ringM); ring.rotation.x = Math.PI / 2; ring.position.y = .22; g.add(ring);
+  const light = new THREE.PointLight('#ffb35c', 0, 16, 1.6); light.position.set(0, 4, 0); g.add(light);
+  const beamM = new THREE.MeshBasicMaterial({ color: '#ffe1a0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.25, 1.6, 30, 24, 1, true), beamM); beam.position.y = 15; g.add(beam);
+  const p = { g, light, ringM, beamM, win: [], spin: [], i }; P[i] = p; return p;
+}
+async function build() {
+  { const p = base(0); const b = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2, 2.4), mat('#5b4a35')); b.position.set(-.4, 1.15, -.4); b.castShadow = b.receiveShadow = true; p.g.add(b);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.1, 4), mat('#3a2d1e')); roof.rotation.y = Math.PI / 4; roof.position.set(-.4, 2.7, -.4); roof.scale.z = .75; roof.castShadow = true; p.g.add(roof);
+    for (const x of [-1.4, .6]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(.55, .7), mat('#1d1508', '#ffb35c', 0)); w.position.set(x, 1.2, .81); p.g.add(w); p.win.push(w.material); }
+    const gr = await put(p.g, 'gears_cluster', -2.6, 2.4, 1.9, -.6); if (gr) p.spin.push(gr);
+    for (const [x, z] of [[-2.6, 2], [2.4, -2.2], [-2.8, -2.4]]) await put(p.g, 'tree_fat', 1.5, x, z, x * 3); }
+  { const p = base(1, 3); const core = new THREE.Mesh(new THREE.BoxGeometry(1.6, .5, 1.6), mat('#0c1824', '#4fd6c8', .05)); core.position.y = .45; core.castShadow = true; p.g.add(core);
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(.35, .6, 3.2, 6), mat('#101c2a', '#4fd6c8', .05)); tower.position.y = 2.2; tower.castShadow = true; p.g.add(tower);
+    const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(.45, 1), new THREE.MeshBasicMaterial({ color: '#2a3550' })); orb.position.y = 4.2; p.g.add(orb);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, l = new THREE.Mesh(new THREE.BoxGeometry(.08, .04, 1.4), new THREE.MeshBasicMaterial({ color: '#1a2a3a' })); l.position.set(Math.cos(a) * 1.5, .25, Math.sin(a) * 1.5); l.rotation.y = -a + Math.PI / 2; p.g.add(l); p.win.push(l.material); }
+    p.core = [core.material, tower.material]; p.orb = orb; }
+  await idlibScene();
+}
+
+{ const mt2 = new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 10, 64, 64, 64); r.addColorStop(0, 'rgba(255,250,235,1)'); r.addColorStop(.32, 'rgba(240,236,220,1)'); r.addColorStop(.36, 'rgba(200,210,255,.35)'); r.addColorStop(1, 'rgba(160,180,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })(), fog: false, depthWrite: false }); const mo = new THREE.Sprite(mt2); mo.position.set(-60, 70, -110); mo.scale.set(22, 22, 1); scene.add(mo); }
+/* ---------- Idlib itself: city + clock tower, mosque, red-soil olive groves, Al-Bara tombs ---------- */
+const CITY = [2, -17], BARA = [-21, 13], CLOCK = [2, -13.5];
+const cityMats = [];
+function cTex(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const nearPad = (x, z, r) => M.some(m => Math.hypot(x - m.pos[0], z - m.pos[2]) < r);
+async function idlibScene() {
+  const rnd = (() => { let a = 7; return () => (a = (a * 16807) % 2147483647) / 2147483647; })();
+  const stoneT = cTex(128, 128, (g, w, h) => { g.fillStyle = '#cbb894'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = rnd() < .5 ? 'rgba(90,70,40,.18)' : 'rgba(255,250,230,.15)'; g.fillRect(rnd() * w, rnd() * h, 2, 2); } g.strokeStyle = 'rgba(90,70,40,.35)'; g.lineWidth = 2; for (let y = 0; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } });
+  const winT = cTex(64, 64, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let y = 10; y < 56; y += 22) for (let x = 8; x < 56; x += 18) if (rnd() < .55) { g.fillStyle = rnd() < .3 ? '#ffcf7a' : '#ffb25a'; g.fillRect(x, y, 8, 10); } });
+  // Blender models (built by code, see glbkit.js): six old-Idlib house types, the clock tower, the Grand Mosque, Al-Bara tombs
+  const [city, bara] = await loadModels(['06_city', '07_bara']);
+  const mt = new THREE.Matrix4(), q = new THREE.Quaternion(), V = (x, y, z) => new THREE.Vector3(x, y, z);
+  if (city) { // houses: flat-roofed limestone blocks with parapets, water tanks and little domes; lit windows grow with progress
+    const kinds = [0, 1, 2, 3, 4, 5].map(i => { const o = piece(city, 'House_' + i); o.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(o), sz = new THREE.Vector3(); bx.getSize(sz);
+      o.traverse(m => { if (m.isMesh && /House_Body/.test(m.name)) { m.material = m.material.clone(); m.material.emissive = new THREE.Color('#ffffff'); m.material.emissiveMap = winT; m.material.emissiveIntensity = .25; cityMats.push(m.material); } });
+      return { o, sz, list: [] }; });
+    for (let k = 0, n = 0; k < 3000 && n < 520; k++) {
+      const a = rnd() * Math.PI * 2, r = 2.2 + Math.sqrt(rnd()) * 12.5, x = CITY[0] + Math.cos(a) * r * 1.25, z = CITY[1] + Math.sin(a) * r * .8;
+      if (Math.hypot(x - CLOCK[0], z - CLOCK[1]) < 2.4 || nearPad(x, z, 5.2) || Math.hypot(x + 4.5, z + 19) < 2.4) continue;
+      if (Math.abs((x - CITY[0]) * .7 + (z - CITY[1]) * .7) < .55 || Math.abs((x - CITY[0]) * .7 - (z - CITY[1]) * .7) < .55) continue; // two main streets
+      const K = kinds[Math.floor(rnd() * 6)], w = .7 + rnd() * .9, h = .55 + rnd() * (r < 7 ? 1.3 : .8), s2 = w / Math.max(K.sz.x, K.sz.z);
+      q.setFromAxisAngle(V(0, 1, 0), Math.round(rnd() * 4) * Math.PI / 2 + .785); K.list.push(new THREE.Matrix4().compose(V(x, H(x, z) - .05, z), q, V(s2, h / K.sz.y, s2))); n++;
+    }
+    kinds.forEach(K => { if (K.list.length) { const g = instance(K.o, K.list); g.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); scene.add(g); } });
+  }
+  { // warm street lamps along the two main streets and around the clock square
+    const lampG = new THREE.InstancedMesh(new THREE.SphereGeometry(.09, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffc87a' }), 80), poleG = new THREE.InstancedMesh(new THREE.CylinderGeometry(.025, .03, .9, 5), new THREE.MeshStandardMaterial({ color: '#222' }), 80);
+    let k = 0; const glowT = cTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,200,120,.9)'); r.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+    const glowM = new THREE.SpriteMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .7 });
+    const put1 = (x, z) => { if (k >= 80) return; const y = H(x, z); mt.compose(V(x, y + .45, z), q.identity(), V(1, 1, 1)); poleG.setMatrixAt(k, mt); mt.compose(V(x, y + .92, z), q, V(1, 1, 1)); lampG.setMatrixAt(k, mt); k++; const sp = new THREE.Sprite(glowM); sp.position.set(x, y + .92, z); sp.scale.set(.9, .9, 1); scene.add(sp); };
+    for (let t = -12; t <= 12; t += 1.6) { const u = t * .707; put1(CITY[0] + u + .6, CITY[1] + u * .8 - .6); put1(CITY[0] + u - .6, CITY[1] - u * .8 - .6); }
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; put1(CLOCK[0] + Math.cos(a) * 2.3, CLOCK[1] + Math.sin(a) * 2.3); }
+    lampG.count = poleG.count = k; scene.add(lampG, poleG);
+    [[CLOCK[0] + 3, CLOCK[1] + 3], [CITY[0] - 6, CITY[1] - 4], [CITY[0] + 7, CITY[1] + 1]].forEach(([x, z]) => { const l = new THREE.PointLight('#ffb466', 5, 9, 1.6); l.position.set(x, H(x, z) + 1.5, z); scene.add(l); });
+  }
+  // Idlib clock tower in the central square
+  const sq = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.2, .12, 40), new THREE.MeshStandardMaterial({ color: '#3a342c', roughness: .9 })); sq.position.set(CLOCK[0], H(CLOCK[0], CLOCK[1]) + .06, CLOCK[1]); scene.add(sq);
+  const ct = new THREE.Group(); ct.position.set(CLOCK[0], H(CLOCK[0], CLOCK[1]), CLOCK[1]); scene.add(ct);
+  if (city) { const tw = piece(city, 'ClockTower'); tw.traverse(m => { if (m.isMesh) { m.castShadow = true; if (/Clock_Face/.test(m.name)) { m.material = m.material.clone(); m.material.emissive = new THREE.Color('#ffe2a0'); m.material.emissiveIntensity = .35; cityMats.push(m.material); } } }); ct.add(tw); }
+  const clockLight = new THREE.PointLight('#ffd08a', 6, 10, 1.6); clockLight.position.set(0, 6.5, 0); ct.add(clockLight); cityMats.push({ light: clockLight });
+  // Grand Mosque: dome + slender minaret
+  const mx = -4.5, mz = -19, my = H(mx, mz);
+  const mos = new THREE.Group(); mos.position.set(mx, my, mz); scene.add(mos);
+  if (city) { const gm = piece(city, 'GrandMosque'); gm.traverse(m => { if (m.isMesh) m.castShadow = true; }); mos.add(gm); }
+  // olive groves in rows on the red soil
+  const trunkM = new THREE.MeshStandardMaterial({ color: '#4a3a2a', roughness: 1 }), leafM = new THREE.MeshStandardMaterial({ color: '#6f8a52', roughness: .9, flatShading: true });
+  const crownG = mergeGeometries([[0, 0, 0, .42], [.3, -.05, .12, .3], [-.26, -.02, -.1, .32], [.05, .12, -.28, .28], [-.08, .08, .3, .27]].map(([x, y, z, r]) => { const g = new THREE.IcosahedronGeometry(r, 1); g.translate(x, y, z); return g; }));
+  { const pos = crownG.attributes.position; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), k = 1 + Math.sin(x * 23 + z * 17) * .07 + Math.cos(y * 29) * .05; pos.setXYZ(i, x * k, y * k * .85, z * k); } crownG.computeVertexNormals(); }
+  const trunkG = new THREE.CylinderGeometry(.05, .11, .75, 6, 3); { const pos = trunkG.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); pos.setX(i, pos.getX(i) + Math.sin(y * 6) * .04); pos.setZ(i, pos.getZ(i) + Math.cos(y * 5) * .03); } trunkG.computeVertexNormals(); }
+  leafM.color.set('#8a9a6e'); leafM.flatShading = false; leafM.roughness = .8;
+  const TN = 1400, trunks = new THREE.InstancedMesh(trunkG, trunkM, TN), crowns = new THREE.InstancedMesh(crownG, leafM, TN);
+  crowns.castShadow = true; let t = 0; const col = new THREE.Color();
+  for (let gz = -34; gz < 36 && t < TN; gz += 1.6) for (let gx = -38; gx < 38 && t < TN; gx += 1.6) {
+    const x = gx + Math.sin(gz * .7) * .3 + (rnd() - .5) * .25, z = gz + (rnd() - .5) * .25;
+    if (Math.hypot(x, z) > 30 || nearPad(x, z, 5.5) || Math.hypot((x - CITY[0]) / 1.25, (z - CITY[1]) / .8) < 16 || Math.hypot(x - BARA[0], z - BARA[1]) < 6.5) continue;
+    if (Math.floor((x + 40) / 9 + Math.floor((z + 40) / 7)) % 4 === 0) continue; // field gaps
+    const sc = .75 + rnd() * .45, y = H(x, z);
+    q.setFromAxisAngle(V(0, 1, 0), rnd() * 6); mt.compose(V(x, y + .35 * sc, z), q, V(sc, sc, sc)); trunks.setMatrixAt(t, mt);
+    mt.compose(V(x, y + .85 * sc, z), q, V(sc * 1.15, sc * .8, sc * 1.15)); crowns.setMatrixAt(t, mt); col.setHSL(.24 + rnd() * .04, .25, .32 + rnd() * .1); crowns.setColorAt(t, col); t++;
+  }
+  trunks.count = crowns.count = t; scene.add(trunks, crowns);
+  { // dry-stone terrace walls (سناسل) between the fields + dirt tracks
+    const wallM = new THREE.MeshStandardMaterial({ map: stoneT, color: '#9c8b6c', roughness: 1 }), walls = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .22, .2), wallM, 400); let k = 0;
+    for (let gz = -30; gz < 32; gz += 7) for (let gx = -34; gx < 34; gx += 9) { const x = gx + 4.5, z = gz; if (Math.hypot(x, z) > 29 || nearPad(x, z, 5.5) || Math.hypot((x - CITY[0]) / 1.25, (z - CITY[1]) / .8) < 15.5 || Math.hypot(x - BARA[0], z - BARA[1]) < 6.5) continue;
+      for (let s2 = -4; s2 < 4.5 && k < 400; s2 += 1) { const xx = x + s2, y = H(xx, z - .8); mt.compose(V(xx, y + .1, z - .8), q.setFromAxisAngle(V(0, 1, 0), (rnd() - .5) * .1), V(1.02, 1, 1)); walls.setMatrixAt(k++, mt); } }
+    walls.count = k; walls.receiveShadow = walls.castShadow = true; scene.add(walls);
+  }
+  // Al-Bara (Dead Cities): two pyramid-roofed tombs, columns and an arch
+  const by = H(BARA[0], BARA[1]), bg = new THREE.Group(); bg.position.set(BARA[0], by, BARA[1]); scene.add(bg);
+  if (bara) {
+    const tombs = part(bara, ['Tomb_A', 'Tomb_B']); bg.add(tombs); tombs.traverse(m => { if (m.isMesh) m.castShadow = true; });
+    for (const [x, z, h] of [[-2.6, 2.2, 2.2], [-3.6, .8, 1.8]]) { const c = piece(bara, 'Column'); c.position.set(x, 0, z); c.scale.setScalar(h / 4.04); bg.add(c); }
+    const ar = part(bara, ['Arch', 'Arch_Moss'], [2.6, 0, -1.2]), aw = new THREE.Group(); aw.add(ar); aw.position.set(1.2, 0, 3); aw.rotation.y = .4; aw.scale.setScalar(.8); bg.add(aw);
+  }
+}
+
+/* ---------- pins, camera, story (same flow as the Damascus entry) ---------- */
+let sel = 0, S = state(), mode = 'hub', mute = false;
+const camT = { pos: new THREE.Vector3(), look: new THREE.Vector3() }, camC = { pos: new THREE.Vector3(0, 34, 44), look: new THREE.Vector3() };
+const PIN_Y = [4.4, 5.4];
+function pinW(i) { const [x, , z] = M[i].pos; return new THREE.Vector3(x, H(x, z) + PIN_Y[i], z); }
+function hubAim() { // fit every pin (and the places under them) in the free part of the screen
+  const c = new THREE.Vector3(); M.forEach((m, i) => c.add(pinW(i))); c.divideScalar(M.length); c.y = 1.5;
+  const dir = new THREE.Vector3(0.12, 0.5, 1).normalize(), pts = [];
+  M.forEach((m, i) => { const [x, , z] = m.pos, y = H(x, z); pts.push(pinW(i).add(new THREE.Vector3(0, 1.2, 0)), new THREE.Vector3(x - 3.6, y, z + 3.6), new THREE.Vector3(x + 3.6, y, z + 3.6)); }); pts.push(new THREE.Vector3(CLOCK[0], 8.8, CLOCK[1]));
+  const cardH = ($('#hub').getBoundingClientRect().height || 60) + 30, top = 1 - 2 * 90 / innerHeight, bot = -1 + 2 * cardH / innerHeight;
+  const tmp = new THREE.PerspectiveCamera(cam.fov, cam.aspect, .1, 300); let lo = 6, hi = 90;
+  const ok = d => { tmp.position.copy(c).addScaledVector(dir, d); tmp.lookAt(c); tmp.updateMatrixWorld(); return pts.every(p => { const q = p.clone().project(tmp); return Math.abs(q.x) < .86 && q.y < top && q.y > bot; }); };
+  for (let k = 0; k < 24; k++) { const d = (lo + hi) / 2; ok(d) ? hi = d : lo = d; }
+  camT.pos.copy(c).addScaledVector(dir, hi); camT.look.copy(c);
+  // shift so the pins sit centred between the top bar and the card
+  tmp.position.copy(camT.pos); tmp.lookAt(c); tmp.updateMatrixWorld(); let y0 = 9, y1 = -9; pts.forEach(p => { const q = p.clone().project(tmp); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
+  const want = (top + bot) / 2, have = (y0 + y1) / 2, hh = Math.tan(cam.fov * Math.PI / 360) * hi, up = new THREE.Vector3(0, 1, 0).applyQuaternion(tmp.quaternion);
+  const sh = up.multiplyScalar((have - want) * hh); camT.pos.add(sh); camT.look.add(sh);
+  const n = nextIdx(); if (n >= 0) { const w = pinW(n), port = innerHeight > innerWidth; camT.look.set(w.x, w.y - 2.2, w.z); camT.pos.set(w.x + 4, w.y + (port ? 9 : 6.5), w.z + (port ? 17 : 13)); }
+}
+function nextIdx() { return S.findIndex(x => !x.full); }
+const STORY = [
+  ['٢٠٣٤', 'في ليلة واحدة توقف كل شيء رقمي في سوريا.', () => { camT.pos.set(14, 9, -2); camT.look.set(CLOCK[0], 5, CLOCK[1]); }],
+  ['زيرو', 'فيروس صنعه ذكاء اصطناعي خارق: أطفأ سيلك لينك وكل الأجهزة وعطّل تفكير البشر. عقلك هو آخر عقل بشري ما زال يعمل.', () => { const [x, , z] = M[0].pos; camT.pos.set(x + 7, 6, z + 9); camT.look.set(x, 1.5, z); }],
+  ['إدلب', 'هون بلّش سيلك لينك من معصرة جدّك. زيرو حاسس إنو في عقل بشري لسا شغّال: أثبتلو إنك إنسان، وبعدين صحّي عقل أرشيف إيبلا.', () => { camT.pos.set(-8, 16, 30); camT.look.set(-2, 1, -6); }]
+];
+let si = 0;
+function story() { mode = 'story'; $('#hub').classList.add('hidden'); $('#story').classList.remove('hidden'); pins.forEach(p => { p.style.opacity = 0; p.style.pointerEvents = 'none'; }); si = 0; showStory(); camC.pos.set(-10, 30, 50); camC.look.set(0, 0, -8); }
+function showStory() { const [t, p, cm] = STORY[si]; $('#sT').textContent = t; $('#sT').classList.toggle('olive', si === STORY.length - 1); $('#sP').textContent = p; $('#sNext').textContent = si < STORY.length - 1 ? 'التالي' : 'ادخل إدلب'; cm(); const c = $('#story'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
+function storyDone() { try { localStorage.setItem('idlib.seenStory', '1'); localStorage.setItem('radaa.introSeen', '1'); } catch (e) {} hub(); }
+$('#sNext').onclick = () => { tone(660, .1); if (++si >= STORY.length) storyDone(); else showStory(); };
+$('#sSkip').onclick = () => { tone(520, .08); storyDone(); };
+function hub() { mode = 'hub'; pins.forEach(p => p.style.pointerEvents = ''); $('#story').classList.add('hidden'); $('#hub').classList.remove('hidden'); ui(); hubAim(); }
+
+$('#labels').innerHTML = M.map((m, i) => `<button class="pin" data-i="${i}"><span class="pin-dot">${i + 1}</span><span class="pin-lbl">${m.name}</span></button>`).join('');
+const pins = [...document.querySelectorAll('.pin')];
+if (document.fonts) document.fonts.ready.then(() => pins.forEach(l => { l.lastChild._w = 0; }));
+pins.forEach(l => l.onclick = () => { const i = +l.dataset.i; if (locked(i)) { l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); tone(200, .12); return; } enter(i); });
+function locked(i) { return !mapTeam() && i > 0 && !S[i - 1].full; }
+function enter(i) { sel = i; tone(780, .12); try { localStorage.setItem('idlib.sel', sel); sessionStorage.setItem('idlib.fromWorld', '1'); } catch (e) {} location.href = M[i].id + '/index.html'; }
+function ui() {
+  S = state(); const all = S.every(x => x.full), nd = S.filter(x => x.full).length;
+  $('#gCnt').textContent = nd + '/' + M.length; $('#gDot').classList.toggle('g', all);
+  const nx = nextIdx(); pins.forEach((l, i) => { l.lastChild._w = 0; l.classList.toggle('next', i === nx);
+    l.classList.toggle('done', S[i].full); l.classList.toggle('locked', locked(i)); l.querySelector('.pin-dot').textContent = S[i].full ? '✓' : locked(i) ? '🔒' : (i + 1); });
+  const h = $('#hub'); h.classList.toggle('good', all); document.body.classList.toggle('alldone', all);
+  h.onclick = all ? null : () => enter(nx); h.style.cursor = all ? '' : 'pointer';
+  if (all) { /* liberation: same scheme as Aleppo (whole world with ✓ pins + small green card) */
+    h.innerHTML = `<h3>🟢 إدلب خضراء</h3><p>عقلك أثبت لزيرو إنك إنسان، وصحّى عقل إيبلا.</p><div class="hacts"><button class="hgo" id="hNext">التالي</button><button class="hrep" id="hRep">↺ العب إدلب من جديد</button></div>`;
+    $('#hNext').onclick = e => { e.stopPropagation(); if (EMBED) toMap(); else location.href = '../index.html'; };
+    $('#hRep').onclick = e => { e.stopPropagation(); enter(0); };
+  } else h.innerHTML = `<p>التالي: <b style="color:#ffcf4a">${M[nx].name}</b>، المس العلامة اللامعة</p>`;
+  pins.forEach((l, i) => { const lb = l.querySelector('.pin-lbl'), st = S[i].full ? Math.max(1, Math.min(3, S[i].avg || 3)) : 0; lb.innerHTML = M[i].name + (st ? ` <span class="pst">${'★'.repeat(st)}</span>` : ''); });
+}
+$('#sndBtn').onclick = () => { mute = !mute; $('#sndBtn').textContent = mute ? '🔇' : '🔊'; if (!mute) tone(660, .1); };
+$('#bagBtn').onclick = () => { $('#winReplay').classList.add('hidden'); winLeave = false; $('#winGo').textContent = 'تابع'; const all = S.every(x => x.full); $('#rw').innerHTML = all ? REW.map(([n, d, im]) => `<div><img class="rwi" src="${im}" alt=""><b>${n}</b><p>«${d}»</p></div>`).join('') : '<div><b>الحقيبة فاضية</b><p>أنهِ مهام إدلب لتحصل على مكافآتها.</p></div>'; $('#win h1').classList.toggle('hidden', !all); $('#win > div > p').classList.toggle('hidden', !all); $('#win').classList.add('on'); };
+if (EMBED) { $('#syriaBtn').classList.remove('hidden'); $('#syriaBtn').onclick = () => post({ type: 'radaa:back' }); }
+
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+cv.addEventListener('pointerup', e => { if (mode !== 'hub' || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) { down = null; return; } down = null;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, cam);
+  const hits = ray.intersectObjects(P.filter(Boolean).map(p => p.g), true); if (!hits.length) return;
+  let o = hits[0].object; while (o && !P.some(p => p && p.g === o)) o = o.parent; const i = P.findIndex(p => p && p.g === o); if (i >= 0 && !locked(i)) enter(i); });
+
+/* ---------- light up from progress ---------- */
+const fogLit = new THREE.Color('#1a2440'), fogDark = new THREE.Color('#0a1020');
+function applyLight(t) {
+  S.forEach((s, i) => { const p = P[i]; if (!p) return; const f = s.done / M[i].n, lit = s.full;
+    p.light.intensity = THREE.MathUtils.lerp(p.light.intensity, f * 30 + (i === sel ? 4 : 0), .05);
+    p.ringM.color.set(lit ? '#9bc53d' : f ? '#f2b544' : '#ff4d4d'); p.ringM.opacity = .5 + (i === sel ? Math.sin(t * 3) * .3 : 0);
+    p.beamM.opacity = THREE.MathUtils.lerp(p.beamM.opacity, lit ? .12 : 0, .03);
+    p.win.forEach(m => { if (m.emissive) m.emissiveIntensity = f * 2.5; else m.color.set(f ? '#4fd6c8' : '#1a2a3a'); });
+    p.spin.forEach(o => o.rotation.y += f ? .01 : 0);
+    if (p.water) p.water.opacity = f * .8;
+    if (p.door) p.door.opacity = .05 + f * .8;
+    if (p.bot) { p.bot.position.x = .6 + Math.sin(t * .6) * f * 1.2; p.bot.rotation.y = Math.cos(t * .6) * f; p.botEye.color.set(f ? '#4fd6c8' : '#223'); }
+    if (p.core) { p.core.forEach(m => m.emissiveIntensity = .05 + f * .9); p.orb.material.color.set(f ? '#b4fcff' : '#2a3550'); p.orb.rotation.y += .01 * f; p.orb.position.y = 4.2 + Math.sin(t * 2) * .1 * f; }
+  });
+  { const fr = S.reduce((a, x, i) => a + x.done / M[i].n, 0) / M.length; cityMats.forEach(m => { if (m.light) m.light.intensity = 2 + fr * 14; else m.emissiveIntensity = THREE.MathUtils.lerp(m.emissiveIntensity, .22 + fr * 1.3, .05); }); }
+  for (let i = 0; i < roads.length; i++) roads[i].color.set(S[i].full ? '#f2b544' : '#2a3550');
+  const all = S.every(x => x.full); if (window.__sky) window.__sky.uniforms.uLit.value = THREE.MathUtils.lerp(window.__sky.uniforms.uLit.value, all ? .8 : 0, .02); scene.fog.color.lerp(all ? fogLit : fogDark, .02); hemi.intensity = THREE.MathUtils.lerp(hemi.intensity, all ? 1.2 : .75, .02);
+}
+
+/* ---------- report progress to the Syria map ---------- */
+function report() {
+  const tm = mapTeam(), RK = tm ? 'idlib.reported.team' : 'idlib.reported', rep = LS.get(RK); let changed = false;
+  if (!tm) LS.set('idlib.reported.team', {});
+  S.forEach((s, i) => { if (s.full && !rep[i] && (!tm || state1(M[i]).full)) { rep[i] = 1; changed = true; post({ type: 'radaa:done', mission: i, stars: Math.max(1, Math.min(3, s.avg || 3)) }); } });
+  if (S.every(x => x.full) && !rep.all) { rep.all = 1; changed = true; showWin(); }
+  if (changed) LS.set(RK, rep);
+}
+function showWin() { hub(); ui(); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
+let winLeave = false; /* the win overlay after the last mission leaves the world: the map then shows the discovery cards and opens Aleppo */
+function toMap() { tone(660, .1); post({ type: 'radaa:back' }); }
+$('#winGo').onclick = () => { $('#win').classList.remove('on'); if (winLeave) toMap(); };
+// user: always a way back to play the liberated city again: close the card, stay in the world, every pin stays open
+$('#winReplay').onclick = () => { tone(660, .1); winLeave = false; $('#win').classList.remove('on'); hub(); };
+
+let AC; function tone(f, t) { if (mute) return; try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.08, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + t); } catch (e) {} }
+
+/* ---------- loop ---------- */
+function resize() { if (!innerWidth || !innerHeight) return; pins.forEach(l => { l.lastChild._w = 0; }); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 58 : 46; cam.updateProjectionMatrix(); if (mode === 'hub' && typeof hubAim === 'function') hubAim(); }
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); if (window.ResizeObserver) new ResizeObserver(resize).observe(document.documentElement); if (window.visualViewport) visualViewport.addEventListener('resize', resize); resize();
+const v = new THREE.Vector3(), wob = new THREE.Vector3(), clock = new THREE.Clock();
+function frame() {
+  requestAnimationFrame(frame); const t = clock.getElapsedTime();
+  const k = mode === 'story' ? .018 : .045; camC.pos.lerp(camT.pos, k); camC.look.lerp(camT.look, k * 1.3);
+  cam.position.copy(camC.pos).add(wob.set(Math.sin(t * .2) * .4, Math.sin(t * .3) * .15, 0)); cam.lookAt(camC.look);
+  applyLight(t); R.render(scene, cam);
+  if (mode === 'hub') pins.forEach((l, i) => { v.copy(pinW(i)).project(cam); const x = Math.max(EMBED ? 70 : 40, Math.min(innerWidth - 40, (v.x + 1) / 2 * innerWidth)), /* off-screen pins stay reachable at the edge */ y = (1 - v.y) / 2 * innerHeight;
+    l.style.transform = `translate(${x}px,${y - 26}px)`; l.style.opacity = v.z < 1 ? 1 : 0;
+    const lb = l.lastChild, lw = lb._w || (lb._w = lb.offsetWidth); if (lw) { const dx = Math.max((EMBED ? 40 : 6) - (x - lw / 2), Math.min(0, innerWidth - 6 - (x + lw / 2))); if (lb._dx !== dx) { lb._dx = dx; lb.style.transform = dx ? `translateX(${dx}px)` : ''; } } }); /* the name never runs past the screen edge */
+}
+ui(); frame();
+build().then(() => $('#load').classList.add('off'), () => $('#load').classList.add('off'));
+// the general 2034/Zero intro plays once in the whole game (shared key radaa.introSeen, also set by the map's prologue); Idlib's own slide shows once per player
+let seen = false, introSeen = false; try { seen = localStorage.getItem('idlib.seenStory') === '1' || localStorage.getItem('idlib.intro') === '1'; introSeen = localStorage.getItem('radaa.introSeen') === '1'; } catch (e) {}
+if (introSeen) STORY.splice(0, STORY.length - 1);
+if (!seen) story(); else { hub(); camC.pos.set(0, 34, 44); }
+report();
+addEventListener('pageshow', () => { ui(); report(); });
+addEventListener('storage', () => { ui(); report(); });
+window.__idlib = { enter, state, story };
+</script>
+</body>
+</html>
