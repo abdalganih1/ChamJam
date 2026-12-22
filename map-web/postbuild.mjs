@@ -1,24 +1,36 @@
-// يولّد sw.js بقائمة كل ملفات dist للتشغيل دون اتصال
-// الطلبات اللي فيها ?استعلام (مثل siege/version.txt?<وقت> كل دقيقة) ما بتنخزّن: بتروح للشبكة مباشرة
-import { readdirSync, statSync, writeFileSync } from 'fs';
+// بعد البناء: بصمة لكل ملف، وقائمة التنزيل بالخلفية (assets/preload.json)، وsw.js للتشغيل بلا نت (الشرح بـ sw.src.js)
+import { readdirSync, statSync, readFileSync, writeFileSync, existsSync } from 'fs';
+import { createHash } from 'crypto';
 import { join, relative } from 'path';
-const root = 'dist'; const files = [];
-(function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(relative(root, p).replace(/\\/g, '/')); } })(root);
-// أغاني المحافظات (17MB) ما بتنزل مع التنصيب: src/govmusic.js بينزّلها محافظة محافظة وبيخزّنها بـ radaa-gov-audio-v1
-const SKIP = new Set(['sw.js', '_headers', 'og.jpg', 'stats.html', '404.html']);
-const list = ['./', ...files.filter((f) => !SKIP.has(f) && !f.startsWith('games/') && !f.startsWith('vendor/') && !f.startsWith('assets/audio/gov/') && !/music_/.test(f)).map((f) => './' + f)];
-const ver = Date.now().toString(36);
-// good(): لو ملف ناقص والسيرفر رجّع صفحة html بداله (بثواني النشر الأولى)، ما منخزّنه أبداً
-writeFileSync(join(root, 'sw.js'), `const C='radaa-${ver}',SONGS='radaa-gov-audio-v1';const F=${JSON.stringify(list)};
-const good=(u,res)=>{const p=new URL(u,self.registration.scope).pathname,html=(res.headers.get('content-type')||'').includes('text/html');return res.ok&&!res.redirected&&!(html&&/[.]([a-z0-9]+)$/i.test(p)&&!p.endsWith('.html'))};
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>fetch(new Request(u,{cache:'no-cache'})).then(res=>{if(!good(u,res))throw new Error(u);return c.put(u,res)})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==SONGS).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).pathname.startsWith('/api/'))return;
- if(r.mode==='navigate'){const root=new URL('./',self.registration.scope).href===r.url.split('#')[0].split('?')[0];e.respondWith(fetch(r).then(res=>{if(res.ok&&!res.redirected){const cp=res.clone();caches.open(C).then(c=>c.put(root?'./':r,cp))}return res}).catch(()=>caches.match(root?'./':r).then(m=>m||caches.match('./'))));return}
- if(new URL(r.url).search)return;
- e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(new URL(r.url).origin===location.origin&&!r.url.includes('/assets/audio/gov/')&&good(r.url,res)){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})))});`);
+const root = 'dist', walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [relative(root, p).replace(/\\/g, '/')]; });
+// أغاني المحافظات: src/govmusic.js بينزّلها محافظة محافظة وبيخزّنها بـ radaa-gov-audio-v1
+const SKIP = new Set(['sw.js', '_headers', 'og.jpg', 'stats.html', '404.html', 'assets/preload.json']);
+const files = walk(root).filter((f) => !SKIP.has(f) && !f.startsWith('assets/audio/gov/') && !/\.(md|txt|sh|py)$|LICENSE|^games\/.*\/music_/.test(f)); // موسيقى الألعاب بتجي من الخريطة
+
+// لكل صفحة: شو بتطلب (preload.json من tools/preload-list.mjs). الأساسيات يلي بتنزل مع الخريطة ما بتنعاد
+const rec = JSON.parse(readFileSync('preload.json', 'utf8')), has = new Set(files);
+const core = files.filter((f) => f === 'index.html' || f === 'games.json' || f === 'manifest.webmanifest' || f === 'icon-192.png' || /^assets\/index-/.test(f) || /^radaa-[\w.-]+$/.test(f) || rec['index.html'].includes(f));
+const isCore = new Set(core), pages = {};
+for (const p in rec) if (p !== 'index.html' && has.has(p)) pages[p] = [p, ...rec[p].filter((f) => has.has(f) && !isCore.has(f))];
+// الأهم أولاً: الكود، بعدين الخط والمجسّمات والصور، بعدين المؤثرات، وصوت زيرو آخر شي
+const rank = (f) => (/\.html$/.test(f) ? 0 : /\.(m?js|css|json)$/.test(f) && !/models\//.test(f) ? 1 : /\/voice\//.test(f) ? 4 : /\/sfx\//.test(f) ? 3 : 2);
+for (const p in pages) pages[p] = pages[p].map((f, i) => [rank(f), i, f]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
+const listed = new Set(Object.values(pages).flat());
+writeFileSync(join(root, 'assets/preload.json'), JSON.stringify({ pages, rest: files.filter((f) => !isCore.has(f) && !listed.has(f)) }));
+files.push('assets/preload.json'); core.push('assets/preload.json');
+
+// البصمات. الصفحات فيها البصمة نفسها كتعليق، لأن Cloudflare بيضيف سطره عليها
+const sum = (b) => createHash('sha1').update(b).digest('hex').slice(0, 10), FILES = {};
+for (const f of files) {
+  const p = join(root, f), b = readFileSync(p);
+  if (!f.endsWith('.html')) { FILES[f] = sum(b); continue; }
+  const s = b.toString().replace(/<!--r:\w+-->\s*$/, ''); FILES[f] = sum(s); writeFileSync(p, s + `<!--r:${FILES[f]}-->`);
+}
+const ver = sum(JSON.stringify(FILES) + readFileSync('sw.src.js'));
+writeFileSync(join(root, 'sw.js'), readFileSync('sw.src.js', 'utf8').replace('__VER__', ver).replace('__FILES__', () => JSON.stringify(FILES)).replace('__CORE__', () => JSON.stringify(core)));
 // بلا تخزين طويل على السيرفر: الـ service worker هو يلي بيخزّن، فالتحديث بيوصل فوراً
 writeFileSync(join(root, '_headers'), `/*\n  X-Robots-Tag: noindex\n/sw.js\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n`);
 // ملف ناقص = 404 حقيقي، مو صفحة اللعبة
 writeFileSync(join(root, '404.html'), `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ردع الظلام</title><style>html,body{height:100%;margin:0}body{display:grid;place-content:center;justify-items:center;gap:18px;background:#05070f;color:#f4ead2;font:700 20px system-ui;text-align:center}a{background:linear-gradient(#ffd66b,#e0962a);color:#2a1802;padding:12px 26px;border-radius:14px;text-decoration:none}</style><p>هالصفحة مو موجودة</p><a href="/">ارجع للعبة</a></html>`);
-console.log('sw.js:', list.length, 'files');
+const kb = (l) => Math.round(l.reduce((a, f) => a + statSync(join(root, f)).size, 0) / 1024);
+console.log(`sw.js ${ver}: ${core.length} files with the map (${kb(core)} KB raw), ${files.length - core.length} later`);

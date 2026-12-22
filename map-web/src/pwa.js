@@ -7,17 +7,19 @@ let deferred = null;
 // تحديث تلقائي: أي نسخة جديدة تنزل تُحمَّل لحالها، بس على الخريطة الهادية:
 // مش جوّا لعبة/عالم، ولا فوق بطاقة اكتشاف أو مكافأة أو تحرير أو المقدمة أو الخاتمة (main.js بيعرّف __radaa.busy)
 const busy = () => !!(document.querySelector('.overlay.show, #prologue.show') || document.body.classList.contains('in-prologue') || (window.__radaa && window.__radaa.busy && window.__radaa.busy()));
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw\b/.test(location.search))) {
   const hadCtrl = !!navigator.serviceWorker.controller;
   let pending = false, idle = 0;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl) pending = true; });
   // لازم الخريطة تضل هادية ثانيتين متتاليتين (بين بطاقة وبطاقة في لحظات فاضية قصيرة)
   setInterval(() => { if (!pending) return; idle = busy() ? 0 : idle + 1; if (idle >= 2) location.reload(); }, 1000);
-  addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+  // أول زيارة: بعد ما تنزل الخريطة. الزيارات يلي بعدها: فوراً، لأن المتصفح بيأجّل فحص التحديث إذا الرسم شاغل الجهاز
+  const reg0 = () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
     const check = () => reg.update().catch(() => {});
     setInterval(check, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-  }).catch(() => {}));
+  }).catch(() => {});
+  if (hadCtrl) reg0(); else addEventListener('load', reg0);
 }
 
 function openSheet() {

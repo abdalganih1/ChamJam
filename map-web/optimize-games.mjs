@@ -3,9 +3,12 @@
 //  1) يحقن radaa-audio.js (مستويات الصوت) وradaa-net.js (العدّاد) وradaa-perf.js (الجودة) أول شيء في كل صفحة
 //  2) يربط الظلال والتوهّج (bloom) بقرار الجودة
 //  3) يستبدل three.js من jsdelivr بنسخة محلية مصغّرة (أسرع، وتعمل دون اتصال)
-//  4) يحقن radaa-ui.css آخر شيء: خط واحد، رموز واحدة، زر واحد
+//  4) نسخ three.js المكرّرة بمجلدات vendor (نفس الملف عند أكتر من لعبة) بتصير نسخة وحدة مصغّرة
+//  5) يحقن radaa-ui.css آخر شيء: خط واحد، رموز واحدة، زر واحد
 import { readdirSync, statSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync } from 'fs';
 import { join, relative, dirname, posix, resolve } from 'path';
+import { createHash } from 'crypto';
+import { transformSync } from 'esbuild';
 
 const DIST = resolve('dist');
 const GAMES = join(DIST, 'games');
@@ -95,3 +98,23 @@ for (const f of files) {
 console.log('optimize:', JSON.stringify(stats), 'three addons:', copied.size);
 // خطوط العوالم المحلية صارت بلا استعمال
 for (const d of ['aleppo/hub/fonts', 'idlib/world/fonts', 'hama/assets/fonts', 'damascus/dist/fonts']) if (existsSync(join(GAMES, d))) for (const f of readdirSync(join(GAMES, d))) if (/Cairo|Lalezar/.test(f)) rmSync(join(GAMES, d, f));
+
+// ── three.js المرفق مع كل لعبة: نفس الملف = رابط واحد، فبينزل مرة وحدة لكل المحافظات
+{
+  const md5 = (f) => createHash('md5').update(readFileSync(f)).digest('hex'), shared = {}, drop = new Set();
+  if (existsSync(join(VEND, 'three.module.min.js'))) shared[md5(join(VEND, 'three.module.min.js'))] = join(VEND, 'three.module.min.js');
+  for (const f of files) {
+    if (!f.endsWith('.html') || !existsSync(f)) continue;
+    let s = readFileSync(f, 'utf8'); const m = /"three"\s*:\s*"(\.[^"]*vendor\/three\.module(?:\.min)?\.js)"/.exec(s); if (!m) continue;
+    const src = resolve(dirname(f), m[1]); if (!existsSync(src)) continue;
+    const h = md5(src);
+    if (!shared[h]) {
+      const rev = /REVISION\s*=\s*['"](\d+)/.exec(readFileSync(src, 'utf8')), out = join(DIST, 'vendor', 'three' + (rev ? rev[1] : h.slice(0, 6)), 'three.module.min.js');
+      mkdirSync(dirname(out), { recursive: true });
+      const code = readFileSync(src, 'utf8'); writeFileSync(out, /\.min\.js$/.test(src) ? code : transformSync(code, { minify: true, format: 'esm', legalComments: 'inline' }).code); shared[h] = out;
+    }
+    s = s.replace(m[1], posix.relative(dirname(f), shared[h])); writeFileSync(f, s); drop.add(src);
+  }
+  for (const f of drop) rmSync(f, { force: true });
+  console.log('three مشترك:', Object.keys(shared).length, 'نسخ بدل', drop.size + 1);
+}

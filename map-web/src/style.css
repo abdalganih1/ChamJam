@@ -1,5 +1,5 @@
-@font-face { font-family: Cairo; src: url('./fonts/Cairo-Variable.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
-@font-face { font-family: Lalezar; src: url('./fonts/Lalezar-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: Cairo; src: url('/assets/fonts/Cairo-Variable.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
+@font-face { font-family: Lalezar; src: url('/assets/fonts/Lalezar-Regular.woff2') format('woff2'); font-display: swap; }
 
 :root {
   --gold: #ffd36b; --red: #ff3b4e; --green: #3dff9a; --ink: #eef3ff; --muted: #9aa6c4;

@@ -1,6 +1,9 @@
 // جوّ المكان: صوت خلفية واطي تحت الأغنية، حسب المحافظة المفتوحة (صراصير بإدلب، سوق بحلب، ناعورة بحماة، محطة بحمص، نافورة بدمشق)
 // وعلى خريطة سوريا هوا ليل خفيف. الملفات assets/audio/amb، كل واحد فيه تلاشي ثانيتين بأوله وآخره فبيركب على حاله بلا قطع.
 import { currentGov, onGesture, songPlaying } from './govmusic.js';
+import { have } from './netload.js';
+
+export const ambFile = (iso) => 'assets/audio/amb/' + (NAME[iso] || 'map') + '.mp3';
 
 const NAME = { 'SYR-ID': 'idlib', 'SYR-HL': 'aleppo', 'SYR-HM': 'hama', 'SYR-HI': 'homs', 'SYR-DI': 'damascus' };
 const LEVEL = { map: 0.55, world: 0.95, mission: 0.4 }, OVERLAP = 2;
@@ -34,7 +37,7 @@ function tick() {
   if (!ctx || ctx.state !== 'running') return;
   const w = place(), v = songPlaying() === 'lib' ? 0 : w.v * V();
   if (!cur || cur.n !== w.n) {
-    if (!bufs[w.n]) { load(w.n); return; }
+    if (!bufs[w.n]) { if (have('assets/audio/amb/' + w.n + '.mp3') || !(window.RADAA_PERF && window.RADAA_PERF.slowNet)) load(w.n); return; } // النت الضعيف: منستنى دوره بـ netload.js
     if (cur) cur.stop(); cur = start(w.n); level = -1;
   }
   cur.pump();

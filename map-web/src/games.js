@@ -1,12 +1,14 @@
 // تشغيل ألعاب الثريدات داخل الخريطة + معرفة انتهائها والرجوع للخريطة
 const $ = (s) => document.querySelector(s);
 let reg = null, cur = null, sfx = () => {}, world = null, onCloseHook = () => {};
-export async function loadRegistry() {
-  if (reg) return reg;
-  try { reg = await (await fetch('games.json', { cache: 'no-store' })).json(); } catch (e) { reg = { games: [] }; }
-  return reg;
+let regWait = null;
+export function loadRegistry() {
+  return regWait || (regWait = fetch('games.json').then((r) => r.json()).catch(() => { regWait = null; return { games: [] }; }).then((r) => (reg = r)));
 }
 export const gameFor = (iso, idx) => reg && (reg.games.find((g) => g.gov === iso && g.mission === idx) || reg.games.find((g) => g.gov === iso && g.mission === 'all'));
+/** ألعاب المحافظة بترتيب المهام */
+export const gamesOf = (iso) => ((reg && reg.games) || []).filter((g) => g.gov === iso).sort((a, b) => (a.mission === 'all' ? -1 : a.mission) - (b.mission === 'all' ? -1 : b.mission));
+export const worldOf = (iso) => (reg && reg.worlds && reg.worlds[iso]) || '';
 // نشيل index.html بس؛ باقي الصفحات (مثل homs/world.html) بتضل بامتدادها، وإلا بترجع 404 على أي خادم غير Cloudflare Pages
 export const gameUrl = (g) => { const [f, h] = g.path.split('#'); return 'games/' + f.replace(/index\.html$/, '') + (h ? '#' + h : ''); };
 

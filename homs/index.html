@@ -94,7 +94,7 @@ const F=px=>Math.round(Math.max(px,12.5*dpr/scale));
 
 // ---------- assets ----------
 const IMG={};let loaded=0;
-['station.jpg','boy_stand.png','boy_run1.png','boy_run2.png','robot_stand.png','robot_walk1.png','robot_walk2.png','cleaner.png','card.png','core.png'].forEach(n=>{const i=new Image();i.onload=()=>loaded++;i.src='assets/'+n;IMG[n.split('.')[0]]=i;});
+['station.webp','boy_stand.webp','boy_run1.webp','boy_run2.webp','robot_stand.webp','robot_walk1.webp','robot_walk2.webp','cleaner.webp','card.webp','core.webp'].forEach(n=>{const i=new Image();i.onload=()=>loaded++;i.src='assets/'+n;IMG[n.split('.')[0]]=i;});
 
 // ---------- audio ----------
 let AC=null;
@@ -581,7 +581,7 @@ function win(){
   const last=G.ri===ROUNDS.length-1;
   document.getElementById('rT').textContent=last?'ضوّت سكة حمص! 🎉':'يسلم عقلك!';
   document.getElementById('rB').innerHTML=`<div style="font-size:34px;color:#ffcf4a;letter-spacing:4px">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`+
-   (last?`<img class="rew" src="assets/card.png" alt=""><p><b style="color:#ffd27a">المكافأة: المتحكّم المنطقي</b></p><p class="small">"بيفكّر عنك لما تكتر الأشياء."</p>`:`<p>وصلت ${G.delivered} نوى طاقة، وحمص صارت أضوأ.</p>`);
+   (last?`<img class="rew" src="assets/card.webp" alt=""><p><b style="color:#ffd27a">المكافأة: المتحكّم المنطقي</b></p><p class="small">"بيفكّر عنك لما تكتر الأشياء."</p>`:`<p>وصلت ${G.delivered} نوى طاقة، وحمص صارت أضوأ.</p>`);
   const b=document.getElementById('rBtns');b.innerHTML='';
   if(!last){const n=document.createElement('button');n.className='btn go';n.textContent='الجولة التالية ←';n.onclick=()=>{SFX.click();const i=G.ri+1;newRound(i);paused=true;openRules();};b.appendChild(n);}
   if(last)addBackBtn(b,stars);else if(EMB){const x=document.createElement('button');x.className='btn gh';x.textContent='↩ رجوع';x.onclick=radaaBack;b.appendChild(x);}

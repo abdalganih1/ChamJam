@@ -64,7 +64,40 @@
     get fps() { return P.tier <= 0 ? 30 : 60; },
     get particles() { return [0.3, 0.5, 0.8, 1][P.tier]; },
     info: ls,
+    get slowNet() { return slowNet(); },
   };
+
+  // ── النت: ضعيف أو توفير بيانات → الملفات الخفيفة، والتحميل بالخلفية واحد واحد. للتجربة: ?net=slow أو ?net=fast
+  // المتصفح بيخبّرنا (أندرويد)، وإلا منقيس لحالنا من الملفات الكبيرة يلي نزلت (آيفون) ومنحفظ السرعة للمرة الجاية
+  var netForced = null, netKbps = 0;
+  try { netForced = (/[?&]net=(slow|fast)/.exec(location.search) || [])[1] || (self.parent !== self && self.parent.RADAA_PERF && self.parent.RADAA_PERF.netForced) || null; netKbps = +localStorage.getItem('radaa.kbps') || 0; } catch (e) {}
+  P.netForced = netForced;
+  function slowNet() {
+    if (netForced) return netForced === 'slow';
+    var c = navigator.connection; if (c && (c.saveData || /2g|3g/.test(c.effectiveType || ''))) return true;
+    return netKbps > 0 && netKbps < 1500;
+  }
+  // بترجع السرعة (كيلوبت/ثانية) من آخر الملفات يلي نزلت من النت، وبتحفظها
+  P.measureNet = function () {
+    try {
+      var es = performance.getEntriesByType('resource').filter(function (e) { return e.transferSize > 40000 && e.requestStart > 0; }).map(function (e) { return [e.requestStart, e.responseEnd, e.transferSize]; }).sort(function (a, b) { return a[0] - b[0]; });
+      if (!es.length) return netKbps;
+      var bytes = 0, time = 0, end = -1; es.forEach(function (e) { bytes += e[2]; time += Math.max(0, e[1] - Math.max(e[0], end)); end = Math.max(end, e[1]); });
+      if (bytes > 80000 && time > 0) { netKbps = Math.round(bytes * 8 / time); localStorage.setItem('radaa.kbps', netKbps); }
+    } catch (e) {}
+    return netKbps;
+  };
+
+  // ── ستارة الانتظار: لو الصفحة طوّلت لتجهز، بدل الشاشة السودا في ضو عم ينبض. بتختفي أول ما يشتغل كود اللعبة
+  if (self.parent !== self && document.readyState === 'loading') {
+    var veil = null, vt = setTimeout(function () {
+      veil = document.createElement('div'); veil.id = 'radaa-wait'; veil.setAttribute('dir', 'rtl');
+      veil.innerHTML = '<style>#radaa-wait{position:fixed;inset:0;z-index:2147483000;display:grid;place-content:center;justify-items:center;gap:16px;background:radial-gradient(circle at 50% 42%,#12203f,#05070f 70%);color:#f4ead2;font:700 17px Cairo,system-ui,sans-serif;text-align:center}#radaa-wait i{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#ffe39a,#f0a324 45%,#f0a32400 72%);animation:rwp 1.1s ease-in-out infinite alternate}@keyframes rwp{from{transform:scale(.7);opacity:.55}to{transform:scale(1.15);opacity:1}}</style><i></i><span>لحظة، عم نجهّز المكان</span>';
+      document.documentElement.appendChild(veil);
+      vt = setTimeout(function () { var t = veil && veil.querySelector('span'); if (t) t.textContent = 'النت بطيء شوي، ضل معنا'; }, 7000);
+    }, 450);
+    document.addEventListener('DOMContentLoaded', function () { clearTimeout(vt); if (veil) veil.remove(); veil = null; });
+  }
 
   // ── 1) دقة الرسم: كل الألعاب تحسب حجم اللوحة من devicePixelRatio
   try { Object.defineProperty(self, 'devicePixelRatio', { configurable: true, get: function () { return P.dpr; } }); } catch (e) {}

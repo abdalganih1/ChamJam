@@ -1,6 +1,6 @@
 // Governorate music for the Syria map (radaa-map).
 // The MAP page plays everything, so music never restarts when the player moves between pages inside a game,
-// and songs are fetched ahead of time (preloadGov) so they start the instant they are needed.
+// and songs are fetched ahead of time (loadSong, ordered by netload.js) so they start the instant they are needed.
 //
 // Rules (user, 2026-12-21):
 //   governorate song  → its world story slide that names the governorate, its world map with pins,
@@ -9,9 +9,9 @@
 //   in-level          → an original game loop written note by note (no samples, no AI).
 //
 // Usage in map-web/src/main.js:
-//   import { initGovMusic, preloadGov, nextGovs } from './govmusic.js';
+//   import { initGovMusic, loadSong, nextGovs } from './govmusic.js';
 //   initGovMusic({ frame: $('#game-frame'), songsBase: 'assets/audio/gov/', onActive: (on) => setMusic(on ? null : 'calm') });
-//   preloadGov(nextGovs(currentIso));          // whenever progress changes (current + next governorate)
+//   loadSong(iso, true);                       // from netload.js: current governorate, then the next one
 //   volume + mute: window.RADAA_VOL (radaa-audio.js)
 
 // user (2026-12-21 09:14): the governorate song plays through the WHOLE governorate (world, menus, levels, wins).
@@ -29,30 +29,33 @@ const LIB = {
 const DIRS = { idlib: 'SYR-ID', aleppo: 'SYR-HL', hama: 'SYR-HM', homs: 'SYR-HI', damascus: 'SYR-DI' };
 
 let base = 'assets/audio/gov/', frameEl = null, onActive = () => {}, muted = !!window.RADAA_VOL && window.RADAA_VOL.get('music') < 0.02, focusFn = () => null;
-const blobs = {}, loading = {}; // iso → object URL of the fully downloaded song
+const blobs = {}, loading = {}, retryAt = {}; // iso → object URL of the fully downloaded song
 let el = null, elIso = null, fadeT = 0, mode = 'none', gov = null, active = false;
 let ac = null, out = null;
 
 /** current governorate (if not done) and the next one on the route */
 export function nextGovs(iso) { const i = ROUTE.indexOf(iso); return i < 0 ? [ROUTE[0]] : ROUTE.slice(i, i + 2); }
 
-/** download songs in the background (idle time), keep them in memory + Cache Storage */
-export function preloadGov(list) {
-  list = (list || []).filter((iso) => !(blobs[iso] || loading[iso]) || (LIB[iso] && !blobs['lib:' + iso] && !loading['lib:' + iso])); if (!list.length) return;
-  const run = () => (list || []).flatMap((iso) => [iso, LIB[iso] ? 'lib:' + iso : null]).filter(Boolean).forEach((iso) => {
-    const f = iso.startsWith('lib:') ? LIB[iso.slice(4)] : SONGS[iso]; if (!f || blobs[iso] || loading[iso]) return;
-    const url = new URL(base + f, location.href).href;
-    loading[iso] = (async () => {
-      let r = null;
-      try { const c = await caches.open('radaa-gov-audio-v1'); r = await c.match(url); if (r && /html/.test(r.headers.get('content-type') || '')) { await c.delete(url); r = null; } if (!r) { await c.add(url); r = await c.match(url); } } catch (e) {}
-      if (!r) r = await fetch(url);
-      blobs[iso] = URL.createObjectURL(await r.blob());
-      if (gov === iso && mode === 'tone') apply();
-    })().catch(() => { delete loading[iso]; });
-  });
-  // مهلة: الأجهزة الضعيفة ما بتفضى أبداً، وبلاها الأغنية ما بتنزل
-  if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1200 }); else setTimeout(run, 300);
+/** one song into memory + Cache Storage. key: 'SYR-ID' (governorate song) or 'lib:SYR-HL' (liberation song).
+ *  weak internet gets the light copy (gov/lite, 56 kbps). bg = queued by netload.js, waits for the open game's own files */
+export function loadSong(key, bg) {
+  const f = key.startsWith('lib:') ? LIB[key.slice(4)] : SONGS[key]; if (!f || blobs[key]) return Promise.resolve();
+  if (loading[key]) return loading[key];
+  const full = new URL(base + f, location.href).href, lite = new URL(base + 'lite/' + f, location.href).href;
+  const slow = !!(window.RADAA_PERF && window.RADAA_PERF.slowNet);
+  return (loading[key] = (async () => {
+    let r = null, c = null; const get = (u) => fetch(new Request(u, bg ? { headers: { 'x-bg': '1' } } : {}));
+    const bad = (x) => !x || !x.ok || /html/.test(x.headers.get('content-type') || '');
+    try { c = await caches.open('radaa-gov-audio-v1'); for (const u of slow ? [full, lite] : [full]) { r = await c.match(u, { ignoreVary: true }); if (r && bad(r)) { await c.delete(u); r = null; } if (r) break; } } catch (e) {}
+    if (!r) {
+      const u = slow ? lite : full; r = await get(u); if (bad(r)) throw new Error(u);
+      const copy = r.clone(); if (c) c.put(u, copy).catch(() => {});
+    }
+    blobs[key] = URL.createObjectURL(await r.blob());
+    if (gov === key && mode === 'tone') apply();
+  })().finally(() => { delete loading[key]; }));
 }
+export const libOf = (iso) => (LIB[iso] ? 'lib:' + iso : null);
 
 // مستوى «الأغاني» من الإعدادات. الآيفون ما بيسمح بتغيير صوت <audio>، فهنيك: صفر = صامت، وغيره = عادي
 const vol = () => (window.RADAA_VOL ? window.RADAA_VOL.get('music') : 1);
@@ -146,7 +149,7 @@ export function playLiberation(iso) {
       libHref = frameHref(); libStop = () => { libStop = null; fadeTo(0, 900); setTimeout(end, 950); };
       el.play().catch(end);
     };
-    if (blobs['lib:' + iso]) go(); else { preloadGov([iso]); let n = 0; const w = setInterval(() => { if (blobs['lib:' + iso] || ++n > 40) { clearInterval(w); go(); } }, 100); }
+    if (blobs['lib:' + iso]) go(); else { loadSong('lib:' + iso).catch(() => {}); let n = 0; const w = setInterval(() => { if (blobs['lib:' + iso] || ++n > 40) { clearInterval(w); go(); } }, 100); }
   });
 }
 function tick() {
@@ -156,7 +159,7 @@ function tick() {
   if (shownFrame()) { try { hushAll(); const d = innerDoc(); if (d && d.body) { g = govOf(d); if (g && SONGS[g]) w = WHOLE ? 'tone' : want(d); } } catch (e) {} }
   // zoomed into a governorate on the map itself (island view, no game open): its song plays there too
   if (!g) { try { const f = focusFn(); if (f && SONGS[f]) { g = f; w = 'tone'; } } catch (e) {} }
-  if (g && SONGS[g] && !blobs[g]) preloadGov([g]);
+  if (g && SONGS[g] && !blobs[g] && !loading[g] && !(retryAt[g] > Date.now())) { retryAt[g] = Date.now() + 5000; loadSong(g).catch(() => {}); }
   const act = w !== 'none' || (g && SONGS[g]);
   if (act !== active) { active = !!act; onActive(active); }
   if (w !== mode || g !== gov) { mode = w; gov = g; apply(); }
@@ -168,7 +171,7 @@ function fadeTo(v, ms) {
   fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, st + (v - st) * k)); if (k >= 1) { clearInterval(fadeT); if (v === 0) a.pause(); } }, 30);
 }
 function toneOn() {
-  const src = blobs[gov]; if (!src) return; // still downloading: starts from preloadGov's callback
+  const src = blobs[gov]; if (!src) return; // still downloading: loadSong() calls apply() when it arrives
   if (!el) mkEl();
   if (elIso !== gov) { el.pause(); el.src = src; el.volume = 0; elIso = gov; }
   if (el.paused) { if (el.volume < 0.05) el.currentTime = 0; el.play().catch(() => {}); }

@@ -10,7 +10,9 @@ export async function initAudio() {
   if (ctx) return;
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
-  await Promise.all(Object.entries(FILES).map(async ([k, f]) => {
+  // جوّا الخريطة: يلي إله تسجيل بالمكتبة المشتركة (REC) ما منّزل نسخته القديمة، والموسيقى بتجي من الخريطة
+  const shared = window.RADAA_SFX && window.parent !== window;
+  await Promise.all(Object.entries(FILES).filter(([k]) => !(shared && (REC[k] || k === 'calm' || k === 'tense'))).map(async ([k, f]) => {
     try {
       const r = await fetch('assets/audio/' + f);
       buffers[k] = await ctx.decodeAudioData(await r.arrayBuffer());

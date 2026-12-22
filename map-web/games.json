@@ -28,7 +28,10 @@
     "idlib/bits/src",
     "idlib/bits/build.sh",
     "idlib/human/build.sh",
-    "idlib/human/bg.src.js"
+    "idlib/human/bg.src.js",
+    "homs/assets/square.jpg",
+    "homs/assets/krak.jpg",
+    "homs/assets/factory.jpg"
   ],
   "games": [
     {

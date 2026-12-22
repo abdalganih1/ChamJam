@@ -11,14 +11,15 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { GOV, RES, ROUTES, SKILL } from './data.js';
 import { icon } from './icons.js';
-import { initAudio, sfx, setMusic } from './audio.js';
+import { initAudio, sfx, setMusic, CALM } from './audio.js';
 import * as CLOUD from './cloud.js';
-import { initGovMusic, preloadGov, nextGovs, playLiberation } from './govmusic.js';
-import { initAmbience } from './ambience.js';
+import { initGovMusic, loadSong, libOf, nextGovs, playLiberation, ROUTE } from './govmusic.js';
+import { initAmbience, ambFile } from './ambience.js';
+import { startNet, replan } from './netload.js';
 import './style.css';
 import { initPWA } from './pwa.js';
 import { createDirector } from './director.js';
-import { initGames, loadRegistry, gameFor, openGame, openWorld } from './games.js';
+import { initGames, loadRegistry, gameFor, gamesOf, worldOf, openGame, openWorld } from './games.js';
 import { createIsland } from './island.js';
 import { rewardSVG, govBackdrop } from './rewardArt.js';
 import { TEAM, notify as teamNotify, initTeam, openLobby, leave as leaveTeam, setAt, sendDone, sendFinished, playersAt, elapsed, fmt, saved as teamSaved, urlRoom } from './team.js';
@@ -94,9 +95,16 @@ function load() {
   for (const k in S.prov) drainEx(S.prov[k]);
   for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; pv.hacked = false; if (!GOV[k].main) { pv.st = 0; pv.m = []; } }
 }
-function save() { localStorage.setItem(SAVE, JSON.stringify(S)); preloadNextSongs(); if (!TEAM.on) CLOUD.later(); }
-// أغاني المحافظات: منحمّل أغنية المحافظة الحالية واللي بعدها بالخلفية (طلب المستخدم 21/12 05:10)
-function preloadNextSongs() { try { const cur = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'].find((k) => S.prov[k] && S.prov[k].st !== 2) || 'SYR-DI'; preloadGov(nextGovs(cur)); } catch (e) {} }
+function save() { localStorage.setItem(SAVE, JSON.stringify(S)); replan(); if (!TEAM.on) CLOUD.later(); }
+// شو بينزل بالخلفية وبأي ترتيب (netload.js): العالم الحالي واللعبة الجاية، بعدين أغنيتها وجوّها، بعدين المحافظة يلي بعدها
+function netPlan({ page, voice, add }) {
+  const song = (k) => k && add({ key: k, run: () => loadSong(k, true) }), games = (iso) => gamesOf(iso).map((g) => g.path.split('#')[0]);
+  const [cur, nxt] = nextGovs(ROUTE.find((k) => S.prov[k] && S.prov[k].st !== 2) || 'SYR-DI'), n = (S.prov[cur] && S.prov[cur].m.length) || 0, g = games(cur);
+  page(worldOf(cur)); if (g[n]) page(g[n]); song(cur); if (g[n]) voice(g[n]); add(ambFile(cur)); add(CALM);
+  g.slice(n + 1).forEach((x) => { page(x); voice(x); }); if (g.length - n <= 1) song(libOf(cur)); add('assets/audio/sfx/zag.mp3'); add('assets/audio/sfx/crowd.mp3'); add(ambFile('map'));
+  if (nxt) { page(worldOf(nxt)); const h = games(nxt); if (h[0]) page(h[0]); song(nxt); if (h[0]) voice(h[0]); add(ambFile(nxt)); }
+  g.forEach(page); song(libOf(cur));
+}
 load();
 
 // ───────────────────────── المشهد ─────────────────────────
@@ -328,6 +336,7 @@ async function bridge() {
 const spinners = []; const swords = [];
 async function buildLandmarks() {
   await Promise.all(Object.values(P).map(async (p) => {
+    p.landmark.visible = false; // بيطلع كامل وملوّن، مو قطعة قطعة
     for (const L of p.g.landmark) {
       let obj = null;
       if (L.kind === 'citadel') obj = await citadel();
@@ -348,7 +357,7 @@ async function buildLandmarks() {
         o.userData.base = { color: o.material.color.clone(), em: o.material.emissive ? o.material.emissive.clone() : null };
       }
     });
-    p.landmark.position.set(p.cx, TOP, p.cz);
+    p.landmark.position.set(p.cx, TOP, p.cz);  p.landmark.visible = true;
     applyLandmark(p);
   }));
 }
@@ -1526,7 +1535,7 @@ function zoomedGov() {
 }
 // ───────────────────────── الإقلاع ─────────────────────────
 initGames({ sfx, onClose: () => { if (TEAM.on) setAt(isl && isl.active ? { gov: isl.active, mission: null } : null); } }); loadRegistry();
-{ try { initGovMusic({ frame: $('#game-frame'), songsBase: 'assets/audio/gov/', onActive: (on) => setMusic(on ? null : 'calm'), focus: zoomedGov }); } catch (e) {} try { initAmbience({ frame: $('#game-frame') }); } catch (e) {} setTimeout(preloadNextSongs, 3000); }
+{ try { initGovMusic({ frame: $('#game-frame'), songsBase: 'assets/audio/gov/', onActive: (on) => setMusic(on ? null : 'calm'), focus: zoomedGov }); } catch (e) {} try { initAmbience({ frame: $('#game-frame') }); } catch (e) {} Promise.all([mapReady, loadRegistry()]).then(() => setTimeout(() => startNet(netPlan), 1200)); }
 initTeam({ sfx, toast, onStart: teamStart, onState: (st) => teamApply(st), onWin: teamWinToast, onLeave: () => location.reload(), total: Object.values(GOV).filter((g) => g.main).reduce((a, g) => a + g.missions.length, 0) });
 const vign = document.createElement('div'); vign.className = 'raid-vignette'; document.body.appendChild(vign);
 (async () => {
@@ -1538,8 +1547,10 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
   if (S.seen) syncAll(); else { syncRoutes(); renderHUD(); syncMotesAs(2); for (const p of Object.values(P)) { p.mat.uniforms.uFrom.value = 2; p.mat.uniforms.uTo.value = 2; } }
   camera.position.set(0, 26, 20); controls.target.set(0, 0, 0.5);
   $('#loading').textContent = 'تحميل المعالم…';
-  await buildLandmarks();
-  if (!S.seen) for (const p of Object.values(P)) { p.landmark.traverse((o) => { if (o.isMesh && o.userData.base) o.material.color.copy(o.userData.base.color); }); }
+  // النت الضعيف: ما منوقّف البداية لحتى تنزل المعالم، بتطلع على الخريطة وقت ما توصل
+  const landmarks = buildLandmarks().then(() => { if (!S.seen && !started) for (const p of Object.values(P)) { p.landmark.traverse((o) => { if (o.isMesh && o.userData.base) o.material.color.copy(o.userData.base.color); }); } });
+  if (PERF.measureNet) PERF.measureNet();
+  await (PERF.slowNet ? Promise.race([landmarks, new Promise((ok) => setTimeout(ok, 1500))]) : landmarks);
   $('#loading').textContent = '';
   mapReadyResolve();
   if (DIRECTOR) {
