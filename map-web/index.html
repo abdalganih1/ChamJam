@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8" />
+<script src="./radaa-audio.js"></script>
+<script src="./radaa-net.js"></script>
 <script src="./radaa-perf.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
 <meta name="theme-color" content="#03040a" />
@@ -18,11 +20,12 @@
 <meta property="og:site_name" content="ردع الظلام" />
 <meta property="og:title" content="ردع الظلام: أثبت إنك إنسان" />
 <meta property="og:description" content="فيروس زيرو أطفأ سوريا، وعقلك آخر عقل شغّال. حرّر المدن الخمس من إدلب إلى دمشق. مجاناً من المتصفح." />
-<meta property="og:url" content="https://radaa-map.pages.dev/" />
-<meta property="og:image" content="https://radaa-map.pages.dev/og.jpg" />
+<meta property="og:url" content="https://syria.md2.dev/" />
+<meta property="og:image" content="https://syria.md2.dev/og.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="robots" content="noindex" />
 <meta name="description" content="ردع الظلام: لعبة تعليمية على خريطة سوريا ثلاثية الأبعاد. فيروس زيرو أطفأ «سيلك لينك»، وأنت آخر عقل بشري يفكّر: حرّر خمس محافظات من إدلب إلى دمشق بتحدّيات هندسية وعلمية." />
 </head>
 <body>
@@ -87,21 +90,32 @@
   </div>
 </section>
 
-<!-- المدير -->
+<!-- الإعدادات (وأزرار المدير: ?dev) -->
 <section id="dir" class="overlay">
-  <div class="glass sheet">
-    <button class="close" data-close="dir" aria-label="إغلاق">✕</button>
+  <div class="glass sheet set">
+    <button class="close" data-close="dir" aria-label="سكّر">✕</button>
     <h2>الإعدادات</h2>
-    <div class="dir-grid">
-      <button class="btn big" id="d-team" style="grid-column:1/-1">👥 لعب جماعي</button>
-      <button class="btn primary dev" id="d-map" style="grid-column:1/-1">🗺 افتح خريطة المدير (كل الألعاب)</button>
-      <button class="btn dev" id="d-res">+5 من كل خامة</button>
-      <button class="btn dev" id="d-win">أنهِ المحافظة الحالية</button>
-      <button class="btn dev" id="d-raid">أطلق هجوم زيرو</button>
-      <button class="btn dev" id="d-all">أضِئ كل شيء</button>
-      <button class="btn danger" id="d-reset" style="grid-column:1/-1">ابدأ من الصفر</button>
+    <div class="set-cols">
+      <div class="set-box">
+        <h3>الصوت</h3>
+        <label>الأغاني<input type="range" min="0" max="100" data-vol="music"></label>
+        <label>المؤثرات<input type="range" min="0" max="100" data-vol="sfx"></label>
+        <label id="v-voice" hidden>صوت زيرو<input type="range" min="0" max="100" data-vol="voice"></label>
+      </div>
+      <div class="set-box">
+        <h3>رمز الحفظ</h3>
+        <div id="d-cloud"></div>
+      </div>
     </div>
-    <details class="credits"><summary>المصادر والرخص</summary><p>حدود المحافظات geoBoundaries (CC BY 3.0 IGO) · Kenney Castle/Nature Kit وأصوات Kenney (CC0) · Poly Pizza: Quaternius، Kay Lousberg (CC0)، Icawfype، Don Carson، Zsky، KolosStudios، CreativeTrio، Poly by Google (CC BY 3.0) · موسيقى OpenGameArt: yd، Fupi (CC0) · خطوط Cairo وLalezar (OFL).</p></details>
+    <div class="dir-grid">
+      <button class="btn dev" id="d-map">🗺 خريطة المدير</button>
+      <button class="btn dev" id="d-res">+5 من كل خامة</button>
+      <button class="btn dev" id="d-win">خلّص المحافظة الحالية</button>
+      <button class="btn dev" id="d-raid">هجوم زيرو</button>
+      <button class="btn dev" id="d-all">ضوّي كل شي</button>
+    </div>
+    <div class="set-foot"><button class="btn" id="d-team">👥 لعب جماعي</button><button class="btn danger" id="d-reset">ابدأ من الصفر</button></div>
+    <details class="credits"><summary>المصادر والرخص</summary><p>حدود المحافظات geoBoundaries (CC BY 3.0 IGO) · Kenney Castle/Nature Kit وأصوات Kenney (CC0) · Poly Pizza: Quaternius، Kay Lousberg (CC0)، Icawfype، Don Carson، Zsky، KolosStudios، CreativeTrio، Poly by Google (CC BY 3.0) · موسيقى OpenGameArt: yd، Fupi (CC0) · أصوات Freesound (CC0) · رموز Twemoji (CC BY 4.0) · خطوط Cairo وLalezar (OFL).</p></details>
   </div>
 </section>
 

@@ -1,6 +1,6 @@
 // يمرّ على ألعاب الثريدات بعد نسخها إلى dist/games ويجعلها خفيفة على الأجهزة الضعيفة،
 // بدون تعديل كود أي ثريد:
-//  1) يحقن radaa-perf.js أول شيء في كل صفحة (جودة تلقائية حسب قوة الجهاز)
+//  1) يحقن radaa-audio.js (مستويات الصوت) وradaa-net.js (العدّاد) وradaa-perf.js (الجودة) أول شيء في كل صفحة
 //  2) يربط الظلال والتوهّج (bloom) بقرار الجودة
 //  3) يستبدل three.js من jsdelivr بنسخة محلية مصغّرة (أسرع، وتعمل دون اتصال)
 //  4) يجعل خطوط Google غير معطِّلة للعرض
@@ -77,7 +77,7 @@ for (const f of files) {
     });
     // محرّك الجودة أول شيء في الصفحة
     if (!s.includes('radaa-perf.js')) {
-      const tag = `<script src="${rel}/radaa-perf.js"></script>`;
+      const tag = `<script src="${rel}/radaa-audio.js"></script><script src="${rel}/radaa-net.js"></script><script src="${rel}/radaa-perf.js"></script>`;
       if (/<head[^>]*>/i.test(s)) s = s.replace(/<head[^>]*>/i, (m) => m + tag);
       else if (/<html[^>]*>/i.test(s)) s = s.replace(/<html[^>]*>/i, (m) => m + tag);
       else s = tag + s;

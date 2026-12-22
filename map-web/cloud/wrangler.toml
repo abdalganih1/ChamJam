@@ -1,0 +1,9 @@
+# مشروع Cloudflare Pages المستقل لنسخة الأصحاب: https://syria.md2.dev
+name = "radaa-syria"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "radaa-syria"
+database_id = "6c06e057-0c3b-4380-9935-c9afeca979d0"

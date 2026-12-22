@@ -4,11 +4,12 @@ const FILES = {
   field: 'forceField_001.ogg', boom: 'explosionCrunch_000.ogg', zap: 'laserRetro_002.ogg', glitch: 'computerNoise_001.ogg',
   win: 'sfx_success_chime_jingle.ogg', calm: 'music_calm_main_desert.ogg', tense: 'music_tense_drum_loop.ogg',
 };
-let ctx, master, buffers = {}, music = {}, muted = false;
+let ctx, master, buffers = {}, music = {}, want = null;
+const V = (k) => (window.RADAA_VOL ? window.RADAA_VOL.get(k) : 1);
 
 export async function initAudio() {
   if (ctx) return;
-  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.__radaaRaw = true; // الموسيقى والمؤثرات لكل وحدة مستوى، فمنضبطهن هون
   master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
   // الموسيقى الطويلة (98 ثانية) تُبثّ من عنصر <audio> بدل فكّها كاملة في الذاكرة (~35MB على الأجهزة الضعيفة)
   try {
@@ -32,22 +33,17 @@ export async function initAudio() {
 }
 
 export function sfx(name, vol = 0.6, rate = 1) {
-  if (!ctx || !buffers[name] || muted) return;
+  if (!ctx || !buffers[name] || !V('sfx')) return;
   const s = ctx.createBufferSource(); s.buffer = buffers[name]; s.playbackRate.value = rate;
-  const g = ctx.createGain(); g.gain.value = vol; s.connect(g); g.connect(master); s.start();
+  const g = ctx.createGain(); g.gain.value = vol * V('sfx'); s.connect(g); g.connect(master); s.start();
 }
 
 export function setMusic(which) {
-  if (!ctx) return;
+  want = which; if (!ctx) return;
   const t = ctx.currentTime;
   for (const [k, g] of Object.entries(music)) {
     g.gain.cancelScheduledValues(t);
-    g.gain.setTargetAtTime(k === which ? (k === 'calm' ? 0.32 : 0.45) : 0, t, 0.6);
+    g.gain.setTargetAtTime(k === which ? (k === 'calm' ? 0.32 : 0.45) * V('music') : 0, t, 0.6);
   }
 }
-
-export function toggleMute() {
-  muted = !muted;
-  if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.1);
-  return muted;
-}
+if (window.RADAA_VOL) window.RADAA_VOL.on(() => setMusic(want));

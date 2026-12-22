@@ -11,8 +11,9 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { GOV, RES, ROUTES, SKILL } from './data.js';
 import { icon } from './icons.js';
-import { initAudio, sfx, setMusic, toggleMute } from './audio.js';
-import { initGovMusic, preloadGov, nextGovs, setGovMuted, playLiberation } from './govmusic.js';
+import { initAudio, sfx, setMusic } from './audio.js';
+import * as CLOUD from './cloud.js';
+import { initGovMusic, preloadGov, nextGovs, playLiberation } from './govmusic.js';
 import './style.css';
 import { initPWA } from './pwa.js';
 import { createDirector } from './director.js';
@@ -92,7 +93,7 @@ function load() {
   for (const k in S.prov) drainEx(S.prov[k]);
   for (const k in GOV) { const pv = S.prov[k] || (S.prov[k] = { st: 0, m: [], hacked: false }); if (pv.m.length > GOV[k].missions.length) pv.m.length = GOV[k].missions.length; pv.hacked = false; if (!GOV[k].main) { pv.st = 0; pv.m = []; } }
 }
-function save() { localStorage.setItem(SAVE, JSON.stringify(S)); preloadNextSongs(); }
+function save() { localStorage.setItem(SAVE, JSON.stringify(S)); preloadNextSongs(); if (!TEAM.on) CLOUD.later(); }
 // أغاني المحافظات: منحمّل أغنية المحافظة الحالية واللي بعدها بالخلفية (طلب المستخدم 21/12 05:10)
 function preloadNextSongs() { try { const cur = ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI'].find((k) => S.prov[k] && S.prov[k].st !== 2) || 'SYR-DI'; preloadGov(nextGovs(cur)); } catch (e) {} }
 load();
@@ -665,7 +666,7 @@ async function finishMission0(iso, idx, stars) {
   const first = idx >= s.m.length;
   const prev = first ? 0 : s.m[idx];
   if (first) s.m.push(stars); else s.m[idx] = Math.max(prev, stars);
-  save();
+  save(); HIT.win(iso, idx);
   const from = cityScreen(iso);
   flyRes(g.res, stars, from);
   const gained = Math.max(0, stars - prev); if (gained) setTimeout(() => flyRes('sparks', gained, from), 300);
@@ -737,7 +738,7 @@ function liberate(iso) { return busyRun(() => liberate0(iso)); }
 async function liberate0(iso) {
   const p = P[iso];
   await flyTo(p.cx, p.cz, 13, 1.2);
-  S.prov[iso].st = 2; S.prov[iso].hacked = false; save(); try { playLiberation(iso); } catch (e) {}
+  S.prov[iso].st = 2; S.prov[iso].hacked = false; save(); HIT.free(iso); if (litCount() >= 5) HIT.end(); try { playLiberation(iso); } catch (e) {}
   sfx('field', 0.8, 0.8); sfx('boom', 0.5, 0.7);
   shockwave(p.cx, p.cz, 0x3dff9a, 12, 2.4); shake = 0.25;
   const [sx, sy] = cityScreen(iso); const f = document.createElement('div'); f.className = 'flash'; f.style.setProperty('--x', sx + 'px'); f.style.setProperty('--y', sy + 'px'); document.body.appendChild(f); setTimeout(() => f.remove(), 1300);
@@ -998,8 +999,10 @@ $('#btn-bag').onclick = () => {
   L.querySelectorAll('.tool').forEach((b) => b.onclick = () => { const t = S.tools[+b.dataset.i]; L.querySelectorAll('.tool').forEach((x) => x.classList.toggle('sel', x === b)); D.innerHTML = `<b>${t.n}</b> <span class="from">من ${t.from}</span><br><span>«${t.d}»</span>`; sfx('click', 0.3); });
   $('#toast').classList.remove('show'); $('#bag').classList.add('show'); sfx('click', 0.4);
 };
-$('#btn-sound').onclick = () => { const m = toggleMute(); setGovMuted(m); $('#btn-sound').classList.toggle('off', m); };
-$('#btn-dir').onclick = () => { $('#toast').classList.remove('show'); $('#d-team').textContent = TEAM.on || teamSaved() ? '🚪 خروج من الفريق' : '👥 لعب جماعي'; $('#dir').classList.add('show'); sfx('click', 0.4); };
+const VOL = window.RADAA_VOL, HIT = window.RADAA_HIT;
+const soundBtn = () => $('#btn-sound').classList.toggle('off', VOL.get('off')); soundBtn(); VOL.on(soundBtn);
+$('#btn-sound').onclick = () => { VOL.set('off', !VOL.get('off')); sfx('click', 0.4); };
+$('#btn-dir').onclick = () => { $('#toast').classList.remove('show'); $('#d-team').textContent = TEAM.on || teamSaved() ? '🚪 خروج من الفريق' : '👥 لعب جماعي'; renderCode(); $('#dir').classList.add('show'); sfx('click', 0.4); };
 // اللعب الجماعي صار من الإعدادات (طلب المستخدم): دخول/خروج من الفريق
 $('#d-team').onclick = async () => { $('#dir').classList.remove('show'); sfx('click', 0.4); if (TEAM.on || teamSaved()) { leaveTeam(); location.reload(); } else { await initAudio().catch(() => {}); openLobby(urlRoom()); } };
 $('#d-res').onclick = () => { for (const k in RES) S.res[k] = (S.res[k] || 0) + 5; save(); renderHUD(); refreshPanel(); toast('+5 من كل خامة'); };
@@ -1015,18 +1018,39 @@ $('#d-all').onclick = () => { for (const k in S.prov) { S.prov[k].st = 2; S.prov
 $('#d-map').onclick = () => { location.hash = '#director'; };
 // المسح بضغطتين على نفس الزر (بلا نافذة): الأولى بتسأل، والتانية خلال 4 ثواني بتمسح
 // كل محافظة حافظة تقدّمها بمفتاح خاص، فلازم تنمسح كلها، وإلا reconcileWorlds بترجّع دمشق محرّرة
-const PROGRESS_KEYS = /^(radaa\.(map\.|introSeen$|dir\.done$|loadout\.)|idlib\.|aleppo\.|chamjam|siege\.|homs_)/;
 function wipeProgress() {
   if (TEAM.on) { localStorage.removeItem(SAVE); return; } // بالفريق: التقدّم الفردي محفوظ بـ SOLO وما منلمسه
-  for (const k of Object.keys(localStorage)) if (PROGRESS_KEYS.test(k)) localStorage.removeItem(k);
+  CLOUD.pause(true); CLOUD.forget(); // الرمز القديم بيضل صالح لمين حافظه؛ هالجهاز بيبلّش جديد
+  for (const k of Object.keys(localStorage)) if (CLOUD.PROGRESS_KEYS.test(k)) localStorage.removeItem(k);
 }
-let resetArmed = 0;
-$('#d-reset').onclick = (e) => {
-  const b = e.currentTarget;
-  if (resetArmed) { clearTimeout(resetArmed); wipeProgress(); location.reload(); return; }
-  const label = b.textContent; b.textContent = 'متأكد؟ اضغط مرة ثانية لمسح كل تقدّمك'; b.classList.add('armed');
-  resetArmed = setTimeout(() => { resetArmed = 0; b.textContent = label; b.classList.remove('armed'); }, 4000);
-};
+function armReset(b, ask) {
+  let armed = 0; const label = b.textContent;
+  b.onclick = () => {
+    if (armed) { clearTimeout(armed); wipeProgress(); location.reload(); return; }
+    b.textContent = ask; b.classList.add('armed');
+    armed = setTimeout(() => { armed = 0; b.textContent = label; b.classList.remove('armed'); }, 4000);
+  };
+}
+armReset($('#d-reset'), 'متأكد؟ اكبس مرة تانية لينمسح كل شي');
+armReset($('#freed-again'), 'اكبس مرة تانية لنبلّش من الأول');
+
+// ── الإعدادات: مستويات الصوت + رمز الحفظ
+document.querySelectorAll('#dir input[type=range]').forEach((r) => {
+  const k = r.dataset.vol; r.value = Math.round(VOL.raw(k) * 100); r.style.setProperty('--v', r.value + '%');
+  r.oninput = () => { r.style.setProperty('--v', r.value + '%'); VOL.set(k, r.value / 100); if (VOL.get('off')) VOL.set('off', 0); };
+  r.onchange = () => { if (k === 'sfx') sfx('ok', 0.5); };
+});
+function renderCode(msg) {
+  const c = CLOUD.code(), box = $('#d-cloud');
+  box.innerHTML = c
+    ? `<b class="code" dir="ltr">${CLOUD.pretty(c)}</b><button class="btn small" id="cl-copy">انسخ</button><small>${msg || 'اكتب هالرمز على أي جهاز وكمّل من نفس المكان.'}</small>`
+    : `<button class="btn small" id="cl-new">اعمل رمز</button><input id="cl-in" dir="ltr" maxlength="9" placeholder="ABCD-2345" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="رمز الحفظ"><button class="btn small" id="cl-go">كمّل</button><small>${msg || 'الرمز بيحفظ تقدّمك أونلاين. إذا عندك رمز اكتبه وكمّل.'}</small>`;
+  if (c) $('#cl-copy').onclick = async () => { sfx('click', 0.4); try { await navigator.clipboard.writeText(CLOUD.pretty(c)); renderCode('انتسخ ✓'); } catch (e) { renderCode('اكتبه عندك: ' + CLOUD.pretty(c)); } };
+  else {
+    $('#cl-new').onclick = async () => { sfx('click', 0.4); try { await CLOUD.create(); renderCode(); } catch (e) { renderCode('ما في نت هلأ. جرّب بعد شوي.'); } };
+    $('#cl-go').onclick = async () => { sfx('click', 0.4); try { await CLOUD.restore($('#cl-in').value); location.reload(); } catch (e) { renderCode(e.message === 'not_found' ? 'هالرمز مو موجود. تأكّد من الأحرف.' : 'ما في نت هلأ. جرّب بعد شوي.'); } };
+  }
+}
 
 // ───────────────────────── دخول المحافظة 3D (نفس كود خريطة المدير) ─────────────────────────
 let isl = null; let islRegistry = null;
@@ -1503,6 +1527,7 @@ const vign = document.createElement('div'); vign.className = 'raid-vignette'; do
 (async () => {
   requestAnimationFrame(loop);
   if (DIRECTOR) $('#intro').classList.remove('show'); else intro();
+  HIT.open(); CLOUD.init(); if (!DIRECTOR && !TEAM.on) CLOUD.pull().then((newer) => { if (newer) location.reload(); });
   await buildMap();
   buildRoutes(); buildMotes();
   if (S.seen) syncAll(); else { syncRoutes(); renderHUD(); syncMotesAs(2); for (const p of Object.values(P)) { p.mat.uniforms.uFrom.value = 2; p.mat.uniforms.uTo.value = 2; } }

@@ -106,6 +106,7 @@
     if (!game || !game.zero) return;
     var key = game.gov + '.' + game.mission;
     if (shownFor[key]) return; shownFor[key] = 1;
+    if (window.RADAA_HIT) RADAA_HIT.game(game.gov, game.mission);
     var go = function () { setTimeout(function () { glitch(); say(game.zero[0]); var ml = memLine(); if (ml) say(ml); }, 1200); };
     // إذا كانت للّعبة شاشة «خذ أداتين»، زيرو يتكلّم بعد اختيار الأدوات
     if (window.RADAA_TOOLS && window.RADAA_TOOLS.ready) window.RADAA_TOOLS.ready.then(go); else go();

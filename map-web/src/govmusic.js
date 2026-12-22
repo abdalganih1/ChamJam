@@ -9,10 +9,10 @@
 //   in-level          → an original game loop written note by note (no samples, no AI).
 //
 // Usage in map-web/src/main.js:
-//   import { initGovMusic, preloadGov, nextGovs, setGovMuted } from './govmusic.js';
+//   import { initGovMusic, preloadGov, nextGovs } from './govmusic.js';
 //   initGovMusic({ frame: $('#game-frame'), songsBase: 'assets/audio/gov/', onActive: (on) => setMusic(on ? null : 'calm') });
 //   preloadGov(nextGovs(currentIso));          // whenever progress changes (current + next governorate)
-//   setGovMuted(muted);                         // from the mute button
+//   volume + mute: window.RADAA_VOL (radaa-audio.js)
 
 // user (2026-12-21 09:14): the governorate song plays through the WHOLE governorate (world, menus, levels, wins).
 // Set WHOLE = false to return to the earlier rule set in want() (song on main screens + wins, game loop in levels).
@@ -28,7 +28,7 @@ const LIB = {
 };
 const DIRS = { idlib: 'SYR-ID', aleppo: 'SYR-HL', hama: 'SYR-HM', homs: 'SYR-HI', damascus: 'SYR-DI' };
 
-let base = 'assets/audio/gov/', frameEl = null, onActive = () => {}, muted = false, focusFn = () => null;
+let base = 'assets/audio/gov/', frameEl = null, onActive = () => {}, muted = !!window.RADAA_VOL && window.RADAA_VOL.get('music') < 0.02, focusFn = () => null;
 const blobs = {}, loading = {}; // iso → object URL of the fully downloaded song
 let el = null, elIso = null, fadeT = 0, mode = 'none', gov = null, active = false;
 let ac = null, out = null;
@@ -52,7 +52,14 @@ export function preloadGov(list) {
   (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(run);
 }
 
-export function setGovMuted(m) { muted = !!m; apply(); }
+// مستوى «الأغاني» من الإعدادات. الآيفون ما بيسمح بتغيير صوت <audio>، فهنيك: صفر = صامت، وغيره = عادي
+const vol = () => (window.RADAA_VOL ? window.RADAA_VOL.get('music') : 1);
+if (window.RADAA_VOL) window.RADAA_VOL.on(() => {
+  muted = vol() < 0.02;
+  if (libPlaying && el) { el.volume = 0.9 * vol(); el.muted = muted; } else { apply(); if (el && !el.paused && mode === 'tone' && !muted) fadeTo(0.75 * vol(), 120); }
+  if (out) out.gain.value = 0.9 * vol();
+});
+export const currentGov = () => gov;
 
 export function initGovMusic(o) {
   base = o.songsBase || base; frameEl = o.frame; onActive = o.onActive || onActive; if (o.focus) focusFn = o.focus;
@@ -126,7 +133,7 @@ export function playLiberation(iso) {
       const src = blobs['lib:' + iso]; if (!src || muted) return res(false);
       if (!el) mkEl();
       libPlaying = true; clearInterval(fadeT); onActive(true); if (Loop.running()) Loop.stop();
-      el.pause(); el.loop = false; el.src = src; elIso = null; el.currentTime = 0; el.volume = 0.9;
+      el.pause(); el.loop = false; el.src = src; elIso = null; el.currentTime = 0; el.volume = 0.9 * vol();
       const end = () => { if (!libPlaying) return; el.removeEventListener('ended', end); el.loop = true; libPlaying = false; libStop = null; mode = 'none'; gov = null; active = false; onActive(false); res(true); };
       el.addEventListener('ended', end);
       libHref = frameHref(); libStop = () => { libStop = null; fadeTo(0, 900); setTimeout(end, 950); };
@@ -158,7 +165,7 @@ function toneOn() {
   if (!el) mkEl();
   if (elIso !== gov) { el.pause(); el.src = src; el.volume = 0; elIso = gov; }
   if (el.paused) { if (el.volume < 0.05) el.currentTime = 0; el.play().catch(() => {}); }
-  fadeTo(0.6, 250);
+  fadeTo(0.75 * vol(), 250);
 }
 function toneOff() { if (el && !el.paused) fadeTo(0, 400); }
 function mkEl() { el = new Audio(); el.loop = true; el.volume = 0; el.setAttribute('playsinline', ''); el.preload = 'auto'; }
@@ -180,9 +187,9 @@ function gesture() { // runs inside a real tap (map page or any game page): unlo
 function ensureCtx() {
   if (!ac) {
     try {
-      ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
+      ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' }); ac.__radaaRaw = true;
       const lim = ac.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.25;
-      out = ac.createGain(); out.gain.value = 0.9; out.connect(lim); lim.connect(ac.destination);
+      out = ac.createGain(); out.gain.value = 0.9 * vol(); out.connect(lim); lim.connect(ac.destination);
     } catch (e) { return false; }
   }
   if (ac.state !== 'running') ac.resume();
@@ -233,20 +240,7 @@ const Loop = (() => {
     MAQ.forEach((s) => drum(t + s[0] * E, s[1]));
     LEAD.forEach((n) => { if (n[0] === b) ney(t + n[1] * E, n[3], n[2] * E); });
   }
-  function hushOwnMusic(win) { // games/worlds may loop their own ambient track (e.g. music_calm_*): keep it quiet
-  try {
-    if (!win || win.__govHush) return; const P = win.HTMLMediaElement.prototype, orig = P.play;
-    P.play = function () { if (gov && SONGS[gov] && this.loop && /music_/i.test(this.currentSrc || this.src || '')) { return Promise.resolve(); } return orig.apply(this, arguments); };
-    // pages that load their ambient loop with fetch + decodeAudioData (Damascus): hand them an empty file instead
-    const of = win.fetch; if (of) win.fetch = function (u) { try { const s = String(u && u.url || u); if (gov && SONGS[gov] && /music_[^/]*\.(ogg|mp3)/i.test(s)) return Promise.resolve(new win.Response(new win.ArrayBuffer(0))); } catch (e) {} return of.apply(this, arguments); };
-    win.__govHush = true;
-    ['pointerdown', 'touchend', 'click'].forEach((ev) => win.addEventListener(ev, gesture, { capture: true, passive: true }));
-  } catch (e) {}
-}
-function hushAll() {
-  try { const w = frameEl.contentWindow; hushOwnMusic(w); const d = w.document; ['frame', 'ifr'].forEach((id) => { const f = d.getElementById(id); if (f && f.tagName === 'IFRAME') hushOwnMusic(f.contentWindow); }); } catch (e) {}
-}
-function tick() { if (!running) return; while (next < c.currentTime + 0.6) { schedBar(next, bar); next += 8 * E; bar = (bar + 1) % 16; } }
+  function tick() { if (!running) return; while (next < c.currentTime + 0.6) { schedBar(next, bar); next += 8 * E; bar = (bar + 1) % 16; } }
   return {
     start(ctx, dest) { if (running) return; c = ctx; bus = c.createGain(); bus.gain.value = 0; duckG = c.createGain(); bus.connect(duckG); duckG.connect(dest); bus.gain.setValueAtTime(0, c.currentTime); bus.gain.linearRampToValueAtTime(0.7, c.currentTime + 1.2); running = true; next = c.currentTime + 0.1; bar = 0; tick(); timer = setInterval(tick, 200); },
     stop() { if (!running) return; running = false; clearInterval(timer); const b = bus; b.gain.setTargetAtTime(0, c.currentTime, 0.2); setTimeout(() => b.disconnect(), 1500); },
