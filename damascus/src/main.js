@@ -73,16 +73,17 @@ function toggleInv(force) {
 // ---------- حالة الإضاءة في الخريطة ----------
 function applyHubLighting() {
   const d = ST.isDone;
-  W.setLit('hejaz', d('tunnels') ? 1 : 0.06);
+  E.bloom.strength = 0.42; E.bloom.threshold = 0.86;
+  W.setLit('hejaz', ST.allDone() ? 1 : 0.1); W.setGates(d('gates')); W.setTunnel(d('tunnels'));
   W.setLit('umayyad', d('umayyad') ? 1 : 0.1); // لوحة بردى تضيء الأموي
   W.umayyad.beam.material.opacity = d('umayyad') ? 0.45 : 0;
-  W.setLit('mountain', ST.allDone() ? 1.05 : 0);
-  W.setLit('city', ST.allDone() ? 1.05 : 0.04 + ST.state.done.length * 0.06);
+  W.setLit('mountain', ST.allDone() ? 1.05 : ST.state.done.length * 0.15);
+  W.setLit('city', ST.allDone() ? 1.05 : ST.state.done.length * 0.3);
   W.setLit('sky', ST.allDone() ? 0.75 : 0);
 }
 
 // ---------- الخريطة (هب) ----------
-const SPOTS = { train: () => W.hejaz.group.position.clone().add(new THREE.Vector3(0, 30, 0)), umayyad: () => new THREE.Vector3(0, 66, -60), qasioun: () => W.towerTop.clone().add(new THREE.Vector3(0, 5, 0)), gates: () => new THREE.Vector3(-175, 22, 45), tunnels: () => { const T = W.towerTop, x = T.x - 360, z = T.z + 260; return new THREE.Vector3(x, W.H(x, z) + 8, z); } };
+const SPOTS = { umayyad: () => new THREE.Vector3(0, 72, -60), gates: () => W.gatePin.clone(), tunnels: () => W.tunnelPin.clone() };
 
 // نختار مسافة الكاميرا بحيث تقع العلامات الثلاث داخل الشاشة مهما كان حجمها أو اتجاهها
 function hubCamera(cardH = 140) {
@@ -90,17 +91,17 @@ function hubCamera(cardH = 140) {
   const w = dom.clientWidth || innerWidth, hh = dom.clientHeight || innerHeight, portrait = w < hh;
   const pts = ST.MISSIONS.map(m => SPOTS[m.id]());
   const look = new THREE.Vector3(); pts.forEach(p => look.add(p)); look.divideScalar(pts.length); look.y = 20;
-  const dirs = portrait ? [[15, 260, 760]] : [[40, 120, 500], [260, 170, 420], [420, 190, 300]];
-  const cam = camera.clone(); cam.aspect = w / hh; cam.fov = portrait ? 68 : w / hh > 1.9 ? 58 : 50; cam.updateProjectionMatrix();
+  const dirs = portrait ? [[15, 260, 760]] : [[30, 150, 500]];
+  const cam = camera.clone(); cam.clearViewOffset(); cam.aspect = w / hh; cam.fov = portrait ? 68 : w / hh > 1.9 ? 58 : 50; cam.updateProjectionMatrix();
   // المساحة المتاحة بين الشريط العلوي وبطاقة الأسفل (بإحداثيات NDC من -1 إلى 1)
-  const yTop = 1 - 2 * (80 / hh), yBot = -1 + 2 * (Math.max(140, cardH + 64) / hh), xMax = 1 - 2 * (72 / w);
+  const yTop = 1 - 2 * (72 / hh), yBot = -1 + 2 * (Math.max(hh <= 560 ? 90 : 140, cardH + 64) / hh), xMax = 1 - 2 * ((ST.allDone() && hh <= 560 && w > hh ? 72 + w * 0.14 : 72) / w);
   const bbox = () => { cam.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, behind = false;
     pts.forEach(p => { const q = p.clone().project(cam); if (q.z > 1) behind = true; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
     return { x0, x1, y0, y1, behind }; };
   let best = null;
   for (const dv of dirs) {
     const dir = new THREE.Vector3(...dv).normalize();
-    for (let d = 250; d <= 2400; d += 30) {
+    for (let d = 440; d <= 2400; d += 30) {
       const lk = look.clone(), pos = lk.clone().addScaledVector(dir, d);
       cam.position.copy(pos); cam.lookAt(lk);
       const bb = bbox();
@@ -124,6 +125,9 @@ function hubCamera(cardH = 140) {
   return [pos.toArray(), lookAt.toArray()];
 }
 
+// بالعرض القصير: البطاقة عالجنب، فمنزيح المشهد عنها
+function sideShift(k) { const w = E.dom.clientWidth, hh = E.dom.clientHeight; if (k && w > hh && hh <= 560) E.camera.setViewOffset(w, hh, w * k, 0, w, hh); else E.camera.clearViewOffset(); }
+
 function hub() {
   if (updatePending) { location.reload(); return; }
   ST.syncFromMap();
@@ -143,13 +147,14 @@ function hub() {
     // شاشة التحرير متل حلب (المستخدم 2026-12-21): العالم كله بعلامات ✓، وتحته بطاقة صغيرة: سطر + «التالي» + «العب من جديد»
     ? h('div', { class: 'hub-card good lib' }, h('h3', {}, '🟢 دمشق خضرا'), h('p', {}, 'عقلك رجّع الضو لسوريا كلها'),
       h('div', { class: 'lib-btns' },
-        h('button', { class: 'cta green', onclick: () => { sfx('click'); if (EMBED) backToMap(); else location.href = 'https://radaa-map.pages.dev/'; } }, 'التالي'),
+        h('button', { class: 'cta green', onclick: () => { sfx('click'); if (EMBED) backToMap(); else location.href = '../../'; } }, 'التالي'),
         // المستخدم 2026-12-21: دايماً زر يرجعني ألعب بنفس المدينة
         h('button', { class: 'cta ghost replay', onclick: () => { card.remove(); sfx('click'); toast('↺ اختار أي علامة وارجع العبها'); } }, '↺ العب دمشق من جديد')))
     : h('div', { class: 'hub-card' }, h('p', {}, 'ابدأ بالعلامة الحمرا'));
   layer.append(card);
+  sideShift(ST.allDone() ? -0.12 : 0);
   // الكاميرا بعد ما تنوجد البطاقة، بارتفاعها الحقيقي (مراجعة اللمس DI-02)
-  const [cp, cl] = hubCamera(card.offsetHeight);
+  const [cp, cl] = hubCamera(ST.allDone() && innerHeight <= 560 && innerWidth > innerHeight ? 0 : card.offsetHeight);
   const nx = ST.MISSIONS.find(m => !ST.isDone(m.id) && ST.isOpen(m.id));
   if (nx) {
     const p = SPOTS[nx.id](), v = new THREE.Vector3(...cp).sub(new THREE.Vector3(...cl)).multiplyScalar(0.45);
@@ -178,7 +183,7 @@ function stopMission() {
 }
 
 function openMission(id) {
-  stopMission(); layer.innerHTML = ''; sfx('click');
+  stopMission(); E.camera.clearViewOffset(); E.bloom.strength = 0.95; E.bloom.threshold = 0.72; layer.innerHTML = ''; sfx('click');
   if (!EMBED) $('mapBtn').classList.remove('hidden'); // داخل خريطة سوريا يكفي ↩ سوريا
   const m = ST.MISSIONS.find(x => x.id === id);
   const hud = h('div', { class: 'mission-layer' });
@@ -246,8 +251,8 @@ if (EMBED) {
 // ---------- القصة ----------
 function story() {
   stopMission(); layer.innerHTML = ''; applyHubLighting();
-  E.camera.position.set(-500, 420, -1300); E.target.set(120, 200, -720);
-  E.camTo([-120, 260, -380], [120, 120, -700], 6).then(() => E.camTo([60, 150, 330], [30, 30, -170], 5));
+  E.camera.position.set(-330, 190, 520); E.target.set(0, 40, -200);
+  E.camTo([40, 88, 300], [6, 62, -200], 6); sideShift(0.2); // البطاقة عاليمين والأموي وقاسيون عاليسار
   // المستخدم 2026-12-21: القصة العامة (2034/2044) ما تنعاد بكل محافظة. مقدمة الخريطة بتحكيها؛ إذا انشافت (radaa.introSeen)
   // منحكي بس فصل دمشق، الفصل الأخير.
   let introSeen = false; try { introSeen = localStorage.getItem('radaa.introSeen') === '1'; } catch (e) {}

@@ -267,7 +267,7 @@ const PIN_Y = [54, 58], sideways = () => innerHeight <= 560 && innerWidth > inne
 function pinW(i) { const [x, , z] = M[i].pos; return new THREE.Vector3(x, H(x, z) + PIN_Y[i], z); }
 function shift(k) { if (k && sideways()) cam.setViewOffset(innerWidth, innerHeight, innerWidth * k, 0, innerWidth, innerHeight); else cam.clearViewOffset(); } // the scene slides away from a side card
 function hubAim() { // fit both places and the clock tower in the free part of the screen
-  const L = sideways(), all = S.every(x => x.full), c = new THREE.Vector3(0, 8, 52), el = L ? .3 : .42, az = innerWidth < innerHeight ? -.5 : .05, dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), pts = [new THREE.Vector3(0, 50, 0)];
+  const L = sideways(), all = S.every(x => x.full), c = new THREE.Vector3(0, 8, 52), el = L ? .3 : .42, az = innerWidth < innerHeight ? -.95 : .05, dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), pts = [new THREE.Vector3(0, 50, 0)];
   M.forEach((m, i) => { const [x, , z] = m.pos; pts.push(pinW(i).add(new THREE.Vector3(0, 6, 0)), new THREE.Vector3(x, H(x, z), z + 26)); });
   const cardH = L && all ? 16 : ($('#hub').getBoundingClientRect().height || 60) + 24, top = 1 - 2 * (L ? 64 : 100) / innerHeight, bot = -1 + 2 * cardH / innerHeight, side = 1 - 2 * (L && all ? 140 : 76) / innerWidth;
   const tmp = new THREE.PerspectiveCamera(cam.fov, cam.aspect, 1, 3000); let lo = 120, hi = 1100, y0, y1;

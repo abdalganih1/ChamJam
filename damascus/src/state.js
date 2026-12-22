@@ -47,7 +47,7 @@ export function team() {
 const teamStars = id => { const t = team(); if (!t || !t.done) return 0; const i = MISSIONS.findIndex(m => m.id === id); return +t.done[i] || +t.done[String(i)] || 0; };
 export const isDone = id => state.done.includes(id) || teamStars(id) > 0;
 export const starsOf = id => Math.max(state.stars[id] || 0, teamStars(id));
-export const FREE_ORDER = true; // المستخدم 2026-12-21 05:51: «افتحلي اياها لالعابها» (ارجعها false لترتيب التسليم)
+export const FREE_ORDER = false; // الألعاب بالترتيب متل باقي المحافظات (true بتفتحها كلها للتجربة)
 export function isOpen(id) { if (FREE_ORDER || team()) return true; const i = MISSIONS.findIndex(m => m.id === id); return MISSIONS.slice(0, i).every(m => isDone(m.id)); }
 export const allDone = () => MISSIONS.every(m => isDone(m.id));
 export function complete(id, stars) {

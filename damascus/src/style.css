@@ -15,7 +15,7 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: 6px; }
 .dot.g { background: var(--green); box-shadow: 0 0 8px var(--green); } .dot.r { background: var(--red); box-shadow: 0 0 8px var(--red); }
 
-.topbar { position: absolute; top: 0; inset-inline: 0; display: flex; justify-content: space-between; align-items: center; padding: max(10px, env(safe-area-inset-top)) 12px 10px; background: linear-gradient(rgba(0,0,0,.65), transparent); pointer-events: none; z-index: 5; }
+.topbar { position: absolute; top: 0; inset-inline: 0; display: flex; justify-content: space-between; align-items: center; padding: max(10px, env(safe-area-inset-top)) 12px 10px; background: linear-gradient(rgba(4,8,20,.4), transparent); pointer-events: none; z-index: 5; }
 .brand b { font-family: LalezarLocal, Lalezar, Cairo; font-size: 26px; color: var(--brass2); text-shadow: 0 2px 10px rgba(0,0,0,.6); margin-inline-end: 10px; letter-spacing: 1px; }
 .brand span { font-size: 14px; opacity: .9; }
 .tb-btns { display: flex; gap: 6px; align-items: center; flex: none; }
@@ -426,4 +426,9 @@ button:focus-visible { outline: 2px solid var(--brass2); outline-offset: 2px; }
   .item { padding: 4px 6px; font-size: 11px; }
   .item .desc { margin: 1px 0; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .item button { padding: 2px 4px; min-height: 28px; font-size: 12px; margin-top: 2px; }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .story-card { inset-inline: 12px auto; width: min(44vw, 400px); margin: 0; } .story-card p { margin-top: 10px; } .story-card .skip { top: 8px; }
+  .hub-card.lib { inset-inline: auto 12px; width: 236px; margin: 0; padding: 10px 12px; } .hub-card.lib .lib-btns { flex-direction: column; gap: 7px; }
 }

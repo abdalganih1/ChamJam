@@ -424,7 +424,7 @@ const _fp = new THREE.Vector3(), _cam = new THREE.PerspectiveCamera();
 function overviewPose() {
   const el = resize.w < resize.h ? .42 : .27, dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
   _cam.fov = camera.fov; _cam.aspect = camera.aspect; _cam.updateProjectionMatrix();
-  const pinH = resize.h <= 520 ? 70 : 100, topM = 1 - 2 * (pinH + 64) / resize.h, botM = -1 + 2 * (bottomCard() ? bottomCard().offsetHeight + (EMB ? 80 : 24) : (EMB ? 60 : 30)) / resize.h, sideM = 1 - 2 * 64 / resize.w;
+  const pinH = resize.h <= 520 ? 70 : 100, topM = 1 - 2 * (pinH + 64) / resize.h, botM = -1 + 2 * (bottomCard() ? bottomCard().offsetHeight + (EMB ? 80 : 24) : (EMB ? 60 : 30)) / resize.h, sideM = 1 - 2 * (resize.w < resize.h ? 88 : 64) / resize.w;
   let shift = 0;
   const fits = D => { _cam.position.copy(CEN).addScaledVector(dir, D); _cam.lookAt(CEN); _cam.updateMatrixWorld();
     let lo = 9, hi = -9, ok = true;

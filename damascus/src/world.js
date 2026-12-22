@@ -2,33 +2,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as TX from './textures.js';
+import { createCity, mergeStatic } from '../../map-web/public/radaa-city.js'; // عدّة المدينة المشتركة بكل المحافظات
+
+const LITE = !!(self.RADAA_PERF && self.RADAA_PERF.lite);
 
 const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-
-// ---------- أضواء نقطية تشتعل بموجة ----------
-function lightPoints(positions, orders, color, size) {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute('aOrder', new THREE.Float32BufferAttribute(orders, 1));
-  g.setAttribute('aSeed', new THREE.Float32BufferAttribute(orders.map(() => Math.random()), 1));
-  const m = new THREE.ShaderMaterial({
-    uniforms: { uLit: { value: 0 }, uTime: { value: 0 }, uSize: { value: size }, uColor: { value: new THREE.Color(color) }, uBase: { value: 0.06 } },
-    vertexShader: `attribute float aOrder; attribute float aSeed; uniform float uLit; uniform float uTime; uniform float uSize; uniform float uBase;
-      varying float vA;
-      void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
-        float on = smoothstep(aOrder - 0.04, aOrder, uLit);
-        float base = step(0.93, aSeed) * uBase * 6.0;
-        vA = max(on, base) * (0.75 + 0.25 * sin(uTime * 2.0 + aSeed * 40.0));
-        gl_PointSize = uSize * (300.0 / -mv.z) * (0.6 + on * 0.6);
-        gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform vec3 uColor; varying float vA;
-      void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard;
-        float a = smoothstep(0.5, 0.0, d) * vA; gl_FragColor = vec4(uColor * (1.0 + a), a); }`,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
-  });
-  return new THREE.Points(g, m);
-}
 
 // ---------- قوس بفتحات (واجهة رواق) ----------
 function arcadeShape(w, h, n, aw, ah, skipCenter) {
@@ -59,37 +38,25 @@ export function buildWorld(E) {
     uniforms: { uLit: { value: 0 } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `uniform float uLit; varying vec3 vP;
-      void main(){ float h = clamp(vP.y, 0.0, 1.0);
-        vec3 nightTop = vec3(0.01,0.02,0.06), nightHor = vec3(0.07,0.09,0.17);
-        vec3 dawnTop = vec3(0.10,0.18,0.38), dawnHor = vec3(0.95,0.55,0.32);
-        vec3 top = mix(nightTop, dawnTop, uLit), hor = mix(nightHor, dawnHor, uLit);
-        gl_FragColor = vec4(mix(hor, top, pow(h, 0.45)), 1.0); }`
+      float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+      void main(){ float y = clamp(vP.y, 0.0, 1.0);
+        vec3 top = mix(vec3(.012,.022,.07), vec3(.05,.11,.28), uLit), hor = mix(vec3(.045,.07,.17), vec3(.55,.27,.2), uLit * .8);
+        vec3 c = mix(hor, top, smoothstep(0., .42, y)); vec2 g = floor(vP.xz / (vP.y + 1.1) * 420.);
+        gl_FragColor = vec4(c + step(.9975, h21(g)) * smoothstep(.06, .4, y) * .85, 1.0); }`
   });
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), skyMat));
   W.mats.sky = skyMat;
-  const starPos = [];
-  for (let i = 0; i < 2500; i++) {
-    const th = rnd() * Math.PI * 2, ph = Math.acos(0.05 + rnd() * 0.95);
-    starPos.push(2800 * Math.sin(ph) * Math.cos(th), 2800 * Math.cos(ph), 2800 * Math.sin(ph) * Math.sin(th));
-  }
-  const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
-  const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.4, sizeAttenuation: false, transparent: true, opacity: 0.9, fog: false });
-  scene.add(new THREE.Points(starGeo, starMat)); W.mats.stars = starMat;
   const moon = new THREE.Mesh(new THREE.SphereGeometry(60, 24, 16), new THREE.MeshBasicMaterial({ color: 0xfff4d6, fog: false }));
   moon.position.set(-1400, 900, -2000); scene.add(moon);
 
   // ---------- الإضاءة ----------
-  const hemi = new THREE.HemisphereLight(0x6a84c8, 0x1a1612, 0.75); scene.add(hemi);
-  const moonL = new THREE.DirectionalLight(0xa8bcff, 1.25);
+  const hemi = new THREE.HemisphereLight(0x8ba4e8, 0x3a3026, 1.2); scene.add(hemi);
+  const moonL = new THREE.DirectionalLight(0xb4c6ff, 1.65);
   moonL.position.set(-300, 500, 200); moonL.castShadow = true;
   moonL.shadow.mapSize.set(2048, 2048);
   Object.assign(moonL.shadow.camera, { left: -260, right: 320, top: 260, bottom: -200, near: 10, far: 1500 });
   scene.add(moonL);
   W.hemi = hemi; W.moonL = moonL;
-
-  // ---------- الأرض ----------
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), new THREE.MeshStandardMaterial({ color: 0x3a3226, roughness: 1 }));
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
   // ---------- جبل قاسيون ----------
   const TOWER = new THREE.Vector3(120, 0, -720);
@@ -105,10 +72,10 @@ export function buildWorld(E) {
   const tg = new THREE.PlaneGeometry(2800, 900, 280, 90);
   tg.rotateX(-Math.PI / 2); tg.translate(0, 0, -780);
   const tp = tg.attributes.position, cols = [];
-  const rockA = new THREE.Color(0x8a6e55), rockB = new THREE.Color(0x5c4a3c), c = new THREE.Color();
+  const rockA = new THREE.Color(0x857a72), rockB = new THREE.Color(0x4f463e), c = new THREE.Color();
   for (let i = 0; i < tp.count; i++) {
     const x = tp.getX(i), z = tp.getZ(i), y = H(x, z);
-    tp.setY(i, y);
+    tp.setY(i, y - (z > -452 && Math.abs(x) < 452 ? 2.5 : 0)); // أرض المدينة بتغطّي أول السفح
     c.lerpColors(rockB, rockA, Math.min(1, y / 200 + Math.random() * 0.15));
     cols.push(c.r, c.g, c.b);
   }
@@ -118,31 +85,6 @@ export function buildWorld(E) {
   terrain.receiveShadow = true; scene.add(terrain);
   TOWER.y = H(TOWER.x, TOWER.z);
   W.tower = TOWER;
-
-  // بيوت الصالحية والمهاجرين على السفح + أضواؤها
-  const houseGeo = new THREE.BoxGeometry(1, 1, 1); houseGeo.translate(0, 0.5, 0);
-  const houseMat = new THREE.MeshStandardMaterial({ color: 0xd9c7a6, roughness: 0.9 });
-  const NH = 1500, houses = new THREE.InstancedMesh(houseGeo, houseMat, NH);
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3();
-  const mPos = [], mOrd = [];
-  let k = 0;
-  for (let tries = 0; k < NH && tries < 20000; tries++) {
-    const x = -900 + rnd() * 1800, z = -335 - rnd() * 200;
-    const y = H(x, z); if (y > 95 || rnd() < y / 120) continue;
-    const w = 5 + rnd() * 6, hh = 4 + rnd() * 6, dd = 5 + rnd() * 6;
-    q.setFromEuler(new THREE.Euler(0, (rnd() - 0.5) * 0.4, 0));
-    houses.setMatrixAt(k, m4.compose(ps.set(x, y - 1, z), q, sc.set(w, hh, dd)));
-    houses.setColorAt(k, c.setHSL(0.09 + rnd() * 0.03, 0.25 + rnd() * 0.2, 0.55 + rnd() * 0.25));
-    const nl = 1 + Math.floor(rnd() * 2);
-    for (let j = 0; j < nl; j++) {
-      mPos.push(x + (rnd() - 0.5) * w * 0.7, y + 1 + rnd() * (hh - 2), z + dd / 2 + 0.3);
-      mOrd.push(Math.min(1, Math.hypot(x - TOWER.x, (z - TOWER.z) * 1.4) / 1100));
-    }
-    k++;
-  }
-  houses.count = k; houses.castShadow = true; houses.receiveShadow = true; scene.add(houses);
-  const mountainLights = lightPoints(mPos, mOrd, 0xffc070, 2.4); scene.add(mountainLights);
-  W.mats.mountainLights = mountainLights.material;
 
   // برج البث في القمة
   const tower = new THREE.Group(); tower.position.copy(TOWER);
@@ -157,69 +99,87 @@ export function buildWorld(E) {
   scene.add(tower); W.towerTop = TOWER.clone().add(new THREE.Vector3(0, 62, 0));
   W.anim.push((dt, t) => { beacon.visible = Math.sin(t * 4) > -0.2; });
 
-  // ---------- المدينة ----------
-  const blockGeo = new THREE.BoxGeometry(1, 1, 1); blockGeo.translate(0, 0.5, 0);
-  const NB = 2400, blocks = new THREE.InstancedMesh(blockGeo, new THREE.MeshStandardMaterial({ color: 0xcdb898, roughness: 0.95 }), NB);
-  const cPos = [], cOrd = [];
-  const domes = [], minis = [];
-  k = 0;
-  const free = (x, z) => !(Math.abs(x) < 95 && z > -140 && z < 0) && !(x > 160 && x < 330 && z > 60 && z < 200) && !(z > 95 && z < 215 && x < 270) && Math.hypot(x, z - 240) > 50;
-  for (let tries = 0; k < NB && tries < 30000; tries++) {
-    const x = -700 + rnd() * 1400, z = -320 + rnd() * 640;
-    if (!free(x, z)) continue;
-    const w = 7 + rnd() * 9, hh = 5 + rnd() * 10 + (Math.abs(x) > 300 ? rnd() * 18 : 0), dd = 7 + rnd() * 9;
-    blocks.setMatrixAt(k, m4.compose(ps.set(x, 0, z), q.identity(), sc.set(w, hh, dd)));
-    blocks.setColorAt(k, c.setHSL(0.08 + rnd() * 0.04, 0.18 + rnd() * 0.15, 0.5 + rnd() * 0.25));
-    for (let j = 0; j < 2; j++) {
-      cPos.push(x + (rnd() - 0.5) * w * 0.8, 1.5 + rnd() * (hh - 2), z + dd / 2 + 0.3);
-      cOrd.push(Math.min(1, 0.15 + Math.hypot(x - TOWER.x * 0.3, z - TOWER.z) / 1400));
-    }
-    if (rnd() < 0.04) domes.push([x, hh, z, w * 0.35]);
-    if (rnd() < 0.02) minis.push([x + w * 0.4, hh, z]);
-    k++;
+  // ---------- المدينة: القديمة جوّا السور، والحديثة حواليه، وبيوت الصالحية والمهاجرين طالعة عالسفح ----------
+  const root = new THREE.Group(); scene.add(root);
+  const WALL = { x: 0, z: -30, rx: 200, rz: 138 }, wallE = (x, z) => Math.hypot((x - WALL.x) / WALL.rx, (z - WALL.z) / WALL.rz);
+  const BR = x => -214 + 9 * Math.sin(x * 0.013) + 4 * Math.sin(x * 0.031); // نهر بردى شمال المدينة القديمة
+  const elR = (kx, kz) => Array.from({ length: 41 }, (_, i) => { const a = i / 40 * 6.2832; return [WALL.x + Math.cos(a) * kx, WALL.z + Math.sin(a) * kz]; });
+  const row = f => Array.from({ length: 31 }, (_, i) => { const x = -450 + i * 30; return [x, f(x)]; });
+  const GATES = [[2.6, 1], [3.75, 0], [4.45, 0], [5.4, 0], [0.42, 0], [1.2, 0], [1.95, 0]].map(([a, big]) => ({ a, big, x: WALL.x + Math.cos(a) * WALL.rx, z: WALL.z + Math.sin(a) * WALL.rz }));
+  const hill = [];
+  for (let z = -346, r = 0; z > -580; z -= 13.5, r++) for (let x = -640 + (r % 2) * 6; x < 640; x += 11 + rnd() * 3) {
+    const zz = z + Math.sin(x * 0.02 + r) * 5, y = H(x, zz); if (y > 128 || rnd() < y / 165 || Math.abs(x) > 560 + rnd() * 80 || (Math.abs(x + 240) < 34 && zz < -420) || Math.sin(x * 0.045 + r * 0.7) > 0.93) continue;
+    hill.push({ x, z: zz, w: 8 + rnd() * 3.4, d: 8.5, fl: 2 + Math.floor(rnd() * 2.6), rot: (rnd() - 0.5) * 0.12, dist: 0.3 + 0.7 * Math.abs(x) / 640 });
   }
-  blocks.count = k; blocks.castShadow = true; blocks.receiveShadow = true; scene.add(blocks);
-  const domeGeo = new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-  const domeI = new THREE.InstancedMesh(domeGeo, new THREE.MeshStandardMaterial({ color: 0x7f9a9a, metalness: 0.4, roughness: 0.5 }), domes.length);
-  domes.forEach(([x, y, z, r], i) => domeI.setMatrixAt(i, m4.compose(ps.set(x, y, z), q.identity(), sc.set(r, r * 1.1, r))));
-  scene.add(domeI);
-  const miniGeo = new THREE.CylinderGeometry(0.8, 1, 1, 8); miniGeo.translate(0, 0.5, 0);
-  const miniI = new THREE.InstancedMesh(miniGeo, new THREE.MeshStandardMaterial({ color: 0xe0d2b4 }), minis.length);
-  minis.forEach(([x, y, z], i) => miniI.setMatrixAt(i, m4.compose(ps.set(x, 0, z), q.identity(), sc.set(1.2, y + 16, 1.2))));
-  scene.add(miniI);
-  const cityLights = lightPoints(cPos, cOrd, 0xffb860, 2.6); scene.add(cityLights);
-  W.mats.cityLights = cityLights.material;
+  const city = createCity(THREE, { seed: 23, radius: 400, height: H, angle: 0.08, block: 41, lite: LITE, cars: 130, extra: hill, far: 1500,
+    farHeight: (x, z, k) => z < -300 ? -40 : 90 * k * (0.3 + 0.7 * Math.abs(Math.sin(Math.atan2(z, x) * 4 + 1.3) * Math.sin(Math.atan2(z, x) * 9))) - 0.6,
+    roads: [{ pts: elR(218, 156), w: 11, palm: 0 }, { pts: [[-196, 24], [-90, 32], [0, 36], [100, 32], [196, 14]], w: 7.5 }, { pts: [[0, 126], [4, 214], [-6, 330], [0, 460]], w: 13, palm: 1 }, { pts: [[-460, 236], [-200, 218], [4, 214], [200, 212], [460, 230]], w: 12 },
+      { pts: row(x => BR(x) + 17), w: 8 }, { pts: row(x => BR(x) - 17), w: 8 }, { pts: [[-20, -231], [-40, -300], [-120, -372], [-220, -420]], w: 9 }, { pts: [[218, -30], [330, -44], [460, -30]], w: 11 }, { pts: [[-218, -30], [-330, -40], [-460, -20]], w: 11 }],
+    keep: [[-46, -68, 60], [0, -68, 60], [46, -68, 60], [245, 128, 54], [GATES[0].x - 14, GATES[0].z + 9, 34], [-300, 110, 20], [120, 290, 20], [330, -120, 18]],
+    avoid: (x, z, m) => Math.abs(wallE(x, z) - 1) * 168 < 9 + m * 0.8 || Math.abs(z - BR(x)) < 11 + m || (z < -330 && Math.abs(z + 440) < 110 && m > 1),
+    old: (x, z) => wallE(x, z) < 1 ? 1 : 0, trees: 120,
+    paint: (g, px, sc) => { g.fillStyle = '#8f836a'; g.fillRect(px(-88), px(-128), 176 * sc, 116 * sc); g.fillRect(px(200), px(100), 92 * sc, 68 * sc); g.strokeStyle = '#334a28'; g.lineWidth = 30 * sc; g.beginPath(); for (let x = -450; x <= 450; x += 15) g[x > -450 ? 'lineTo' : 'moveTo'](px(x), px(BR(x))); g.stroke(); } });
+  root.add(city.group);
+  city.mosque({ x: -300, z: 110, rot: 0.3, s: 0.8, a: '#3b3836', b: '#dccfb4', minarets: [[-13, -10, 42]] }); city.mosque({ x: 120, z: 290, rot: -0.1, s: 0.8, minarets: [[-13, 10, 42], [13, 10, 42]] }); city.mosque({ x: 330, z: -120, rot: -0.3, s: 0.7, minarets: [[13, 10, 38]] });
+  { // بردى
+    const v = [], idx = []; for (let i = 0; i <= 90; i++) { const x = -450 + i * 10, z = BR(x); v.push(x, 0.5, z - 8, x, 0.5, z + 8); if (i < 90) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); g.computeVertexNormals();
+    root.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1b4f7c, emissive: 0x0f3f6c, emissiveIntensity: 0.6, roughness: 0.12, metalness: 0.5 })));
+  }
+  // السور والأبواب السبعة، كل باب بلون كوكبه
+  const wallG = new THREE.Group(); root.add(wallG);
+  const wst = new THREE.MeshStandardMaterial({ map: TX.stone([2, 2]), roughness: 0.9 }), wdk = new THREE.MeshStandardMaterial({ color: 0x8f7f63, roughness: 0.9 }), wgl = new THREE.MeshStandardMaterial({ color: 0x2a1a0a, emissive: 0xffa84c, emissiveIntensity: 0.6 });
+  const wAdd = (geo, m, x, y, z, ry, p = wallG) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry || 0; o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+  const SEG = 84, planets = [0xffc84a, 0x8fd0ff, 0xff7a5a, 0xc8a0ff, 0x7dffb0, 0xffe9a0, 0xa8c0ff], gateMs = [];
+  for (let i = 0; i < SEG; i++) {
+    const a = i / SEG * 6.2832, b = (i + 1) / SEG * 6.2832, x1 = WALL.x + Math.cos(a) * WALL.rx, z1 = WALL.z + Math.sin(a) * WALL.rz, x2 = WALL.x + Math.cos(b) * WALL.rx, z2 = WALL.z + Math.sin(b) * WALL.rz, mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+    if (GATES.some(q => Math.hypot(q.x - mx, q.z - mz) < (q.big ? 25 : 12))) continue;
+    const L = Math.hypot(x2 - x1, z2 - z1), ry = -Math.atan2(z2 - z1, x2 - x1); wAdd(new THREE.BoxGeometry(L + 0.4, 8, 2.6), wst, mx, 4, mz, ry);
+    for (let c = 0; c < 4; c++) wAdd(new THREE.BoxGeometry(1.5, 1.4, 2.7), wst, x1 + (x2 - x1) * (c + 0.5) / 4, 8.6, z1 + (z2 - z1) * (c + 0.5) / 4, ry);
+    if (i % 6 === 0) wAdd(new THREE.BoxGeometry(7, 12, 7), wst, x1, 6, z1, ry);
+  }
+  GATES.forEach((q, i) => {
+    const ry = Math.atan2(Math.cos(q.a) / WALL.rx, Math.sin(q.a) / WALL.rz), G = new THREE.Group(); G.position.set(q.x, 0, q.z); G.rotation.y = ry; root.add(G); const k = q.big ? 1 : 0.62;
+    const w = q.big ? 46 : 22, hh = q.big ? 20 : 15, sh = arcadeShape(w, hh, q.big ? 3 : 1, q.big ? 7.4 : 8, q.big ? 12.5 : 10.5);
+    wAdd(new THREE.ExtrudeGeometry(sh, { depth: 8, bevelEnabled: false }), wst, 0, 0, -4, 0, G); wAdd(new THREE.BoxGeometry(w + 2, 1.6, 10), wdk, 0, hh + 0.6, 0, 0, G); for (let c = 0; c < w / 3; c++) wAdd(new THREE.BoxGeometry(1.7, 1.9, 1.6), wst, -w / 2 + 1.5 + c * 3, hh + 2.2, 4, 0, G);
+    if (q.big) { wAdd(new THREE.BoxGeometry(19, 8, 8.4), wst, 0, hh + 4.6, 0, 0, G); const gb = new THREE.Shape(); gb.moveTo(-10.5, 0); gb.lineTo(10.5, 0); gb.lineTo(0, 5); wAdd(new THREE.ExtrudeGeometry(gb, { depth: 9, bevelEnabled: false }), wdk, 0, hh + 8.6, -4.5, 0, G); for (const x of [-21, -8, 8, 21]) { wAdd(new THREE.CylinderGeometry(1.1, 1.25, 15, 12), wdk, x, 7.5, 5.6, 0, G); wAdd(new THREE.BoxGeometry(3.2, 1.2, 3.2), wst, x, 15.4, 5.6, 0, G); } }
+    wAdd(new THREE.PlaneGeometry(w - 2, hh * 0.5), wgl, 0, hh * 0.25, -3.4, 0, G); mergeStatic(THREE, G);
+    const pm = new THREE.MeshBasicMaterial({ color: planets[i] }); gateMs.push([pm, new THREE.Color(planets[i])]); const disc = wAdd(new THREE.CircleGeometry(q.big ? 2.8 : 1.9, 24), pm, 0, q.big ? hh + 5 : hh - 2.4, q.big ? 4.3 : 4.1, 0, G); disc.castShadow = false;
+    if (q.big) { const l = new THREE.PointLight(0xffb566, 260, 90, 1.4); l.position.set(0, 9, 26); G.add(l); W.gateLight = l; W.gatePin = new THREE.Vector3(q.x, 46, q.z); }
+  });
+  mergeStatic(THREE, wallG);
+  // بوابة أنفاق قاسيون على السفح
+  { const x = TOWER.x - 360, z = TOWER.z + 260, y = H(x, z + 14), G = new THREE.Group(); G.position.set(x, y, z + 6); root.add(G);
+    wAdd(new THREE.ExtrudeGeometry(arcadeShape(44, 25, 1, 22, 20), { depth: 14, bevelEnabled: false }), wst, 0, -2, -8, 0, G); wAdd(new THREE.BoxGeometry(48, 3, 17), wdk, 0, 24.5, -1, 0, G); for (const s of [-1, 1]) wAdd(new THREE.BoxGeometry(8, 30, 17), wst, s * 24, 11, -1, 0, G); wAdd(new THREE.BoxGeometry(60, 6, 24), wdk, 0, -4, 12, 0, G); mergeStatic(THREE, G);
+    const tm = new THREE.MeshBasicMaterial({ color: 0xff3a2a }), hole = wAdd(new THREE.PlaneGeometry(24, 20), tm, 0, 8, -6, 0, G); hole.castShadow = false; const tl = new THREE.PointLight(0xff4a30, 900, 130, 1.4); tl.position.set(0, 14, 24); G.add(tl);
+    W.tunnelPin = new THREE.Vector3(x, y + 46, z); W.setTunnel = ok => { tm.color.set(ok ? 0xffb55a : 0x8f1a12); tl.color.set(ok ? 0xffb566 : 0xff3a24); }; }
+  W.setGates = ok => { gateMs.forEach(([m, c]) => m.color.copy(c).multiplyScalar(ok ? 1.5 : 0.28)); wgl.emissiveIntensity = ok ? 1.3 : 0.5; W.gateLight.intensity = ok ? 620 : 240; };
+  // طريق قاسيون الطالع لفوق ومطاعمه: سلاسل ضو عالجبل
+  const hl = []; for (let i = 0; i < 230; i++) { const t = i / 229, x = 330 - 150 * t + Math.sin(t * 19) * 150 * (1 - t * 0.5), z = -425 - 270 * t, y = H(x, z) + 3; hl.push(x, y, z); } for (let i = 0; i < 60; i++) { const x = -190 + i * 11; hl.push(x, H(x, -668) + 4 + Math.sin(i * 2.1), -668); }
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(hl, 3));
+  const hillLights = new THREE.Points(hg, new THREE.PointsMaterial({ map: city.dotT, color: 0xffc078, size: 11, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); hillLights.frustumCulled = false; root.add(hillLights);
+  let cityTo = 0.22;
+  W.city = city; if (/[?&]qa/.test(location.search)) window.__W = { scene, cam: E.camera, city };
 
   // ---------- الجامع الأموي ----------
   W.umayyad = buildUmayyad(W);
   scene.add(W.umayyad.group);
-  // ---------- محطة الحجاز والسكة ----------
+  // ---------- محطة الحجاز ----------
   W.hejaz = buildHejaz(); scene.add(W.hejaz.group);
-  W.rail = buildRail(W); scene.add(W.rail.group);
-
-  // نخيل وأشجار حول الأماكن (أصول الحزمة)
-  Promise.all([W.model('tree_palm'), W.model('tree_fat')]).then(([palm, fat]) => {
-    const spots = [[150, 190], [330, 190], [130, 90], [-80, 20], [80, 20], [-120, -60], [120, -60], [-300, 160], [-200, 175], [-420, 170], [-560, 182]];
-    spots.forEach(([x, z], i) => {
-      const src = i % 3 ? palm : fat; if (!src) return;
-      const o = src.clone(); const s = 7 + (i % 3) * 2; o.scale.setScalar(s); o.position.set(x, 0, z);
-      o.traverse(m => { if (m.isMesh) { m.castShadow = true; } });
-      scene.add(o);
-    });
-  });
+  mergeStatic(THREE, W.hejaz.group);
 
   // ---------- التحكم بالإضاءة ----------
   W.setLit = function (what, v) {
     W.lit[what] = v;
     if (what === 'umayyad') W.umayyad.setLit(v);
     if (what === 'hejaz') W.hejaz.setLit(v);
-    if (what === 'mountain') W.mats.mountainLights.uniforms.uLit.value = v;
-    if (what === 'city') W.mats.cityLights.uniforms.uLit.value = v;
-    if (what === 'sky') { skyMat.uniforms.uLit.value = v * 0.55; starMat.opacity = 0.9 - v * 0.6; hemi.intensity = 0.75 + v * 0.6; scene.fog.color.setRGB(0.04 + v * 0.25, 0.06 + v * 0.15, 0.12 + v * 0.1); }
+    if (what === 'mountain') hillLights.material.opacity = Math.min(1, 0.3 + v);
+    if (what === 'city') cityTo = Math.min(1, 0.22 + v * 0.8);
+if (what === 'sky') { skyMat.uniforms.uLit.value = Math.min(1, v * 1.3); hemi.intensity = 1.2 + v * 0.3; scene.fog.color.setRGB(0.063 + v * 0.07, 0.1 + v * 0.05, 0.235 + v * 0.05, THREE.SRGBColorSpace); }
   };
   E.on((dt, t) => {
-    W.mats.mountainLights.uniforms.uTime.value = t;
-    W.mats.cityLights.uniforms.uTime.value = t;
+    const near = E.camera.position.y > -200; root.visible = near; if (!near) return; // المهمات بمشاهدها البعيدة: المدينة بتوقف رسم
+    const d = cityTo - city.lit; if (Math.abs(d) > 0.002) city.setLit(city.lit + Math.sign(d) * Math.min(Math.abs(d), dt * 0.5)); city.tick(dt);
     W.anim.forEach(f => f(dt, t));
   });
   return W;
@@ -314,37 +274,18 @@ function buildUmayyad(W) {
   add(new THREE.CylinderGeometry(4.4, 4.4, 4, 8), mosM2, kx, 8, kz);
   add(new THREE.SphereGeometry(3.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), lead, kx, 10, kz);
 
-  // ساعة باب جيرون على الرواق الشرقي (تواجه الصحن)
-  const clock = new THREE.Group(); clock.position.set(58.5, 0, -2); clock.rotation.y = -Math.PI / 2; g.add(clock);
-  const wood = new THREE.MeshStandardMaterial({ color: 0x5a3b22, roughness: 0.7 });
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(22, 18, 1), wood); panel.position.y = 9; clock.add(panel);
-  const doors = [], lamps = [];
-  for (let i = 0; i < 12; i++) {
-    const d = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 0.3), new THREE.MeshStandardMaterial({ color: 0x2a1a0e, emissive: 0xffc040, emissiveIntensity: 0 }));
-    d.position.set(-9.1 + i * 1.65, 9, 0.6); clock.add(d); doors.push(d);
-    const a = Math.PI - (i + 0.5) / 12 * Math.PI;
-    const l = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshStandardMaterial({ color: 0x333, emissive: 0xffdd77, emissiveIntensity: 0 }));
-    l.position.set(Math.cos(a) * 8, 12 + Math.sin(a) * 4.5, 0.7); clock.add(l); lamps.push(l);
-  }
-  const falcons = [-1, 1].map(s => {
-    const f = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.6, 6), gold); f.rotation.z = s * Math.PI / 2; f.position.set(s * 9.6, 5.5, 0.9); clock.add(f);
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.6, 1.2, 12, 1, true), gold); cup.position.set(s * 9.6, 1.2, 1.2); clock.add(cup);
-    return f;
-  });
-  const res = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 5, 16), new THREE.MeshStandardMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.45, roughness: 0.1 }));
-  res.position.set(0, 3, 1.6); clock.add(res);
-
   // إضاءة داخلية
   const inner = new THREE.PointLight(0xffa850, 0, 160, 1.6); inner.position.set(0, 12, -20); g.add(inner);
 
   function setLit(v) {
-    glowM.emissiveIntensity = 0.05 + v * 1.6;
-    mosM.emissiveIntensity = mosM2.emissiveIntensity = 0.08 + v * 0.55;
+    glowM.emissiveIntensity = 0.35 + v * 0.95;
+    mosM.emissiveIntensity = mosM2.emissiveIntensity = 0.2 + v * 0.5;
     ringM.emissiveIntensity = v * 3;
-    inner.intensity = v * 220;
+    inner.intensity = 180 + v * 520;
   }
+  mergeStatic(THREE, g, o => o === beam);
   setLit(0);
-  return { group: g, setLit, jesus, qaitbay, bride, beam, clock, doors, lamps, falcons, res };
+  return { group: g, setLit, jesus, qaitbay, bride, beam };
 }
 
 function buildHejaz() {
@@ -371,42 +312,7 @@ function buildHejaz() {
   // رصيف
   add(new THREE.BoxGeometry(110, 1.2, 12), new THREE.MeshStandardMaterial({ color: 0x8c8270 }), -10, 0.6, 22);
   const lamp = new THREE.PointLight(0xffb060, 0, 120, 1.5); lamp.position.set(0, 10, 24); g.add(lamp);
-  function setLit(v) { win.emissiveIntensity = 0.03 + v * 2.2; face.material.emissiveIntensity = 0.05 + v * 1.2; lamp.intensity = v * 250; }
+  function setLit(v) { win.emissiveIntensity = 0.5 + v * 0.9; face.material.emissiveIntensity = 0.5 + v * 0.7; lamp.intensity = 150 + v * 260; }
   setLit(0);
   return { group: g, setLit };
-}
-
-// مسار السكة: s من 0 إلى 900 متر، ينتهي عند رصيف محطة الحجاز
-export const SLOPES = [{ a: 150, b: 260, g: 1, dy: 10 }, { a: 380, b: 450, g: -1, dy: -10 }, { a: 620, b: 700, g: 1, dy: 8 }, { a: 815, b: 870, g: 0, dy: -8 }];
-export const CURVES = [{ a: 290, b: 350, lim: 240, dz: 22 }, { a: 465, b: 525, lim: 200, dz: -26 }, { a: 740, b: 800, lim: 240, dz: 20 }];
-export function railPoint(s, lane = 0.5) {
-  let y = 0.4, z = 150;
-  SLOPES.forEach(sl => { y += sl.dy * smooth(sl.a, sl.b, s); });
-  CURVES.forEach(cv => { const k = smooth(cv.a - 40, cv.b + 40, s); z += cv.dz * Math.sin(k * Math.PI); });
-  return new THREE.Vector3(-655 + s, y, z + (lane - 0.5) * 8);
-}
-function buildRail(W) {
-  const g = new THREE.Group();
-  const railM = new THREE.MeshStandardMaterial({ color: 0xb8bcc4, metalness: 0.9, roughness: 0.3 });
-  const tieM = new THREE.MeshStandardMaterial({ color: 0x3b2a1d, roughness: 1 });
-  const bedM = new THREE.MeshStandardMaterial({ color: 0x4a4238, roughness: 1 });
-  [0, 1].forEach(lane => {
-    [-0.75, 0.75].forEach(off => {
-      const pts = []; for (let s = -40; s <= 930; s += 5) { const p = railPoint(s, lane); p.z += off; p.y += 0.35; pts.push(p); }
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, 0.12, 5), railM); g.add(tube);
-    });
-    const N = 330, ties = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.25, 2.6), tieM, N);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
-    for (let i = 0; i < N; i++) {
-      const s = -40 + i * 3, p = railPoint(s, lane), p2 = railPoint(s + 1, lane);
-      q.setFromEuler(new THREE.Euler(0, -Math.atan2(p2.z - p.z, p2.x - p.x), 0));
-      ties.setMatrixAt(i, m4.compose(p.clone().add(new THREE.Vector3(0, 0.15, 0)), q, new THREE.Vector3(1, 1, 1)));
-    }
-    g.add(ties);
-  });
-  // جسر ترابي تحت السكة
-  const bedPts = []; for (let s = -40; s <= 930; s += 10) bedPts.push(railPoint(s, 0.5).add(new THREE.Vector3(0, -6.1, 0)));
-  const bed = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bedPts), 200, 6.2, 4), bedM);
-  bed.scale.y = 1; bed.receiveShadow = true; g.add(bed);
-  return { group: g };
 }
