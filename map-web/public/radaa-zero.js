@@ -81,21 +81,33 @@
     bub.innerHTML = '<i class="rz-eye"></i><span><b>زيرو:</b><span class="rz-t"></span></span>';
     document.body.appendChild(bub);
   }
-  // إذا في عنوان بطاقة أو زر مكان الفقاعة (أعلى الشاشة)، زيرو بيستنى لتتسكّر حتى ما يغطّيه
+  // إذا في عنوان بطاقة أو زر مكان الفقاعة (أعلى الشاشة)، زيرو بيستنى لتتسكّر حتى ما يغطّيه.
+  // وإذا كان يلي مكانها شارة صغيرة ثابتة باللعبة (متل «1/2»)، بعد 3 ثواني بيطلع تحتها
+  var since = 0;
   function topBusy() {
-    var hs = document.querySelectorAll('h1,h2,h3,button'), mid = innerWidth / 2;
-    for (var i = 0; i < hs.length; i++) { var r = hs[i].getBoundingClientRect(); if (r.width && r.top < 66 && r.bottom > 4 && r.left < mid + 160 && r.right > mid - 160) { var e = document.elementFromPoint(Math.max(1, Math.min(innerWidth - 1, (r.left + r.right) / 2)), Math.max(1, (r.top + r.bottom) / 2)); if (e && (hs[i] === e || hs[i].contains(e) || e.contains(hs[i]))) return true; } }
-    return false;
+    var hs = document.querySelectorAll('h1,h2,h3,button'), mid = innerWidth / 2, low = 0, card = false;
+    for (var i = 0; i < hs.length; i++) {
+      var r = hs[i].getBoundingClientRect(); if (!(r.width && r.top < 66 && r.bottom > 4 && r.left < mid + 160 && r.right > mid - 160)) continue;
+      var e = document.elementFromPoint(Math.max(1, Math.min(innerWidth - 1, (r.left + r.right) / 2)), Math.max(1, (r.top + r.bottom) / 2));
+      if (e && (hs[i] === e || hs[i].contains(e) || e.contains(hs[i]))) { low = Math.max(low, r.bottom); if (hs[i].tagName !== 'BUTTON' || r.height > 60) card = true; }
+    }
+    if (!low) { since = 0; bub && (bub.style.top = ''); return false; }
+    since = since || performance.now();
+    if (card || performance.now() - since < 3000) return true;
+    ensure(); if (bub) bub.style.top = Math.round(low + 8) + 'px'; return false;
   }
   function next() {
     if (busy || !queue.length) return; busy = true;
     if (topBusy()) { busy = false; clearTimeout(waitT); waitT = setTimeout(next, 500); return; }
-    var it = queue.shift(); ensure(); if (!bub) { busy = false; return; }
-    bub.querySelector('.rz-t').textContent = it.t; if (!(window.RADAA_VOICE && RADAA_VOICE.say(it.t))) tone();
-    requestAnimationFrame(function () { bub.classList.add('on'); });
-    clearTimeout(hideT); hideT = setTimeout(function () { bub.classList.remove('on'); setTimeout(function () { busy = false; next(); }, 500); }, it.ms);
+    var it = queue.shift(), V = window.RADAA_VOICE; ensure(); if (!bub) { busy = false; return; }
+    // الفقاعة بتستنى تسجيل الجملة (ثانية ونص بالكتير) حتى تطلع الكتابة مع الصوت
+    Promise.race([V ? V.load([it.t]) : 0, new Promise(function (ok) { setTimeout(ok, 1500); })]).then(function () {
+      bub.querySelector('.rz-t').textContent = it.t; var sec = V ? V.say(it.t) : 0; if (!sec) tone();
+      requestAnimationFrame(function () { bub.classList.add('on'); });
+      clearTimeout(hideT); hideT = setTimeout(function () { bub.classList.remove('on'); setTimeout(function () { busy = false; next(); }, 500); }, Math.max(it.ms, sec * 1000 + 700));
+    });
   }
-  function say(t, ms) { if (!t) return; queue.push({ t: String(t), ms: ms || Math.min(6000, 2400 + String(t).length * 45) }); next(); }
+  function say(t, ms) { if (!t) return; if (window.RADAA_VOICE) RADAA_VOICE.load([t]); queue.push({ t: String(t), ms: ms || Math.min(6000, 2400 + String(t).length * 45) }); next(); }
   function glitch() { if (!document.body) return; var g = document.createElement('div'); g.className = 'rz-gl'; ensure(); document.body.appendChild(g); tone(); setTimeout(function () { g.remove(); }, 800); }
   window.RADAA_ZERO = { say: say, glitch: glitch, memory: memory };
 
@@ -103,9 +115,9 @@
   function memLine() {
     var m = memory();
     var tools = (reg && reg.tools) || {};
-    if (m.loadout && m.loadout.length) { var t = tools[m.loadout[0]]; if (t) return 'جايب معك «' + t.n + '»؟ لنشوف إذا بتعرف تستعملها.'; }
-    if (m.prevStars && m.prevStars.n < 3) return 'ب«' + m.prevStars.title + '» أخدت ' + m.prevStars.n + ' من 3 بس. هون رح تاخد أقل.';
-    if (m.lit >= 1) return 'حرّرت ' + (m.lit === 1 ? 'مدينة وحدة' : m.lit + ' مدن') + '… بس أنا عم اتعلّم منك.';
+    if (m.loadout && m.loadout.length) { var t = tools[m.loadout[0]]; if (t) return 'أحضرت «' + t.n + '»؟ سنرى إن كنت تعرف استعمالها.'; }
+    if (m.prevStars && m.prevStars.n > 0 && m.prevStars.n < 3) return 'في «' + m.prevStars.title + '» أخذت ' + (m.prevStars.n === 1 ? 'نجمة واحدة' : 'نجمتين') + ' من ثلاث. هنا ستأخذ أقل.';
+    if (m.lit >= 1) return 'حرّرت ' + ['', 'مدينة واحدة', 'مدينتين', 'ثلاث مدن', 'أربع مدن', 'كل المدن'][Math.min(5, m.lit)] + '… لكنني أتعلّم منك.';
     return '';
   }
   function intro() {
@@ -114,6 +126,7 @@
     var key = game.gov + '.' + game.mission;
     if (shownFor[key]) return; shownFor[key] = 1;
     if (window.RADAA_HIT) RADAA_HIT.game(game.gov, game.mission);
+    if (window.RADAA_VOICE) RADAA_VOICE.load([game.zero[0], memLine()]);
     var go = function () { setTimeout(function () { glitch(); say(game.zero[0]); var ml = memLine(); if (ml) say(ml); }, 1200); };
     // إذا كانت للّعبة شاشة «خذ أداتين»، زيرو يتكلّم بعد اختيار الأدوات
     if (window.RADAA_TOOLS && window.RADAA_TOOLS.ready) window.RADAA_TOOLS.ready.then(go); else go();

@@ -229,7 +229,7 @@ function loadLevel(i) {
     <div class="chips"><span class="chip">👆 اسحب القطعة لمكانها</span>${Lv.rot ? '<span class="chip">🔄 كبسة = دوّرها</span>' : ''}${Lv.shake ? '<span class="chip z">⚡ زيرو بيهزّ الطاولة</span>' : ''}${z}<span class="chip">🚚 لحماة: ${Lv.par} ثانية</span></div>
     <button class="cta" id="ok">يلا</button>`);
   drawTarget($('#bigT'), 260);
-  $('#ok').onclick = () => { audio(); SFX.click(); hideCover(); t0 = performance.now(); zT = performance.now() + 9000; if (Lv.shake && window.RADAA_ZERO) RADAA_ZERO.say('القطعة اللي ما بتثبّتها… بطيّرها.', 2200); };
+  $('#ok').onclick = () => { audio(); SFX.click(); hideCover(); t0 = performance.now(); zT = performance.now() + 9000; if (Lv.shake && window.RADAA_ZERO) RADAA_ZERO.say('القطعة التي لا تثبّتها… أطيّرها.', 2200); };
 }
 // صورة النقشة كاملة (الهدف، ومنها بتنقصّ القطع)
 function renderImage(cs) {

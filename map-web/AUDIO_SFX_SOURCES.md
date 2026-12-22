@@ -46,3 +46,10 @@
 | amb/homs.mp3 | محطة قطار بالليل | https://freesound.org/people/clement.bernardeau/sounds/718973/ | clement.bernardeau |
 | amb/damascus.mp3 | نافورة بأرض ديار وصوت المدينة من بعيد | https://freesound.org/people/nickmaysoundmusic/sounds/460559/ | nickmaysoundmusic |
 | amb/damascus.mp3 | نافورة بأرض ديار وصوت المدينة من بعيد | https://freesound.org/people/TRP/sounds/572530/ | TRP |
+
+## صوت زيرو (`public/assets/audio/voice/`)
+
+73 جملة قصيرة مولّدة بالذكاء الاصطناعي عبر VIBI (vibi.pro، محرّك ElevenLabs `eleven_v4`) بحساب صاحب المشروع، بصوت «Silent Systemus – Sovereign Protocol» من مكتبة الأصوات العامة (`5AYcH1Cr8nW0XgDTtRI4`، أداء Christian Plasa حسب وصف المكتبة). اختاره صاحب المشروع يوم 2026-12-22 مع الفصحى وتأثير الآلة.
+
+- النصوص وتشكيلها: `tools/zero-spoken.json`، والقائمة: `node tools/zero-lines.mjs`
+- التسجيل والتأثير (ffmpeg): `tools/zero-voice.py`

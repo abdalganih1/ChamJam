@@ -693,10 +693,10 @@ async function showLearn(iso, idx) {
   if (tool && !S.tools.find((t) => t.n === tool.n)) { S.tools.push({ n: tool.n, d: tool.d, from: g.title }); save(); renderHUD(); }
   $('#learn-silk').textContent = g.silk || ''; $('#learn-silk').hidden = !g.silk;
   $('#learn-1').textContent = g.learn[0] || ''; $('#learn-2').textContent = g.learn[1] || '';
-  $('#learn-z').textContent = 'زيرو: «' + ((g.zero && g.zero[1]) || 'هالمرة بس.') + '»';
+  const zl = (g.zero && g.zero[1]) || 'هذه المرة فقط.', ZV = window.RADAA_VOICE; $('#learn-z').textContent = 'زيرو: «' + zl + '»'; if (ZV) ZV.load([zl]);
   const tl = $('#learn-tool'); tl.hidden = !tool;
   if (tool) { const ti = tl.querySelector('.ti'); ti.innerHTML = iconHTML(tool.n); ti.classList.toggle('art', !!rewardSVG(tool.n)); tl.querySelector('b').textContent = '🎒 ' + tool.n; tl.querySelector('small').textContent = tool.d; }
-  return new Promise((res) => { $('#learn').classList.add('show'); sfx('ok', 0.6); $('#learn-ok').onclick = () => { $('#learn').classList.remove('show'); sfx('click', 0.4); res(); }; });
+  return new Promise((res) => { $('#learn').classList.add('show'); sfx('ok', 0.6); const vt = setTimeout(() => ZV && ZV.say(zl), 900); $('#learn-ok').onclick = () => { clearTimeout(vt); if (ZV) ZV.stop(); $('#learn').classList.remove('show'); sfx('click', 0.4); res(); }; });
 }
 // خط الضوء يكبر مع كل لعبة: من المحافظة الحالية نحو التالية بنسبة المهام المنجزة
 function routeFrac(o) { const pa = S.prov[o.r.a]; return pa && pa.st === 1 && pa.m.length ? pa.m.length / GOV[o.r.a].missions.length : 0; }

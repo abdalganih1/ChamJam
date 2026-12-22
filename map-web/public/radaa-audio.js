@@ -6,7 +6,7 @@
 (function () {
   if (window.RADAA_VOL) return;
   var me = document.currentScript, ROOT = new URL('.', (me && me.src) || location.href).href;
-  var KEY = 'radaa.vol', DEF = { music: 0.8, sfx: 0.9, voice: 1 }, cur, subs = [], masters = [];
+  var KEY = 'radaa.vol', DEF = { music: 0.8, sfx: 0.9, voice: 1 }, cur, subs = [], masters = [], duckK = 1, orig = null;
   function read() { try { cur = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { cur = Object.assign({}, DEF); } }
   read();
   function muted() { return cur.off ? 0 : 1; }
@@ -16,7 +16,7 @@
     subs.forEach(function (f) { try { f(cur); } catch (e) {} });
   }
   window.RADAA_VOL = {
-    get: function (k) { return k === 'off' ? !!cur.off : cur[k] * muted(); },
+    get: function (k) { return k === 'off' ? !!cur.off : cur[k] * muted() * (k === 'music' ? duckK : 1); },
     raw: function (k) { return cur[k]; },
     set: function (k, v) { cur[k] = k === 'off' ? (v ? 1 : 0) : Math.max(0, Math.min(1, +v || 0)); try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {} applyAll(); },
     on: function (f) { subs.push(f); },
@@ -25,7 +25,7 @@
 
   // كل ما يوصل على ctx.destination يمرّ عبر مستوى المؤثرات (إلا السياق المعلّم __radaaRaw، مثل الأغاني)
   if (window.AudioNode && window.AudioDestinationNode) {
-    var orig = AudioNode.prototype.connect;
+    orig = AudioNode.prototype.connect;
     AudioNode.prototype.connect = function (dst) {
       if (dst instanceof AudioDestinationNode && !dst.context.__radaaRaw) {
         var c = dst.context;
@@ -96,15 +96,37 @@
     }
   };
 
-  // ── صوت زيرو: assets/audio/voice/index.json = {"الجملة": "اسم الملف"}. إذا الجملة مسجّلة بتنقال وبترجع true، وإلا false (وبتطلع نغمته القديمة)
-  // قائمة الجمل كلها: node tools/zero-lines.mjs
-  var lines = {}, voiceEl = null, vsubs = [];
-  fetch(ROOT + 'assets/audio/voice/index.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { lines = j || {}; if (Object.keys(lines).length) vsubs.splice(0).forEach(function (f) { f(); }); }).catch(function () {});
-  window.RADAA_VOICE = {
+  // ── صوت زيرو: assets/audio/voice/index.json = {"الجملة": ["اسم الملف", مدّته بالثواني]}
+  // load([جمل]) بتنزّلهن مسبقاً وبترجع Promise.
+  // say(جملة) بترجع مدّة الكلام، أو 0 إذا الجملة مو مسجّلة أو صوته مسكّر (وبتطلع نغمته القديمة). الأغنية بتوطى وهو عم يحكي.
+  // الصفحة الأم هي يلي بتحكي، متل المؤثرات. قائمة الجمل كلها: node tools/zero-lines.mjs
+  var topV = null, lines = {}, vsubs = [], vb = {}, vw = {}, now = null, asked = 0;
+  try { for (var v = window; v !== v.parent;) { v = v.parent; if (v.RADAA_VOICE) topV = v.RADAA_VOICE; } } catch (e) {}
+  function duck(on) { duckK = on ? 0.35 : 1; subs.forEach(function (f) { try { f(cur); } catch (e) {} }); }
+  function vload(t) {
+    var l = lines[String(t || '').trim()]; if (!l || !ctx) return Promise.resolve(null); var n = l[0];
+    if (vb[n]) return Promise.resolve(vb[n]);
+    return vw[n] = vw[n] || fetch(ROOT + 'assets/audio/voice/' + n + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }).then(function (b) { return (vb[n] = b); }).catch(function () { delete vw[n]; return null; });
+  }
+  function hush() { asked++; if (now) { var h = now; now = null; h.g.gain.setTargetAtTime(0, ctx.currentTime, 0.04); try { h.s.stop(ctx.currentTime + 0.25); } catch (e) {} duck(false); } }
+  var VOICE = topV || {
     ready: function (f) { Object.keys(lines).length ? f() : vsubs.push(f); },
+    load: function (a) { return new Promise(function (ok) { var go = function () { ok(ac() ? Promise.all(a.map(vload)) : null); }; Object.keys(lines).length ? go() : vsubs.push(go); }); },
     say: function (t) {
-      var f = lines[String(t).trim()]; if (!f || !cur.voice || cur.off) return false;
-      try { if (voiceEl) voiceEl.pause(); voiceEl = new Audio(ROOT + 'assets/audio/voice/' + f + '.mp3'); voiceEl.volume = cur.voice; voiceEl.play().catch(function () {}); return true; } catch (e) { return false; }
-    }
+      var l = lines[String(t).trim()]; if (!l || !cur.voice || cur.off || !ac()) return 0;
+      hush(); var id = asked, t0 = performance.now();
+      vload(t).then(function (b) {
+        if (!b || id !== asked || ctx.state !== 'running' || performance.now() - t0 > 2500) return;
+        var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = cur.voice; s.connect(g); (orig || g.connect).call(g, ctx.destination);
+        now = { s: s, g: g }; duck(true); s.onended = function () { if (now && now.s === s) { now = null; duck(false); } }; s.start();
+      });
+      return l[1];
+    },
+    stop: hush
   };
+  if (!topV) {
+    subs.push(function () { if (now) now.g.gain.setTargetAtTime(cur.voice * muted(), ctx.currentTime, 0.05); });
+    fetch(ROOT + 'assets/audio/voice/index.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { lines = j || {}; if (Object.keys(lines).length) vsubs.splice(0).forEach(function (f) { f(); }); }).catch(function () {});
+  } else addEventListener('pagehide', function () { topV.stop(); });
+  window.RADAA_VOICE = VOICE;
 })();

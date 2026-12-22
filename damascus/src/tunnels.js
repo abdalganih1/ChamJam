@@ -192,7 +192,7 @@ export function startTunnels(ctx) {
     const others = C.mouths.map(m => m.i).filter(k => k !== mine && !blocked.has(k));
     other = mine === prize ? others[rnd(others.length)] : prize;
     const seal = others.filter(k => k !== other).sort(() => Math.random() - 0.5);
-    say('😏 زيرو: خليني ساعدك...');
+    say('😏 زيرو: دعني أساعدك…'); if (window.RADAA_VOICE) RADAA_VOICE.say('دعني أساعدك…');
     for (const k of seal) { await wait(STAGES[S.st].n > 5 ? 170 : 420); if (!alive) return; sealMouth(k); }
     await wait(350); if (!alive) return;
     C.mouths[other].tag.className = 'tn-tag other';
@@ -252,7 +252,7 @@ export function startTunnels(ctx) {
     newJunction();
   }
   function fail() {
-    S.phase = 'over'; sfx('boom', 0.4); zero.say('بدّلت؟ ولا خفت؟ أرقامك عم تفضحك.');
+    S.phase = 'over'; sfx('boom', 0.4); zero.say('بدّلت؟ أم خفت؟ أرقامك تفضحك.');
     const box = h('div', { class: 'center-start' }, h('div', { class: 'brief' },
       h('h2', {}, 'خلص الكابل 🧵'),
       h('p', {}, `بقيت: ${S.stay[0]} من ${S.stay[1]} · غيّرت: ${S.swap[0]} من ${S.swap[1]}`),
