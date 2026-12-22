@@ -269,12 +269,12 @@ function shift(k) { if (k && sideways()) cam.setViewOffset(innerWidth, innerHeig
 function hubAim() { // fit both places and the clock tower in the free part of the screen
   const L = sideways(), all = S.every(x => x.full), c = new THREE.Vector3(0, 8, 52), el = L ? .3 : .42, az = innerWidth < innerHeight ? -.95 : .05, dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), pts = [new THREE.Vector3(0, 50, 0)];
   M.forEach((m, i) => { const [x, , z] = m.pos; pts.push(pinW(i).add(new THREE.Vector3(0, 6, 0)), new THREE.Vector3(x, H(x, z), z + 26)); });
-  const cardH = L && all ? 16 : ($('#hub').getBoundingClientRect().height || 60) + 24, top = 1 - 2 * (L ? 64 : 100) / innerHeight, bot = -1 + 2 * cardH / innerHeight, side = 1 - 2 * (L && all ? 140 : 76) / innerWidth;
+  const cardH = L && all ? 16 : ($('#hub').getBoundingClientRect().height || 60) + 24, top = 1 - 2 * (L ? 64 : 100) / innerHeight, bot = -1 + 2 * cardH / innerHeight, side = 1 - 2 * (L ? all ? 140 : 76 : 62) / innerWidth;
   const tmp = new THREE.PerspectiveCamera(cam.fov, cam.aspect, 1, 3000); let lo = 120, hi = 1100, y0, y1;
   const ok = d => { tmp.position.copy(c).addScaledVector(dir, d); tmp.lookAt(c); tmp.updateMatrixWorld(); y0 = 9; y1 = -9; let r = true; pts.forEach(p => { const q = p.clone().project(tmp); if (Math.abs(q.x) > side) r = false; y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }); return r && y1 - y0 < top - bot; };
   for (let k = 0; k < 18; k++) { const d = (lo + hi) / 2; ok(d) ? hi = d : lo = d; } ok(hi);
   const sh = new THREE.Vector3(0, 1, 0).applyQuaternion(tmp.quaternion).multiplyScalar(((y0 + y1) / 2 - (top + bot) / 2) * Math.tan(cam.fov * Math.PI / 360) * hi);
-  camT.pos.copy(tmp.position).add(sh); camT.look.copy(c).add(sh); shift(all ? -.13 : 0);
+  camT.pos.copy(tmp.position).add(sh); camT.look.copy(c).add(sh); shift(all ? -.13 : 0); scene.fog.density = .00125 * Math.min(1, 330 / hi);
 }
 function nextIdx() { return S.findIndex(x => !x.full); }
 const STORY = [
