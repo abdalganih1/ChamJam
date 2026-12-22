@@ -89,7 +89,8 @@ self.addEventListener('fetch', (e) => {
   if (r.mode === 'navigate') { e.respondWith(page(r)); return; }
   if (u.search) return;
   const name = nameOf(r.url), bg = r.headers.get('x-bg') === '1';
-  if (!name) { // الأغاني: بتخزّنها src/govmusic.js
+  if (!name) { // الأغاني: بتخزّنها src/govmusic.js، والفيديوهات src/film.js
+    if (bg && /\/assets\/video\//.test(u.pathname)) e.respondWith(quiet().then(() => fetch(r)));
     if (/\/assets\/audio\/gov\//.test(u.pathname)) e.respondWith(caches.match(r.url, { ignoreVary: true }).then(async (m) => { if (m) return ranged(r, m); if (bg) await quiet(); return fetch(r); }));
     return;
   }
