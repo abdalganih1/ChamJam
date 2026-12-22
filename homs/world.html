@@ -56,6 +56,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05070f;font-family:Ca
 .story .card{background:linear-gradient(160deg,rgba(14,24,48,.88),rgba(6,10,22,.92));border:1px solid rgba(217,164,65,.6);border-radius:18px;text-align:right;max-width:620px;width:100%}
 .story .big{font-size:40px;color:#ff4b3e;text-shadow:0 0 20px rgba(255,60,60,.5);line-height:1.1}
 .story .card p{font-size:17px}
+@media (max-height:520px) and (orientation:landscape){.story{justify-content:flex-start;padding:12px;background:linear-gradient(270deg,rgba(5,7,15,.6),rgba(5,7,15,0) 60%)}.story .card{width:min(44vw,400px)}}
 @media (max-height:500px){.story .big{font-size:28px}.story .card p{font-size:14px;margin:2px 0 6px}.story .card{padding:10px 16px}}
 #closeFrame{top:50%!important;left:0!important;transform:translateY(-50%);width:34px!important;height:64px!important;border-radius:0 14px 14px 0!important;border-left:0!important;font-size:16px!important;opacity:.85}
 </style>
@@ -349,7 +350,7 @@ function celebrate(id,first){
 }
 // ---------- story ----------
 function story(){
-  clearLayer();cam.position.set(-300,260,-420);ctl.target.set(0,10,0);ctl.enabled=false;flyTo([40,190,300],[-30,10,-10],7);
+  clearLayer();cam.position.set(-300,260,-420);ctl.target.set(0,10,0);ctl.enabled=false;const hv=hubView();flyTo(hv.p,hv.t,6);if(VH<=520&&VW>VH)cam.setViewOffset(VW,VH,VW*.2,0,VW,VH);
   const seen=(()=>{try{return localStorage.getItem('radaa.introSeen')==='1'}catch(e){return false}})();
   const general=[['2034','سوريا بنت «سيلك لينك»: كابلات نور بتوصل مدنها. بهالسنة، فيروس «زيرو» تبع العقل الآلي وقّفه وطفّى كل شي رقمي.'],['2044','عشر سنين والبشر نسيوا يفكّروا… إلا أنت. زيرو ترك ألغاز ليتأكد إنه ما ضل عقل بشري.']];
   const lines=[...(seen?[]:general),['حمص','قلب الشبكة: من هون بيكمّل الكابل جنب السكة لدمشق، وكهرباه من محطة الزارة. زيرو جنّن القطارات وزرع برج دخيل بالزارة.']];
@@ -357,7 +358,7 @@ function story(){
   let i=0;const title=h('div',{class:'big'}),text=h('p',{}),next=h('button',{class:'cta'},'التالي');
   const wrap=h('div',{class:'story'},h('div',{class:'card'},title,text,next,h('button',{class:'cta gh',onclick:go},'تخطّى')));layer.append(wrap);
   function show(){title.textContent=lines[i][0];text.textContent=lines[i][1];next.textContent=i<lines.length-1?'التالي':'شغّل عقلك';}
-  function go(){S.seenStory=true;saveS();hub();}
+  function go(){S.seenStory=true;saveS();cam.clearViewOffset();hub();}
   next.onclick=()=>{if(++i>=lines.length)go();else show();};show();
 }
 // deep links #m1..#m4 open a mission directly
