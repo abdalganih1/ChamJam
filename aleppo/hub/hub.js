@@ -81,7 +81,7 @@ function hub() {
     const pin = h('button', 'pin ' + st + (p.n === nextN() ? ' cur' : ''), `<span class="pin-dot">${s ? '✓' : st === 'locked' ? '🔒' : p.d}</span><span class="pin-lbl">${p.name}${s ? ' <em>' + '★'.repeat(s) + '</em>' : ''}</span>`);
     pin.onclick = () => { if (st !== 'locked') return enter(p); sfx('click'); const nx = pins[PLACES.findIndex(q => q.n === nextN())]; if (nx) { nx[0].classList.remove('nudge'); void nx[0].offsetWidth; nx[0].classList.add('nudge'); } }; layer.append(pin); return [pin, pinPt(p)];
   });
-  layer.append(allDone ?h('div', 'hub-card good', '<h3>🟢 حلب خضرا</h3><p>عقلك حرّر القلعة كلها</p><div class="hc-btns">' + (EMBED ? '<button class="next" id="toMap">كمّل</button>' : '') + '<button class="again" id="replay">↺ العب حلب من جديد</button></div>') : h('div', 'hub-card', '<p>اكبس ع العلامة اللي عم تلمع ☀️</p>'));
+  layer.append(allDone ?h('div', 'hub-card good', '<h3>🟢 حلب خضرا</h3><p>عقلك حرّر القلعة كلها</p><div class="hc-btns">' + (EMBED ? '<button class="next" id="toMap">التالي</button>' : '') + '<button class="again" id="replay">↺ العب حلب من جديد</button></div>') : h('div', 'hub-card', '<p>اكبس ع العلامة اللي عم تلمع ☀️</p>'));
   overview(); focusNext(); // بعد ما تنحط البطاقة: الكاميرا بتقيسها
   if ($('#replay')) $('#replay').onclick = () => { sfx('click'); // بنضل بعالم حلب: كل العلامات مفتوحة وبتلمع، اختار أي لعبة
     const c = layer.querySelector('.hub-card'); c.className = 'hub-card'; c.innerHTML = '<p>اختار أي لعبة والعبها من جديد ☀️</p>';
