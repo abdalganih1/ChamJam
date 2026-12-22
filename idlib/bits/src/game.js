@@ -33,6 +33,9 @@ const Game = {
         for (const d of L.ins) { const g = C.comps.find(c => c.t === 'IN' && c.key === d.id); if (!g) return null; g.x = B.io[d.id].x; g.z = B.io[d.id].z; }
         for (const d of L.outs) { const g = C.comps.find(c => c.t === 'OUT' && c.key === d.id); if (!g) return null; g.x = B.io[d.id].x; g.z = B.io[d.id].z; }
       }
+      if (!L.sandbox && !L.prog) { // an old save may hold parts this stage no longer offers
+        const n = {}; C.comps = C.comps.filter(g => { if (g.t === 'IN' || g.t === 'OUT') return true; const p = L.pal.find(q => q.t === g.t); n[g.t] = (n[g.t] || 0) + 1; const ok = p && (p.max < 0 || n[g.t] <= p.max); if (!ok) delete C.byId[g.id]; return ok; });
+      }
       for (const g of C.comps) g.ins = g.ins.map(s => s && C.byId[s.c] ? s : null);
       return C;
     } catch (e) { return null; }
@@ -130,6 +133,7 @@ const Game = {
       const sv = this.save.circ[L.id]; this.prog = (sv && sv.prog && sv.prog.length === L.romLen ? sv.prog : L.rom).map(w => w.slice());
       this.C.comps.forEach(g => { if (g.t === 'ROM') g.prog = this.prog; });
     } else this.C = this.loadCirc(L, this.B) || (L.sandbox ? BL.newCircuit() : BL.makeLevelCircuit(L, this.B));
+    if (!L.sandbox && !L.prog && BL.run(this.C, L).pass) this.C = BL.makeLevelCircuit(L, this.B); // a stage that was already solved opens empty, to be built again
     $('pTitle').textContent = L.n;
     $('pSub').innerHTML = L.sandbox ? 'كل اختراعاتك بمكان واحد' : `<b>${ch.n}</b> · المرحلة ${AR(L.i + 1)} من ${AR(LEVELS.length)}`;
     $('pGoalT').textContent = L.goal; $('pGi').textContent = L.sandbox ? '🧪' : (L.mystery ? '🕵️' : ch.ic);
@@ -146,7 +150,10 @@ const Game = {
     $('tt').classList.remove('on'); Board.setRect(this.boardRect()); Board.fit(true);
     if (L.sandbox) return;
     const first = !this.save.seen[L.id];
-    if (!this.solved(L.i) && (L.i === 0 || L.unlock)) setTimeout(() => this.lesson(true), 250); // fewer popups: lesson only when a new gate appears
+    // stage 1 is the hands-on lesson (place a gate, wire in, wire out), so it starts right away with no card in front of it
+    if (L.i === 0) { Board.intro(); setTimeout(() => Tutor.maybeStart(L), 500); }
+    else if (!this.solved(L.i) && L.unlock) setTimeout(() => this.lesson(true), 250);
+    else Tutor.maybeStart(L);
     this.save.seen[L.id] = 1; this.persist();
   },
   labLevel() {
@@ -251,6 +258,23 @@ const Game = {
     this.C.comps = this.C.comps.filter(c => c.id !== id); delete this.C.byId[id];
     for (const c of this.C.comps) c.ins = c.ins.map(s => s && s.c === id ? null : s);
     SND.del(); vib(8); this.changed(); hideSel();
+  },
+  /* campaign stages cannot be lost: whatever cable the player pulls, it lands where it belongs.
+     returns the pin the cable should go to, or null when there is nothing useful to connect yet */
+  steer(src, o, dst, i) {
+    const L = this.L; if (L.sandbox || L.prog) return { src, o, dst, i };
+    const gate = this.C.comps.find(g => g.t !== 'IN' && g.t !== 'OUT'), out = this.C.comps.find(g => g.t === 'OUT');
+    if (!gate) return null;
+    if (!src) src = dst && dst.t === 'OUT' ? gate : this.C.comps.find(g => g.t === 'IN' && !gate.ins.some(s => s && s.c === g.id));
+    if (!src) return null;
+    if (src.t !== 'IN') return { src, o: 0, dst: out, i: 0 };
+    if (gate.ins.some(s => s && s.c === src.id)) return null; // this one is already wired
+    if (dst !== gate || i == null || gate.ins[i]) i = gate.ins.findIndex(s => !s);
+    return i < 0 ? null : { src, o: 0, dst: gate, i };
+  },
+  wireTo(src, o, dst, i) {
+    const r = this.steer(src, o, dst, i); if (!r) { SND.cut(); return false; }
+    return this.connect(r.src, r.o, r.dst, r.i);
   },
   connect(src, o, dst, i) {
     if (BL.outWidth(src, o) !== BL.inWidth(dst, i)) { SND.bad(); UI.toast(BL.outWidth(src, o) > 1 ? 'هذا ناقل من 4 أسلاك — لا يدخل في سلك واحد. استخدم «المُفرِّق».' : 'هذا المدخل ناقل من 4 أسلاك — اجمع البتّات أولاً بـ«المُجمِّع».', 'bad', 3200); return false; }
@@ -601,22 +625,23 @@ cv.addEventListener('pointerdown', e => {
     if (pin.side === 'out') { mode = 'wire'; md = { from: { g: pin.g, side: 'out', i: pin.i }, x, y }; }
     else {
       const s = pin.g.ins[pin.i];
-      if (s) { const src = Game.C.byId[s.c]; Game.snapshot(); Game.disconnect(pin.g, pin.i, true); Game.sim(false); Board.sync(); mode = 'wire'; md = { from: { g: src, side: 'out', i: s.o }, x, y, detached: true }; }
+      if (s && !Game.L.sandbox) { if (pin.g.t === 'OUT') { mode = 'pan'; md = { x, y, lx: x, ly: y, moved: false }; return; } mode = 'wire'; md = { from: { g: pin.g, side: 'out', i: 0 }, x, y, tap: pin.g }; }
+      else if (s) { const src = Game.C.byId[s.c]; Game.snapshot(); Game.disconnect(pin.g, pin.i, true); Game.sim(false); Board.sync(); mode = 'wire'; md = { from: { g: src, side: 'out', i: s.o }, x, y, detached: true }; }
       else { mode = 'wire'; md = { from: { g: pin.g, side: 'in', i: pin.i }, x, y }; }
     }
     SND.pick();
     return;
   }
   if (comp) {
-    const p = Board.boardPt(x, y, 0.3);
-    mode = 'press'; md = { g: comp, x, y, ox: p ? p.x - comp.x : 0, oz: p ? p.z - comp.z : 0, moved: false, snap: false };
+    // parts never move once placed: a finger that starts on a part always pulls a cable out of it
+    mode = 'press'; md = { g: comp, x, y, moved: false };
     return;
   }
   mode = 'pan'; md = { x, y, lx: x, ly: y, moved: false };
 });
 cv.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) {
-    if (Game.scr === 'play' && !mode && e.pointerType === 'mouse') { const p = Board.pickPin(e.clientX, e.clientY, 14); Board.hover(p); cv.style.cursor = p ? 'crosshair' : (Board.pickComp(e.clientX, e.clientY) ? 'grab' : 'default'); }
+    if (Game.scr === 'play' && !mode && e.pointerType === 'mouse') { const p = Board.pickPin(e.clientX, e.clientY, 14); Board.hover(p); cv.style.cursor = p || Board.pickComp(e.clientX, e.clientY) ? 'crosshair' : 'default'; }
     return;
   }
   const pt = ptrs.get(e.pointerId); const px = pt.x, py = pt.y; pt.x = e.clientX; pt.y = e.clientY;
@@ -626,25 +651,19 @@ cv.addEventListener('pointermove', e => {
     const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     Board.zoom(d / md.d, mx, my); Board.pan(md.mx, md.my, mx, my); md.d = d; md.mx = mx; md.my = my; return;
   }
+  if (mode === 'press') {
+    if (!md.moved && Math.hypot(x - md.x, y - md.y) > 7) {
+      const g = md.g, out = g.t !== 'OUT' && BL.pinCount(g)[1] > 0; hideSel(); SND.pick();
+      mode = 'wire'; md = { from: { g, side: out ? 'out' : 'in', i: 0 }, x: md.x, y: md.y, moved: true };
+    } else return;
+  }
   if (mode === 'wire') {
-    const R = touchR(e) * 1.7;
-    const f = md.from;
+    const R = touchR(e) * 1.7, f = md.from;
+    if (Math.hypot(x - md.x, y - md.y) < 7 && !md.moved) return;
     const snap = bodySnap(x, y, f) || Board.pickPin(x, y, R, (g, side, i) => side !== f.side && g.id !== f.g.id);
     const bp = Board.boardPt(x, y, 0.24);
     Board.tempWire(f, bp ? V3(bp.wx, 0.24, bp.wz) : Board.pinW(f.g, f.side, f.i), snap);
-    Board.hover(snap);
-    md.snap = snap; md.moved = true; return;
-  }
-  if (mode === 'press') {
-    if (!md.moved && Math.hypot(x - md.x, y - md.y) > 7) {
-      if ((md.g.fixed && !Game.L.sandbox) || md.g.lock) {
-        if (BL.pinCount(md.g)[1] > 0 && md.g.t !== 'OUT') { hideSel(); mode = 'wire'; md = { from: { g: md.g, side: 'out', i: 0 }, x, y, moved: true }; SND.pick(); return; }
-        mode = 'pan'; md = { x, y, lx: px, ly: py, moved: true }; if (e.pointerType === 'mouse') Board.pan(px, py, x, y); return;
-      }
-      md.moved = true; Game.snapshot(); md.start = { x: md.g.x, z: md.g.z }; hideSel(); SND.pick();
-    }
-    if (md.moved) { const p = Board.boardPt(x, y, 0.3); if (p) { const nx = Math.round(p.x - md.ox), nz = Math.round(p.z - md.oz); if (Game.moveComp(md.g, nx, nz)) SND.tick(0); } }
-    return;
+    Board.hover(snap); md.snap = snap; md.moved = true; return;
   }
   if (mode === 'pan') { if (Math.hypot(x - md.x, y - md.y) > 6) md.moved = true; if (md.moved && e.pointerType === 'mouse') Board.pan(px, py, x, y); } // touch: one finger never moves the board, two fingers pan/zoom
 });
@@ -669,8 +688,10 @@ function endPtr(e) {
     Board.tempWire(null); Board.hover(null);
     const f = md.from, s = md.snap;
     if (s) {
-      if (f.side === 'out') Game.connect(f.g, f.i, s.g, s.i); else Game.connect(s.g, s.i, f.g, f.i);
-    } else if (md.detached) { SND.cut(); Game.changed(); }
+      if (f.side === 'out') Game.wireTo(f.g, f.i, s.g, s.i); else Game.wireTo(s.g, s.i, f.g, f.i);
+    } else if (md.moved && !Game.L.sandbox && looseDrop(f, x, y)) { /* a cable let go in the air still finds its place */ }
+    else if (md.tap && !md.moved) { SND.tap(); if (selComp && selComp.id === md.tap.id) hideSel(); else showSel(md.tap); }
+    else if (md.detached) { SND.cut(); Game.changed(); }
     else if (!md.moved && f.side === 'out' && f.g.t === 'IN') { tapIn(f.g); }
     else if (md.moved) SND.cut();
     else if (!md.moved && f.side === 'in') { /* tap empty input pin */ }
@@ -681,7 +702,7 @@ function endPtr(e) {
       else if (g.t === 'OUT' && !Game.L.sandbox) { /* nothing */ }
       else if (g.lock) { SND.tap(); }
       else { SND.tap(); if (selComp && selComp.id === g.id) hideSel(); else showSel(g); }
-    } else { Game.changed(); SND.place(); }
+    }
   } else if (mode === 'pan') {
     if (!md.moved) {
       const w = Board.pickWire(x, y, e.pointerType === 'touch' ? 16 : 9);
@@ -689,6 +710,14 @@ function endPtr(e) {
     }
   }
   mode = null; md = null;
+}
+// stage 1 teaches aiming, so the cable must get past half the way; after that any drop connects
+function looseDrop(f, x, y) {
+  const r = f.side === 'out' ? Game.steer(f.g, f.i, null, null) : Game.steer(null, 0, f.g, f.i); if (!r) return false;
+  const a = Board.pinScreen(f.g, f.side, f.i), b = f.side === 'out' ? Board.pinScreen(r.dst, 'in', r.i) : Board.pinScreen(r.src, 'out', 0);
+  if (Math.hypot(x - a.x, y - a.y) < 24) return false;
+  if (Game.L.i === 0 && Math.hypot(x - b.x, y - b.y) > Math.hypot(a.x - b.x, a.y - b.y) * .5) return false;
+  return Game.connect(r.src, r.o, r.dst, r.i);
 }
 function tapIn(g) {
   if (g.w > 1) { SND.tap(); showDial(g); return; }

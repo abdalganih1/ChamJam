@@ -362,6 +362,10 @@ body:has(.modal.on) #tut,body:has(.sheet.on) #tut{visibility:hidden} /* a card a
 .goal .gx{flex:none;width:26px;height:26px;margin-inline-start:2px;border-radius:8px;display:grid;place-items:center;font-size:13px;color:var(--mute);background:rgba(0,0,0,.25)}
 #tut .bub .tx{position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(0,0,0,.3);color:var(--mute);font-size:13px}
 #tut.min .bub{opacity:0;visibility:hidden}
+#tut.quiet .bub{display:none}
+/* phone held upright: the guide takes the goal line's place on top, so it never sits on the board */
+@media (orientation:portrait) and (max-width:640px){#tut .bub{padding:8px 12px 6px}#tut .bub .who{display:none}#tut .bub p{font-size:14px;line-height:1.6;padding-inline-start:26px}#tut .bub .tacts{margin-top:0}#tut .bub .tacts button{padding:2px 4px}body:has(#tut:not(.hide):not(.min):not(.quiet)) #pGoal{visibility:hidden}}
+#tut .bub .stp{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--cy);color:#101623;font-size:13px;margin-inline-end:4px}
 #tut .tchip{position:fixed;top:calc(64px + var(--safe-t));right:calc(12px + var(--safe-r));width:44px;height:44px;border-radius:14px;font-size:22px;background:rgba(31,42,69,.95);border:1px solid var(--line2);box-shadow:0 8px 20px rgba(0,0,0,.5);pointer-events:auto}
 #btools .ibtn.dang{color:#ff8a7a}
 #verify{display:none!important}
@@ -400,7 +404,7 @@ body:has(.modal.on) #tut,body:has(.sheet.on) #tut{visibility:hidden} /* a card a
   .cnt{flex-direction:row;gap:6px;min-height:0;padding:2px 8px;border-radius:10px;flex:1}
   .cnt b{font-size:14px}
   .pal .pt{height:48px;border-radius:12px}.pal .pt svg{height:22px}.pal .pt span{font-size:11px}
-  #tut .bub{width:min(46%,360px)}#tut .bub .who{display:none}#tut .bub p{padding-inline-start:26px}#tut:not(.hide):not(.min)~*{} body:has(#tut:not(.hide):not(.min)) #pGoal{visibility:hidden}
+  #tut .bub{width:min(46%,360px)}#tut .bub .who{display:none}#tut .bub p{padding-inline-start:26px}#tut:not(.hide):not(.min)~*{} body:has(#tut:not(.hide):not(.min):not(.quiet)) #pGoal{visibility:hidden}
 }
 @media (orientation:landscape) and (max-height:320px){
   #home .top{padding-top:calc(4px + var(--safe-t))}

@@ -65,7 +65,7 @@
   }
 
   // ── الواجهة
-  var css = '.rz-bub{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:2147483000;display:flex;align-items:center;gap:10px;max-width:min(520px,86vw);padding:8px 14px 8px 10px;border-radius:16px;background:rgba(20,4,10,.9);border:1px solid rgba(255,59,78,.55);box-shadow:0 0 24px rgba(255,42,68,.35);color:#ffd0d6;font:600 15px/1.5 Cairo,Tahoma,sans-serif;direction:rtl;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .4s;opacity:0}'
+  var css = '.rz-bub{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:2147483000;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(520px,94vw);padding:8px 14px 8px 10px;border-radius:16px;background:rgba(20,4,10,.9);border:1px solid rgba(255,59,78,.55);box-shadow:0 0 24px rgba(255,42,68,.35);color:#ffd0d6;font:600 15px/1.5 Cairo,Tahoma,sans-serif;direction:rtl;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .4s;opacity:0}'
     + '.rz-bub.on{transform:translate(-50%,0);opacity:1}'
     + '.rz-bub b{color:#ff5a6e;font-weight:900;margin-inline-end:4px}'
     + '.rz-eye{flex:none;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#ff2a44 14% 46%,#5a0010 50% 64%,transparent 66%);box-shadow:0 0 14px #ff2a44;animation:rzp 1.4s ease-in-out infinite}'

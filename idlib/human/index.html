@@ -55,6 +55,8 @@ body.shake #app{animation:shk .38s}@keyframes shk{20%{transform:translate(-9px,3
 h1,h2{font-family:LalezarLocal,serif;font-weight:400;margin:0;color:var(--cy)}h1{font-size:34px}h2{font-size:28px}
 .card p{margin:7px 0;font-size:15px;line-height:1.6;color:#e5dbc4}
 .go{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:16px;background:linear-gradient(180deg,#5be37d,#22a447);color:#06200e;font:inherit;font-size:20px;font-weight:800}
+.lvl{display:flex;gap:10px}.lvl .go{flex:1;padding:10px 6px}.lvl .go b{display:block;font-size:21px}.lvl .go small{display:block;font-size:13px;font-weight:600;opacity:.85}
+.go.hard{background:linear-gradient(180deg,#ff8a5c,#c93a26)!important;color:#2a0704!important}
 .go.sec{background:#1a2133;color:var(--ink);border:1px solid var(--line);font-size:15px;font-weight:600}
 .stars{font-size:34px;letter-spacing:6px;color:var(--gold);margin:2px 0}.stars .o{color:#3a4057}
 .rew{display:flex;align-items:center;gap:12px;text-align:right;margin:8px 0 4px;padding:10px 12px;border-radius:16px;background:linear-gradient(90deg,rgba(250,170,65,.16),rgba(250,170,65,.04));border:1px solid var(--line2)}
@@ -84,8 +86,8 @@ h1,h2{font-family:LalezarLocal,serif;font-weight:400;margin:0;color:var(--cy)}h1
 <div class="card on" id="start"><div class="in">
   <h1>أثبت إنك إنسان</h1>
   <p>سنة 2044. البشر نسيوا يفكّروا… بس <b style="color:#ff6b5e">زيرو</b> لقط إشارة عقل لسا شغّال. رح يفحصك بسرعة. كل تحدّي إلو ثواني.</p>
-  <p style="font-size:13px;color:#cfc4ab">جولتين. بكل جولة معك 3 🧠. التانية أسرع.</p>
-  <button class="go" id="play">شغّل عقلك</button>
+  <p style="font-size:13px;color:#cfc4ab">جولتين، وبكل جولة معك 3 🧠. اختار السرعة:</p>
+  <div class="lvl"><button class="go" id="play" data-lv="easy"><b>🐢 سهل</b><small>عدّاد بطيء، خود وقتك</small></button><button class="go hard" id="playHard" data-lv="hard"><b>🔥 صعب</b><small>ثواني قليلة، سباق</small></button></div>
 </div></div>
 <div class="card" id="end"><div class="in">
   <h2 id="eT"></h2>
@@ -101,7 +103,7 @@ h1,h2{font-family:LalezarLocal,serif;font-weight:400;margin:0;color:var(--cy)}h1
 /* ================= «أثبت إنك إنسان» — Zero's reverse-CAPTCHA (Idlib, first game) =================
    Zero has found one human mind still thinking and tests it with rapid micro-challenges that only a human
    mind solves well. Each challenge is a tiny preview of a later game (gears of Hama, logic of Ebla, honest
-   paths of the souk, Morse light of Damascus…). 3 rounds × 5 challenges; time per challenge shrinks.
+   paths of the souk, Morse light of Damascus…). 2 rounds × 5 challenges; the player picks slow (easy) or fast (hard) time.
    Everything is drawn in code (inline SVG). */
 const AR = n => String(n).replace(/\d/g, d => '0123456789'[d]);
 const $ = id => document.getElementById(id);
@@ -271,16 +273,18 @@ function fxLoop(now) {
 requestAnimationFrame(fxLoop);
 /* a pulsing beat under every round, faster each round: the duel has a heartbeat */
 let beatT = null;
-function beat(on) { clearInterval(beatT); if (!on || !AC) return; let k = 0; const ms = [520, 430, 350][round] || 350; beatT = setInterval(() => { if (busy) return; tone(k % 2 ? 98 : 73, .12, 'sine', .16); if (k % 4 === 2) tone(1400, .02, 'square', .025); k++; }, ms); }
+function beat(on) { clearInterval(beatT); if (!on || !AC) return; let k = 0; const ms = (level === 'easy' ? [900, 760] : [520, 430])[round]; beatT = setInterval(() => { if (busy) return; tone(k % 2 ? 98 : 73, .12, 'sine', .16); if (k % 4 === 2) tone(1400, .02, 'square', .025); k++; }, ms); }
 let combo = 0, zHP = 15;
 function zbar() { $('zbar').firstElementChild.style.transform = `scaleX(${Math.max(0, zHP / (PER * 2))})`; $('cracks').setAttribute('opacity', Math.min(1, (PER * 2 - zHP) / (PER * 2 - 3))); }
 function comboShow() { const c = $('combo'); if (combo < 2) { c.classList.remove('on'); return; } c.textContent = '🔥 ×' + AR(combo); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); }
 
 /* ---------- game flow ---------- */
 let miss = 0, roundsWon = 0, cur = null, round = 0, idx = 0, hearts = 3, bag = [], busy = false, timer = null, tLeft = 0, tMax = 0, holdT = false, raf = 0, wins = 0;
-const ROUND_T = [5.5, 4.5, 3.6], PER = 5;
+// ثواني كل تحدّي: السهل عدّاده بطيء (أكتر من 3 أضعاف)، والصعب هو السباق الأصلي
+const SPEED = { easy: [18, 15], hard: [5.5, 4.5] }, PER = 5;
+let level = 'easy';
 const LINES = { start: ['أنت آلة… مثلي. حطّم دروعي إن استطعت.'], ok: ['مجرّد حظ.', 'همم…', 'مستحيل!', 'كيف عرفت؟', 'هذا غير منطقي!', 'عقل بشري؟!'], bad: ['آلة! كنت أعرف.', 'هههه… مثلي.', 'خطأ. نسيت أن تفكّر؟'], round: ['جولة أسرع…', 'سنرى الآن.'] };
-function hud() { $('hearts').innerHTML = [0, 1, 2].map(i => `<span class="${i < hearts ? '' : 'off'}">🧠</span>`).join(''); $('rnd').innerHTML = `الجولة <b>${AR(round + 1)}</b> من 2 <span style="color:#ffcf4a;letter-spacing:2px">${'★'.repeat(roundsWon)}</span>`; }
+function hud() { $('hearts').innerHTML = [0, 1, 2].map(i => `<span class="${i < hearts ? '' : 'off'}">🧠</span>`).join(''); $('rnd').innerHTML = `${level === 'easy' ? '🐢' : '🔥'} الجولة <b>${AR(round + 1)}</b> من 2 <span style="color:#ffcf4a;letter-spacing:2px">${'★'.repeat(roundsWon)}</span>`; }
 function startGame() { $('eye').style.transform = ''; $('eye').style.opacity = ''; $('cracks').setAttribute('opacity', 0); round = 0; roundsWon = 0; hearts = 3; wins = 0; combo = 0; zHP = PER * 2; miss = 0; zbar(); comboShow(); hud(); say(LINES.start[0]); startRound(); }
 function startRound() { idx = 0; hearts = 3; bag = shuffle(KEYS.slice()).slice(0, PER); hud(); beat(true); setTimeout(next, 900); }
 function next() {
@@ -297,8 +301,8 @@ function next() {
     if (!o) { let bd = 40; el.querySelectorAll('.opt').forEach(q => { const r = q.getBoundingClientRect(), dx = Math.max(r.left - pt.clientX, 0, pt.clientX - r.right), dy = Math.max(r.top - pt.clientY, 0, pt.clientY - r.bottom), d = Math.hypot(dx, dy); if (d < bd) { bd = d; o = q; } }); }
     if (o) done(String(o.dataset.v) === String(m.ans));
   });
-  if (m.cover) setTimeout(() => { if (!busy) el.querySelectorAll('ellipse').forEach(e => e.setAttribute('opacity', 0)); }, m.cover * 1000); // olives vanish: count from memory
-  tMax = ROUND_T[round] + (m.extra || 0); tLeft = tMax; cancelAnimationFrame(raf); let last = performance.now(), tick = 0;
+  if (m.cover) setTimeout(() => { if (!busy) el.querySelectorAll('ellipse').forEach(e => e.setAttribute('opacity', 0)); }, m.cover * (level === 'easy' ? 2200 : 1000)); // olives vanish: count from memory
+  tMax = SPEED[level][round] + (m.extra || 0) * (level === 'easy' ? 2 : 1); tLeft = tMax; cancelAnimationFrame(raf); let last = performance.now(), tick = 0;
   const loop = now => { const dt = (now - last) / 1000; last = now; if (busy) return; if (!holdT) tLeft -= dt; $('tm').firstElementChild.style.transform = `scaleX(${Math.max(0, tLeft / tMax)})`;
     if (tLeft < 1.5 && (tick += dt) > .25) { tick = 0; tone(880, .04, 'square', .04); }
     if (tLeft <= 0) return done(false); raf = requestAnimationFrame(loop); };
@@ -334,13 +338,15 @@ function finish(win) {
     $('eP').innerHTML = win ? `ربحت ${AR(roundsWon)} من 2 جولات (${AR(wins)} تحدّي صح). عين زيرو انشقّت… وباب أرشيف <b>إيبلا</b> انفتح قدّامك.` : 'عقلك شغّال، بس استعجلت. ركّز وجرّب مرة تانية.';
     $('eR').style.display = $('ePath').style.display = win ? '' : 'none';
     $('eNext').textContent = win ? 'التالي ◀' : 'جرّب من جديد';
-    $('eNext').onclick = () => { $('end').classList.remove('on'); if (win) $('back').click(); else { $('cracks').setAttribute('opacity', 0); startGame(); } };
+    $('eNext').onclick = () => { $('end').classList.remove('on'); if (win) $('back').click(); else choose(); };
     $('eAgain').style.display = win ? '' : 'none';
-    $('eAgain').onclick = () => { $('end').classList.remove('on'); $('cracks').setAttribute('opacity', 0); startGame(); };
+    $('eAgain').onclick = () => { $('end').classList.remove('on'); choose(); };
     $('end').classList.add('on'); fit($('end'));
   }, 1800);
 }
-$('play').onclick = () => { initAudio(); $('start').classList.remove('on'); startGame(); };
+const choose = () => { $('eye').style.transform = $('eye').style.opacity = ''; $('cracks').setAttribute('opacity', 0); $('start').classList.add('on'); fit($('start')); }; // easy or hard again
+const begin = lv => { level = lv; initAudio(); $('start').classList.remove('on'); startGame(); };
+$('play').onclick = () => begin('easy'); $('playHard').onclick = () => begin('hard');
 fit($('start')); say('…إشارة؟');
 if (self.RADAA_VOICE && RADAA_VOICE.load) RADAA_VOICE.load([].concat(LINES.start, LINES.ok, LINES.bad, LINES.round, ['لا لا لا!', 'كيف بهذه السرعة؟!', 'دروعي!', 'خسرت هذه الجولة… لكننا لم ننتهِ بعد.', 'لااا… إنسان ما زال يفكّر!', 'مجرّد آلة… مثل الباقين.']));
 window.__human = { MG, get hearts() { return hearts; }, get round() { return round; }, get idx() { return idx; }, startGame, finish, get busy() { return busy; }, get cur() { return cur; } };
