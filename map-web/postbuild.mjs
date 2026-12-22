@@ -4,7 +4,7 @@ import { readdirSync, statSync, writeFileSync } from 'fs';
 import { join, relative } from 'path';
 const root = 'dist'; const files = [];
 (function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(relative(root, p).replace(/\\/g, '/')); } })(root);
-const list = ['./', ...files.filter((f) => f !== 'sw.js' && f !== '_headers' && !f.startsWith('games/') && !f.startsWith('vendor/') && !/music_/.test(f))].map((f) => (f === './' ? f : './' + f));
+const list = ['./', ...files.filter((f) => f !== 'sw.js' && f !== '_headers' && f !== 'og.jpg' && !f.startsWith('games/') && !f.startsWith('vendor/') && !/music_/.test(f))].map((f) => (f === './' ? f : './' + f));
 const ver = Date.now().toString(36);
 writeFileSync(join(root, 'sw.js'), `const C='radaa-${ver}';const F=${JSON.stringify(list)};
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});

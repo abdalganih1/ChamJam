@@ -468,6 +468,7 @@ body.in-prologue #hud, body.in-prologue #progress-ring, body.in-prologue #hint {
 @keyframes wonPulse { 50% { box-shadow: 0 0 0 6px rgba(61,255,154,.35), 0 0 30px rgba(61,255,154,.6); } }
 /* أزرار المطوّر مخفية عن اللاعبين (تظهر مع ?dev) */
 body:not(.dev) #dir .dev { display: none; }
+#d-reset.armed { background: #c3203a; border-color: #ff8a9a; }
 /* بعد تحرير سوريا: شارة صغيرة ثابتة (لا تغطي الخريطة ولا الإعدادات) */
 #freed { display: none; position: fixed; bottom: calc(12px + var(--safe-b)); left: calc(12px + var(--safe-l)); z-index: 21; flex-direction: column; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 16px; background: rgba(0, 40, 24, .82); border: 1px solid rgba(61,255,154,.5); box-shadow: 0 0 18px rgba(61,255,154,.3); backdrop-filter: blur(10px); }
 #freed b { color: #7dffc0; font-size: 16px; font-weight: 900; white-space: nowrap; }

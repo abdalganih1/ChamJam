@@ -1013,7 +1013,20 @@ $('#d-win').onclick = async () => {
 $('#d-raid').onclick = () => { $('#dir').classList.remove('show'); if (litCount() < 1) { toast('أضِئ محافظة واحدة على الأقل'); return; } startRaid(); };
 $('#d-all').onclick = () => { for (const k in S.prov) { S.prov[k].st = 2; S.prov[k].m = GOV[k].missions.map(() => 3); } ROUTES.forEach((r, i) => S.routes[i] = true); save(); syncAll(); $('#dir').classList.remove('show'); };
 $('#d-map').onclick = () => { location.hash = '#director'; };
-$('#d-reset').onclick = () => { localStorage.removeItem(SAVE); location.reload(); };
+// المسح بضغطتين على نفس الزر (بلا نافذة): الأولى بتسأل، والتانية خلال 4 ثواني بتمسح
+// كل محافظة حافظة تقدّمها بمفتاح خاص، فلازم تنمسح كلها، وإلا reconcileWorlds بترجّع دمشق محرّرة
+const PROGRESS_KEYS = /^(radaa\.(map\.|introSeen$|dir\.done$|loadout\.)|idlib\.|aleppo\.|chamjam|siege\.|homs_)/;
+function wipeProgress() {
+  if (TEAM.on) { localStorage.removeItem(SAVE); return; } // بالفريق: التقدّم الفردي محفوظ بـ SOLO وما منلمسه
+  for (const k of Object.keys(localStorage)) if (PROGRESS_KEYS.test(k)) localStorage.removeItem(k);
+}
+let resetArmed = 0;
+$('#d-reset').onclick = (e) => {
+  const b = e.currentTarget;
+  if (resetArmed) { clearTimeout(resetArmed); wipeProgress(); location.reload(); return; }
+  const label = b.textContent; b.textContent = 'متأكد؟ اضغط مرة ثانية لمسح كل تقدّمك'; b.classList.add('armed');
+  resetArmed = setTimeout(() => { resetArmed = 0; b.textContent = label; b.classList.remove('armed'); }, 4000);
+};
 
 // ───────────────────────── دخول المحافظة 3D (نفس كود خريطة المدير) ─────────────────────────
 let isl = null; let islRegistry = null;
