@@ -341,6 +341,7 @@ addEventListener('message',e=>{
   }
 });
 function celebrate(id,first){
+  if(self.RADAA_SFX&&first){if(S.done.length===MISSIONS.length)RADAA_SFX.liberate('homs');else RADAA_SFX.play('crowd',{vol:.4,delay:.6});}
   if(S.done.length===MISSIONS.length&&first){const [p,t]=VIEW[id];inHub=false;clearLayer();status();flyTo(p,t,1.4).then(()=>{setLit(id,1,2);BEAM[id].material.opacity=.22;setLit('city',1,2.5);setLit('river',1,2.5);sky.material.uniforms.uLit.value=.7;setTimeout(()=>{replay=false;hub();},1200);});return;}
   inHub=false;const m=MISSIONS.find(x=>x.id===id);clearLayer();ctl.enabled=false;status();
   const [p,t]=VIEW[id];flyTo(p,t,1.6).then(()=>{setLit(id,1,2.5);BEAM[id].material.opacity=.22;const f=S.done.length/MISSIONS.length;setLit('city',f,3);setLit('river',f,3);sky.material.uniforms.uLit.value=S.done.length===MISSIONS.length?.7:f*.25;});
@@ -348,6 +349,7 @@ function celebrate(id,first){
     S.done.length===MISSIONS.length&&EMBED?h('button',{class:'cta',onclick:()=>{try{parent.postMessage({type:'radaa:back',governorate:'homs'},'*');}catch(e){}}},'✓ للخريطة'):h('button',{class:'cta',onclick:()=>hub()},S.done.length===MISSIONS.length?'على منظر حمص':'التالي ←'),
     S.done.length===MISSIONS.length?h('button',{class:'cta gh',onclick:()=>hub()},'↺ العب حمص من جديد'):null));
 }
+if(self.RADAA_SFX){RADAA_SFX.ui('button,.pin');RADAA_SFX.load(['zag','crowd']);}
 // ---------- story ----------
 function story(){
   clearLayer();cam.position.set(-300,260,-420);ctl.target.set(0,10,0);ctl.enabled=false;const hv=hubView();flyTo(hv.p,hv.t,6);if(VH<=520&&VW>VH)cam.setViewOffset(VW,VH,VW*.2,0,VW,VH);

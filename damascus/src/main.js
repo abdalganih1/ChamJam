@@ -152,6 +152,7 @@ function hub() {
         h('button', { class: 'cta ghost replay', onclick: () => { card.remove(); sfx('click'); toast('↺ اختار أي علامة وارجع العبها'); } }, '↺ العب دمشق من جديد')))
     : h('div', { class: 'hub-card' }, h('p', {}, 'ابدأ بالعلامة الحمرا'));
   layer.append(card);
+  if (ST.allDone() && window.RADAA_SFX) window.RADAA_SFX.liberate('damascus');
   sideShift(ST.allDone() ? -0.12 : 0);
   // الكاميرا بعد ما تنوجد البطاقة، بارتفاعها الحقيقي (مراجعة اللمس DI-02)
   const [cp, cl] = hubCamera(ST.allDone() && innerHeight <= 560 && innerWidth > innerHeight ? 0 : card.offsetHeight);

@@ -32,7 +32,11 @@ export async function initAudio() {
   setMusic('calm');
 }
 
+// تسجيلات اللعبة المشتركة (radaa-audio.js) إذا جاهزة، وإلا ملفات Kenney
+const REC = { click: ['tap', 1], ok: ['ok', 1], drop: ['drop', 1.1], err: ['bad', 1], boom: ['boom', 1.2], zap: ['spark', .9], glitch: ['glitch', .7] };
+if (window.RADAA_SFX) window.RADAA_SFX.load([...Object.values(REC).map((r) => r[0]), 'zag', 'crowd']);
 export function sfx(name, vol = 0.6, rate = 1) {
+  const r = REC[name]; if (r && window.RADAA_SFX && window.RADAA_SFX.has(r[0])) { window.RADAA_SFX.play(r[0], { vol: Math.min(1, vol * r[1]), rate }); return; }
   if (!ctx || !buffers[name] || !V('sfx')) return;
   const s = ctx.createBufferSource(); s.buffer = buffers[name]; s.playbackRate.value = rate;
   const g = ctx.createGain(); g.gain.value = vol * V('sfx'); s.connect(g); g.connect(master); s.start();

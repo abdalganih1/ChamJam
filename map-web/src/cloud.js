@@ -1,6 +1,6 @@
 // حفظ سحابي برمز قصير، بلا حساب: اللاعب بيكتب الرمز على أي جهاز وبيكمّل من مكانه.
 const META = 'radaa.cloud'; // {code, rev, sum}
-export const PROGRESS_KEYS = /^(radaa\.(map\.|introSeen$|dir\.done$|loadout\.)|idlib\.|aleppo\.|chamjam|siege\.|homs_)/;
+export const PROGRESS_KEYS = /^(radaa\.(map\.|introSeen$|dir\.done$|loadout\.|zag$)|idlib\.|aleppo\.|chamjam|siege\.|homs_)/;
 const get = () => { try { return JSON.parse(localStorage.getItem(META) || 'null'); } catch (e) { return null; } };
 const put = (m) => { try { m ? localStorage.setItem(META, JSON.stringify(m)) : localStorage.removeItem(META); } catch (e) {} };
 const collect = () => { const o = {}; for (const k of Object.keys(localStorage).sort()) if (PROGRESS_KEYS.test(k)) o[k] = localStorage.getItem(k); return o; };

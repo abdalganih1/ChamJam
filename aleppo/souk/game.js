@@ -41,6 +41,8 @@ const SFX = {
   alert: () => { tone(880, .1, 'square', .08); tone(880, .1, 'square', .08, .15); },
   click: () => tone(520, .06, 'triangle', .1)
 };
+// تسجيلات حقيقية فوق الأصوات المركّبة (radaa-audio.js)
+if (self.RADAA_SFX) RADAA_SFX.map(SFX, { pick: ['plug', { vol: .7 }], zap: ['spark', { vol: .75 }], leak: ['zap', { vol: .5 }], tape: ['rip', { vol: .7 }], bell: ['bell', { vol: .8 }], click: ['tap', { vol: .6 }], win: ['done', { vol: .55, keep: 1 }] });
 
 // ================= المحرك =================
 
@@ -260,7 +262,7 @@ function step(dt) {
 let last = performance.now(), T = 0;
 function frame(now) {
   { const dt0 = .016; hintT += dt0; hintM.material.opacity = hintT < 1.3 ? Math.sin(hintT / 1.3 * Math.PI) * .85 : 0; hintM.scale.setScalar(1 + hintT * .4); }
-  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt; step(dt);
+  const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; T += dt; step(dt);
   crowd.forEach(c => { c.p.position.y = .04 + Math.abs(Math.sin(T * 3 + c.ph)) * .05; c.p.rotation.y = Math.sin(T + c.ph) * .6; });
   shopsG.forEach(g => { const d = g.userData.disc; d.scale.lerp(new THREE.Vector3(1, 1, 1), dt * 2); d.material.emissiveIntensity = 1 + Math.sin(T * 4) * .4; });
   if (flood && phase === 'race') flood.material.opacity = Math.max(.18, flood.material.opacity - dt * .3); else if (flood) flood.material.opacity = .55;

@@ -329,7 +329,9 @@ html, body { touch-action: none; -webkit-user-select: none; user-select: none; -
 /* env(safe-area) جوّا الـ iframe بترجع صفر على iOS، فمنحجز مكان شريط الحالة/الجزيرة برّا الإطار */
 #game iframe { width: calc(100% - var(--safe-l) - var(--safe-r)); height: calc(100% - var(--safe-t)); }
 #game.world .game-top, #game.ownback .game-top { display: none; }
-#victory { z-index: 90; text-align: center; background: radial-gradient(circle at 50% 45%, rgba(61,255,154,.18), rgba(5,8,16,.85)); }
+#victory { z-index: 90; text-align: center; background: radial-gradient(ellipse 60% 42% at 50% 50%, rgba(3,10,14,.88), rgba(3,14,14,.55) 62%, rgba(61,255,154,.10) 100%); backdrop-filter: none; }
+/* أسماء المحافظات بتختفي ورا شاشات النهاية حتى ما تتداخل مع الكلام */
+body:has(#victory.show) .plabel, body:has(#next-or-replay) .plabel { opacity: 0 !important; transition: opacity .4s; }
 #victory .glitch { font-size: clamp(38px, 12vmin, 80px); }
 #victory p { font-size: 18px; margin: 8px 0 18px; }
 .st-label .pin.mini span, .st-label .pin.mini .ok { display: none; } .st-label .pin.mini { padding: 3px; min-height: 0; gap: 0; }

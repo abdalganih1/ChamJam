@@ -67,7 +67,15 @@ export function setIntensity(v) { intensity = v; }
 export function setMusic(v) { musicOn = v; if (musicBus) musicBus.gain.value = v ? .38 : 0; }
 
 // المؤثرات
+// تسجيلات حقيقية فوق الأصوات المركّبة (radaa-audio.js)؛ يلي مانو هون بيضل مركّب
+const REC = { place: ['drop', .8], bad: ['bad', .7], remove: ['pick', .6], click: ['tap', .55], snap: ['switch', .6], zap: ['zap', .45], surge: ['spark', .75], trap: ['crash', .7], gate: ['gate', .85], die: ['glitch', .4], laugh: ['laugh', .6] };
+if (globalThis.RADAA_SFX) RADAA_SFX.load(Object.values(REC).map(r => r[0]));
+const recT = {};
 export function sfx(k) {
+  if (on && REC[k] && globalThis.RADAA_SFX && RADAA_SFX.has(REC[k][0])) {
+    const now = performance.now(); if (now - (recT[k] || 0) < 60) return; recT[k] = now;
+    return void RADAA_SFX.play(REC[k][0], { vol: REC[k][1], rate: .96 + Math.random() * .08 });
+  }
   if (!ac || !on) return; const t = ac.currentTime;
   switch (k) {
     case 'place': tone(320, t, { type: 'triangle', d: .08, v: .25 }); noise(t, { d: .05, v: .15, hp: 800, lp: 3000 }); tone(180, t + .03, { type: 'sine', d: .12, v: .2 }); break;

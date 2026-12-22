@@ -37,21 +37,74 @@
     };
   }
 
-  // ── مؤثرات مسجّلة حقيقية، تُحمَّل عند أول لمسة
-  var ctx = null, bufs = {}, wait = {};
-  function ac() { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+  // ── مؤثرات مسجّلة حقيقية (assets/audio/sfx). الصفحة الأم (الخريطة) هي يلي بتشغّل، حتى ما ينعاد التحميل بكل لعبة وحتى يطلع الصوت فوراً
+  var top = null;
+  try { for (var w = window; w !== w.parent;) { w = w.parent; if (w.RADAA_SFX) top = w.RADAA_SFX; } } catch (e) {}
+  var ctx = null, bufs = {}, wait = {}, queue = [], last = {};
+  function ac() {
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } document.addEventListener('visibilitychange', function () { document.hidden ? ctx.suspend() : ctx.resume(); }); }
+    if (ctx.state === 'suspended' && !document.hidden) ctx.resume(); return ctx;
+  }
   function load(n) {
-    if (bufs[n] || wait[n]) return wait[n] || Promise.resolve(bufs[n]);
+    if (bufs[n]) return Promise.resolve(bufs[n]); if (wait[n]) return wait[n];
     return (wait[n] = fetch(ROOT + 'assets/audio/sfx/' + n + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }).then(function (b) { delete wait[n]; return (bufs[n] = b); }).catch(function () { delete wait[n]; return null; }));
   }
+  // {vol, rate, pan, loop, delay}. بترجع {stop(ثواني)}
   function play(n, o) {
-    o = o || {}; if (!ac() || !cur.sfx || cur.off) return;
+    o = o || {}; var h = { stop: function (t) { h.off = 1; if (!h.g) return; t = t || 0.1; h.g.gain.setTargetAtTime(0, ctx.currentTime, t); h.s.stop(ctx.currentTime + t * 5); } };
+    if (!cur.sfx || cur.off || !ac()) return h; var asked = ctx.currentTime;
     load(n).then(function (b) {
-      if (!b) return; var s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = o.rate || 1; s.loop = !!o.loop;
+      if (!b || h.off || (!o.loop && ctx.currentTime - asked > 1.2)) return; // تأخّر تحميله كتير: السكوت أحسن من صوت بغير وقته
+      var s = h.s = ctx.createBufferSource(), g = h.g = ctx.createGain(); s.buffer = b; s.playbackRate.value = o.rate || 1; s.loop = !!o.loop;
       g.gain.value = o.vol === undefined ? 0.7 : o.vol; s.connect(g);
       if (o.pan && ctx.createStereoPanner) { var p = ctx.createStereoPanner(); p.pan.value = o.pan; g.connect(p); p.connect(ctx.destination); } else g.connect(ctx.destination);
-      s.start(); if (o.ref) o.ref({ stop: function (t) { g.gain.setTargetAtTime(0, ctx.currentTime, t || 0.1); s.stop(ctx.currentTime + (t || 0.1) * 5); }, gain: g, src: s });
+      s.start(ctx.currentTime + (o.delay || 0));
     });
+    return h;
   }
-  window.RADAA_SFX = { play: play, load: function (list) { if (ac()) list.forEach(load); }, ctx: ac };
+  var SFX = top || {
+    play: play, ctx: ac, has: function (n) { return !!bufs[n]; },
+    load: function (list) { if (ctx) list.forEach(load); else queue = queue.concat(list); },
+    unlock: function () { if (ac()) queue.splice(0).forEach(load); }
+  };
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { SFX.unlock(); }, { capture: true, passive: true }); });
+  var loops = []; addEventListener('pagehide', function () { loops.splice(0).forEach(function (h) { h.stop(0.05); }); });
+
+  window.RADAA_SFX = {
+    play: function (n, o) { var h = SFX.play(n, o); if (o && o.loop) loops.push(h); return h; }, has: SFX.has, load: SFX.load, unlock: SFX.unlock, ctx: SFX.ctx,
+    // يحط تسجيلات حقيقية محل الأصوات المركّبة بجدول أصوات لعبة:  RADAA_SFX.map(SFX, {click:['tap',{vol:.5}], horn:'horn'}, () => !mute)
+    // قبل ما يخلص تحميل التسجيل بيطلع الصوت القديم، فما في صمت. keep:1 = الاثنين سوا، gap = أقل وقت بين مرّتين (مللي ثانية)
+    map: function (T, spec, ok) {
+      Object.keys(spec).forEach(function (k) {
+        var s = [].concat(spec[k]), n = s[0], o = s[1] || {}, old = T[k]; SFX.load([n]);
+        T[k] = function () {
+          if (ok && !ok()) return;
+          if (o.gap) { var t = performance.now(); if (t - (last[k] || -1e9) < o.gap) return; last[k] = t; }
+          var had = SFX.has(n);
+          if (had) SFX.play(n, Object.assign({}, o, { rate: (o.rate || 1) * (1 + (Math.random() - 0.5) * (o.j === undefined ? 0.07 : o.j)) }));
+          if ((!had || o.keep) && old) return old.apply(T, arguments);
+        };
+      });
+      return T;
+    },
+    // نقرة خفيفة لكل الأزرار بالصفحات يلي ما عندها أصوات أزرار (عوالم المحافظات)
+    ui: function (sel, vol) { SFX.load(['tap']); addEventListener('click', function (e) { if (e.target.closest && e.target.closest(sel || 'button,[role=button]')) SFX.play('tap', { vol: vol || 0.45 }); }, true); },
+    // زغرودة وهتاف أول ما تتحرّر المحافظة، مرة وحدة لكل محافظة
+    liberate: function (gov) {
+      var K = 'radaa.zag'; try { var d = JSON.parse(localStorage.getItem(K) || '{}'); if (d[gov]) return; d[gov] = 1; localStorage.setItem(K, JSON.stringify(d)); } catch (e) {}
+      SFX.play('zag', { vol: 0.5, delay: 0.3 }); SFX.play('crowd', { vol: 0.45, delay: 0.1 });
+    }
+  };
+
+  // ── صوت زيرو: assets/audio/voice/index.json = {"الجملة": "اسم الملف"}. إذا الجملة مسجّلة بتنقال وبترجع true، وإلا false (وبتطلع نغمته القديمة)
+  // قائمة الجمل كلها: node tools/zero-lines.mjs
+  var lines = {}, voiceEl = null, vsubs = [];
+  fetch(ROOT + 'assets/audio/voice/index.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { lines = j || {}; if (Object.keys(lines).length) vsubs.splice(0).forEach(function (f) { f(); }); }).catch(function () {});
+  window.RADAA_VOICE = {
+    ready: function (f) { Object.keys(lines).length ? f() : vsubs.push(f); },
+    say: function (t) {
+      var f = lines[String(t).trim()]; if (!f || !cur.voice || cur.off) return false;
+      try { if (voiceEl) voiceEl.pause(); voiceEl = new Audio(ROOT + 'assets/audio/voice/' + f + '.mp3'); voiceEl.volume = cur.voice; voiceEl.play().catch(function () {}); return true; } catch (e) { return false; }
+    }
+  };
 })();

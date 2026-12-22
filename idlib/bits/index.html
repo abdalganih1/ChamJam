@@ -941,6 +941,8 @@ const SND = (function () {
     light() { [880, 1108, 1318, 1760].forEach((f, i) => tone(f, 0.6, 'sine', 0.06, 0, i * 0.12)); },
     whoosh() { noise(0.4, 0.06, 900); tone(200, 0.4, 'sine', 0.05, 600); }
   };
+  // تسجيلات حقيقية فوق الأصوات المركّبة (radaa-audio.js)؛ سلّم النغمات بيضل
+  if (self.RADAA_SFX) RADAA_SFX.map(S, { tap: ['tap', { vol: 0.55 }], on1: ['light', { vol: 0.75 }], off0: ['light', { vol: 0.6, rate: 0.85 }], place: ['drop', { vol: 0.75 }], pick: ['pick', { vol: 0.6 }], zap: ['zap', { vol: 0.5 }], cut: ['rip', { vol: 0.35, rate: 1.5 }], del: ['pick', { vol: 0.6, rate: 0.8 }], bad: ['bad', { vol: 0.7 }], rowBad: ['bad', { vol: 0.6 }], win: ['done', { vol: 0.55, keep: 1 }] }, () => on);
   return S;
 })();
 function vib(p) { try { if (Game && Game.set && Game.set.vib && navigator.vibrate) navigator.vibrate(p); } catch (e) { } }

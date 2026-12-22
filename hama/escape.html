@@ -90,6 +90,8 @@ const SFX={
  laugh:()=>[0,1,2,3].forEach(i=>tone(520-i*30,.09,'square',.04,80,i*.12)),
  step:()=>noise(.04,.05,300)
 };
+// تسجيلات حقيقية فوق الأصوات المركّبة (radaa-audio.js)
+if(self.RADAA_SFX)RADAA_SFX.map(SFX,{tap:['tap',{vol:.6}],clue:['ok',{vol:.6}],ding:['done',{vol:.55}],click:['unlock',{vol:.7}],laugh:['laugh',{vol:.6,gap:1500}],step:['step',{vol:.8,gap:200}],win:['done',{vol:.55,keep:1}]},()=>!MUTE);
 
 /* ---------- ui ---------- */
 let msgT=0;

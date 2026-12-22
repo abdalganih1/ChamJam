@@ -14,6 +14,7 @@ import { icon } from './icons.js';
 import { initAudio, sfx, setMusic } from './audio.js';
 import * as CLOUD from './cloud.js';
 import { initGovMusic, preloadGov, nextGovs, playLiberation } from './govmusic.js';
+import { initAmbience } from './ambience.js';
 import './style.css';
 import { initPWA } from './pwa.js';
 import { createDirector } from './director.js';
@@ -978,7 +979,7 @@ window.addEventListener('pointerup', (e) => {
   down = null;
 });
 // طلب المستخدم (21/12 02:51): ألعاب دمشق مفتوحة للّعب حالياً حتى قبل دورها بالسلسلة
-const OPEN_NOW = new Set(['SYR-DI']);
+const OPEN_NOW = new Set(); // كانت دمشق مفتوحة مؤقتاً وقت التجربة؛ هلق الترتيب إجباري متل باقي المحافظات
 function onProvince(iso) {
   const p = P[iso]; const s = S.prov[iso];
   if (!p.g.main) return;
@@ -1000,6 +1001,7 @@ $('#btn-bag').onclick = () => {
   $('#toast').classList.remove('show'); $('#bag').classList.add('show'); sfx('click', 0.4);
 };
 const VOL = window.RADAA_VOL, HIT = window.RADAA_HIT;
+if (window.RADAA_VOICE) window.RADAA_VOICE.ready(() => { $('#v-voice').hidden = false; }); // بيبيّن بس لما يصير في جمل مسجّلة
 const soundBtn = () => $('#btn-sound').classList.toggle('off', VOL.get('off')); soundBtn(); VOL.on(soundBtn);
 $('#btn-sound').onclick = () => { VOL.set('off', !VOL.get('off')); sfx('click', 0.4); };
 $('#btn-dir').onclick = () => { $('#toast').classList.remove('show'); $('#d-team').textContent = TEAM.on || teamSaved() ? '🚪 خروج من الفريق' : '👥 لعب جماعي'; renderCode(); $('#dir').classList.add('show'); sfx('click', 0.4); };
@@ -1251,7 +1253,7 @@ async function finale() {
 
 function celebrateVictory() {
   hideHint();
-  const v = $('#victory'); v.classList.add('show'); sfx('win', 0.9);
+  const v = $('#victory'); v.classList.add('show'); sfx('win', 0.9); if (window.RADAA_SFX) { window.RADAA_SFX.play('crowd', { vol: 0.6, delay: 0.4 }); window.RADAA_SFX.play('zag', { vol: 0.5, delay: 1.2 }); }
   v.querySelector('.team-final')?.remove();
   if (TEAM.on && TEAM.state) { sendFinished(); const f = document.createElement('div'); f.className = 'team-final'; f.innerHTML = '⏱ زمن الفريق ' + fmt(elapsed()) + '<br>' + TEAM.state.players.map((x) => `<span class="tp" style="--c:${x.color}"><i>${(x.name || '؟')[0]}</i>${x.name.replace(/</g, '')} · ${x.wins || 0} ✓</span>`).join(''); v.querySelector('p').after(f); }
   for (const k of ['SYR-ID', 'SYR-HL', 'SYR-HM', 'SYR-HI', 'SYR-DI']) { const p = P[k]; setTimeout(() => { shockwave(p.cx, p.cz, 0x3dff9a, 6, 1.6); burst(new THREE.Vector3(p.cx, TOP + 0.6, p.cz), 0xffd36b, 60); }, 300 + Math.random() * 1200); }
@@ -1521,7 +1523,7 @@ function zoomedGov() {
 }
 // ───────────────────────── الإقلاع ─────────────────────────
 initGames({ sfx, onClose: () => { if (TEAM.on) setAt(isl && isl.active ? { gov: isl.active, mission: null } : null); } }); loadRegistry();
-{ try { initGovMusic({ frame: $('#game-frame'), songsBase: 'assets/audio/gov/', onActive: (on) => setMusic(on ? null : 'calm'), focus: zoomedGov }); } catch (e) {} setTimeout(preloadNextSongs, 3000); }
+{ try { initGovMusic({ frame: $('#game-frame'), songsBase: 'assets/audio/gov/', onActive: (on) => setMusic(on ? null : 'calm'), focus: zoomedGov }); } catch (e) {} try { initAmbience({ frame: $('#game-frame') }); } catch (e) {} setTimeout(preloadNextSongs, 3000); }
 initTeam({ sfx, toast, onStart: teamStart, onState: (st) => teamApply(st), onWin: teamWinToast, onLeave: () => location.reload(), total: Object.values(GOV).filter((g) => g.main).reduce((a, g) => a + g.missions.length, 0) });
 const vign = document.createElement('div'); vign.className = 'raid-vignette'; document.body.appendChild(vign);
 (async () => {

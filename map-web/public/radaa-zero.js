@@ -91,7 +91,7 @@
     if (busy || !queue.length) return; busy = true;
     if (topBusy()) { busy = false; clearTimeout(waitT); waitT = setTimeout(next, 500); return; }
     var it = queue.shift(); ensure(); if (!bub) { busy = false; return; }
-    bub.querySelector('.rz-t').textContent = it.t; tone();
+    bub.querySelector('.rz-t').textContent = it.t; if (!(window.RADAA_VOICE && RADAA_VOICE.say(it.t))) tone();
     requestAnimationFrame(function () { bub.classList.add('on'); });
     clearTimeout(hideT); hideT = setTimeout(function () { bub.classList.remove('on'); setTimeout(function () { busy = false; next(); }, 500); }, it.ms);
   }

@@ -130,12 +130,15 @@ function eyeLoop(t) {
 }
 requestAnimationFrame(eyeLoop);
 function mood(m, ms) { eyeMood = m; eyeT = performance.now() + (ms || 700); }
-function say(t) { $('say').textContent = t; }
+function say(t) { $('say').textContent = t; if (self.RADAA_VOICE) RADAA_VOICE.say(t); }
 
 /* ---------- audio ---------- */
 let AC = null; function initAudio() { if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
 function tone(f, d, type = 'triangle', v = .12, at = 0) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + d + .02); }
-const sOk = () => { tone(660, .1); tone(990, .16, 'triangle', .12, .08); }, sBad = () => { tone(150, .35, 'sawtooth', .14); tone(110, .4, 'square', .06, .05); };
+let sOk = () => { tone(660, .1); tone(990, .16, 'triangle', .12, .08); }, sBad = () => { tone(150, .35, 'sawtooth', .14); tone(110, .4, 'square', .06, .05); };
+// تسجيلات حقيقية فوق الأصوات المركّبة (radaa-audio.js)
+const HS = { ok: sOk, bad: sBad, tap: () => tone(500, .05) };
+if (self.RADAA_SFX) { RADAA_SFX.map(HS, { ok: ['ok', { vol: .5 }], bad: ['bad', { vol: .7 }], tap: ['light', { vol: .7 }] }); sOk = HS.ok; sBad = HS.bad; }
 
 /* ---------- taps: pointerdown, with click/touch fallbacks (some phone web views drop pointer events on SVG) ---------- */
 function onTap(el, fn) {
@@ -167,7 +170,7 @@ const MG = {
       <text x="${g === 'AND' ? 220 : 218}" y="130" text-anchor="middle" font-size="26" font-family="LalezarLocal" fill="#ffcf6a">${g === 'AND' ? 'و' : 'أو'}</text>
       <path d="M260 120 H310" stroke="#556" stroke-width="5"/><circle id="lamp" cx="335" cy="120" r="26" fill="#2a2a30" stroke="#ffcf6a" stroke-width="3"/>`;
     return { q: 'ضوّي المصباح', svg: s, wire(el, done) { const v = init.slice(); const upd = () => { el.querySelector('#t0').textContent = v[0]; el.querySelector('#t1').textContent = v[1]; const on = g === 'AND' ? v[0] && v[1] : v[0] || v[1]; el.querySelector('#lamp').setAttribute('fill', on ? '#ffe08a' : '#2a2a30'); if (on) done(true); };
-      [0, 1].forEach(i => onTap(el.querySelector('#sw' + i), () => { v[i] ^= 1; tone(500, .05); upd(); })); } };
+      [0, 1].forEach(i => onTap(el.querySelector('#sw' + i), () => { v[i] ^= 1; HS.tap(); upd(); })); } };
   },
   path() { // Aleppo souk: tap the shorter route
     const ys = shuffle([40, 200]), A = [40, 120], B = [360, 120];
@@ -255,7 +258,7 @@ function burst(x, y, n, cols, sp) { for (let i = 0; i < n; i++) { const a = Math
 function beam(from, power) { const to = eyeC(); beams.push({ a: from, b: to, t: 0, w: 4 + power * 2 }); setTimeout(() => { burst(to.x, to.y, 18 + power * 6, ['#ffcf4a', '#ff7a4a', '#fff'], 300); $('eye').classList.remove('hit'); void $('eye').offsetWidth; $('eye').classList.add('hit'); }, 170); }
 let fxLast = 0;
 function fxLoop(now) {
-  requestAnimationFrame(fxLoop); const dt = Math.min(.05, (now - fxLast) / 1000 || 0); fxLast = now;
+  requestAnimationFrame(fxLoop); const dt = Math.max(0, Math.min(.05, (now - fxLast) / 1000 || 0)); fxLast = now;
   fc.clearRect(0, 0, FW, FH); fc.globalCompositeOperation = 'lighter';
   for (let i = 1; i < trail.length; i++) { const a = trail[i - 1], b = trail[i]; fc.strokeStyle = `rgba(255,207,74,${b.t * .55})`; fc.lineWidth = 2 + b.t * 7; fc.lineCap = 'round'; fc.beginPath(); fc.moveTo(a.x, a.y); fc.lineTo(b.x, b.y); fc.stroke(); }
   trail.forEach(p => p.t -= dt * 3.2); trail = trail.filter(p => p.t > 0);

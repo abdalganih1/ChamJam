@@ -38,6 +38,7 @@ export function nextGovs(iso) { const i = ROUTE.indexOf(iso); return i < 0 ? [RO
 
 /** download songs in the background (idle time), keep them in memory + Cache Storage */
 export function preloadGov(list) {
+  list = (list || []).filter((iso) => !(blobs[iso] || loading[iso]) || (LIB[iso] && !blobs['lib:' + iso] && !loading['lib:' + iso])); if (!list.length) return;
   const run = () => (list || []).flatMap((iso) => [iso, LIB[iso] ? 'lib:' + iso : null]).filter(Boolean).forEach((iso) => {
     const f = iso.startsWith('lib:') ? LIB[iso.slice(4)] : SONGS[iso]; if (!f || blobs[iso] || loading[iso]) return;
     const url = new URL(base + f, location.href).href;
@@ -49,7 +50,8 @@ export function preloadGov(list) {
       if (gov === iso && mode === 'tone') apply();
     })().catch(() => { delete loading[iso]; });
   });
-  (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(run);
+  // مهلة: الأجهزة الضعيفة ما بتفضى أبداً، وبلاها الأغنية ما بتنزل
+  if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1200 }); else setTimeout(run, 300);
 }
 
 // مستوى «الأغاني» من الإعدادات. الآيفون ما بيسمح بتغيير صوت <audio>، فهنيك: صفر = صامت، وغيره = عادي
@@ -60,6 +62,11 @@ if (window.RADAA_VOL) window.RADAA_VOL.on(() => {
   if (out) out.gain.value = 0.9 * vol();
 });
 export const currentGov = () => gov;
+/** 'lib' وقت أغنية التحرير، 'tone' وقت أغنية المحافظة، وإلا null */
+export const songPlaying = () => (libPlaying ? 'lib' : el && !el.paused ? 'tone' : null);
+const taps = [];
+/** fn بتنّده جوّا كل لمسة حقيقية (بالخريطة أو بأي لعبة مفتوحة) */
+export const onGesture = (fn) => taps.push(fn);
 
 export function initGovMusic(o) {
   base = o.songsBase || base; frameEl = o.frame; onActive = o.onActive || onActive; if (o.focus) focusFn = o.focus;
@@ -171,6 +178,7 @@ function toneOff() { if (el && !el.paused) fadeTo(0, 400); }
 function mkEl() { el = new Audio(); el.loop = true; el.volume = 0; el.setAttribute('playsinline', ''); el.preload = 'auto'; }
 let unlocked = false;
 function gesture() { // runs inside a real tap (map page or any game page): unlock media + audio context, then start what is wanted
+  taps.forEach((f) => f());
   if (!el) mkEl();
   if (!unlocked) {
     const any = blobs[gov] || Object.values(blobs)[0];

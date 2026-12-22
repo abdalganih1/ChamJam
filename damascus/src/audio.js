@@ -34,8 +34,13 @@ function synth(name, vol, rate) {
   g.gain.setValueAtTime(vol * 0.15, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + d[1]);
   o.connect(g); g.connect(master); o.start(); o.stop(ctx.currentTime + d[1]);
 }
+// تسجيلات اللعبة المشتركة (radaa-audio.js) إذا جاهزة، وإلا ملفات Kenney
+const REC = { click: ['tap', 1], ok: ['ok', 1], drop: ['drop', 1.1], err: ['bad', 1], boom: ['boom', 1.2], zap: ['spark', .9], glitch: ['glitch', .7] };
+if (window.RADAA_SFX) window.RADAA_SFX.load(Object.values(REC).map((r) => r[0]));
 export function sfx(name, vol = 0.6, rate = 1) {
-  if (!ctx || muted) return;
+  if (muted) return;
+  const r = REC[name]; if (r && window.RADAA_SFX && window.RADAA_SFX.has(r[0])) { window.RADAA_SFX.play(r[0], { vol: Math.min(1, vol * r[1]), rate }); return; }
+  if (!ctx) return;
   if (!buffers[name]) return synth(name, vol, rate);
   const s = ctx.createBufferSource(); s.buffer = buffers[name]; s.playbackRate.value = rate;
   const g = ctx.createGain(); g.gain.value = vol; s.connect(g); g.connect(master); s.start();

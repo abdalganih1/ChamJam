@@ -36,6 +36,8 @@ const SFX = {
   zap() { tone(90, .5, 'sawtooth', .09, 0, 3); noise(.4, .2, 1400, 0, .7); tone(1200, .2, 'square', .04, .1, .3); },
   truck() { tone(70, 1.4, 'sawtooth', .07, 0, 1.6); noise(1.2, .12, 400, .05, .6); tone(440, .25, 'square', .05, .9); tone(440, .25, 'square', .05, 1.25); }
 };
+// تسجيلات حقيقية فوق الأصوات المركّبة (radaa-audio.js)؛ نغمات الحجاز بتضل
+if (self.RADAA_SFX) RADAA_SFX.map(SFX, { pick: ['pick', { vol: .7 }], drop: ['drop', { vol: .8 }], rot: ['page', { vol: .8 }], bad: ['bad', { vol: .7 }], click: ['tap', { vol: .6 }], zap: ['spark', { vol: .7 }], truck: ['truck', { vol: .8, j: 0 }], lock: ['drop', { vol: .6, keep: 1 }] });
 
 // ================= الألوان =================
 const PALS = [

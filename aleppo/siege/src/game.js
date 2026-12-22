@@ -634,7 +634,7 @@ function timerUI() { $('#timer').textContent = fmt(G.timeLeft); $('#timer').clas
 // ---------- الحلقة ----------
 let last = performance.now();
 function loop(now) {
-  let dt = Math.min(.05, (now - last) / 1000); last = now;
+  let dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
   if (!G.paused) {
     if (G.phase === 'build' || G.phase === 'program') {
       const before = Math.ceil(G.timeLeft); G.timeLeft -= dt; if (Math.ceil(G.timeLeft) !== before && G.timeLeft <= 5 && G.timeLeft > 0) AU.sfx('click');

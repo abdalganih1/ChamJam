@@ -345,14 +345,15 @@ function report() {
   if (S.every(x => x.full) && !rep.all) { rep.all = 1; changed = true; showWin(); }
   if (changed) LS.set(RK, rep);
 }
-function showWin() { hub(); ui(); tone(523, .2); setTimeout(() => tone(784, .3), 160); }
+function showWin() { hub(); ui(); if (self.RADAA_SFX && !mute) RADAA_SFX.liberate('idlib'); }
 let winLeave = false; /* the win overlay after the last mission leaves the world: the map then shows the discovery cards and opens Aleppo */
 function toMap() { tone(660, .1); post({ type: 'radaa:back' }); }
 $('#winGo').onclick = () => { $('#win').classList.remove('on'); if (winLeave) toMap(); };
 // user: always a way back to play the liberated city again: close the card, stay in the world, every pin stays open
 $('#winReplay').onclick = () => { tone(660, .1); winLeave = false; $('#win').classList.remove('on'); hub(); };
 
-let AC; function tone(f, t) { if (mute) return; try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.08, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + t); } catch (e) {} }
+if (self.RADAA_SFX) RADAA_SFX.load(['tap', 'bad', 'zag', 'crowd']);
+let AC; function tone(f, t) { if (mute) return; if (self.RADAA_SFX && RADAA_SFX.has('tap')) { RADAA_SFX.play(f < 300 ? 'bad' : 'tap', { vol: .55 }); return; } try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.08, n); g.gain.exponentialRampToValueAtTime(.001, n + t); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + t); } catch (e) {} }
 
 /* ---------- loop ---------- */
 function resize() { if (!innerWidth || !innerHeight) return; pins.forEach(l => { l.lastChild._w = 0; }); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < .8 ? 58 : 42; cam.updateProjectionMatrix(); if (mode === 'hub') hubAim(); else { hubAim(); shift(.2); } }

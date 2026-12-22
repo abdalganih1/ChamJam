@@ -29,6 +29,8 @@ const R = (() => {
     door: () => tone(140, .25, 'triangle', .14, 60),
     tick: () => tone(1200, .03, 'square', .04),
   };
+  // تسجيلات حقيقية فوق الأصوات المركّبة (radaa-audio.js)
+  if (self.RADAA_SFX) RADAA_SFX.map(sfx, { tap: ['light', { vol: .7 }], good: ['ok', { vol: .55 }], bad: ['bad', { vol: .7 }], zap: ['spark', { vol: .7 }], door: ['gate', { vol: .7 }], win: ['done', { vol: .6, keep: 1 }] });
   function save(key, lv, stars) {
     const d = JSON.parse(localStorage.getItem(key) || '{}');
     d[lv] = Math.max(d[lv] || 0, stars); localStorage.setItem(key, JSON.stringify(d));

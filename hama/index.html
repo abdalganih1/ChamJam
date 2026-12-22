@@ -150,7 +150,9 @@ const locked = i => !TEAM && i > 0 && !S.stars[i - 1];   // المهام بال�
 const SND = {};
 ['click_002', 'confirmation_002', 'sfx_success_chime_jingle', 'forceField_001'].forEach(k => { const a = new Audio('assets/audio/' + k + '.ogg'); a.preload = 'auto'; SND[k] = a; });
 let muted = false;
-const play = (k, v = .7) => { if (muted) return; const a = SND[k]; if (!a) return; try { const c = a.cloneNode(); c.volume = v; c.play().catch(() => {}); } catch (e) {} };
+const REC = { click_002: ['tap', .8], confirmation_002: ['ok', .8] };
+if (self.RADAA_SFX) RADAA_SFX.load(['tap', 'ok', 'zag', 'crowd']);
+const play = (k, v = .7) => { if (muted) return; const rc = REC[k]; if (rc && self.RADAA_SFX && RADAA_SFX.has(rc[0])) { RADAA_SFX.play(rc[0], { vol: v * rc[1] }); return; } const a = SND[k]; if (!a) return; try { const c = a.cloneNode(); c.volume = v; c.play().catch(() => {}); } catch (e) {} };
 let musicEl = null;
 const music = { get paused() { return !musicEl || musicEl.paused; }, pause() { if (musicEl) musicEl.pause(); }, play() { if (!musicEl) { musicEl = new Audio(); musicEl.preload = 'none'; musicEl.loop = true; musicEl.volume = .35; musicEl.src = 'assets/audio/music_calm_main_desert.ogg'; } return musicEl.play(); } };
 const musicOn = () => { if (!muted && music.paused) music.play().catch(() => {}); };
@@ -520,7 +522,7 @@ addEventListener('message', e => {
 });
 function finale() {
   focus = -1; $('card').classList.remove('show');
-  $('fin').classList.remove('hide'); finShift(); play('confirmation_002');
+  $('fin').classList.remove('hide'); finShift(); if (self.RADAA_SFX && !muted) RADAA_SFX.liberate('hama');
   camTo(overviewPose(), 1.6);   // نعرض حماة كلها بعلاماتها الخضرا فوق البطاقة
 }
 $('fgo').onclick = () => { if (EMB) notifyParent({ type: 'radaa:back' }); else location.href = '../../'; };

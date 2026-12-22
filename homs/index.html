@@ -114,8 +114,14 @@ const SFX={
   zap(){tone(1200,.25,'sawtooth',.05,-1000);noise(.2,.15)},
   laugh(){[300,260,300,240].forEach((f,i)=>tone(f,.09,'square',.05,0,i*.1))},
   win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.25,'triangle',.09,0,i*.12))},
-  sweep(){noise(.35,.12)}
+  sweep(){noise(.35,.12)},
+  sw(){SFX.click()}
 };
+// تسجيلات حقيقية فوق الأصوات المركّبة (radaa-audio.js)
+if(self.RADAA_SFX)RADAA_SFX.map(SFX,{click:['tap',{vol:.6}],sw:['switch',{vol:.8}],horn:['horn',{vol:.34,gap:900}],crash:['crash',{vol:.95}],ok:['ok',{vol:.6}],bad:['bad',{vol:.7}],zap:['spark',{vol:.7}],laugh:['laugh',{vol:.6,gap:1500}],win:['done',{vol:.6,keep:1}]});
+// صوت عجلات القطار طول ما في قطار ماشي
+if(self.RADAA_SFX){RADAA_SFX.load(['train']);let roll=null;setInterval(()=>{const g=window.__G&&__G(),on=!!g&&!g.over&&!paused&&!document.hidden&&g.trains.some(t=>!t.dead&&t.v>12);
+  if(on&&!roll&&RADAA_SFX.has('train'))roll=RADAA_SFX.play('train',{loop:1,vol:.3});else if(!on&&roll){roll.stop(.35);roll=null;}},300);}
 
 // ---------- track geometry ----------
 function catmull(pts){const out=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];for(let t=0;t<1;t+=1/24){const t2=t*t,t3=t2*t;out.push([.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]);}}out.push(pts[pts.length-1]);return out;}
@@ -296,8 +302,8 @@ cv.addEventListener('pointerdown',e=>{
   const z=G.zero;if(G.R.zero&&(z.st==='in'||z.st==='act')&&Math.hypot(x-z.x,y-(z.y-50))<70){z.st='flee';z.tx=1400;z.ty=z.y;z.act=0;SFX.zap();burst(z.x,z.y-50,'#7ff4ff',40,300);pop(z.x,z.y-110,'هرب زيرو! 🏃','#7ff4ff');say('هههه شوف كيف ركض! ساعة نور بترجّع الزمن لورا ⏳',2.5);return;}
   for(const b of G.barrels){if(Math.hypot(x-b.x,y-b.y)<44){b.tag=true;SFX.click();return;}}
   if(G.R.auto){pop(x,y-20,'التحكم اليدوي مقطوع!','#ff8080',.8);SFX.bad();return;}
-  for(const k in SIG){const s=SIG[k];if(Math.hypot(x-s.x,y-s.y)<52){s.green=!s.green;SFX.click();burst(s.x,s.y-18,s.green?'#5dff8a':'#ff4d4d',12,120);return;}}
-  if(Math.hypot(x-SW.x,y-SW.y)<60){SW.to=SW.to==='TP'?'TS':'TP';SFX.click();burst(SW.x,SW.y,'#ffcf6e',14,140);return;}
+  for(const k in SIG){const s=SIG[k];if(Math.hypot(x-s.x,y-s.y)<52){s.green=!s.green;SFX.sw();burst(s.x,s.y-18,s.green?'#5dff8a':'#ff4d4d',12,120);return;}}
+  if(Math.hypot(x-SW.x,y-SW.y)<60){SW.to=SW.to==='TP'?'TS':'TP';SFX.sw();burst(SW.x,SW.y,'#ffcf6e',14,140);return;}
 });
 
 // ---------- drawing ----------
@@ -457,7 +463,7 @@ function drawHUD(){
 // ---------- loop ----------
 let last=performance.now(),paused=true;
 function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const dt=Math.max(0, Math.min(.05,(now-last)/1000));last=now;
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#05070f';ctx.fillRect(0,0,cv.width,cv.height);
   if(G){
     const rotOn=document.getElementById('rot').style.display==='flex';
